@@ -12,6 +12,8 @@ The [twelve scenario results](CHECKLIST.md) include the two remaining scoped tes
 
 The editor flags possible answers in 105 languages for review. The 225 authored cases pass after tuning. Paired Telugu recognition reduced word errors from 564 to 465 on 412 recordings. Mixed results use artificial splices. The [release measurements](evidence/release-07.json) retain the errors and abstentions. Of 31 publisher files, 30 parsed, including two with an explicit encoding choice. One malformed file was rejected. A shared Plex folder missed tracks. Maximum speech input lag reached 22.91 seconds. See [observed failures](evidence/incidents-07.md).
 
+A post-release Edge playback check displayed the full line once. The unchanged repeat and all six observed runs passed. The [incident and controlled recovery test](docs/testing.md#post-release-playback-check) remain separate. On recurrence, capture frame times, the playback status and pause events.
+
 ## Dependencies and next qualification step
 
 Keep Original selected. Automatic retiming and live intervention remain disabled. The next step for accuracy qualification is to collect rights-cleared, unseen material with independent human annotations and adjudication. Participant research, accessibility and language review, physical device trials, service authorization and distribution approvals remain outstanding. No study result is inferred from software tests. See the [acceptance limits](docs/acceptance.md) and [evidence inventory](docs/EVIDENCE.md).

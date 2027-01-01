@@ -32,6 +32,8 @@ The [example track](fixtures/witness.srt) displays an entire sentence at 12.000 
 
 These are frames from the synthetic playback check. [LibVLC log](evidence/libvlc-07.txt) · [Restored frame](evidence/vlc-restored-07.png) · [Public upgrade and rollback](evidence/journey-07.txt)
 
+**Edge playback notice.** One additional check showed the full original line at a split. The repeat passed. The cause remains open. See the [observation, repeated tests and controlled clock recovery](docs/testing.md#post-release-playback-check).
+
 ## Install
 
 Download one package for the job you need. Windows archives are portable and unsigned. The offline editor needs a compatible browser and media decoder. No account, model download or local server is needed to edit a track.

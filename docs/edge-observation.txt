@@ -1,0 +1,27 @@
+First additional check after publishing 0.7.0, local stack paths omitted
+
+PASS wrong-edition refusal, timing range, no automatic approval, cleared review
+PASS chrome 159.0.8154.113 playback, locks, history, import/export, compare A/B, ordinary pause, label, Original, narrow viewport, native golden
+chrome 159.0.8154.113 errors [] [] web requests []
+msedge 159.0.4402.78 errors [] [] web requests []
+AssertionError: Locator expected to have text 'my sister.'
+Actual value: The only witness was my sister.
+Call log:
+  - Expect "to_have_text" locator("#captions") with timeout 5000ms
+  - waiting for locator("#captions")
+    8 × locator resolved to <div id="captions" aria-live="off">…</div>
+      - unexpected value "The only witness was "
+    6 × locator resolved to <div id="captions" aria-live="off">…</div>
+      - unexpected value "The only witness was my sister."
+
+Aria snapshot:
+- text: The only witness was my sister.
+
+Unmodified repeat
+
+PASS wrong-edition refusal, timing range, no automatic approval, cleared review
+PASS chrome 159.0.8154.113 playback, locks, history, import/export, compare A/B, ordinary pause, label, Original, narrow viewport, native golden
+chrome 159.0.8154.113 errors [] [] web requests []
+PASS wrong-edition refusal, timing range, no automatic approval, cleared review
+PASS msedge 159.0.4402.78 playback, locks, history, import/export, compare A/B, ordinary pause, label, Original, narrow viewport, native golden
+msedge 159.0.4402.78 errors [] [] web requests []

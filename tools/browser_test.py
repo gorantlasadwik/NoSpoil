@@ -95,6 +95,20 @@ def run(p,channel):
         print('PASS wrong-edition refusal, timing range, no automatic approval, cleared review')
         assert not errors and not outside
         print('PASS',channel,b.version,'playback, locks, history, import/export, compare A/B, ordinary pause, label, Original, narrow viewport, native golden')
+    except Exception:
+        # Retain the failure while collecting only timing and player state on fixtures.
+        try:
+            state=page.evaluate('''() => {
+                const v=document.querySelector("video");
+                return {clock:v.currentTime, paused:v.paused, seeking:v.seeking,
+                        readyState:v.readyState, original:document.querySelector("input[value=original]").checked,
+                        status:document.querySelector("#status").textContent,
+                        droppedFrames:v.getVideoPlaybackQuality?.().droppedVideoFrames};
+            }''')
+            print("Playback failure",channel,json.dumps(state),flush=True)
+        except Exception:
+            print("Player state unavailable",flush=True)
+        raise
     finally:
         print(channel,b.version,'errors',errors,messages,'web requests',outside)
         page.close()

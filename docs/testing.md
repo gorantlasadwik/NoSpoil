@@ -424,3 +424,20 @@ python tools/plex_test.py
 For Plex, allow several minutes for the refresh queue to finish. The default test requests both a library scan and title metadata refresh. Use `--scan-only` to omit metadata refresh, or `--identical` to keep the second Telugu track byte-identical to the first. The same four-track expectation applies to all variants.
 
 The Windows-targeted library checks call the native NoSpoil CLI to create a distinct project and output for each edition and language. Only the disposable test directory is modified. A rejected server request or a failed track count fails the relevant integration test.
+
+## Post-release playback check
+
+During a separate check of the extracted 0.7.0 ZIP, Chrome passed and Edge 159.0.4402.78 showed the complete original subtitle after starting from 14.6 seconds. The [first failure and repeat](edge-observation.txt) are both retained. The first run did not capture the player status, frame timestamps or the exact transition time. The cause is unresolved. If playback reverts to Original, pause, verify the edition and offset, seek back and reselect approved edits only when the clock is stable.
+
+The unchanged test passed on both browsers on repeat. In six additional runs with a frame observer, four in Edge and two in Chrome, the largest sampled absolute gap between playback time and frame time while playing was 29.02 ms. [The replay data](clock-replays.json) records events in order with event name, monotonic time in milliseconds, media clock seconds, frame time in seconds when available, paused state, seeking state and readyState. There is no camera or display latency measurement.
+
+A separate [controlled test](../tools/clock_recovery.py) ran five ordinary split checks per browser, shifted reported frame times back 500 ms during playback, then checked for pause, Original, explicit reactivation and a correct split. Both browsers paused after two altered frames. This demonstrates one route back to Original. It cannot establish the cause of the observed failure. During test development, the app's content security policy blocked an evaluated wait predicate. The test now waits on the video element's seeking property.
+
+Run in a disposable checkout with the generated demo and Playwright versions above. Set the page path to the extracted desktop ZIP or use the built desktop shown here. The full browser suite writes screenshots, so keep it separate from the archived evidence.
+
+```powershell
+$env:NOSPOIL_TEST_PAGE = (Resolve-Path ./build/desktop/index.html).Path
+python tools/browser_test.py chrome msedge
+python tools/clock_recovery.py
+Remove-Item Env:NOSPOIL_TEST_PAGE
+```
