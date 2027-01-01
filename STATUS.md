@@ -2,11 +2,15 @@
 
 ## Tested on 1 January 2027
 
+[0.8.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.0) is published at [commit bc2f3c4668](https://github.com/gorantlasadwik/NoSpoil/tree/bc2f3c466899ef8afb83096e1d47d8267d111ea8). [Release CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53123359999) passed on all three hosts. The [download audit](docs/DOWNLOADS.md) verified the eight new files and all 42 earlier files.
+
 The [0.8.0 checks](CHECKLIST.md) cover stale-callback recovery in Edge and Chrome, 289 authored review cases, new mixed-speech checks and an opt-in delayed PCM preview. The [application CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196) passed on Windows, Ubuntu and macOS. Install, upgrade, rollback, removal and reproducibility records are in the [evidence index](docs/EVIDENCE.md).
 
 A mixed-language margin retry recovered four of five missing drafts in 78 prior splices. Word errors fell from 179 to 157 out of 748. One case remained unresolved. The five-minute live replay accepted 3,000 blocks with 15.41 ms maximum intake delay, while the last word in a commit could arrive 3.18 seconds late. Both improvements have [important limits](evidence/incidents-08.md).
 
 Automatic detection flags review candidates. Keep Original selected. D01 and D02 still require rights-cleared independent annotations. E01 through E03 require a locked comparison and human studies before promotion. The new PCM route still needs extended low-end testing. Prior user research, language, access, device and service dependencies remain open. See the [reproduction steps](docs/testing.md#reproduce-080).
+
+The [dense speech test](docs/testing.md#dense-speech-on-windows) found all 32 target words with normal scheduling. Final text could lag by five seconds. On one restricted CPU the queue filled and the preview stopped. Use offline drafts when latency matters.
 
 ## 0.7.0 archive
 

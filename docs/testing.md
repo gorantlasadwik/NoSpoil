@@ -476,3 +476,31 @@ python tools/mobile.py
 The reference availability check uses the network. Run `python research/link_check08.py --public-references` for status and content-type checks. Use `python tools/companion_test.py --live` for public catalog probes. The pinned Jobs test reads actual model weights from research/lab and exercises a 1× PCM pipe. It checks explicit opt-in, malformed final samples, provisional updates before commits, target word counts, and the absence of output files. The 300-second paced trial uses time since the scheduled end of each packet for intake lag. It measures the age of the newest block in a batch when decoding finishes and time since the estimated end of the last word when commits arrive. These are different clocks. Earlier 120-minute trials cover the previous synchronous decoder only.
 
 A clean, identical build can compare current packages with the published records using `python tools/release08.py`. This command intentionally fails for different package hashes and expects the Debian CLI. Its data reconciliation does not establish language accuracy. The source-bundle test requires the same Windows GNU toolchain as the release.
+
+## Dense speech on Windows
+
+These [post-release measurements](dense-08.json) use the 0.8.0 decoder and the same SHA-256 for all eight inputs. Each 110-second input has eight repetitions of a four-question synthetic English clip and ends with silence. The tests count occurrences of the target word “who” in committed text. The delay column measures the worst time since the recognizer's estimated end of the last word of a commit. It does not measure the first word, correctness of the full transcript or time to display.
+
+Use the Windows speech environment described above, including the local English and VAD packs. From the repository root, generate the fixture and then run the [probe](../research/dense08.py). For each variant append the options in the table to the last command. Logical CPU numbers are machine-specific.
+
+```powershell
+./research/voices.ps1
+python research/probe.py
+python research/adverse.py
+python research/dense08.py
+```
+
+| Run | Options | Outcome | Processed / accepted packets | Targets | Max commit delay |
+| --- | --- | --- | ---: | ---: | ---: |
+| desktop | Default | complete | 1100 / 1100 | 32 | 5.002 s |
+| desktop-repeat | Default | complete | 1100 / 1100 | 32 | 3.446 s |
+| cpu4-one | `--cpu 4 --threads 1` | complete | 1100 / 1100 | 32 | 3.563 s |
+| cpu19-two | `--cpu 19` | capture_overrun | 134 / 154 | 2 | Incomplete |
+| cpu19-one | `--cpu 19 --threads 1` | capture_overrun | 224 / 244 | 4 | Incomplete |
+| cpu19-early | `--cpu 19 --threads 1 --experiment earlier` | capture_overrun | 127 / 147 | 1 | Incomplete |
+| cpu19-batch | `--cpu 19 --threads 1 --experiment batch` | capture_overrun | 110 / 130 | 0 | Incomplete |
+| cpu0-batch | `--cpu 0 --threads 1 --experiment batch` | complete | 1100 / 1100 | 32 | 4.333 s |
+
+The initial runs used an inline version of this probe. The desktop repeat used the published script. Input arrives at ten packets per second. On a full queue the decoder cancels the preview and the test returns a failure code. A partial count is not a successful transcript. The earlier and batch variants change only the benchmark process, trying a quiet rollover after nine seconds or deferring input to one-second groups. The batch variant can hold additional unreported audio, so use it only to assess completion.
+
+Different runs could overlap other work. CPU affinity and thread changes do not isolate a single cause or simulate a specific low-end device. Keep live timing disabled. For unreliable playback, use the original track or prepare an offline draft for review.

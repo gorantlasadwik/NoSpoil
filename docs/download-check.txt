@@ -1,4 +1,4 @@
-Public API confirmed [('v0.7.0', 8), ('v0.6.0', 8), ('v0.5.0', 6), ('v0.4.0', 6), ('v0.3.0-dev.1', 5), ('v0.2.0-preview.1', 5), ('v0.1.0-alpha.1', 4)]
+Release inventory [('v0.8.0', 8), ('v0.7.0', 8), ('v0.6.0', 8), ('v0.5.0', 6), ('v0.4.0', 6), ('v0.3.0-dev.1', 5), ('v0.2.0-preview.1', 5), ('v0.1.0-alpha.1', 4)]
 PASS v0.1.0-alpha.1 NoSpoil-desktop-0.1-alpha.zip 533475
 PASS v0.1.0-alpha.1 NoSpoil-extension-0.1-alpha.zip 179884
 PASS v0.1.0-alpha.1 NoSpoil-source-and-evidence.zip 1378553
@@ -41,4 +41,12 @@ PASS v0.7.0 NoSpoil-extension-0.7.0.zip 230108
 PASS v0.7.0 NoSpoil-jobs-0.7.0.zip 459293
 PASS v0.7.0 NoSpoil-source-and-evidence.zip 3292704
 PASS v0.7.0 SHA256SUMS.txt 658
-PASS public, anonymous downloads byte-identical 42 22911779
+PASS v0.8.0 nospoil-cli_0.8.0_amd64.deb 415716
+PASS v0.8.0 nospoil-cli_0.8.0_amd64.sha256 95
+PASS v0.8.0 NoSpoil-companion-0.8.0.zip 249213
+PASS v0.8.0 NoSpoil-desktop-0.8.0.zip 640541
+PASS v0.8.0 NoSpoil-extension-0.8.0.zip 231426
+PASS v0.8.0 NoSpoil-jobs-0.8.0.zip 463354
+PASS v0.8.0 NoSpoil-source-and-evidence.zip 4605838
+PASS v0.8.0 SHA256SUMS.txt 658
+PASS public, anonymous downloads byte-identical 50 29518620
