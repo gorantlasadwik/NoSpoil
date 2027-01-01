@@ -19,4 +19,4 @@ with zipfile.ZipFile(out,'w') as z:
 with zipfile.ZipFile(out) as z:
     assert z.testzip() is None and not any('research/lab/' in f for f in z.namelist())
     print(len(z.namelist()),'source and evidence entries')
-Path('build/SHA256SUMS.txt').write_text(''.join(hashlib.sha256(f.read_bytes()).hexdigest()+'  '+f.name+'\n' for f in sorted([out, *(out.parent/('NoSpoil-'+name+'-0.8.1.zip') for name in ('extension','desktop','companion')),out.parent/'NoSpoil-jobs-0.8.1.zip'])))
+Path('build/SHA256SUMS.txt').write_text(''.join(hashlib.sha256(f.read_bytes()).hexdigest()+'  '+f.name+'\n' for f in sorted([out, *(out.parent/('NoSpoil-'+name+'-0.8.1.zip') for name in ('extension','desktop','companion')),out.parent/'NoSpoil-jobs-0.8.2.zip'])))

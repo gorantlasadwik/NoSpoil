@@ -28,7 +28,8 @@ def check(root):
     sha = digest(clip)
     assert sha == '5428d14602f548598afb5503ce342f8b49bd2d383b01cc587593cedc4959a20d'
     outputs = {}
-    for number, version in enumerate(('0.8.0', '0.8.1', '0.8.0')):
+    current = '0.8.2' if '--jobs-082' in sys.argv else '0.8.1'
+    for number, version in enumerate(('0.8.0', current, '0.8.0')):
         folder = root/str(number)
         path = Path(f'build/NoSpoil-jobs-{version}.zip')
         if version == '0.8.0':

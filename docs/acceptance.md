@@ -1,5 +1,15 @@
 # NoSpoil acceptance results
 
+## 0.8.2 · 1 January 2027
+
+T08 and PF04 improved on logical CPU 19. Three paced dense phrase runs returned the 256 scripted words each time. The earlier mode still failed with decoder_overrun. [Per-word measurement](../evidence/release-082.json) · [Acoustic cases](../evidence/phrase-adverse-082.json) · [Steps](testing.md#reproduce-082).
+
+On [71 Telugu recordings](../evidence/phrase-te-082.json), the incremental preview had 32.43% word error and the original three-second phrase window had 36.76%. [Allowing 5.6 seconds for Telugu](../evidence/windows-short-082.json) reduced that to 33.78%. On [172 other recordings](../evidence/windows-extended-082.json), the three-second and 5.6-second phrase windows scored 26.37% and 23.92% respectively. These are unpaced read-speech tests on earlier development examples. Short segments can break words and lose context. Use a reviewed transcript for timing.
+
+PF05 has a separate [accelerated two-hour sample](../evidence/endurance-082.jsonl) with 144/144 targets, 336 forced cuts, 125,026,304 bytes peak sampled RSS and 3,608,576 bytes growth from input minute 15 to 120. The replay took 94.27 seconds. The earlier real-time trial only covers incremental decoding. T09 and PF06 include [worker cancellation](../evidence/cancel-082.jsonl), [long-file output](../evidence/film_test-082.txt), [pack installation](../evidence/indic_test-082.txt), [batch jobs](../evidence/workbench_test-082.txt) and [mixed numeric rollback](../evidence/number-082.jsonl).
+
+G6 remains open for independent timing annotations, audience and accessibility trials, authorized provider access, target hardware and signed distribution. Keep Original selected. No automatic timing, new platform grants or model changes.
+
 ## 0.8.1 checks · 1 January 2027
 
 * T03 to T05 retain the 289 authored regression cases. [Mixed drafts](../evidence/mixed-081.jsonl) now cover every splice in the 78 repeated and 20 extra examples. No mixed drafts in 172 Telugu and 30 English controls. See the [additional cases](../evidence/controls-081.jsonl) and the [worker comparison](../evidence/number-081.jsonl). No independent ground truth for films.

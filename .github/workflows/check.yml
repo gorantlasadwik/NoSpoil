@@ -41,6 +41,7 @@ jobs:
       - run: node tests/answer07.mjs
       - run: python tools/streaming_test.py
       - run: python -m pip install numpy==2.4.4
+      - run: python tools/phrase_stream_test.py
       - run: python tools/opening_test.py
       - run: python research/challenge.py
       - run: python research/precision.py
@@ -52,16 +53,18 @@ jobs:
         shell: pwsh
         run: ./tools/lifecycle.ps1
 
-      - name: Check upgrades from the published 0.8.0 packages on a clean runner
+      - name: Check upgrades from 0.8.0 and Jobs 0.8.1 on a clean runner
         if: runner.os == 'Windows' && github.event_name == 'push'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          python tools/previous_release.py desktop jobs extension companion
+          python tools/previous_release.py desktop jobs jobs081 extension companion
           if ($LASTEXITCODE) { throw 'release checksums' }
           ./tools/lifecycle.ps1 -PreviousArchive build/previous/NoSpoil-desktop-0.8.0.zip
-          python tools/registration_lifecycle.py build/previous/NoSpoil-jobs-0.8.0.zip build/NoSpoil-jobs-0.8.1.zip
+          python tools/registration_lifecycle.py build/previous/NoSpoil-jobs-0.8.0.zip build/NoSpoil-jobs-0.8.2.zip
           if ($LASTEXITCODE) { throw 'native helper' }
+          python tools/registration_lifecycle.py build/previous/NoSpoil-jobs-0.8.1.zip build/NoSpoil-jobs-0.8.2.zip
+          if ($LASTEXITCODE) { throw 'native helper 0.8.1' }
           python -m pip install selenium==4.51.0 imageio-ffmpeg==0.6.0
           if ($LASTEXITCODE) { throw 'browser dependencies' }
           python tools/host_lifecycle.py build/previous

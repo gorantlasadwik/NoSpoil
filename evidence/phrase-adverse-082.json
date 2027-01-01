@@ -1,0 +1,98 @@
+[
+  {
+    "case": "silence",
+    "sha256": "3d00ed86b663cd1b8ac82b105257cd109412f92dca442048532439f920a7f645",
+    "elapsed": 0.006485200021415949,
+    "duration": 20.0,
+    "words": 0,
+    "expected": 0,
+    "targets": 0,
+    "exact": true,
+    "forced": 0,
+    "automatic": false
+  },
+  {
+    "case": "instrumental",
+    "sha256": "aa6b539a17ec7101837fe80fb7c64cc5aefaf462a89e6d4a153e57284c427b35",
+    "elapsed": 0.2455994999036193,
+    "duration": 20.0,
+    "words": 0,
+    "expected": 0,
+    "targets": 0,
+    "exact": true,
+    "forced": 7,
+    "automatic": false
+  },
+  {
+    "case": "whisper",
+    "sha256": "93a0ef66f9707904a4438b0e153c62e1ec2f58862edcd3ed6c57725316d4abbe",
+    "elapsed": 0.039234400261193514,
+    "duration": 3.5658125,
+    "words": 1,
+    "expected": null,
+    "targets": 1,
+    "exact": null,
+    "forced": 0,
+    "automatic": false
+  },
+  {
+    "case": "speech_music",
+    "sha256": "e28c24d7e458c1fb359a2969fa0a1a6fec53ebe742faa3c85cfeb26059a9073a",
+    "elapsed": 0.3737252000719309,
+    "duration": 20.0,
+    "words": 8,
+    "expected": 1,
+    "targets": 1,
+    "exact": true,
+    "forced": 7,
+    "automatic": false
+  },
+  {
+    "case": "quiet",
+    "sha256": "8380703b6dedf09cc4951f1da7d1128b64cbe06c8929c84a9ea88791f6894d28",
+    "elapsed": 0.22417449997738004,
+    "duration": 20.0,
+    "words": 8,
+    "expected": 1,
+    "targets": 1,
+    "exact": true,
+    "forced": 0,
+    "automatic": false
+  },
+  {
+    "case": "noise",
+    "sha256": "eea179919a57aa4e307067d024049c29da43182613b662d3ec9df2af84985812",
+    "elapsed": 0.3950384999625385,
+    "duration": 20.0,
+    "words": 8,
+    "expected": 1,
+    "targets": 1,
+    "exact": true,
+    "forced": 7,
+    "automatic": false
+  },
+  {
+    "case": "clean",
+    "sha256": "11f57b4e1ecc1ff74ba68db262dad2aff332177252a72a9e1f7be8d6d39511d6",
+    "elapsed": 0.24959459993988276,
+    "duration": 20.0,
+    "words": 8,
+    "expected": 1,
+    "targets": 1,
+    "exact": true,
+    "forced": 0,
+    "automatic": false
+  },
+  {
+    "case": "rapid",
+    "sha256": "61106630bc3db59eb047601f1de8a44a621dfbfee9836b6ef819338bd9d10802",
+    "elapsed": 0.8524139998480678,
+    "duration": 20.0,
+    "words": 32,
+    "expected": 4,
+    "targets": 4,
+    "exact": true,
+    "forced": 0,
+    "automatic": false
+  }
+]

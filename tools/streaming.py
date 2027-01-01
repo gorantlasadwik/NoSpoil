@@ -92,16 +92,109 @@ class DraftStream:
     def __exit__(self, *exc):
         self.close()
 
+class PhraseDraft:
+    """Single-pass alternative for a slow decoder. Never revises a phrase.
+
+    Use a longer Telugu window. Prefer a sustained pause, otherwise
+    split at a low-energy boundary near the end. Every sample is consumed
+    exactly once. A forced cut can split a word and needs review.
+    """
+    RATE = 16000
+    FRAME = 320
+    @staticmethod
+    def policy(language):
+        return (280, 8) if language == "te" else (150, 8)
+
+    preview = ()
+
+    def __init__(self, model, language):
+        import numpy as np
+        self.np = np
+        self.limit, self.pause = self.policy(language)
+        self.model, self.language = model, language
+        self.base = self.size = self.quiet = self.forced = self.rotations = 0
+        self.closed = False
+        self.pending = bytearray()
+        self.levels = []
+
+    def _take(self, samples):
+        np = self.np
+        pcm = np.frombuffer(self.pending, dtype='<i2', count=samples).astype('f4')
+        origin = self.base / self.RATE
+        del self.pending[:samples*2]
+        del self.levels[:samples//self.FRAME]
+        self.base += samples
+        self.size -= samples
+        self.quiet = min(self.quiet, len(self.levels))
+        if not pcm.any():
+            return []
+        pcm /= 32768
+        chunks = (pcm[i:i+self.RATE].tobytes() for i in range(0, samples, self.RATE))
+        decoded = self.model._native.transcribe(chunks, *self.model._languages(self.language))
+        return [DraftWord(text, origin+start, origin+end, join)
+                for _, words in decoded for text, start, end, join in words]
+
+    def push(self, block):
+        if self.closed:
+            raise RuntimeError('stream_closed')
+        if type(block) is not bytes or not 0 < len(block) <= 32000 or len(block)%2:
+            raise ValueError('expected_16khz_pcm')
+        self.pending.extend(block)
+        self.size += len(block)//2
+        out = []
+        try:
+            while self.size >= (len(self.levels)+1)*self.FRAME:
+                frame = self.np.frombuffer(self.pending, dtype='<i2', count=self.FRAME,
+                                           offset=len(self.levels)*self.FRAME*2)
+                peak = max(int(frame.max()), -int(frame.min()))
+                del frame
+                self.levels.append(peak)
+                self.quiet = self.quiet+1 if peak <= 64 else 0
+                n = len(self.levels)
+                if self.quiet >= self.pause and n >= 25:
+                    cut = n
+                elif n >= self.limit:
+                    # Minimize peak energy in a 120 ms window, prefer later ties.
+                    cut = min(range(n-3,n-41,-1), key=lambda k:max(self.levels[k-3:k+3]))
+                    self.forced += 1
+                else:
+                    continue
+                out.extend(self._take(cut*self.FRAME))
+                self.rotations += 1
+            return out
+        except Exception:
+            self.close()
+            raise
+
+    def finish(self):
+        try:
+            return self._take(self.size) if self.size else []
+        finally:
+            self.close()
+
+    def close(self):
+        self.closed = True
+        self.pending.clear()
+        self.levels.clear()
+        self.size = self.quiet = 0
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+
 class BufferedDraft:
     """One capture thread, one decoder thread. Never discard audio to catch up.
 
     Submit contiguous 100 ms packets. Decoder backlog is capped at 2 seconds.
     An overflow or decode failure cancels the session and must be reported.
     """
-    def __init__(self, model, language, receive, revise=None):
+    def __init__(self, model, language, receive, revise=None, *, phrases=False):
         from threading import Thread, Event
         from queue import Queue
-        self.decoder = DraftStream(model, language)
+        self.decoder = (PhraseDraft if phrases else DraftStream)(model, language)
         self.queue = Queue(maxsize=20)
         self.stop = Event()
         self.error = None
@@ -219,27 +312,37 @@ def live():
     parser.add_argument('--packs',required=True,type=Path)
     parser.add_argument('--language',required=True,choices=sorted(set(LANGUAGES)-{'mixed'}))
     parser.add_argument('--delayed-preview',required=True,action='store_true')
+    parser.add_argument('--phrases',action='store_true',
+                        help='Decode once per phrase on slower CPUs. Buffers up to 3 s (Telugu 5.6 s) before decoding.')
     args=parser.parse_args()
     if version('tinyasr')!='0.3.0':
         raise ValueError('runtime_revision')
-    model=tinyasr.Model(pack(args.packs,args.language),vad=pack(args.packs,'vad'),offline=True,threads=2)
+    model=tinyasr.Model(pack(args.packs,args.language),vad=pack(args.packs,'vad'),offline=True,threads=1 if args.phrases else 2)
     def revise(words,delay,blocks,age):
         print(json.dumps(dict(draft=True,action='replace_preview',through_ms=blocks*100,
                               delay_ms=None if delay is None else round(delay*1000),
                               text=''.join((' ' if i and not w.join else '')+w.text
                                            for i,w in enumerate(words))),ensure_ascii=False),flush=True)
     def show(words,delay,blocks,age):
+        stats = {}
+        if args.phrases:
+            stats = dict(buffered_ms=round(stream.decoder.size/16), forced_cuts=stream.decoder.forced)
+            if words:
+                stats['first_word_delay_ms'] = round(max(0.,age+blocks/10-words[0].end)*1000)
         if words:
-            print(json.dumps(dict(draft=True,action="commit_and_clear_preview",delay_ms=round(delay*1000),through_ms=blocks*100,
+            print(json.dumps(dict(draft=True,action="commit_and_clear_preview",**stats,delay_ms=round(delay*1000),through_ms=blocks*100,
                                   text=''.join((' ' if i and not w.join else '')+w.text
                                                for i,w in enumerate(words))),ensure_ascii=False),flush=True)
         elif blocks//10!=show.last:
-            print(json.dumps(dict(draft=True,through_ms=blocks*100,processing_ms=round(age*1000))),flush=True)
+            print(json.dumps(dict(draft=True,through_ms=blocks*100,processing_ms=round(age*1000),**stats)),flush=True)
         show.last=blocks//10
     show.last=-1
     sys.stdout.reconfigure(encoding="utf-8")
     print("Delayed draft · 16 kHz mono s16le · no automatic edits",file=sys.stderr,flush=True)
-    with BufferedDraft(model,args.language,show,revise) as stream:
+    if args.phrases:
+        seconds = PhraseDraft.policy(args.language)[0]/50
+        print(f"Single-pass phrases · up to {seconds:g} s buffering plus decode time · review forced cuts",file=sys.stderr,flush=True)
+    with BufferedDraft(model,args.language,show,revise,phrases=args.phrases) as stream:
         while packet:=sys.stdin.buffer.read(3200):
             if len(packet)%2:raise ValueError("incomplete_sample")
             stream.submit(packet.ljust(3200,b'\0'),time.monotonic())

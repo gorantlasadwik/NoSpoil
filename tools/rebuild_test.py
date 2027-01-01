@@ -37,6 +37,7 @@ with TemporaryDirectory() as temp:
     check('node','tests/eval07.mjs')
     check('node','tests/answer07.mjs')
     check(sys.executable,'tools/streaming_test.py')
+    check(sys.executable,'tools/phrase_stream_test.py')
     check(sys.executable,'research/precision.py')
     check(sys.executable,'research/challenge.py')
     check(sys.executable,'tools/kodi_check.py')

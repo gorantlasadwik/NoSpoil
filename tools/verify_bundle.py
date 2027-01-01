@@ -5,7 +5,7 @@ root=Path('build')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 sums={name:digest for digest,name in (line.split() for line in (root/'SHA256SUMS.txt').read_text().splitlines())}
 assert set(sums)=={'NoSpoil-source-and-evidence.zip',*(
-    f'NoSpoil-{kind}-0.8.1.zip' for kind in ('desktop','extension','companion')),'NoSpoil-jobs-0.8.1.zip'}
+    f'NoSpoil-{kind}-0.8.1.zip' for kind in ('desktop','extension','companion')),'NoSpoil-jobs-0.8.2.zip'}
 deb=root/'nospoil-cli_0.8.0_amd64.deb'
 if deb.exists():
     expected,filename=deb.with_suffix('.sha256').read_text().split()
@@ -23,7 +23,7 @@ for name,digest in sums.items():
         if 'source' in name:
             for file in files:
                 assert z.read(file)==Path(file).read_bytes(),file
-            assert {'evidence/release-081.json','tools/opening_test.py','research/number081.py','tools/release081.py','evidence/release-08.json','evidence/clock-08.jsonl','evidence/mixed-08.jsonl','evidence/pipe-08.json','evidence/paced-08.jsonl','tools/release08.py','tools/pipe_test.py','tests/context08.mjs','research/paced08.py','research/mixed08.py','tools/evidence_index.py','docs/EVIDENCE.md','evidence/plex-07.txt','tools/plex_test.py','tools/plex_observer.py','evidence/release-07.json','evidence/endurance-07.json','evidence/continuous-07.jsonl',
+            assert {'tools/phrase_stream_test.py','research/phrase_endurance.py','evidence/release-082.json','tools/release082.py','evidence/release-081.json','tools/opening_test.py','research/number081.py','tools/release081.py','evidence/release-08.json','evidence/clock-08.jsonl','evidence/mixed-08.jsonl','evidence/pipe-08.json','evidence/paced-08.jsonl','tools/release08.py','tools/pipe_test.py','tests/context08.mjs','research/paced08.py','research/mixed08.py','tools/evidence_index.py','docs/EVIDENCE.md','evidence/plex-07.txt','tools/plex_test.py','tools/plex_observer.py','evidence/release-07.json','evidence/endurance-07.json','evidence/continuous-07.jsonl',
                     'evidence/slow-07.jsonl','tools/release07.py','tools/endurance_summary.py','evidence/caption-matrix-07.json',
                     'tests/guardrails07.mjs','evidence/indic-validation-07.json','STATUS.md','CHECKLIST.md','tools/indic.py','tools/release_checks.py','evidence/release-06.json','evidence/debian-06.txt','web/languages.js','evidence/indic-final.json','tests/dialogue.mjs','docs/contracts.md','docs/acceptance.md',
                     'evidence/SUMMARY.md','tools/verify_bundle.py','tools/rebuild_test.py',
@@ -44,9 +44,9 @@ for name,digest in sums.items():
             for f in ['docs/companion.md','tools/indic.py','tools/speech-packs.json','tools/film_draft.py','tools/streaming.py','tools/register_helper.py','tools/subtitle_sources.py','tools/workbench.py','tools/detect.py','tools/jobs.py','tools/pack_manager.py','tools/draft.py','tools/multilingual.py',
                       'tools/correct.py','target/release/nospoil.exe','README.md','LICENSE',
                       'docs/NOTICE.md','docs/sbom.json','research/model-card.md']:
-                expected=(Path('docs/offline/jobs-081.md').read_bytes()+b'\n'+Path('docs/offline/README.md').read_bytes() if f=='README.md' else Path(f).read_bytes())
+                expected=(Path('docs/offline/jobs-082.md').read_bytes()+b'\n'+Path('docs/offline/README.md').read_bytes() if f=='README.md' else Path(f).read_bytes())
                 assert z.read(Path(f).name)==expected
-            assert len(files)==20 and digest in Path('evidence/packages-081.txt').read_text()
+            assert len(files)==20 and digest in Path('evidence/packages-082.txt').read_text()
         else:
             assets={'languages.js','app.js','local.js','index.html','landscape.svg','style.css'}
             extras={'nospoil.exe','NoSpoil.cmd','Online lookup.cmd','catalog.py','subtitle_sources.py','speech-packs.json'} if 'desktop' in name else {'manifest.json','popup.html','engine.js'}

@@ -40,7 +40,7 @@ for kind in ('desktop','extension'):
     print(path,hashlib.sha256(path.read_bytes()).hexdigest())
 
 if sys.platform=='win32':
-    path=root/'NoSpoil-jobs-0.8.1.zip'
+    path=root/'NoSpoil-jobs-0.8.2.zip'
     files=['docs/companion.md','tools/indic.py','tools/speech-packs.json','tools/film_draft.py','tools/streaming.py','tools/register_helper.py','tools/subtitle_sources.py','tools/workbench.py','tools/detect.py','tools/jobs.py','tools/pack_manager.py','tools/draft.py','tools/multilingual.py',
            'tools/correct.py','target/release/nospoil.exe','README.md','LICENSE',
            'docs/NOTICE.md','docs/sbom.json','research/model-card.md']
@@ -49,7 +49,7 @@ if sys.platform=='win32':
             if f==Path('README.md'):f=Path('docs/offline/README.md')
             data=f.read_bytes()
             if f==Path('docs/offline/README.md'):
-                data=Path('docs/offline/jobs-081.md').read_bytes()+b'\n'+data
+                data=Path('docs/offline/jobs-082.md').read_bytes()+b'\n'+data
             z.writestr(zipfile.ZipInfo(f.name),data,compress_type=zipfile.ZIP_DEFLATED)
     print(path,hashlib.sha256(path.read_bytes()).hexdigest())
 

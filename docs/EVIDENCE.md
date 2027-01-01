@@ -1,6 +1,6 @@
 # Test evidence
 
-404 public records at release time. Test methods are in [the verification guide](testing.md). The files span multiple editions, including interrupted runs, negative controls and retries. See the [acceptance results](acceptance.md) before interpreting them.
+423 public records at release time. Test methods are in [the verification guide](testing.md). The files span multiple editions, including interrupted runs, negative controls and retries. See the [acceptance results](acceptance.md) before interpreting them.
 
 | Record | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -25,6 +25,7 @@
 | [cancel-07.jsonl](../evidence/cancel-07.jsonl) | 1150 | `3758c008c3066236944ada09ee713c2c8691bae3a505e2517010a83ea18be866` |
 | [cancel-08.jsonl](../evidence/cancel-08.jsonl) | 1141 | `6a00b4f7cc87ad43064520973363277b93a9ad994bae29daec7cac0db7f74258` |
 | [cancel-081.jsonl](../evidence/cancel-081.jsonl) | 1141 | `1684214c43c672bc61ff0638e690998e96669fc316ffba62a411bc5593839d6d` |
+| [cancel-082.jsonl](../evidence/cancel-082.jsonl) | 1151 | `01ffa99079e6bde52ad3afa00419f88668cc8b9813acbbbccf4508146f937eb3` |
 | [caption-matrix-07.json](../evidence/caption-matrix-07.json) | 13854 | `ebcf880f665975b80a6cce6f4f9bce1e8fd3a281367d22bb62d1bb1f456a4269` |
 | [caption-matrix-081.json](../evidence/caption-matrix-081.json) | 13854 | `ebcf880f665975b80a6cce6f4f9bce1e8fd3a281367d22bb62d1bb1f456a4269` |
 | [caption-matrix-initial-07.json](../evidence/caption-matrix-initial-07.json) | 10026 | `44d7900412001bb75c10126ca33abcfc5505d927816cd6b9604f936e2bad6504` |
@@ -110,6 +111,7 @@
 | [encoder.json](../evidence/encoder.json) | 2563 | `4bcf257cdd363b999cfc26495b1d52dcc110b370ff11c112c825f73596b3de61` |
 | [endurance-07.json](../evidence/endurance-07.json) | 3599 | `20a44d9c0ae361aa7a8ffbb93b091f10ddd0a24bb34c1f1ef404e57feff3311c` |
 | [endurance-081.json](../evidence/endurance-081.json) | 971 | `69d152b3320858f1ded609ea3fa2f2a3a32ea44687d7c3e5c82d77a5aa387147` |
+| [endurance-082.jsonl](../evidence/endurance-082.jsonl) | 27837 | `6802052b21058a030e3f5079cb0349588e2d82ca471af17c960e13fc4cac4ee9` |
 | [eval07-08.txt](../evidence/eval07-08.txt) | 222 | `06bf122e29f7982451dccc6a6d8de4f77feefefc95ce7bbd2b660994bf24b48e` |
 | [extension-07.txt](../evidence/extension-07.txt) | 1523 | `27d503b79402730731bb1a416379e1832a18901118839c833aa59055186294aa` |
 | [extension-08.txt](../evidence/extension-08.txt) | 1657 | `5fca5c967b0a549ef8ae4ecc71bef17b14c0143af392fc279f67af54d94a1af1` |
@@ -126,6 +128,7 @@
 | [film_test-07.txt](../evidence/film_test-07.txt) | 435 | `7d15d7aa299fb711a062a9fb4f19bf2f8cb22e68d1bf9768f7fe596fc2008a0e` |
 | [film_test-08.txt](../evidence/film_test-08.txt) | 431 | `08f867ace836a10645f03f70901d7ed4ecf9c65e5e10d087d49669343eb55b5d` |
 | [film_test-081.txt](../evidence/film_test-081.txt) | 431 | `08f867ace836a10645f03f70901d7ed4ecf9c65e5e10d087d49669343eb55b5d` |
+| [film_test-082.txt](../evidence/film_test-082.txt) | 435 | `7d15d7aa299fb711a062a9fb4f19bf2f8cb22e68d1bf9768f7fe596fc2008a0e` |
 | [finder-081.txt](../evidence/finder-081.txt) | 1085 | `4b8c8cfaba35f9f9bf1cd44ef8c305c35f0bb60b530524959a9c38ff0914bda0` |
 | [firefox-07.txt](../evidence/firefox-07.txt) | 162 | `cf7a34676cbce7aa5c2d38071403c6f1ac82cefd8b8681e0efe60924a1046d80` |
 | [firefox-08.txt](../evidence/firefox-08.txt) | 89 | `7c8014ad0f054568586042269d268ba23766f6d0a82a640489259fd27a8db28d` |
@@ -165,6 +168,7 @@
 | [indic_test-07.txt](../evidence/indic_test-07.txt) | 328 | `d6ea16a7365b5a87255a4fe83c2226f0741d9f45747acd5ac01ec44f40c1ed94` |
 | [indic_test-08.txt](../evidence/indic_test-08.txt) | 324 | `82fc3f53bdce78f83094f33d39efa330af65707a66a0a82f4fd7a6ae3ea4d380` |
 | [indic_test-081.txt](../evidence/indic_test-081.txt) | 324 | `82fc3f53bdce78f83094f33d39efa330af65707a66a0a82f4fd7a6ae3ea4d380` |
+| [indic_test-082.txt](../evidence/indic_test-082.txt) | 328 | `d6ea16a7365b5a87255a4fe83c2226f0741d9f45747acd5ac01ec44f40c1ed94` |
 | [jellyfin-07.txt](../evidence/jellyfin-07.txt) | 2856 | `6f9136ae4853b9b62d68f7e9985e67db728f53883c0e00e71f231333966778c3` |
 | [jobs-sdk.jsonl](../evidence/jobs-sdk.jsonl) | 717 | `cf9a6e5edc4eed6a1d767a7353182adaefd42053956ae82017035c5d38b1c593` |
 | [jobs.csv](../evidence/jobs.csv) | 4015 | `628b0c3e27a949405107ac478a692872167b8fd6b674109edef9d9c0860d8dc6` |
@@ -235,7 +239,9 @@
 | [native-te.json](../evidence/native-te.json) | 18505 | `f5b8f75d3d0e96953d7b59fce2da188a0f9bfe20db8854f93316b5c4823dfb2d` |
 | [native.json](../evidence/native.json) | 7922 | `97959ae46a5e6834db0dce7d6c615afb0999da466b0c297ae1e88146b0b29164` |
 | [new.ffs.log](../evidence/new.ffs.log) | 1019 | `616b300cee1b4c29abe6cfd9c4d68426082f7668773fbf45e4af6c959801ecc1` |
+| [normal19-082.json](../evidence/normal19-082.json) | 810 | `e550f9d20b191e6aaae367d87e2d2b68bad76a529a49c1a6fe3c3092f8a9ab25` |
 | [number-081.jsonl](../evidence/number-081.jsonl) | 1575 | `46c39129cec7382cd45c2f2705a915cb879f031671e5e709790c6a3aad865a78` |
+| [number-082.jsonl](../evidence/number-082.jsonl) | 1581 | `d25568b2434e6a9a35f7de129e1fd63ca5cff548c87799a394d8eeaf36a9ac48` |
 | [online-081.txt](../evidence/online-081.txt) | 1219 | `59c882113129bc0407132d87e4bb3517024a02e33c683c8aa274a91b4180fee6` |
 | [onsets.json](../evidence/onsets.json) | 1874 | `7dbed5250cee38964715735dda07f93c0e3ea6b309b8c89079a0af65cc809f07` |
 | [opening-081.txt](../evidence/opening-081.txt) | 670 | `62988366aba62f9fee7b61e97456a153095f571ffcdc91867a6f0f5ac1c373e5` |
@@ -249,11 +255,19 @@
 | [packages-07.txt](../evidence/packages-07.txt) | 389 | `cf965c537851cccb8200596b10d16590764f5aa1ee8f4f637f04de8d5eff2c73` |
 | [packages-08.txt](../evidence/packages-08.txt) | 389 | `09715405ad02aebae383753bc36c18001d5704c446fc3237377d01ebfa246a80` |
 | [packages-081.txt](../evidence/packages-081.txt) | 393 | `72bebedb90d1cced975be6bbf220402ad75d0ade6717da1be20a8d92728523be` |
+| [packages-082.txt](../evidence/packages-082.txt) | 393 | `54703c002cf5f7ab5b3f3095f55f62bc5bcff2e119f076b026c4e134d1bef6b5` |
 | [packages-initial.txt](../evidence/packages-initial.txt) | 206 | `40842c5c3c9225ba031fa39c5e5e47f8155ce55aead911b4d170fe11073ab584` |
 | [packages.txt](../evidence/packages.txt) | 393 | `bd654aa206f8fc6cdb014fbe01d21e0d67b88e9d63641de71b2c74ed1e465f84` |
+| [phrase-adverse-082.json](../evidence/phrase-adverse-082.json) | 2382 | `648b9ea8b8e20fb1735b11896a5e53cf7c8d8629ae53dec05428887b6c7ae2ee` |
+| [phrase-te-082.json](../evidence/phrase-te-082.json) | 42550 | `b4252d865522b71fdf9bbd99ec0bb8a21513a40de8b7f1a101796ade0d93871a` |
 | [phrase-tests.json](../evidence/phrase-tests.json) | 7932 | `6fcec5489f201f98af1b654b481ff2eee00e2c270917f3d29c4157e3a209d9b2` |
+| [phrases19-082.json](../evidence/phrases19-082.json) | 18291 | `7d74190f543644cc8b3f64d996105f27f63b873a3edaa518b697fa79be383860` |
+| [phrases19-final-082.json](../evidence/phrases19-final-082.json) | 18261 | `6e0c0411c8a1e25928aefec23efb4448cec68816d57fb6ef6bf33c74ecfb27a7` |
+| [phrases19-repeat-082.json](../evidence/phrases19-repeat-082.json) | 18264 | `a386c1a9145a36a2e34c0eaf1126a4a049c7091deef48f080789e0965b60139c` |
 | [pipe-08.json](../evidence/pipe-08.json) | 312 | `39117286d17a9338e00b8386bffd456763876ac5e4dc463e8d6b9a64b60b4e94` |
 | [pipe-081.json](../evidence/pipe-081.json) | 313 | `08ec193855e3fc0deb0e8c4e0d8f5b6a54dbb431c7533c914555e8d4a1f53054` |
+| [pipe-normal-082.json](../evidence/pipe-normal-082.json) | 331 | `d362a2b5a02384a420f41cb6b0c46e6f9d1c0def71578282490516f3b7a40211` |
+| [pipe-phrases-082.json](../evidence/pipe-phrases-082.json) | 316 | `c22ea331033da84695f99e0d2f06e0820b36488485f94d166b21b1f7932026b1` |
 | [playback-01.json](../evidence/playback-01.json) | 56268 | `8f114cb183207c5f32c9407835880fc91d30474389651b81cc5cc451b7ea5a13` |
 | [playback-02.json](../evidence/playback-02.json) | 55444 | `3bc034eab09161bbdab21de4609a3d8d715c5a83591ba3ff76b90b942adad6aa` |
 | [playback-concurrent.json](../evidence/playback-concurrent.json) | 55664 | `09eff71a0bf10968c7dfbb5774f4b3a4ec26c4e834a67b4ffc10af22ed86ad3f` |
@@ -313,6 +327,7 @@
 | [release-07.json](../evidence/release-07.json) | 5614 | `9384b2bb12bd72f95a28000461269a475f63a47959dbc2f6661a7413f372df2e` |
 | [release-08.json](../evidence/release-08.json) | 4257 | `4966d872301dcee5e3211ab2704ecd09c967a60a2bc23dc0469b09fe43649e1e` |
 | [release-081.json](../evidence/release-081.json) | 2850 | `ac4bacc4a84142735524cbaab2b39898d297d55e557b122a54aa2390bc7cf7f5` |
+| [release-082.json](../evidence/release-082.json) | 2529 | `85671962556f593458c20e0fee1a4a5a85f1a0dd66c55e1f51203573d8a66389` |
 | [resilience-latest.log](../evidence/resilience-latest.log) | 207 | `94de8aecd5d04835af90443be3f2ae702e7a51883aae10ce06fe72982d11f9b0` |
 | [resilience.log](../evidence/resilience.log) | 207 | `94de8aecd5d04835af90443be3f2ae702e7a51883aae10ce06fe72982d11f9b0` |
 | [review07_ui-07.txt](../evidence/review07_ui-07.txt) | 357 | `fc78da9767fe653500d56872f5ab9547c76497dc34455e57fe9d342f21e72a00` |
@@ -369,6 +384,7 @@
 | [te-consensus.json](../evidence/te-consensus.json) | 73361 | `bb05d9350e0e7343e3eb9adfe4952be31335143bb82225599307f8f0f153bad3` |
 | [te-retry.json](../evidence/te-retry.json) | 4286 | `7feb17e45d5616f230ce51c01dc1236dac13bf8346eaa5d0f0026f44ba48487d` |
 | [te-retry.txt](../evidence/te-retry.txt) | 288 | `928bf2c4223192a1831e92bcc711b5331e6a71828bb9b6661dcf577914cf5606` |
+| [tecompare-082.json](../evidence/tecompare-082.json) | 63927 | `3ac8ad31d83032b30f667dfb223f91dbb20f0c341de16c059017854b375ba261` |
 | [tiny-adverse.json](../evidence/tiny-adverse.json) | 11090 | `4273ae75507a0d36faa634aeb8038a75cb1281d8c0318b9787e8c2f6b25e7a6d` |
 | [tiny.json](../evidence/tiny.json) | 5370 | `b3d183f48ef541dc9d6eed64c65b138db08ee3c4d1e9cf9fb4ef60b03667803d` |
 | [touch-1.txt](../evidence/touch-1.txt) | 476 | `e8b3cb61ed5d0de9cefcdf1a21842122f899430bef8ab68bcd92d0a2b31a416e` |
@@ -403,8 +419,11 @@
 | [vlc.txt](../evidence/vlc.txt) | 254 | `8a112f0780107531fc227984b5dfb5f7ba8cc37d0aaaa3facf9a42e79a1cffed` |
 | [voice-transfer.json](../evidence/voice-transfer.json) | 5425 | `4180f451b88ebdabf4df8d297bfc6f4fb61ffa54c292889567a4c99709ce4e77` |
 | [whisper-stress-06.jsonl](../evidence/whisper-stress-06.jsonl) | 22859 | `e36b716ccf46b6af08040bca07f11c3d6e2b80022a2d8b7fe87d75a547a8f140` |
+| [windows-extended-082.json](../evidence/windows-extended-082.json) | 102514 | `918c62b3b0ee7d23a012208bcfdd3f743fbf971f54d4ea9b4850695fa1995c6a` |
+| [windows-short-082.json](../evidence/windows-short-082.json) | 42636 | `000a806d825bdbe461dbe8e5554bc3168f7eabcfe3196f413d13d906e31c7569` |
 | [word-review.json](../evidence/word-review.json) | 287 | `77d2ef55bb45edac8a46f3d597cab2e5e013dfa7587aeb83625df3aed04678bd` |
 | [workbench-08.txt](../evidence/workbench-08.txt) | 765 | `e5d8b8d74178eda8d3bc63b7cad872edbd02f98ae0e571a0a8fc60608ea803ad` |
 | [workbench.txt](../evidence/workbench.txt) | 783 | `d36d5df8d0ebc3ed6e08b0d69b11f26d7468029ef38164ac96ff3abf448136d2` |
 | [workbench_test-081.txt](../evidence/workbench_test-081.txt) | 765 | `e5d8b8d74178eda8d3bc63b7cad872edbd02f98ae0e571a0a8fc60608ea803ad` |
+| [workbench_test-082.txt](../evidence/workbench_test-082.txt) | 783 | `d36d5df8d0ebc3ed6e08b0d69b11f26d7468029ef38164ac96ff3abf448136d2` |
 | [worker-07.txt](../evidence/worker-07.txt) | 357 | `4471623f8eec420feb13e3d08d46fae4d6b195ce2e4a2b9dcc4d6ca11ca627e3` |

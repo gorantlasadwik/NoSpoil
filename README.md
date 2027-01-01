@@ -2,16 +2,16 @@
 
 **Read the line when it’s spoken.** NoSpoil helps subtitle editors find answers that appear on screen too early, split the cue at the spoken word and export a separate track. Viewers start with the original captions and can return to them with **Alt+O**.
 
-[![Download 0.8.1](https://img.shields.io/badge/download-0.8.1-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.1)
+[![Download 0.8.2](https://img.shields.io/badge/download-0.8.2-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.2)
 [![MIT license](https://img.shields.io/badge/license-MIT-42546e)](LICENSE)
 [![Sponsor @gorantlasadwik](https://img.shields.io/badge/Sponsor-%40gorantlasadwik-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/gorantlasadwik)
 [![Engine checks](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml/badge.svg)](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml)
 
 [Install](#install) · [Walkthrough](#walkthrough) · [Automatic lookup](#automatic-lookup) · [Detection results](#detection-results) · [Test evidence](#test-evidence) · [Build](#build) · [All releases](#all-releases)
 
-**0.8.1 is the Windows edition with optional online lookup.** Edit English subtitles and export a separate track. The editor can flag possible identity answers in 105 languages and highlight phrases you choose in other scripts. Original stays selected until you switch. Speech drafts and flags require review. Automatic timing remains unqualified.
+**0.8.2 adds a slower-CPU option to Windows Jobs.** Edit English subtitles and export a separate track. The editor can flag possible identity answers in 105 languages and highlight phrases you choose in other scripts. Original stays selected until you switch. Speech drafts and flags require review. Automatic timing remains unqualified.
 
-**What changed** · [Editor search and support](#what-changed-in-081) · [Telugu speech results](#telugu-and-mixed-speech) · [Subtitle file compatibility](#automatic-lookup) · [Two two-hour runs](evidence/endurance-07.json) · [Real player and library tests](docs/compatibility.md) · [Earlier releases](#all-releases)
+**What changed** · [Slower processors](#slower-processors) · [Editor search and support](#what-changed-in-081) · [Telugu speech results](#telugu-and-mixed-speech) · [Subtitle file compatibility](#automatic-lookup) · [Two two-hour runs](evidence/endurance-07.json) · [Real player and library tests](docs/compatibility.md) · [Earlier releases](#all-releases)
 
 ## A three-second spoiler
 
@@ -31,6 +31,26 @@ The [example track](fixtures/witness.srt) displays an entire sentence at 12.000 
 | ![LibVLC before the split](evidence/vlc-setup-07.png) | ![LibVLC after the split](evidence/vlc-answer-07.png) |
 
 These are frames from the synthetic playback check. [LibVLC log](evidence/libvlc-07.txt) · [Restored frame](evidence/vlc-restored-07.png) · [Public upgrade and rollback](evidence/journey-08.txt)
+
+## What changed in 0.8.2
+
+Jobs 0.8.2 adds **single-pass speech drafts** for slower processors. The desktop editor and both extensions retain their verified 0.8.1 bytes. The Rust engine remains 0.8.0.
+
+### Slower processors
+
+Use the [Jobs command](docs/offline/jobs-082.md) with `--delayed-preview --phrases` on an authorized PCM stream. This mode waits for a pause, buffers up to three seconds (5.6 for Telugu) before decoding and reports the delay. It sends no interim words. A forced cut may split a word. Without `--phrases`, Jobs continues to show the earlier incremental preview.
+
+| Same 110-second English input on one logical CPU | Packets processed | Peak queue | Scripted words returned | Processing time / audio time |
+|---|---:|---:|---:|---:|
+| [Incremental repeat](evidence/normal19-082.json) | 181 of 1,100 | 20 of 20 | Stopped on timeout | Incomplete |
+| [Single pass](evidence/phrases19-082.json) | 1,100 of 1,100 | 2 of 20 | 256 of 256 | 0.142 |
+| [Single pass repeat](evidence/phrases19-repeat-082.json) | 1,100 of 1,100 | 2 of 20 | 256 of 256 | 0.148 |
+
+The eight-word script repeats 32 times. [A third run](evidence/phrases19-final-082.json) checked the final package code. The maximum measured delay after any estimated word end was 1.13 seconds across the three phrase runs. In the separate packaged 25-second trial, maximum delay after the last word of a commit fell from [3.078 seconds](evidence/pipe-normal-082.json) to [0.459 seconds](evidence/pipe-phrases-082.json). Results depend on the pauses and the machine.
+
+On [71 Telugu recordings](evidence/phrase-te-082.json), the incremental preview had 32.43% word error and the original three-second phrase window had 36.76%. [Allowing 5.6 seconds for Telugu](evidence/windows-short-082.json) reduced that to 33.78%. On [172 other recordings](evidence/windows-extended-082.json), the three-second and 5.6-second phrase windows scored 26.37% and 23.92% respectively. These are unpaced read-speech tests on earlier development examples. Short segments can break words and lose context. Use a reviewed transcript for timing.
+
+[Release measurements](evidence/release-082.json) · [Reproduce the tests](docs/testing.md#reproduce-082) · [Accelerated two-hour input](evidence/endurance-082.jsonl) · [Earlier real-time two-hour trial](evidence/endurance-081.json)
 
 ## What changed in 0.8.1
 
@@ -70,16 +90,16 @@ Download one package for the job you need. Windows archives are portable and uns
 
 | Download | Best for | Start here |
 | --- | --- | --- |
-| [Windows x64 desktop](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-desktop-0.8.1.zip) | Editing local files, playback and CLI export | Extract the folder. Open `index.html` in Chrome or Edge, or run `NoSpoil.cmd`. |
-| [Local extension](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-extension-0.8.1.zip) | Keeping the editor in Chrome or Edge | Load the extracted folder unpacked. The extension requests no site access. |
-| [Companion](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-companion-0.8.1.zip) | Permitted video clocks and opt-in subtitle search | Load unpacked, open the toolbar action and follow the [permission guide](docs/companion.md). |
-| [Windows Jobs](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-jobs-0.8.1.zip) | Batch work and optional local speech drafts | Install Python 3.13 and follow the [Jobs and model instructions](docs/offline/README.md). Weights are separate. |
+| [Windows x64 desktop](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/NoSpoil-desktop-0.8.1.zip) | Editing local files, playback and CLI export | Extract the folder. Open `index.html` in Chrome or Edge, or run `NoSpoil.cmd`. |
+| [Local extension](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/NoSpoil-extension-0.8.1.zip) | Keeping the editor in Chrome or Edge | Load the extracted folder unpacked. The extension requests no site access. |
+| [Companion](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/NoSpoil-companion-0.8.1.zip) | Permitted video clocks and opt-in subtitle search | Load unpacked, open the toolbar action and follow the [permission guide](docs/companion.md). |
+| [Windows Jobs](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/NoSpoil-jobs-0.8.2.zip) | Batch work and optional local speech drafts | Install Python 3.13 and follow the [Jobs instructions](docs/offline/jobs-082.md). Weights are separate. |
 | [Debian 13 amd64 CLI](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/nospoil-cli_0.8.0_amd64.deb) | Inspecting and exporting on Linux | Verify first, then run `sudo apt install ./nospoil-cli_0.8.0_amd64.deb`. |
-| [Source and test evidence](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-source-and-evidence.zip) | Reviewing or rebuilding this version | Extract the archive and follow [Build](#build). |
+| [Source and test evidence](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/NoSpoil-source-and-evidence.zip) | Reviewing or rebuilding this version | Extract the archive and follow [Build](#build). |
 
-[All 56 files in nine releases](docs/DOWNLOADS.md) were downloaded without sign-in and matched their staged copies byte for byte. [Release CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53136839083) passed on all three hosts. See the [local package record](evidence/packages-081.txt).
+For 0.8.1 and earlier, [all 56 files in nine releases](docs/DOWNLOADS.md) were downloaded without sign-in and matched their staged copies byte for byte. [Release CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53136839083) passed on all three hosts. See the [local package record](evidence/packages-081.txt).
 
-**Verify downloads.** Get [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/SHA256SUMS.txt) from the same release. Compare the full hash before you open the file. A matching checksum checks integrity. The archives have no publisher signature.
+**Verify downloads.** Get [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/SHA256SUMS.txt) from the same release. Compare the full hash before you open the file. A matching checksum checks integrity. The archives have no publisher signature.
 
 ```powershell
 Get-FileHash .\NoSpoil-desktop-0.8.1.zip -Algorithm SHA256
@@ -169,7 +189,7 @@ Both mixed columns include the English pass. The paired column adds Telugu CTC. 
 
 **[0.8.1 application code passed GitHub Actions](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53127670962)** on [Windows](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53127670962/job/164516864025), [Ubuntu](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53127670962/job/164516864221) and [macOS](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53127670962/job/164516864323). The [workflow](.github/workflows/check.yml) lists the checks run for each platform.
 
-The following scenario and performance tables include earlier releases. The current results are in [the 0.8.1 summary](#what-changed-in-081). All 12 scenarios have a scoped test route. T08 uses a constrained virtual machine for the slow host. T12 covers the tested packages and player versions. The participant studies and production gates remain open.
+The following scenario and performance tables include earlier releases. See the [0.8.2 speech results](#slower-processors) and [0.8.1 editor tests](#what-changed-in-081). All 12 scenarios have a scoped test route. T08 uses a constrained virtual machine for the slow host. T12 covers the tested packages and player versions. The participant studies and production gates remain open.
 
 **[Browse the complete evidence index](docs/EVIDENCE.md)** for individual files, byte counts and SHA-256 digests. The records cover multiple revisions. Logs containing failed trials are retained. Results below describe local tests on the stated hardware and fixtures.
 
@@ -245,6 +265,7 @@ node tests/eval07.mjs
 node tests/answer07.mjs
 node tests/guardrails07.mjs
 python tools/streaming_test.py
+python tools/phrase_stream_test.py
 python tools/sources_test.py
 python tools/kodi_check.py
 ```
@@ -264,6 +285,7 @@ Each tag contains the corresponding source snapshot, public evidence and install
 
 | Release | What changed | Checksums |
 | --- | --- | --- |
+| [0.8.2](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.2) | Single-pass speech drafts in Jobs. Editor and extensions stay at 0.8.1. | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/SHA256SUMS.txt) |
 | [0.8.1](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.1) | Editor lookup, expanded player layouts and mixed numeric speech | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/SHA256SUMS.txt) |
 | [0.8.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.0) | Stale frame recovery, mixed speech margins, delayed PCM preview and context checks | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/SHA256SUMS.txt) |
 | [0.7.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.7.0) | Language rules, Telugu and mixed draft recovery, subtitle compatibility, sustained speech and fresh host tests | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/SHA256SUMS.txt) |

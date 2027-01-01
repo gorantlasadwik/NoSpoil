@@ -9,7 +9,7 @@ from pathlib import Path
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--cpu", type=int, help="Limit this probe to one logical CPU")
 parser.add_argument("--threads", type=int, choices=(1, 2), default=2)
-parser.add_argument("--experiment", choices=("standard", "earlier", "batch", "quiet"), default="standard")
+parser.add_argument("--experiment", choices=("standard", "earlier", "batch", "quiet", "phrases"), default="standard")
 args = parser.parse_args()
 
 sys.path.insert(0, "tools")
@@ -63,14 +63,15 @@ active=np.flatnonzero(np.abs(x.astype('i4'))>128)
 turn=bytes(12800)+x[active[0]:active[-1]+1].tobytes()+bytes(32000)
 pcm=(turn*8).ljust(110*32000,b'\0')
 assert len(pcm)==110*32000
-seen=[];revisions=[];lag=[];finals=[]
+observed=[];seen=[];revisions=[];lag=[];finals=[]
 def receive(words,delay,n,age):
     if words:finals.append(delay)
+    for w in words: observed.append((w.text,w.start,w.end,max(0,age+n/10-w.end)))
     seen.extend(w.start for w in words if w.text.lower().strip(".,!?")=="who")
 def revise(words,delay,n,age):
     if words:revisions.append(delay)
 status='complete'
-with BufferedDraft(engine,'en',receive,revise) as stream:
+with BufferedDraft(engine,'en',receive,revise,phrases=args.experiment=='phrases') as stream:
     start=time.monotonic()
     try:
         for j in range(1100):
@@ -84,6 +85,7 @@ with BufferedDraft(engine,'en',receive,revise) as stream:
 print(json.dumps(dict(input_sha256=hashlib.sha256(pcm).hexdigest(),cpu=proc.cpu_affinity(),threads=args.threads,
       status=status,packets=stream.submitted,processed=stream.processed,queue=stream.peak,
       intake_s=max(lag),max_decoder_age_s=stream.max_age,rtf=stream.busy/(stream.submitted/10),
-      expected=32,hits=seen,preview_count=len(revisions),max_commit_delay_s=max(finals,default=None),
+      expected=32,hits=seen,experiment=args.experiment,forced=stream.decoder.forced,
+      words=observed,peak_call=stream.peak_call,preview_count=len(revisions),max_commit_delay_s=max(finals,default=None),
       elapsed=time.monotonic()-start,automatic=False)),flush=True)
 assert status=='complete' and len(seen)==32 and stream.submitted==stream.processed==1100

@@ -1,4 +1,10 @@
 # Changes
+
+## 0.8.2 · 1 January 2027
+
+* Added an opt-in one-thread phrase decoder to Windows Jobs. Report first and last word delay, buffered audio and forced cuts. Desktop, Local, Companion and the CLI are unchanged.
+* Reproduced a constrained CPU timeout, tested phrase and incremental pipes, and recorded Telugu errors and accelerated endurance. [Results](evidence/release-082.json).
+
 ## 0.8.1 · 1 January 2027
 
 * Import catalog tracks in the local editor. Added a separate Python launcher for five public catalogs and opt-in keyed requests.

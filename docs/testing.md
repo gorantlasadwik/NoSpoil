@@ -570,3 +570,36 @@ The source archive check needs the same Windows release toolchain and flags. Reb
 The [raw Windows run](../evidence/paced-120-081.jsonl) used the same streaming code as the 0.8.0 decoder. Compare the five input hashes with the opening record of continuous-07.jsonl. Each 60-second slot is padded with silence. Two decoder threads used normal Windows scheduling while other work could run. RAM is process RSS sampled once per minute. The negative growth is an endpoint difference. It does not imply that peak memory fell. Processing time divided by audio duration includes silent intervals. Each preview may be wrong or replaced. The last word of each nonempty update supplies the delay estimate. No word onset was independently verified.
 
 Run `python tools/endurance081.py evidence/paced-120-081.jsonl` for the [published summary](../evidence/endurance-081.json) and `python research/dense08.py --experiment quiet` for the [short-pause experiment](../evidence/quiet-081.json). The latter remains a benchmark-only variation.
+
+## Reproduce 0.8.2
+
+Start with the [Windows build](../README.md#build), Python 3.13 and the private test setup for [0.8.1](#reproduce-081). Generate the same rapid and adverse inputs with the [dense test instructions](#dense-speech-on-windows). Verify the audio hash against [the original](dense-08.json). Use the known TinyASR 0.3.0, PyAV, NumPy, psutil, English, Telugu, VAD and optional Sherpa packs. Keep the private recordings, OpenSLR 66 prefixes, model files and synthetic voices outside the release. The commands below use local test directories on the development machine. Use a fresh disposable checkout to avoid overwriting evidence. Copy the verified 0.8.0 Jobs ZIP into build for the numeric rollback trial.
+
+```powershell
+$env:PYTHONPATH="$pwd\research\lab\runtime07;$pwd\research\lab\sherpa07"
+$env:PYTHONUTF8="1"
+python tools/streaming_test.py
+python tools/phrase_stream_test.py
+python tools/pipe_test.py
+python tools/pipe_test.py --phrases
+python tools/workbench_test.py
+python tools/indic_test.py
+python tools/film_test.py
+python tools/cancel07.py
+python research/number081.py --jobs-082
+python research/phrase_adverse.py
+python research/phrase_telugu.py
+python research/phrase_windows.py --all
+python research/phrase_windows.py --extended
+python research/dense08.py --cpu 19 --threads 1 --experiment phrases
+python research/dense08.py --cpu 19 --threads 1
+python research/dense08.py --cpu 19 --threads 1 --experiment phrases
+python research/phrase_endurance.py 19
+python tools/release082.py
+```
+
+CPU numbers depend on the host. The middle run uses the incremental decoder and failed with decoder_overrun on this computer. A failed run prints partial metrics then exits nonzero. Retain failures. Both modes use the same 20-packet queue and two-second decoder limit. A phrase can wait up to three seconds (Telugu 5.6 seconds) for a boundary before processing. Dense measurements use word end from the recognizer and the scheduled packet clock, including processing and phrase buffering. Any word errors or clock errors can affect those measurements. Standard input has no source timestamps, so the pipe can measure only after intake. The rapid fixture repeats the same eight words. Scoring ignores case and punctuation.
+
+The endurance command feeds the fixed sparse program without sleeping and measures decoder throughput. It has no live intake queue. The earlier [paced trial](../evidence/endurance-081.json) used the incremental decoder. The Telugu comparison also runs without pacing, uses the 71 earlier OpenSLR 66 development clips and saves aggregate scores and per-clip errors without audio or transcripts. No human labels or automatic approval are inferred from either test. The final release script checks saved records against the packaged binaries.
+
+The Telugu control in phrase_telugu.py always uses the initial three-second window. The [window experiment](../research/phrase_windows.py) can replay three alternative policies with --all. The original diagnostic compared 5.6 s with a 160 ms pause, 3 s with a 320 ms pause, and 5.6 s with a 320 ms pause. The release uses 5.6 seconds with 160 ms of quiet for Telugu, retaining 3 seconds with a 160 ms pause on other packs. The extended run compares the two budgets on 172 different clips from the earlier validation pool. It has no incremental comparison. Its speakers may overlap with earlier experiments.
