@@ -1,0 +1,962 @@
+[
+ {
+  "group": "switch",
+  "id": "0",
+  "before": {
+   "words": 10,
+   "word_errors": 0,
+   "chars": 45,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  },
+  "after": {
+   "words": 10,
+   "word_errors": 0,
+   "chars": 45,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  }
+ },
+ {
+  "group": "switch",
+  "id": "1",
+  "before": {
+   "words": 10,
+   "word_errors": 0,
+   "chars": 49,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  },
+  "after": {
+   "words": 10,
+   "word_errors": 0,
+   "chars": 49,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  }
+ },
+ {
+  "group": "switch",
+  "id": "2",
+  "before": {
+   "words": 7,
+   "word_errors": 0,
+   "chars": 28,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  },
+  "after": {
+   "words": 7,
+   "word_errors": 0,
+   "chars": 28,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  }
+ },
+ {
+  "group": "switch",
+  "id": "3",
+  "before": {
+   "words": 13,
+   "word_errors": 1,
+   "chars": 63,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 13,
+   "word_errors": 1,
+   "chars": 63,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "4",
+  "before": {
+   "words": 8,
+   "word_errors": 1,
+   "chars": 42,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 8,
+   "word_errors": 1,
+   "chars": 42,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "5",
+  "before": {
+   "words": 11,
+   "word_errors": 3,
+   "chars": 60,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 11,
+   "word_errors": 3,
+   "chars": 60,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "6",
+  "before": {
+   "words": 9,
+   "word_errors": 2,
+   "chars": 44,
+   "char_errors": 0,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 9,
+   "word_errors": 2,
+   "chars": 44,
+   "char_errors": 0,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "7",
+  "before": {
+   "words": 8,
+   "word_errors": 1,
+   "chars": 43,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 8,
+   "word_errors": 1,
+   "chars": 43,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "8",
+  "before": {
+   "words": 11,
+   "word_errors": 1,
+   "chars": 46,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 11,
+   "word_errors": 1,
+   "chars": 46,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "9",
+  "before": {
+   "words": 13,
+   "word_errors": 2,
+   "chars": 76,
+   "char_errors": 3,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 13,
+   "word_errors": 2,
+   "chars": 76,
+   "char_errors": 3,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "10",
+  "before": {
+   "words": 9,
+   "word_errors": 0,
+   "chars": 48,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  },
+  "after": {
+   "words": 9,
+   "word_errors": 0,
+   "chars": 48,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  }
+ },
+ {
+  "group": "switch",
+  "id": "11",
+  "before": {
+   "words": 13,
+   "word_errors": 0,
+   "chars": 76,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  },
+  "after": {
+   "words": 13,
+   "word_errors": 0,
+   "chars": 76,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  }
+ },
+ {
+  "group": "switch",
+  "id": "12",
+  "before": {
+   "words": 9,
+   "word_errors": 4,
+   "chars": 57,
+   "char_errors": 0,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 9,
+   "word_errors": 4,
+   "chars": 57,
+   "char_errors": 0,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "13",
+  "before": {
+   "words": 11,
+   "word_errors": 1,
+   "chars": 54,
+   "char_errors": 2,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 11,
+   "word_errors": 1,
+   "chars": 54,
+   "char_errors": 2,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "14",
+  "before": {
+   "words": 11,
+   "word_errors": 3,
+   "chars": 59,
+   "char_errors": 4,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 11,
+   "word_errors": 3,
+   "chars": 59,
+   "char_errors": 4,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "15",
+  "before": {
+   "words": 10,
+   "word_errors": 2,
+   "chars": 59,
+   "char_errors": 4,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 10,
+   "word_errors": 2,
+   "chars": 59,
+   "char_errors": 4,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "16",
+  "before": {
+   "words": 11,
+   "word_errors": 3,
+   "chars": 65,
+   "char_errors": 16,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 11,
+   "word_errors": 1,
+   "chars": 65,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "17",
+  "before": {
+   "words": 8,
+   "word_errors": 2,
+   "chars": 44,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 8,
+   "word_errors": 2,
+   "chars": 44,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "18",
+  "before": {
+   "words": 12,
+   "word_errors": 2,
+   "chars": 56,
+   "char_errors": 3,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 12,
+   "word_errors": 2,
+   "chars": 56,
+   "char_errors": 3,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "19",
+  "before": {
+   "words": 9,
+   "word_errors": 0,
+   "chars": 38,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  },
+  "after": {
+   "words": 9,
+   "word_errors": 0,
+   "chars": 38,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  }
+ },
+ {
+  "group": "switch",
+  "id": "20",
+  "before": {
+   "words": 12,
+   "word_errors": 1,
+   "chars": 56,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 12,
+   "word_errors": 1,
+   "chars": 56,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "21",
+  "before": {
+   "words": 10,
+   "word_errors": 3,
+   "chars": 46,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 10,
+   "word_errors": 3,
+   "chars": 46,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "22",
+  "before": {
+   "words": 12,
+   "word_errors": 2,
+   "chars": 66,
+   "char_errors": 0,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 12,
+   "word_errors": 2,
+   "chars": 66,
+   "char_errors": 0,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "switch",
+  "id": "23",
+  "before": {
+   "words": 11,
+   "word_errors": 0,
+   "chars": 52,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  },
+  "after": {
+   "words": 11,
+   "word_errors": 0,
+   "chars": 52,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-0",
+  "before": {
+   "words": 9,
+   "word_errors": 3,
+   "chars": 47,
+   "char_errors": 17,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 9,
+   "word_errors": 3,
+   "chars": 47,
+   "char_errors": 17,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-1",
+  "before": {
+   "words": 10,
+   "word_errors": 3,
+   "chars": 59,
+   "char_errors": 8,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 10,
+   "word_errors": 3,
+   "chars": 59,
+   "char_errors": 8,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-2",
+  "before": {
+   "words": 8,
+   "word_errors": 0,
+   "chars": 39,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  },
+  "after": {
+   "words": 8,
+   "word_errors": 0,
+   "chars": 39,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-3",
+  "before": {
+   "words": 9,
+   "word_errors": 2,
+   "chars": 54,
+   "char_errors": 8,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 9,
+   "word_errors": 2,
+   "chars": 54,
+   "char_errors": 8,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-4",
+  "before": {
+   "words": 12,
+   "word_errors": 2,
+   "chars": 57,
+   "char_errors": 4,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 12,
+   "word_errors": 2,
+   "chars": 57,
+   "char_errors": 4,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-5",
+  "before": {
+   "words": 9,
+   "word_errors": 0,
+   "chars": 36,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  },
+  "after": {
+   "words": 9,
+   "word_errors": 0,
+   "chars": 36,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-6",
+  "before": {
+   "words": 14,
+   "word_errors": 10,
+   "chars": 67,
+   "char_errors": 39,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 14,
+   "word_errors": 10,
+   "chars": 67,
+   "char_errors": 39,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-7",
+  "before": {
+   "words": 10,
+   "word_errors": 3,
+   "chars": 55,
+   "char_errors": 10,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 10,
+   "word_errors": 3,
+   "chars": 55,
+   "char_errors": 10,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-8",
+  "before": {
+   "words": 16,
+   "word_errors": 0,
+   "chars": 87,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  },
+  "after": {
+   "words": 16,
+   "word_errors": 0,
+   "chars": 87,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-9",
+  "before": {
+   "words": 8,
+   "word_errors": 8,
+   "chars": 58,
+   "char_errors": 58,
+   "empty": true,
+   "exact": false
+  },
+  "after": {
+   "words": 8,
+   "word_errors": 8,
+   "chars": 58,
+   "char_errors": 58,
+   "empty": true,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-10",
+  "before": {
+   "words": 11,
+   "word_errors": 2,
+   "chars": 57,
+   "char_errors": 6,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 11,
+   "word_errors": 2,
+   "chars": 57,
+   "char_errors": 6,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-11",
+  "before": {
+   "words": 16,
+   "word_errors": 3,
+   "chars": 77,
+   "char_errors": 17,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 16,
+   "word_errors": 3,
+   "chars": 77,
+   "char_errors": 17,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-12",
+  "before": {
+   "words": 10,
+   "word_errors": 3,
+   "chars": 52,
+   "char_errors": 2,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 10,
+   "word_errors": 3,
+   "chars": 52,
+   "char_errors": 2,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-13",
+  "before": {
+   "words": 12,
+   "word_errors": 7,
+   "chars": 68,
+   "char_errors": 20,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 12,
+   "word_errors": 7,
+   "chars": 68,
+   "char_errors": 20,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-14",
+  "before": {
+   "words": 14,
+   "word_errors": 2,
+   "chars": 86,
+   "char_errors": 0,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 14,
+   "word_errors": 2,
+   "chars": 86,
+   "char_errors": 0,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-15",
+  "before": {
+   "words": 9,
+   "word_errors": 4,
+   "chars": 55,
+   "char_errors": 6,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 9,
+   "word_errors": 4,
+   "chars": 55,
+   "char_errors": 6,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-16",
+  "before": {
+   "words": 13,
+   "word_errors": 4,
+   "chars": 55,
+   "char_errors": 0,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 13,
+   "word_errors": 4,
+   "chars": 55,
+   "char_errors": 0,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-17",
+  "before": {
+   "words": 9,
+   "word_errors": 0,
+   "chars": 49,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  },
+  "after": {
+   "words": 9,
+   "word_errors": 0,
+   "chars": 49,
+   "char_errors": 0,
+   "empty": false,
+   "exact": true
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-18",
+  "before": {
+   "words": 7,
+   "word_errors": 2,
+   "chars": 39,
+   "char_errors": 12,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 7,
+   "word_errors": 2,
+   "chars": 39,
+   "char_errors": 12,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-19",
+  "before": {
+   "words": 8,
+   "word_errors": 2,
+   "chars": 44,
+   "char_errors": 2,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 8,
+   "word_errors": 2,
+   "chars": 44,
+   "char_errors": 2,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-20",
+  "before": {
+   "words": 10,
+   "word_errors": 3,
+   "chars": 48,
+   "char_errors": 15,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 10,
+   "word_errors": 3,
+   "chars": 48,
+   "char_errors": 15,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-21",
+  "before": {
+   "words": 9,
+   "word_errors": 9,
+   "chars": 58,
+   "char_errors": 58,
+   "empty": true,
+   "exact": false
+  },
+  "after": {
+   "words": 9,
+   "word_errors": 9,
+   "chars": 58,
+   "char_errors": 58,
+   "empty": true,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-22",
+  "before": {
+   "words": 15,
+   "word_errors": 7,
+   "chars": 72,
+   "char_errors": 41,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 15,
+   "word_errors": 7,
+   "chars": 72,
+   "char_errors": 41,
+   "empty": false,
+   "exact": false
+  }
+ },
+ {
+  "group": "transfer",
+  "id": "transfer-23",
+  "before": {
+   "words": 12,
+   "word_errors": 2,
+   "chars": 54,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  },
+  "after": {
+   "words": 12,
+   "word_errors": 2,
+   "chars": 54,
+   "char_errors": 1,
+   "empty": false,
+   "exact": false
+  }
+ }
+]

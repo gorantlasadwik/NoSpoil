@@ -1,0 +1,8 @@
+VLC version 3.0.24 Vetinari (3.0.24-rc1-0-g6de05adcba)
+PASS unconfirmed extension deactivation, original 2 selected, sidecar unselected
+PASS confirmed extension deactivation, original 2 selected, sidecar 3
+PASS restored extension deactivation, original 2 selected, sidecar 3
+/tmp/source.srt: OK
+/tmp/episode.mp4: OK
+/tmp/episode.nospoil.en.srt: OK
+PASS VLC removal and restart with native subtitles selected

@@ -2,8 +2,14 @@
 
 The local Windows edition and Linux CLI retain Original as the default. The [acceptance ledger](CHECKLIST.md) records each test route. The [change history](CHANGELOG.md) and [test evidence](evidence/) include earlier editions.
 
-## Work in progress
+## Verified on 1 January 2027
 
-Both 120-minute paced replays completed, including a quarter-CPU Linux run. Long input stalls still preclude live use. A fresh Windows upgrade, three disposable Linux player sessions and a Jellyfin indexing and removal cycle passed. A new Telugu comparison on 172 clips reduced paired word errors from 213 to 179. Mixed speech, rule-based detection and live input remain review-only. The publisher check loaded 30 of 31 files, two with manual encoding. One malformed file was rejected. Verify the final source rebuild, checksums and release packaging next.
+The [twelve scenario results](CHECKLIST.md) include the two remaining scoped tests. T08 completed 120-minute paced runs on Windows and a constrained Linux host. T12 covered install, upgrade from 0.6.0, rollback and removal. The [offline journey](evidence/journey-07.txt) and [LibVLC restoration](evidence/libvlc-07.txt) passed. Clean builds reproduced all four application ZIPs byte for byte. Separate test libraries verified Jellyfin and Plex subtitle indexing. The [verification guide](docs/testing.md) includes the commands and prerequisites for clean rebuilds, browser checks, speech benchmarks and player tests.
 
-Independent review, participant studies and permission for restricted services remain outstanding. Automated tests cannot provide that evidence.
+## Experimental and failed checks
+
+The editor flags possible answers in 105 languages for review. The 225 authored cases pass after tuning. Paired Telugu recognition reduced word errors from 564 to 465 on 412 recordings. Mixed results use artificial splices. The [release measurements](evidence/release-07.json) retain the errors and abstentions. Of 31 publisher files, 30 parsed, including two with an explicit encoding choice. One malformed file was rejected. A shared Plex folder missed tracks. Maximum speech input lag reached 22.91 seconds. See [observed failures](evidence/incidents-07.md).
+
+## Dependencies and next qualification step
+
+Keep Original selected. Automatic retiming and live intervention remain disabled. The next step for accuracy qualification is to collect rights-cleared, unseen material with independent human annotations and adjudication. Participant research, accessibility and language review, physical device trials, service authorization and distribution approvals remain outstanding. No study result is inferred from software tests. See the [acceptance limits](docs/acceptance.md) and [evidence inventory](docs/EVIDENCE.md).

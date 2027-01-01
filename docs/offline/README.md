@@ -87,7 +87,7 @@ For a review example run `nospoil evidence fixtures/witness.srt fixtures/witness
 * File identity uses a full subtitle digest. The viewer checks selected media size and three sampled regions on project reopen. It cannot prove edition equivalence. Confirm the cut yourself. No recovery claim for streaming services, live captions or device loss.
 * The packaged extension opens a separate file workspace. Close the tab to stop. It has no host permissions or background process. No browser store submission. Plug-ins are separate experiments.
 
-See [current checks](STATUS.md), [compatibility](docs/compatibility.md), [reproduction](docs/testing.md), [contracts](docs/contracts.md), [research](research/G0-2026-12-31.md) and [security](SECURITY.md) in the source tree. Original code is offered under MIT. See NOTICE.md and sbom.json for Rust dependencies. Research tools and weights are separate.
+See [current checks](https://github.com/gorantlasadwik/NoSpoil/blob/v0.7.0/STATUS.md), [compatibility](https://github.com/gorantlasadwik/NoSpoil/blob/v0.7.0/docs/compatibility.md), [reproduction](https://github.com/gorantlasadwik/NoSpoil/blob/v0.7.0/docs/testing.md), [contracts](https://github.com/gorantlasadwik/NoSpoil/blob/v0.7.0/docs/contracts.md), [research](https://github.com/gorantlasadwik/NoSpoil/blob/v0.7.0/research/G0-2026-12-31.md) and [security](https://github.com/gorantlasadwik/NoSpoil/blob/v0.7.0/SECURITY.md) in the source tree. Original code is offered under MIT. See NOTICE.md and sbom.json for Rust dependencies. Research tools and weights are separate.
 
 ## Additional languages and automatic lookup
 

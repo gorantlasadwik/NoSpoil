@@ -1,0 +1,389 @@
+[
+  {
+    "id": "S01",
+    "url": "https://partnerhelp.netflixstudios.com/hc/en-us/articles/360051554394-Timed-Text-Style-Guide-Subtitle-Timing-Guidelines",
+    "utc": "2027-01-01T09:26:20+00:00",
+    "code": 200,
+    "final_host": "partnerhelp.netflixstudios.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S02",
+    "url": "https://patents.google.com/patent/US20220005477A1/en",
+    "utc": "2027-01-01T09:26:21+00:00",
+    "code": 200,
+    "final_host": "patents.google.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S03",
+    "url": "https://github.com/SubtitleEdit/subtitleedit",
+    "utc": "2027-01-01T09:26:22+00:00",
+    "code": 200,
+    "final_host": "github.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S04",
+    "url": "https://github.com/smacke/ffsubsync",
+    "utc": "2027-01-01T09:26:23+00:00",
+    "code": 200,
+    "final_host": "github.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S05",
+    "url": "https://github.com/jianfch/stable-ts",
+    "utc": "2027-01-01T09:26:24+00:00",
+    "code": 200,
+    "final_host": "github.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S06",
+    "url": "https://www.isca-archive.org/interspeech_2023/bain23_interspeech.html",
+    "utc": "2027-01-01T09:26:25+00:00",
+    "code": 200,
+    "final_host": "www.isca-archive.org",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S07",
+    "url": "https://aclanthology.org/2023.acl-short.67/",
+    "utc": "2027-01-01T09:26:26+00:00",
+    "code": 200,
+    "final_host": "aclanthology.org",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S08",
+    "url": "https://aclanthology.org/D19-1211/",
+    "utc": "2027-01-01T09:26:28+00:00",
+    "code": 200,
+    "final_host": "aclanthology.org",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S09",
+    "url": "https://aclanthology.org/P19-1248/",
+    "utc": "2027-01-01T09:26:29+00:00",
+    "code": 200,
+    "final_host": "aclanthology.org",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S10",
+    "url": "https://www.w3.org/TR/WCAG22/",
+    "utc": "2027-01-01T09:26:30+00:00",
+    "code": 200,
+    "final_host": "www.w3.org",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S11",
+    "url": "https://huggingface.co/TelegramMessenger/TinyASR",
+    "utc": "2027-01-01T09:26:30+00:00",
+    "code": 200,
+    "final_host": "huggingface.co",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S12",
+    "url": "https://github.com/dkaraush/tinyasr",
+    "utc": "2027-01-01T09:26:31+00:00",
+    "code": 200,
+    "final_host": "github.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S13",
+    "url": "https://github.com/dkaraush/tinyasr/issues/30",
+    "utc": "2027-01-01T09:26:32+00:00",
+    "code": 200,
+    "final_host": "github.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S14",
+    "url": "https://github.com/dkaraush/tinyasr/issues/72",
+    "utc": "2027-01-01T09:26:34+00:00",
+    "code": 200,
+    "final_host": "github.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S15",
+    "url": "https://github.com/ggml-org/whisper.cpp",
+    "utc": "2027-01-01T09:26:35+00:00",
+    "code": 200,
+    "final_host": "github.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S16",
+    "url": "https://github.com/SYSTRAN/faster-whisper",
+    "utc": "2027-01-01T09:26:36+00:00",
+    "code": 200,
+    "final_host": "github.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S17",
+    "url": "https://github.com/anomalyco/blood",
+    "utc": "2027-01-01T09:26:37+00:00",
+    "code": 200,
+    "final_host": "github.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S18",
+    "url": "https://doc.rust-lang.org/rustc/platform-support.html",
+    "utc": "2027-01-01T09:26:38+00:00",
+    "code": 200,
+    "final_host": "doc.rust-lang.org",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S19",
+    "url": "https://github.com/tauri-apps/tauri",
+    "utc": "2027-01-01T09:26:38+00:00",
+    "code": 200,
+    "final_host": "github.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S20",
+    "url": "https://www.w3.org/TR/webvtt1/",
+    "utc": "2027-01-01T09:26:39+00:00",
+    "code": 200,
+    "final_host": "www.w3.org",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S21",
+    "url": "https://docs.videolan.me/vlc-user/desktop/3.0/en/basic/subtitles.html",
+    "utc": "2027-01-01T09:26:40+00:00",
+    "code": 200,
+    "final_host": "docs.videolan.me",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S22",
+    "url": "https://github.com/videolan/vlc/blob/master/share/lua/README.txt",
+    "utc": "2027-01-01T09:26:41+00:00",
+    "code": 200,
+    "final_host": "github.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S23",
+    "url": "https://mpv.io/manual/stable/",
+    "utc": "2027-01-01T09:26:42+00:00",
+    "code": 200,
+    "final_host": "mpv.io",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S24",
+    "url": "https://kodi.wiki/view/HOW-TO%3ASet_up_subtitle_services",
+    "utc": "2027-01-01T09:26:43+00:00",
+    "code": 200,
+    "final_host": "kodi.wiki",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S25",
+    "url": "https://jellyfin.org/docs/general/server/media/movies/",
+    "utc": "2027-01-01T09:26:44+00:00",
+    "code": 200,
+    "final_host": "jellyfin.org",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S26",
+    "url": "https://support.plex.tv/articles/200471133-adding-local-subtitles-to-your-media/",
+    "utc": "2027-01-01T09:26:45+00:00",
+    "code": 200,
+    "final_host": "support.plex.tv",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S27",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/TextTrack/mode",
+    "utc": "2027-01-01T09:26:47+00:00",
+    "code": 200,
+    "final_host": "developer.mozilla.org",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S28",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/requestVideoFrameCallback",
+    "utc": "2027-01-01T09:26:47+00:00",
+    "code": 200,
+    "final_host": "developer.mozilla.org",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S29",
+    "url": "https://developer.chrome.com/docs/extensions/develop/concepts/activeTab",
+    "utc": "2027-01-01T09:26:48+00:00",
+    "code": 200,
+    "final_host": "developer.chrome.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S30",
+    "url": "https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts",
+    "utc": "2027-01-01T09:26:49+00:00",
+    "code": 200,
+    "final_host": "developer.chrome.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S31",
+    "url": "https://developer.chrome.com/docs/extensions/develop/migrate/remote-hosted-code",
+    "utc": "2027-01-01T09:26:50+00:00",
+    "code": 200,
+    "final_host": "developer.chrome.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S32",
+    "url": "https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging",
+    "utc": "2027-01-01T09:26:51+00:00",
+    "code": 200,
+    "final_host": "developer.chrome.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S33",
+    "url": "https://developers.google.com/youtube/data/reference/rest/v3/captions/list",
+    "utc": "2027-01-01T09:26:52+00:00",
+    "code": 200,
+    "final_host": "developers.google.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S34",
+    "url": "https://developers.google.com/youtube/data/reference/rest/v3/captions/download",
+    "utc": "2027-01-01T09:26:53+00:00",
+    "code": 200,
+    "final_host": "developers.google.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S35",
+    "url": "https://developers.google.com/youtube/iframe_api_reference",
+    "utc": "2027-01-01T09:26:54+00:00",
+    "code": 200,
+    "final_host": "developers.google.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S36",
+    "url": "https://developers.google.com/youtube/terms/required-minimum-functionality",
+    "utc": "2027-01-01T09:26:56+00:00",
+    "code": 200,
+    "final_host": "developers.google.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S37",
+    "url": "https://www.youtube.com/static?template=terms",
+    "utc": "2027-01-01T09:26:57+00:00",
+    "code": 200,
+    "final_host": "www.youtube.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S38",
+    "url": "https://help.netflix.com/legal/termsofuse",
+    "utc": "2027-01-01T09:26:57+00:00",
+    "code": 200,
+    "final_host": "help.netflix.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S39",
+    "url": "https://secure-media.hotstar.com/web-assets/prod/terms-production_IN.html",
+    "utc": "2027-01-01T09:26:59+00:00",
+    "code": 200,
+    "final_host": "secure-media.hotstar.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S40",
+    "url": "https://www.primevideo.com/help?nodeId=202095490&view-type=content-only",
+    "utc": "2027-01-01T09:26:59+00:00",
+    "code": 200,
+    "final_host": "www.primevideo.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S41",
+    "url": "https://www.ffmpeg.org/legal.html",
+    "utc": "2027-01-01T09:27:00+00:00",
+    "code": 200,
+    "final_host": "www.ffmpeg.org",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S42",
+    "url": "https://subruu.com/en/",
+    "utc": "2027-01-01T09:27:01+00:00",
+    "code": 200,
+    "final_host": "subruu.com",
+    "kind": "text/html",
+    "nonempty": true
+  },
+  {
+    "id": "S43",
+    "url": "https://www.reddit.com/r/Showerthoughts/comments/ek1cxr",
+    "utc": "2027-01-01T09:27:02+00:00",
+    "code": 200,
+    "final_host": "www.reddit.com",
+    "kind": "text/html",
+    "nonempty": true
+  }
+]

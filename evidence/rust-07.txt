@@ -1,0 +1,65 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test storage_failure_after_partial_write ... ok
+
+running 1 test
+test abrupt_termination_during_write ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 8 tests
+test t02_late_missing_speed ... ok
+test t06_seek ... ok
+test t01_exact ... ok
+test t05_script ... ok
+test preview_preserves_only_failing_cue ... ok
+test t04_access ... ok
+test t09_input ... ok
+test vtt_round_trip ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test past_only_and_protected_history ... ok
+test pause_review_abstains_on_conflicts ... ok
+test corroboration_requires_matching_words_and_order ... ok
+test dialogue_roles_and_agreement ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test styles_and_layers ... ok
+test forced_and_reordered ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test cut_gap_and_reanchor ... ok
+test alignment_bounds ... ok
+test review_evidence_not_authority ... ok
+test t03_same_line ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.47s
+     Running unittests src\lib.rs (target\debug\build\nospoil/ee3b2f60dcccecc1\out\nospoil-ee3b2f60dcccecc1.exe)
+     Running unittests src\main.rs (target\debug\build\nospoil/9f0fe22fd6e38976\out\nospoil-9f0fe22fd6e38976.exe)
+     Running tests\core.rs (target\debug\build\nospoil/12699676888798ae\out\core-12699676888798ae.exe)
+     Running tests\detect.rs (target\debug\build\nospoil/2d66ae88c485ed70\out\detect-2d66ae88c485ed70.exe)
+     Running tests\legacy.rs (target\debug\build\nospoil/489d54874dce796c\out\legacy-489d54874dce796c.exe)
+     Running tests\review.rs (target\debug\build\nospoil/b3b2f970d4574717\out\review-b3b2f970d4574717.exe)
+   Doc-tests nospoil

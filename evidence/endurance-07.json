@@ -1,0 +1,134 @@
+{
+  "continuous": {
+    "sha256": "db5d677f611c34edecde874997913c3f208ca054cc67c0f8c9ccaeb7de64fe0f",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "minutes": 120,
+    "scheduled_blocks": 72000,
+    "init_s": 1.1235815999098122,
+    "wall_s": 7200.399,
+    "recognizer_rotations": 31,
+    "forced_cuts": 0,
+    "backwards": 0,
+    "mean_processing_rtf": 0.18311,
+    "minutes_at_or_above_0_8": 0,
+    "slowest_block_s": 3.7291516000404954,
+    "max_schedule_lag_s": 12.63470199983567,
+    "final_flush_s": 0.3973042001016438,
+    "peak_bytes": 201207808,
+    "peak_basis": "process high-water mark",
+    "rss_at_15_bytes": 91070464,
+    "rss_at_120_bytes": 113889280,
+    "rss_change_bytes": 22818816,
+    "per_signal": {
+      "rapid": {
+        "expected_openings": 96,
+        "detected": 96,
+        "missing": 0,
+        "extra": 0,
+        "emitted_words": 768,
+        "first_onset_min_ms": -120,
+        "first_onset_max_ms": -120,
+        "first_onset_mean_abs_ms": 120,
+        "last_minus_first_ms": 0
+      },
+      "music": {
+        "expected_openings": 0,
+        "detected": 0,
+        "missing": 0,
+        "extra": 0,
+        "emitted_words": 0
+      },
+      "whisper": {
+        "expected_openings": 24,
+        "detected": 24,
+        "missing": 0,
+        "extra": 0,
+        "emitted_words": 24
+      },
+      "silence": {
+        "expected_openings": 0,
+        "detected": 0,
+        "missing": 0,
+        "extra": 0,
+        "emitted_words": 0
+      },
+      "speech_music": {
+        "expected_openings": 24,
+        "detected": 24,
+        "missing": 0,
+        "extra": 0,
+        "emitted_words": 192,
+        "first_onset_min_ms": -80,
+        "first_onset_max_ms": -40,
+        "first_onset_mean_abs_ms": 55,
+        "last_minus_first_ms": 0
+      }
+    }
+  },
+  "slow": {
+    "sha256": "acc58b10a231568b4ce4fc62a53234d5c332155d792a62117ff670a6dc61281d",
+    "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.41",
+    "minutes": 120,
+    "scheduled_blocks": 72000,
+    "init_s": 1.6116842789999737,
+    "wall_s": 7200.514,
+    "recognizer_rotations": 31,
+    "forced_cuts": 0,
+    "backwards": 0,
+    "mean_processing_rtf": 0.16549,
+    "minutes_at_or_above_0_8": 0,
+    "slowest_block_s": 3.206021637000049,
+    "max_schedule_lag_s": 22.90607773299962,
+    "final_flush_s": 0.5129321509994043,
+    "peak_bytes": 220844032,
+    "peak_basis": "maximum of minute samples",
+    "rss_at_15_bytes": 220725248,
+    "rss_at_120_bytes": 220844032,
+    "rss_change_bytes": 118784,
+    "per_signal": {
+      "rapid": {
+        "expected_openings": 96,
+        "detected": 96,
+        "missing": 0,
+        "extra": 0,
+        "emitted_words": 774,
+        "first_onset_min_ms": -80,
+        "first_onset_max_ms": -40,
+        "first_onset_mean_abs_ms": 78.33,
+        "last_minus_first_ms": 0
+      },
+      "music": {
+        "expected_openings": 0,
+        "detected": 0,
+        "missing": 0,
+        "extra": 0,
+        "emitted_words": 0
+      },
+      "whisper": {
+        "expected_openings": 24,
+        "detected": 24,
+        "missing": 0,
+        "extra": 0,
+        "emitted_words": 24
+      },
+      "silence": {
+        "expected_openings": 0,
+        "detected": 0,
+        "missing": 0,
+        "extra": 0,
+        "emitted_words": 0
+      },
+      "speech_music": {
+        "expected_openings": 24,
+        "detected": 24,
+        "missing": 0,
+        "extra": 0,
+        "emitted_words": 192,
+        "first_onset_min_ms": 0,
+        "first_onset_max_ms": 0,
+        "first_onset_mean_abs_ms": 0,
+        "last_minus_first_ms": 0
+      }
+    }
+  }
+}

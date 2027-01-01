@@ -1,0 +1,9 @@
+Kodi from Debian Media Center 21.2 Debian package version: 2:21.2+dfsg-4
+Sending: {'type': 'action', 'content': 'RunScript(/test/tools/kodi_runner.py)'}
+{"phase": "installed", "initial": {"addon": {"addonid": "service.subtitles.nospoil", "enabled": false, "type": "xbmc.subtitle.module", "version": "0.1.0"}}, "enable": "OK", "enabled": {"addon": {"addonid": "service.subtitles.nospoil", "enabled": true, "type": "xbmc.subtitle.module", "version": "0.1.0"}}, "source": 1, "resolved": true, "disable": "OK", "disabled": {"addon": {"addonid": "service.subtitles.nospoil", "enabled": false, "type": "xbmc.subtitle.module", "version": "0.1.0"}}, "restored": 1, "pass": true}
+Sending: {'type': 'action', 'content': 'RunScript(/test/tools/kodi_runner.py)'}
+{"phase": "removed", "initial": {"code": -32602, "message": "Invalid params."}, "source": 1, "restored": 1, "pass": true}
+/tmp/source.srt: OK
+/tmp/episode.mp4: OK
+/tmp/episode.nospoil.en.srt: OK
+PASS Kodi lifecycle

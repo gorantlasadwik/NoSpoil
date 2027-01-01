@@ -1,0 +1,2 @@
+PASS simulated permission, generation, duplicate attach, discontinuity, double detach and ordering
+PASS owned stream horizon, margin, bounds, overlaps, suspension, stale epochs and seek

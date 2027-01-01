@@ -1,0 +1,5 @@
+PASS CLI cancellation, no residual staging, inputs unchanged, SDK progress redacted
+Internal browser schemes only chrome []
+PASS chrome unique filename and text, batch cancel, viewer exclusion, browser requests, diagnostics, storage and reset
+Internal browser schemes only msedge ['downloads-hub', 'fileicon', 'resources']
+PASS msedge unique filename and text, batch cancel, viewer exclusion, browser requests, diagnostics, storage and reset

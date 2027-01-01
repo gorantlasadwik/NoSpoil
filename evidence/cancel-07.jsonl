@@ -1,0 +1,6 @@
+{"command": "transcribe", "requested_at": "queued", "ack_ms": 0.020899809896945953, "worker_return_ms": 0.020899809896945953, "incomplete": 0, "states": ["queued"], "under_target": true}
+{"command": "transcribe", "requested_at": "transcribing", "ack_ms": 0.020999927073717117, "worker_return_ms": 0.020999927073717117, "incomplete": 0, "states": ["queued", "transcribing"], "under_target": true}
+{"command": "transcribe", "requested_at": 0.05, "ack_ms": 15.70639992132783, "worker_return_ms": 18.953199964016676, "incomplete": 0, "states": ["queued", "transcribing", "cancelling", "cancelled"], "under_target": true}
+{"command": "transcribe", "requested_at": 0.7, "ack_ms": 30.107700265944004, "worker_return_ms": 43.54030033573508, "incomplete": 0, "states": ["queued", "transcribing", "cancelling", "cancelled"], "under_target": true}
+{"command": "batch", "requested_at": "progress", "ack_ms": 0.027399975806474686, "worker_return_ms": 1.8938002176582813, "incomplete": 0, "states": ["queued", "batch", "progress", "cancelling", "cancelled"], "under_target": true}
+{"batch_resumed": 100, "retry_draft_parsed": true, "source_preserved": true}

@@ -1,0 +1,3 @@
+{"group":"te","positive":10,"ordinary":10,"misses":[[3,"te"],[5,"te"]],"falseAlerts":[[1,"te"],[3,"te"],[5,"te"],[7,"te"],[8,"te"]]}
+{"group":"mixed","positive":10,"ordinary":10,"misses":[[7,"mixed"]],"falseAlerts":[[2,"mixed"],[8,"mixed"],[9,"mixed"]]}
+{"group":"other","positive":20,"ordinary":20,"misses":[],"falseAlerts":[[0,"en"],[5,"hi"],[6,"ja"],[7,"zh"],[8,"ta"],[9,"fr"],[10,"de"],[11,"es"],[12,"ar"],[13,"pt"],[14,"it"],[15,"ru"],[16,"ko"],[17,"kn"],[18,"ml"],[19,"bn"]]}

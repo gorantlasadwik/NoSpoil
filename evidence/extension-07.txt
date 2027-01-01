@@ -1,14 +1,15 @@
 Chrome 159.0.8154.113
 package NoSpoil-extension-0.6.0.zip 151576eb26a57ace93a607ba22ff5961d6b857149e9a02428e00154d5753bd03
 PASS extension 0.6.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
-package NoSpoil-extension-0.7.0.zip 2e4c3f82d45d0387a57e605b86d9620e718b7ac888029fa019521aa0439c4382
+package NoSpoil-extension-0.7.0.zip 3e065eb1c27ba03fb2c3cb67a2c51f608e7ea178c4d6646a8fefa0dbb0b69e0b
+PASS local MV3 worker on 202 cues, no automatic mark, editor reset
 PASS extension 0.7.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
 package NoSpoil-extension-0.6.0.zip 151576eb26a57ace93a607ba22ff5961d6b857149e9a02428e00154d5753bd03
 PASS extension 0.6.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
 PASS same extension ID across clean install, replacement and revert extension
 package NoSpoil-companion-0.6.0.zip 0e58fb763795d7168e7a07216bf3a40b214b9a84259793c6305230feb70282ba
 PASS companion 0.6.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
-package NoSpoil-companion-0.7.0.zip accd47f2b4536a8b8be7a96a75f8f2ef60de9f32a30a4c7b025433df7da362dd
+package NoSpoil-companion-0.7.0.zip 5db6569ae1959dc73e5de6182300cfef66d1e048d866d9a907dab71196eeca24
 PASS companion 0.7.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
 package NoSpoil-companion-0.6.0.zip 0e58fb763795d7168e7a07216bf3a40b214b9a84259793c6305230feb70282ba
 PASS companion 0.6.0 loaded, removed during cue, no extension targets, original track, seek and playback intact

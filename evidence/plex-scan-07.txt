@@ -1,0 +1,10 @@
+Refresh method library scan
+Server plexinc/pms-docker@sha256:78be67b5a53da4ca21c9c78614486b9e54a39715f2c4eb558b451c7ff49e02ff
+Plex 1.43.6.11212-fa660d0cd claimed 0
+{"phase": "installed", "observed": [{"cut": "Example Long (2026)", "tracks": [{"code": "eng", "forced": "0", "external": true}, {"code": "eng", "forced": "0", "external": true}, {"code": "tel", "forced": "0", "external": true}, {"code": "tel", "forced": "0", "external": true}]}, {"cut": "Example Short (2026)", "tracks": [{"code": "eng", "forced": "0", "external": true}, {"code": "eng", "forced": "0", "external": true}, {"code": "tel", "forced": "0", "external": true}, {"code": "tel", "forced": "0", "external": true}]}]}
+PASS installed language and edition checks
+{"phase": "removed", "observed": [{"cut": "Example Long (2026)", "tracks": [{"code": "eng", "forced": "0", "external": true}, {"code": "tel", "forced": "0", "external": true}]}, {"cut": "Example Short (2026)", "tracks": [{"code": "eng", "forced": "0", "external": true}, {"code": "tel", "forced": "0", "external": true}]}]}
+PASS removed language and edition checks
+{"phase": "restored", "observed": [{"cut": "Example Long (2026)", "tracks": [{"code": "eng", "forced": "0", "external": true}, {"code": "eng", "forced": "0", "external": true}, {"code": "tel", "forced": "0", "external": true}, {"code": "tel", "forced": "0", "external": true}]}, {"cut": "Example Short (2026)", "tracks": [{"code": "eng", "forced": "0", "external": true}, {"code": "eng", "forced": "0", "external": true}, {"code": "tel", "forced": "0", "external": true}, {"code": "tel", "forced": "0", "external": true}]}]}
+PASS restored language and edition checks
+PASS original media, projects and tracks unchanged after refresh and sidecar removal

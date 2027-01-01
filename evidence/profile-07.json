@@ -1,0 +1,279 @@
+{
+  "units": "microseconds",
+  "warm": [
+    {
+      "parse": 8435,
+      "review": 5470,
+      "schedule": 786,
+      "serialize": 1001,
+      "total": 25796,
+      "validation": 10103
+    },
+    {
+      "parse": 7446,
+      "review": 8001,
+      "schedule": 465,
+      "serialize": 705,
+      "total": 26405,
+      "validation": 9786
+    },
+    {
+      "parse": 7671,
+      "review": 8424,
+      "schedule": 846,
+      "serialize": 1138,
+      "total": 27856,
+      "validation": 9775
+    },
+    {
+      "parse": 8992,
+      "review": 9845,
+      "schedule": 1185,
+      "serialize": 1427,
+      "total": 34428,
+      "validation": 12977
+    },
+    {
+      "parse": 6972,
+      "review": 4902,
+      "schedule": 491,
+      "serialize": 806,
+      "total": 21979,
+      "validation": 8806
+    },
+    {
+      "parse": 9216,
+      "review": 7946,
+      "schedule": 321,
+      "serialize": 717,
+      "total": 31012,
+      "validation": 12810
+    },
+    {
+      "parse": 9959,
+      "review": 7515,
+      "schedule": 703,
+      "serialize": 1136,
+      "total": 29809,
+      "validation": 10496
+    },
+    {
+      "parse": 11485,
+      "review": 6340,
+      "schedule": 524,
+      "serialize": 770,
+      "total": 34865,
+      "validation": 15744
+    },
+    {
+      "parse": 12848,
+      "review": 10405,
+      "schedule": 669,
+      "serialize": 937,
+      "total": 38256,
+      "validation": 13395
+    },
+    {
+      "parse": 14815,
+      "review": 10139,
+      "schedule": 681,
+      "serialize": 1072,
+      "total": 38420,
+      "validation": 11711
+    },
+    {
+      "parse": 10909,
+      "review": 13484,
+      "schedule": 799,
+      "serialize": 1295,
+      "total": 40390,
+      "validation": 13901
+    },
+    {
+      "parse": 12716,
+      "review": 12170,
+      "schedule": 1049,
+      "serialize": 1602,
+      "total": 38046,
+      "validation": 10507
+    },
+    {
+      "parse": 12715,
+      "review": 11722,
+      "schedule": 1001,
+      "serialize": 1441,
+      "total": 40864,
+      "validation": 13983
+    },
+    {
+      "parse": 13256,
+      "review": 10189,
+      "schedule": 1009,
+      "serialize": 1495,
+      "total": 40399,
+      "validation": 14447
+    },
+    {
+      "parse": 11570,
+      "review": 9040,
+      "schedule": 500,
+      "serialize": 811,
+      "total": 34433,
+      "validation": 12510
+    },
+    {
+      "parse": 15952,
+      "review": 12604,
+      "schedule": 1042,
+      "serialize": 1540,
+      "total": 43897,
+      "validation": 12757
+    },
+    {
+      "parse": 8878,
+      "review": 7725,
+      "schedule": 428,
+      "serialize": 664,
+      "total": 26083,
+      "validation": 8386
+    },
+    {
+      "parse": 14608,
+      "review": 13499,
+      "schedule": 851,
+      "serialize": 1383,
+      "total": 44660,
+      "validation": 14317
+    },
+    {
+      "parse": 11559,
+      "review": 10724,
+      "schedule": 947,
+      "serialize": 1401,
+      "total": 37617,
+      "validation": 12984
+    },
+    {
+      "parse": 12173,
+      "review": 10861,
+      "schedule": 807,
+      "serialize": 1060,
+      "total": 34860,
+      "validation": 9958
+    },
+    {
+      "parse": 9620,
+      "review": 12022,
+      "schedule": 885,
+      "serialize": 1344,
+      "total": 36746,
+      "validation": 12873
+    },
+    {
+      "parse": 10835,
+      "review": 10178,
+      "schedule": 767,
+      "serialize": 1165,
+      "total": 33782,
+      "validation": 10836
+    },
+    {
+      "parse": 8018,
+      "review": 8093,
+      "schedule": 876,
+      "serialize": 931,
+      "total": 25457,
+      "validation": 7537
+    },
+    {
+      "parse": 6624,
+      "review": 5815,
+      "schedule": 538,
+      "serialize": 849,
+      "total": 25386,
+      "validation": 11558
+    },
+    {
+      "parse": 10248,
+      "review": 9516,
+      "schedule": 439,
+      "serialize": 629,
+      "total": 29022,
+      "validation": 8188
+    },
+    {
+      "parse": 8972,
+      "review": 11236,
+      "schedule": 667,
+      "serialize": 1172,
+      "total": 32707,
+      "validation": 10658
+    },
+    {
+      "parse": 8651,
+      "review": 5445,
+      "schedule": 332,
+      "serialize": 640,
+      "total": 21950,
+      "validation": 6880
+    },
+    {
+      "parse": 7402,
+      "review": 7050,
+      "schedule": 737,
+      "serialize": 915,
+      "total": 24684,
+      "validation": 8578
+    },
+    {
+      "parse": 8183,
+      "review": 9050,
+      "schedule": 693,
+      "serialize": 843,
+      "total": 25634,
+      "validation": 6863
+    },
+    {
+      "parse": 8225,
+      "review": 8694,
+      "schedule": 907,
+      "serialize": 1401,
+      "total": 32814,
+      "validation": 13585
+    }
+  ],
+  "summary": {
+    "parse": {
+      "median": 9789.5,
+      "p95": 14815,
+      "variance": 6277422.047126437
+    },
+    "review": {
+      "median": 9283.0,
+      "p95": 13484,
+      "variance": 5735606.464367816
+    },
+    "schedule": {
+      "median": 752.0,
+      "p95": 1049,
+      "variance": 51646.53448275862
+    },
+    "serialize": {
+      "median": 1066.0,
+      "p95": 1540,
+      "variance": 90163.2643678161
+    },
+    "total": {
+      "median": 33298.0,
+      "p95": 43897,
+      "variance": 42496003.4954023
+    },
+    "validation": {
+      "median": 11197.0,
+      "p95": 14447,
+      "variance": 5908668.837931034
+    }
+  },
+  "host": "Windows-11-10.0.26300-SP0",
+  "exe_sha256": "3dc3489a4717a5e2280c8f988768f05f19030f66e34630651a4dcbf5499b0d64"
+}

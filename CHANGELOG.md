@@ -1,5 +1,13 @@
 # Changes
- 
+
+## 0.7.0 · 2027-01-01
+
+* Added 44 additional language rules, literal local rules, original-text highlights, stronger checks for ordinary dialogue and prior disclosures, and cancellable background scans for long tracks.
+* Limited Telugu CTC substitutions to likely omissions and retried incomplete short language switches. All speech results remain drafts.
+* Added SRT compatibility parsing and explicit encoding choices to Companion. Preserve the original separately from converted copies.
+* Bounded continuous speech sessions at quiet boundaries. Added two hours of evidence per host, fresh Windows and Debian upgrade tests, player restoration and library indexing checks.
+* Original remains the default. See [observed limitations](evidence/incidents-07.md) before using experimental tools.
+
 ## 0.6.0 · 2027-01-01
 
 * Scan dialogue on editor entry. Flag identity answers in 61 languages and allow first-mention review across scripts. Clear the phrase list on session and track changes.

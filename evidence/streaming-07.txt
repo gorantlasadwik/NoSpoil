@@ -1,0 +1,9 @@
+test_bad_input_and_failure (__main__.StreamTest.test_bad_input_and_failure) ... ok
+test_cancel (__main__.StreamTest.test_cancel) ... ok
+test_persistent_noise (__main__.StreamTest.test_persistent_noise) ... ok
+test_quiet_boundary_and_final_sample (__main__.StreamTest.test_quiet_boundary_and_final_sample) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.734s
+
+OK

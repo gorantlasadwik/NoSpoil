@@ -1,0 +1,16 @@
+320 11.02
+360 11.3
+390 11.77
+640 13.06
+768 13.12
+844 13.52
+860 13.41
+861 10.51
+1024 11.35
+1280 11.84
+1600 11.88
+1920 11.88
+phrase field 320 11.2 True
+phrase field 860 11.2 True
+phrase field 1280 11.2 True
+PASS entire text rectangle across 12 widths, minimum ratio 10.51

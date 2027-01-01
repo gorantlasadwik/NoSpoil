@@ -1,0 +1,13 @@
+PASS 156.0.8078.4 isolated Archive permission · local playback boundary, hide, no external requests
+lookup Verify the source and edition. Loading may use a download credit.
+PASS live Commons search, title review, Wasm parse and original SRT download
+multi Verify the source and edition. Loading may use a download credit.
+PASS live five-source search and The Subtitle DB SRT through Wasm
+PASS automatic TSDB
+PASS automatic blender Sintel 26 cues · ends at 629.8 s. Confirm edition before showing.
+PASS automatic blender Tears of Steel 76 cues · ends at 567.0 s. Confirm edition before showing.
+PASS automatic nasa We Are Going 82 cues · ends at 219.6 s. Confirm edition before showing.
+archive lookup Verify the source and edition. Loading may use a download credit.
+archive download Loaded for review.
+PASS live Archive CC metadata, edition selection and SRT parse
+PASS 156.0.8078.4 isolated owned-origin grant, title, live clock, rate, seek, native deference, readable cue, episode reset

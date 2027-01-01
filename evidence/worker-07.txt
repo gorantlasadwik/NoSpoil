@@ -1,0 +1,2 @@
+PASS chrome 159.0.8154.113 custom rules, grapheme-safe highlight, 5000 cues, mixed answer, stale response, forced mode, viewer reset, zero marks and requests, load + scan ms 443
+PASS msedge 159.0.4402.78 custom rules, grapheme-safe highlight, 5000 cues, mixed answer, stale response, forced mode, viewer reset, zero marks and requests, load + scan ms 581

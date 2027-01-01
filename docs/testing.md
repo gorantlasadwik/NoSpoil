@@ -1,6 +1,6 @@
 # Verification and rollback · 2027-01-01 IST
 
-Use PowerShell at the repository root. The local development compiler is isolated in temporary storage. On this machine only, use the following before Cargo if it is still present.
+Use PowerShell at the repository root. Run `python tools/evidence_index.py` on a clean checkout before generating new test logs. It compares all evidence filenames, lengths and hashes with the published index. Maintainers can run it with `--write` after reviewing changes. The local development compiler is isolated in temporary storage. On this machine only, use the following before Cargo if it is still present.
 
 ```powershell
 $env:RUSTUP_HOME="$env:TEMP\nosp-rustup"
@@ -74,16 +74,16 @@ python tools/draft.py research/lab/new.wav build/example.draft.srt --lang en --p
 
 ## Install, revert and remove
 
-A portable directory can run directly. For a versioned Windows install, read the expected hash from a trusted copy of evidence/packages.txt. Install only a zip produced by your own verified build. The following commands change the current user's app folder. They are not needed for the portable edition.
+A portable directory can run directly. For a versioned Windows install, read the expected hash from a trusted copy of evidence/packages-07.txt. Install only a zip produced by your own verified build. The following commands change the current user's app folder. They are not needed for the portable edition.
 
 ```powershell
-./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.6.0.zip -ExpectedHash <verified-sha256>
+./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.7.0.zip -ExpectedHash 6145f2823848bfd01b1be4e71c61cd16c24cc4abb5a81ef18181fca5589824db
 ./tools/install.ps1 status
 ./tools/install.ps1 rollback
 ./tools/install.ps1 remove
 ```
 
-Run the launcher under LocalAppData/NoSpoil. Keep projects outside version folders. A new archive installs alongside the last one. Rollback requires two versions. Removal checks managed files and refuses modified versions. The latest trial upgraded 0.3.0-dev.1 to 0.4.0 in a fresh subdirectory, reused the old project and rolled back. No clean OS, signed installer or migration between public releases. For a browser extension close all of its local tabs before removal. The extension has no listeners on websites.
+Run the launcher under LocalAppData/NoSpoil. Keep projects outside version folders. A new archive installs alongside the last one. Rollback requires two versions. Removal checks managed files and refuses modified versions. An earlier trial upgraded 0.3.0-dev.1 to 0.4.0 in a fresh subdirectory, reused the old project and rolled back. For the current clean runner and public upgrades see [the 0.7 checks](../CHECKLIST.md). The releases are unsigned. For a browser extension close all of its local tabs before removal. The extension has no listeners on websites.
 
 ## Additional local checks · 1 January 2027
 
@@ -183,7 +183,7 @@ node tests/adapter.mjs
 
 Run source_bundle.py and verify_bundle.py after evidence writers finish. The source archive is a snapshot. A changing file will fail the comparison. To verify reproduction run `python tools/rebuild_test.py` in a trusted workspace. Its input must match the current files.
 
-**Interpreting the results**  
+**Interpreting the results**
 The first context challenge is archived as detection-context-first.json. The shorter context intentionally lacks a disclosure four lines back. The revised rules were tuned with these examples. The separate speech check initially offered eight matches. Adding the gap rule raised this to nine. Re-decoding count mismatches offered eleven. All runs preserved the 150 ms onset tolerance. The UI uses decoded audio levels alone. The optional jobs tool can require speech confirmation. Neither route auto-approves a proposal.
 
 ## 0.4.0 recognition and false-positive checks
@@ -346,3 +346,81 @@ Use the verified model.int8.onnx and tokens.txt under research/lab/indic06 for t
 The two 120-minute speech probes replay at CPU speed on separate logical processors. Inputs in constrained.py include 20 seconds of test signal per minute. The sparse stress06.py probe alternates short tests of whispers, music, silence and rapid speech with silence-only minutes. Their low average processing times include silence. Report worst push time independently. Do not extrapolate to uninterrupted film dialogue, physical presentation or another device. Use the observed traces in evidence, including earlier failed trials. The commands that write standard output can be captured with Tee-Object under the filenames listed in docs/acceptance.md. release_checks.py reads those recorded files.
 
 The signed-out rights check loads only a public service information page. It observes extension attempts and denies any injection or helper attempt, with no login. The offline origin checks give a temporary test extension host grants so that a lack of access cannot mask a missing site refusal. These do not establish creator permissions.
+
+## Reproduce 0.7.0
+
+Run the build commands in the top-level README first. In a separate working copy install the test dependencies and prepare the generated clips as described above. The integration commands may overwrite their own evidence filenames. Archive your first measurements before repeating them. No network is required for playback, the speech tests with cached inputs, or analysis of existing logs.
+
+```powershell
+cargo build --offline --locked --release --example profile
+python tools/native_bench.py
+python tools/previous_release.py desktop jobs extension companion
+./tools/lifecycle.ps1 -PreviousArchive build/previous/NoSpoil-desktop-0.6.0.zip -Playback
+python tools/host_recovery.py
+python tools/host_lifecycle.py build/previous
+python tools/indic_test.py
+python tools/film_test.py
+python tools/cancel07.py
+python tools/dialogue_ui.py
+python tools/review07_ui.py
+python tools/axe_test.py
+python tools/access.py
+python tools/mobile.py
+python tools/extension_test.py
+python tools/firefox_test.py
+python tools/companion_test.py
+python tools/companion_test.py msedge
+python tools/rights_test.py
+$env:NOSPOIL_TIMING_RUN='loaded'
+python tools/playback.py
+Remove-Item Env:NOSPOIL_TIMING_RUN
+```
+
+For the hosted Windows registry test use the [CI job](../.github/workflows/check.yml). The workflow provisions Selenium 4.51.0 and imageio-ffmpeg 0.6.0. It installs the real previous native helper on an ephemeral runner. A user machine should use the packaged registration command only if the user wants the optional keyed providers.
+
+The following tests request public demonstration titles, pregrant file access in a throwaway Chromium profile and count returned cues. Provider outages and updated captions can change the results. They require Playwright Chromium build 1248. The first matrix digest covers decoded text. The subsequent matrices hash the input bytes. The final matrix checks distinct URLs once even when tags are aliases.
+
+```powershell
+python tools/companion_test.py --live --archive-grant
+python tools/caption_matrix07.py --live-blender
+```
+
+### Local speech and data
+
+Use Python 3.13, TinyASR 0.3.0, PyAV 19.0.2, NumPy 2.4.4, psutil 7.2.2 and the two 2.0.4 Sherpa packages in the [model card](../research/model-card.md). Use only permitted local speech and verify pack digests. The Telugu experiment expects OpenSLR 66 metadata, prefixes and offsets as described in research/slr66.py, research/indic_release.py and research/indic07.py. Keep all recordings, voice outputs and runtime files under the ignored research/lab directory. The tests store metrics and clip IDs separately. Mixed fixtures use local English speech synthesis and Telugu recordings. This does not simulate the full range of natural speech.
+
+```powershell
+python research/indic_validation07.py
+python research/indic_mixed07.py
+python research/mixed_validation07.py
+python research/acoustic06.py
+python research/paced07.py build/continuous-repeat.jsonl
+python tools/endurance_summary.py
+python tools/release07.py
+python tools/source_bundle.py
+python tools/verify_bundle.py
+python tools/rebuild_test.py
+```
+
+The paced trial opens a new log exclusively and runs for two hours. The Windows fixture uses the existing Microsoft voice tracks. The [Linux job](../.github/workflows/endurance.yml) generates different speech with eSpeak NG and runs without network access on a disposable host. The validator checks the saved logs in evidence, where each minute represents 600 sequential 100 ms blocks. It requires 120 completed minutes, increasing sample origins, the recorded Linux limits and successful draft-only file controls. The opening measure counts the known target word in each probe. It cannot detect a different missing word. Peak delay is input scheduling lag, not an utterance endpoint statistic. The mean RTF excludes deliberate pacing sleeps.
+
+### Disposable players and library servers
+
+Build the image once and use local disposable profiles. The VLC Qt automation assumes the specified virtual screen size and an English menu. No private media directory is mounted. The Jellyfin image is pinned by digest. The server has no external network, the client shares its loopback interface and the media mount is read-only for the server.
+
+```powershell
+docker build -t nospoil-test-players:0.7 -f tools/Player.Dockerfile tools
+New-Item -ItemType Directory -Force build/player-results | Out-Null
+foreach ($hostName in 'mpv','vlc','kodi') {
+  docker run --rm --network=none --cap-drop=ALL --security-opt=no-new-privileges --memory=2500m --cpus=3 --mount "type=bind,src=$pwd/adapters,dst=/test/adapters,readonly" --mount "type=bind,src=$pwd/tools,dst=/test/tools,readonly" --mount "type=bind,src=$pwd/fixtures,dst=/test/fixtures,readonly" --mount "type=bind,src=$pwd/build/player-results,dst=/out" nospoil-test-players:0.7 timeout 130 xvfb-run -a -s '-screen 0 1100x760x24' dbus-run-session -- sh "/test/tools/$($hostName)_lifecycle.sh"
+  if ($LASTEXITCODE) { throw $hostName }
+}
+docker pull jellyfin/jellyfin@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
+python tools/jellyfin_test.py
+docker pull plexinc/pms-docker@sha256:78be67b5a53da4ca21c9c78614486b9e54a39715f2c4eb558b451c7ff49e02ff
+python tools/plex_test.py
+```
+
+For Plex, allow several minutes for the refresh queue to finish. The default test requests both a library scan and title metadata refresh. Use `--scan-only` to omit metadata refresh, or `--identical` to keep the second Telugu track byte-identical to the first. The same four-track expectation applies to all variants.
+
+The Windows-targeted library checks call the native NoSpoil CLI to create a distinct project and output for each edition and language. Only the disposable test directory is modified. A rejected server request or a failed track count fails the relevant integration test.

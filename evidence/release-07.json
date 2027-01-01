@@ -1,0 +1,241 @@
+{
+  "version": "0.7.0",
+  "automatic_retiming_qualified": false,
+  "independent_labels": false,
+  "te_total": {
+    "n": 412,
+    "before": {
+      "words": 2094,
+      "word_errors": 564,
+      "chars": 12839,
+      "char_errors": 1020,
+      "empty": 1,
+      "exact": 171,
+      "wer": 0.2693409742120344,
+      "cer": 0.07944543967598723
+    },
+    "after": {
+      "words": 2094,
+      "word_errors": 465,
+      "chars": 12839,
+      "char_errors": 465,
+      "empty": 1,
+      "exact": 183,
+      "wer": 0.22206303724928367,
+      "cer": 0.036217773969935356
+    }
+  },
+  "te_groups": {
+    "validation": {
+      "n": 172,
+      "before": {
+        "words": 857,
+        "word_errors": 213,
+        "chars": 5275,
+        "char_errors": 433,
+        "empty": 1,
+        "exact": 77,
+        "wer": 0.2485414235705951,
+        "cer": 0.08208530805687204
+      },
+      "after": {
+        "words": 857,
+        "word_errors": 179,
+        "chars": 5275,
+        "char_errors": 222,
+        "empty": 1,
+        "exact": 79,
+        "wer": 0.2088681446907818,
+        "cer": 0.04208530805687204
+      }
+    },
+    "original": {
+      "n": 71,
+      "before": {
+        "words": 370,
+        "word_errors": 121,
+        "chars": 2231,
+        "char_errors": 271,
+        "empty": 0,
+        "exact": 29,
+        "wer": 0.327027027027027,
+        "cer": 0.1214701927386822
+      },
+      "after": {
+        "words": 370,
+        "word_errors": 79,
+        "chars": 2231,
+        "char_errors": 61,
+        "empty": 0,
+        "exact": 37,
+        "wer": 0.21351351351351353,
+        "cer": 0.02734199910354101
+      }
+    },
+    "additional": {
+      "n": 31,
+      "before": {
+        "words": 173,
+        "word_errors": 38,
+        "chars": 1029,
+        "char_errors": 69,
+        "empty": 0,
+        "exact": 9,
+        "wer": 0.21965317919075145,
+        "cer": 0.06705539358600583
+      },
+      "after": {
+        "words": 173,
+        "word_errors": 34,
+        "chars": 1029,
+        "char_errors": 32,
+        "empty": 0,
+        "exact": 10,
+        "wer": 0.19653179190751446,
+        "cer": 0.031098153547133137
+      }
+    },
+    "third": {
+      "n": 31,
+      "before": {
+        "words": 154,
+        "word_errors": 49,
+        "chars": 955,
+        "char_errors": 80,
+        "empty": 0,
+        "exact": 12,
+        "wer": 0.3181818181818182,
+        "cer": 0.08376963350785341
+      },
+      "after": {
+        "words": 154,
+        "word_errors": 42,
+        "chars": 955,
+        "char_errors": 42,
+        "empty": 0,
+        "exact": 13,
+        "wer": 0.2727272727272727,
+        "cer": 0.04397905759162304
+      }
+    },
+    "development": {
+      "n": 107,
+      "before": {
+        "words": 540,
+        "word_errors": 143,
+        "chars": 3349,
+        "char_errors": 167,
+        "empty": 0,
+        "exact": 44,
+        "wer": 0.26481481481481484,
+        "cer": 0.049865631531800535
+      },
+      "after": {
+        "words": 540,
+        "word_errors": 131,
+        "chars": 3349,
+        "char_errors": 108,
+        "empty": 0,
+        "exact": 44,
+        "wer": 0.24259259259259258,
+        "cer": 0.032248432367871005
+      }
+    }
+  },
+  "mixed": {
+    "switch": {
+      "n": 24,
+      "before": {
+        "words": 248,
+        "word_errors": 34,
+        "chars": 1272,
+        "char_errors": 40,
+        "empty": 0,
+        "exact": 7,
+        "wer": 0.13709677419354838,
+        "cer": 0.031446540880503145
+      },
+      "after": {
+        "words": 248,
+        "word_errors": 32,
+        "chars": 1272,
+        "char_errors": 25,
+        "empty": 0,
+        "exact": 7,
+        "wer": 0.12903225806451613,
+        "cer": 0.019654088050314465
+      }
+    },
+    "transfer": {
+      "n": 24,
+      "before": {
+        "words": 260,
+        "word_errors": 75,
+        "chars": 1373,
+        "char_errors": 268,
+        "empty": 1,
+        "exact": 4,
+        "wer": 0.28846153846153844,
+        "cer": 0.19519300801165332
+      },
+      "after": {
+        "words": 260,
+        "word_errors": 75,
+        "chars": 1373,
+        "char_errors": 268,
+        "empty": 1,
+        "exact": 4,
+        "wer": 0.28846153846153844,
+        "cer": 0.19519300801165332
+      }
+    },
+    "additional": {
+      "n": 30,
+      "before": {
+        "words": 240,
+        "word_errors": 74,
+        "chars": 1284,
+        "char_errors": 268,
+        "empty": 4,
+        "exact": 6,
+        "wer": 0.30833333333333335,
+        "cer": 0.2087227414330218
+      },
+      "after": {
+        "words": 240,
+        "word_errors": 72,
+        "chars": 1284,
+        "char_errors": 249,
+        "empty": 4,
+        "exact": 6,
+        "wer": 0.3,
+        "cer": 0.1939252336448598
+      }
+    },
+    "single_language_controls": {
+      "te": 2,
+      "en": 0
+    }
+  },
+  "authored_cases": 225,
+  "publisher": {
+    "browser": "156.0.8078.4",
+    "distinct_files": 31,
+    "automatic": 28,
+    "parsed": 30,
+    "cues": 1855,
+    "flags": 0,
+    "labels": false
+  },
+  "cancellation": {
+    "ack_ms": 30.107700265944004,
+    "worker_return_ms": 43.54030033573508
+  },
+  "packages": {
+    "NoSpoil-desktop-0.7.0.zip": "6145f2823848bfd01b1be4e71c61cd16c24cc4abb5a81ef18181fca5589824db",
+    "NoSpoil-extension-0.7.0.zip": "3e065eb1c27ba03fb2c3cb67a2c51f608e7ea178c4d6646a8fefa0dbb0b69e0b",
+    "NoSpoil-companion-0.7.0.zip": "5db6569ae1959dc73e5de6182300cfef66d1e048d866d9a907dab71196eeca24",
+    "NoSpoil-jobs-0.7.0.zip": "35eab9ab670899a8e76ad445acb8043c4d5db5d76b47ee953a99f75afc4762d1",
+    "nospoil-cli_0.7.0_amd64.deb": "464070cd85da78665c8680e4ed052f01db8abed007043cc4eb03c377c8d8707b"
+  }
+}
