@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 import tempfile,hashlib,zipfile,json,os
 with sync_playwright() as p,tempfile.TemporaryDirectory() as td:
     folder=Path(td)/'addon'
-    with zipfile.ZipFile('build/NoSpoil-companion-0.6.0.zip') as z:z.extractall(folder)
+    with zipfile.ZipFile('build/NoSpoil-companion-0.7.0.zip') as z:z.extractall(folder)
     manifest=json.loads((folder/'manifest.json').read_bytes())
     assert 'host_permissions' not in manifest and 'content_scripts' not in manifest
     exe=Path(os.environ['LOCALAPPDATA'])/'ms-playwright/chromium-1248/chrome-win64/chrome.exe'

@@ -4,7 +4,7 @@ from urllib.request import Request,build_opener,HTTPRedirectHandler
 from urllib.parse import urlsplit,urlencode,quote,urljoin
 from urllib.error import HTTPError
 from pathlib import Path
-UA='NoSpoil v0.6.0'
+UA='NoSpoil v0.7.0'
 WM='https://commons.wikimedia.org/w/api.php'
 IA='https://archive.org'
 OS='https://api.opensubtitles.com/api/v1/'

@@ -1,7 +1,6 @@
 """Build CLI-only packages from local Rust source in fresh offline Debian containers."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
 import subprocess,hashlib,sys
 image="rust@sha256:80ef3a39857119e38e07dec5b547e64e0834a0454a94786fd3b4addf82d18f97"
 here=Path.cwd()
@@ -65,22 +64,20 @@ pkg --purge nospoil-cli
 test ! -e "$tool"
 test ! -e "$root/usr/share/doc/nospoil-cli/NOTICE.md"
 sha256sum -c /tmp/check
-echo PASS clean dpkg root, project created by 0.5.0, 0.6.0 export, rollback, purge, project intact
+echo PASS clean dpkg root, project created by 0.6.0, 0.7.0 export, rollback, purge, project intact
 """).decode())
 if __name__=='__main__':
-    previous=Path('research/lab/pre06/NoSpoil-source-and-evidence.zip')
-    out=Path('build/nospoil-cli_0.6.0_amd64.deb')
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('previous',type=Path,help='Verified public 0.6.0 Debian amd64 release package')
+    args=parser.parse_args()
+    if hashlib.sha256(args.previous.read_bytes()).hexdigest()!='210182dd2af28c4624f58011d9f6888b751aa058cd70627a772db4fa49c86062':
+        raise ValueError('Expected the released 0.6.0 Debian package')
+    out=Path('build/nospoil-cli_0.7.0_amd64.deb')
+    out.parent.mkdir(exist_ok=True)
     with TemporaryDirectory(dir='research/lab') as tmp:
-        root=Path(tmp)
-        with ZipFile(previous) as z:
-            for s in z.namelist():
-                if s in ('Cargo.toml','Cargo.lock','LICENSE') or s in ('docs/NOTICE.md','docs/sbom.json') or s.startswith('src/'):
-                    assert '..' not in Path(s).parts
-                    z.extract(s,root)
-        old=root/'old.deb'
-        old.write_bytes(build(root,'0.5.0'))
-        candidate=root/'new.deb'
-        candidate.write_bytes(build(here,'0.6.0'))
-        trial(old,candidate)
+        candidate=Path(tmp)/'new.deb'
+        candidate.write_bytes(build(here,'0.7.0'))
+        trial(args.previous,candidate)
         out.write_bytes(candidate.read_bytes())
         out.with_suffix('.sha256').write_text(hashlib.sha256(out.read_bytes()).hexdigest()+'  '+out.name+'\n')

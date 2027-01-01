@@ -1,10 +1,10 @@
-# NoSpoil Companion · 0.6.0
+# NoSpoil Companion · 0.7.0
 
 This optional Chromium extension follows a permitted video or an independent clock. The separate NoSpoil Local extension and desktop edition still open local files without website access. Only process recordings and tracks you are authorized to use.
 
 ## From a playing movie to an SRT
 
-1. Extract NoSpoil-companion-0.6.0.zip. On the Chrome or Edge extensions page, enable developer mode and choose Load unpacked on that folder. Use the toolbar action while your authorized player tab is active. No permanent player domain is granted.
+1. Extract NoSpoil-companion-0.7.0.zip. On the Chrome or Edge extensions page, enable developer mode and choose Load unpacked on that folder. Use the toolbar action while your authorized player tab is active. No permanent player domain is granted.
 2. For an owned or explicitly authorized ordinary web video, confirm permission and choose **Follow this tab**. One top-level video with a finite duration is required. The title is editable. The clock stays on device. Seeking and playback speed come from the player. A changed document, title or video ends the attachment. Choose **Read available track** for a single readable, enabled caption track in the selected language.
 3. On a restricted service, enter the title yourself, type the position in seconds and use **Start manual clock**. Pause and realign after a seek, ad break or speed change. For Netflix, JioHotstar, Prime Video and YouTube this is a separate display only. Original player captions can still expose an answer first. No protected tracks, site accounts or network requests from the player are inspected.
 4. For a missing track, select a language. Choose **All five public sources** for The Subtitle DB, Wikimedia Commons, Internet Archive, Blender Open Movies and NASA. Availability depends on the source and language. Confirm permission to share the query. Search sends the entered title and language to those providers. Requests also expose normal network metadata. Search results may include revealing release names. The Subtitle DB accepts an IMDb ID or title with an optional S01E02 suffix. Check movie, year, cut, episode, language, accessibility and source rights. Loading the wrong edition can shift every cue.
@@ -23,7 +23,7 @@ Select the language and check **Automatically find captions** before or during F
 
 [OpenSubtitles](https://blog.opensubtitles.com/opensubtitles/how-to-build-a-movie-subtitle-finder-cli-with-python-and-the-opensubtitles-api) and [SubSource](https://subsource.net/api-docs) require their own API keys and enforce provider limits. The integrations are experimental. No key is bundled. Never enter keys in a page, subtitle, issue or public file. Configure only your own authorized OPENSUBTITLES_API_KEY or SUBSOURCE_API_KEY in the helper process environment. Restart the browser from the intended environment for native messaging. For a CLI-only workflow no browser registration is needed.
 
-Extract NoSpoil-jobs-0.6.0.zip to a private folder. Use Python 3.13 on Windows. Copy the Companion ID from the extensions page into the first command. Run only the actions you intend. Choose edge in place of chrome for Edge.
+Extract NoSpoil-jobs-0.7.0.zip to a private folder. Use Python 3.13 on Windows. Copy the Companion ID from the extensions page into the first command. Run only the actions you intend. Choose edge in place of chrome for Edge.
 
 ```powershell
 $id = Read-Host 'NoSpoil Companion extension ID'

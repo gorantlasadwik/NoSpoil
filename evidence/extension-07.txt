@@ -1,0 +1,15 @@
+Chrome 159.0.8154.113
+package NoSpoil-extension-0.6.0.zip 151576eb26a57ace93a607ba22ff5961d6b857149e9a02428e00154d5753bd03
+PASS extension 0.6.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
+package NoSpoil-extension-0.7.0.zip 2e4c3f82d45d0387a57e605b86d9620e718b7ac888029fa019521aa0439c4382
+PASS extension 0.7.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
+package NoSpoil-extension-0.6.0.zip 151576eb26a57ace93a607ba22ff5961d6b857149e9a02428e00154d5753bd03
+PASS extension 0.6.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
+PASS same extension ID across clean install, replacement and revert extension
+package NoSpoil-companion-0.6.0.zip 0e58fb763795d7168e7a07216bf3a40b214b9a84259793c6305230feb70282ba
+PASS companion 0.6.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
+package NoSpoil-companion-0.7.0.zip accd47f2b4536a8b8be7a96a75f8f2ef60de9f32a30a4c7b025433df7da362dd
+PASS companion 0.7.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
+package NoSpoil-companion-0.6.0.zip 0e58fb763795d7168e7a07216bf3a40b214b9a84259793c6305230feb70282ba
+PASS companion 0.6.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
+PASS same extension ID across clean install, replacement and revert companion

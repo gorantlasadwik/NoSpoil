@@ -5,12 +5,12 @@ root=Path('build')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 sums={name:digest for digest,name in (line.split() for line in (root/'SHA256SUMS.txt').read_text().splitlines())}
 assert set(sums)=={'NoSpoil-source-and-evidence.zip',*(
-    f'NoSpoil-{kind}-0.6.0.zip' for kind in ('desktop','extension','jobs','companion'))}
-deb=root/'nospoil-cli_0.6.0_amd64.deb'
+    f'NoSpoil-{kind}-0.7.0.zip' for kind in ('desktop','extension','jobs','companion'))}
+deb=root/'nospoil-cli_0.7.0_amd64.deb'
 if deb.exists():
     expected,filename=deb.with_suffix('.sha256').read_text().split()
     assert filename==deb.name and expected==sha(deb)
-    assert expected in Path('evidence/debian-06.txt').read_text()
+    assert expected in Path('evidence/debian-07.txt').read_text()
     print('PASS',deb.name,expected)
 for name,digest in sums.items():
     path=root/name
@@ -34,16 +34,16 @@ for name,digest in sums.items():
             assert manifest['permissions']==['activeTab','scripting'] and manifest['optional_permissions']==['nativeMessaging']
             assert manifest['optional_host_permissions']==['https://*.archive.org/*', 'https://images-assets.nasa.gov/*', 'https://durian.blender.org/*', 'https://download.blender.org/*']
             assert not set(manifest)&{'host_permissions','content_scripts','externally_connectable'}
-            assert len(files)==18 and digest in Path('evidence/public-packages.txt').read_text()
+            assert len(files)==18 and digest in Path('evidence/packages-07.txt').read_text()
             for f in files:
                 src=Path('docs/companion.md') if f=='companion.md' else Path('web/companion')/f
                 assert z.read(f)==(src if src.is_file() else root/'extension'/f).read_bytes()
         elif '-jobs-' in name:
-            for f in ['docs/companion.md','tools/indic.py','tools/speech-packs.json','tools/film_draft.py','tools/register_helper.py','tools/subtitle_sources.py','tools/workbench.py','tools/detect.py','tools/jobs.py','tools/pack_manager.py','tools/draft.py','tools/multilingual.py',
+            for f in ['docs/companion.md','tools/indic.py','tools/speech-packs.json','tools/film_draft.py','tools/streaming.py','tools/register_helper.py','tools/subtitle_sources.py','tools/workbench.py','tools/detect.py','tools/jobs.py','tools/pack_manager.py','tools/draft.py','tools/multilingual.py',
                       'tools/correct.py','target/release/nospoil.exe','README.md','LICENSE',
                       'docs/NOTICE.md','docs/sbom.json','research/model-card.md']:
                 assert z.read(Path(f).name)==Path('docs/offline/README.md' if f=='README.md' else f).read_bytes()
-            assert len(files)==19 and digest in Path('evidence/public-packages.txt').read_text()
+            assert len(files)==20 and digest in Path('evidence/packages-07.txt').read_text()
         else:
             assets={'languages.js','app.js','local.js','index.html','landscape.svg','style.css'}
             extras={'nospoil.exe','NoSpoil.cmd'} if 'desktop' in name else {'manifest.json','popup.html','engine.js'}
@@ -55,10 +55,10 @@ for name,digest in sums.items():
             encoded=base64.b64encode(Path('target/wasm32-unknown-unknown/release/nospoil.wasm').read_bytes())
             if 'desktop' in name:
                 assert z.read('nospoil.exe')==Path('target/release/nospoil.exe').read_bytes()
-                assert digest in Path('evidence/public-packages.txt').read_text()
+                assert digest in Path('evidence/packages-07.txt').read_text()
                 assert encoded in z.read('worker-source.js')
             else:
                 assert encoded in z.read('engine.js')
                 assert not set(json.loads(z.read('manifest.json')))&{'permissions','background','content_scripts','host_permissions','optional_permissions','optional_host_permissions'}
-            assert digest in Path('evidence/public-packages.txt').read_text()
+            assert digest in Path('evidence/packages-07.txt').read_text()
         print('PASS',name,'entries',len(files),digest)

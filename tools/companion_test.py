@@ -8,7 +8,7 @@ def exercise(p,grant):
  with tempfile.TemporaryDirectory() as temp:
     root=Path(temp)
     folder=root/'addon'
-    with zipfile.ZipFile('build/NoSpoil-companion-0.6.0.zip') as z:z.extractall(folder)
+    with zipfile.ZipFile('build/NoSpoil-companion-0.7.0.zip') as z:z.extractall(folder)
     manifest=folder/'manifest.json'
     m=json.loads(manifest.read_bytes())
     assert not m.get('host_permissions') and not m.get('content_scripts')

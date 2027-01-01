@@ -42,3 +42,17 @@ jobs:
       - if: runner.os == 'Windows'
         shell: pwsh
         run: ./tools/lifecycle.ps1
+
+      - name: Check upgrades from the published 0.6.0 packages on a clean runner
+        if: runner.os == 'Windows' && github.event_name == 'push'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python tools/previous_release.py desktop jobs extension companion
+          if ($LASTEXITCODE) { throw 'release checksums' }
+          ./tools/lifecycle.ps1 -PreviousArchive build/previous/NoSpoil-desktop-0.6.0.zip
+          python tools/registration_lifecycle.py build/previous/NoSpoil-jobs-0.6.0.zip build/NoSpoil-jobs-0.7.0.zip
+          if ($LASTEXITCODE) { throw 'native helper' }
+          python -m pip install selenium==4.51.0 imageio-ffmpeg==0.6.0
+          if ($LASTEXITCODE) { throw 'browser dependencies' }
+          python tools/host_lifecycle.py build/previous

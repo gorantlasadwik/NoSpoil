@@ -1,6 +1,6 @@
 # NoSpoil
 
-**Offline subtitle timing · 0.6.0 · Windows x64 offline edition**
+**Offline subtitle timing · 0.7.0 · Windows x64 offline edition**
 
 NoSpoil lets an editor split a subtitle at the instant an answer is spoken. Viewers start with Original. Timing suggestions have no authority to change playback. Use media and tracks you have permission to process.
 
@@ -115,8 +115,8 @@ Select **Telugu + IndicConformer** to compare two local decoders. **Telugu** kee
 From the build folder verify the separate package and install with the system package manager. This package contains the native command line application. It does not install a desktop viewer, player plug-in or speech engine.
 
 ```sh
-sha256sum -c nospoil-cli_0.6.0_amd64.sha256
-sudo apt install ./nospoil-cli_0.6.0_amd64.deb
+sha256sum -c nospoil-cli_0.7.0_amd64.sha256
+sudo apt install ./nospoil-cli_0.7.0_amd64.deb
 nospoil inspect /path/to/track.srt
 sudo apt remove nospoil-cli
 ```

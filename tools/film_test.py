@@ -4,7 +4,7 @@ from pathlib import Path
 lab=Path('research/lab').resolve()
 with tempfile.TemporaryDirectory() as d:
     root=Path(d)
-    with zipfile.ZipFile('build/NoSpoil-jobs-0.6.0.zip') as z:z.extractall(d)
+    with zipfile.ZipFile('build/NoSpoil-jobs-0.7.0.zip') as z:z.extractall(d)
     film=root/'long.wav'
     with wave.open(str(lab/'new.wav')) as src,wave.open(str(film),'wb') as dest:
         dest.setparams(src.getparams())

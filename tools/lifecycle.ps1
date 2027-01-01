@@ -1,7 +1,7 @@
 ﻿param([switch]$Playback,[string]$PreviousArchive)
 $ErrorActionPreference='Stop'
 $root=Join-Path (Resolve-Path build).Path ('trial-'+[guid]::NewGuid())
-$pkg=(Resolve-Path build/NoSpoil-desktop-0.6.0.zip).Path
+$pkg=(Resolve-Path build/NoSpoil-desktop-0.7.0.zip).Path
 $hash=(Get-FileHash $pkg).Hash.ToLowerInvariant()
 $installer=Join-Path $PSScriptRoot install.ps1
 if($PreviousArchive){
@@ -51,6 +51,9 @@ if(!(Get-Content (Join-Path $root NoSpoil.cmd) -Raw).Contains($hash)){throw 'Rol
 if($LASTEXITCODE){throw 'Rollback project failed'}
 & $installer remove -Root $root
 if((Get-FileHash $project).Hash -ne $projectDigest){throw 'Project changed'}
+foreach($entry in @($hash,$next,'versions.json','versions.previous.json','NoSpoil.cmd')){
+ if(Test-Path -LiteralPath (Join-Path $root $entry)){throw 'Managed installation file left'}
+}
 if(Test-Path -LiteralPath $exe){throw 'Executable left'}
 if((Get-FileHash $out).Hash -ne (Get-FileHash fixtures/expected.srt).Hash){throw 'Export changed'}
 "PASS clean directory install, $hash to $next, rollback and removal with user files intact"

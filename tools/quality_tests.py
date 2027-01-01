@@ -150,7 +150,7 @@ class Adapters(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'invalid_pack'):draft.pack(p,'en')
  def test_bundle(self):
     for name in ['extension','desktop']:
-        with zipfile.ZipFile(f'build/NoSpoil-{name}-0.6.0.zip') as z:
+        with zipfile.ZipFile(f'build/NoSpoil-{name}-0.7.0.zip') as z:
             self.assertIsNone(z.testzip())
             self.assertTrue({'index.html','NOTICE.md','sbom.json','LICENSE','local.js'}.issubset(z.namelist()))
             self.assertFalse(any(s.endswith(('.wav','.mp4','.gz','.pyd','.part','.srt')) for s in z.namelist()))
