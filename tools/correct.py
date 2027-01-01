@@ -5,7 +5,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from draft import commit, timecode, PACKS
+from draft import commit, timecode, PACKS, LANGUAGES
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -32,7 +32,7 @@ def revise(src,plan,out):
     request=json.loads(read(plan))
     current=digest(data)
     if (meta.get('version')!=1 or meta.get('draft') is not True or
-        meta.get('language') not in ('en','te','mixed') or meta.get('pack')!=PACKS['te' if meta['language']=='mixed' else meta['language']][1] or
+        meta.get('language') not in LANGUAGES or meta.get('pack')!=PACKS['te' if meta['language']=='mixed' else meta['language']][1] or
         meta.get('current_digest',meta.get('original_digest'))!=current or
         request.get('digest')!=current or request.get('version')!=1):
         raise ValueError("stale_draft")

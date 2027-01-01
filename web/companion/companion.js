@@ -1,5 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id), say=(id,text)=>$(id).textContent=text;
+const fileGrants={archive:['https://*.archive.org/*'],nasa:['https://images-assets.nasa.gov/*'],blender:['https://durian.blender.org/*','https://download.blender.org/*']};
 const tabId=Number(new URLSearchParams(location.search).get("tab"));
 let generation=0,selection=0,loadId=0,clock=0,base=null,linked=false,visible=false,native=false,raw="",vtt=false,cues=[],prefix=[],duration=0;
 const restricted=/(\.|^)(netflix\.com|hotstar\.com|jiohotstar\.com|primevideo\.com|amazon\.[a-z.]+|youtube\.com|youtube-nocookie\.com|youtu\.be|disneyplus\.com|jiocinema\.com)$/i;
@@ -33,11 +34,11 @@ function detach(reason){
  clearTrack();$("native").disabled=true;
  $("connect").disabled=false;$("play").disabled=false;say("play","Start manual clock");
  say("state","Manual clock");say("notice",reason);$("query").value="";$("rights").checked=false;
- $("authorized").checked=false;$("offset").value=0;$("start").value=0;resetResults()
+ $("auto").checked=false;$("authorized").checked=false;$("offset").value=0;$("start").value=0;resetResults()
 }
 $("revoke").onclick=async()=>{
  detach("Cleared.");
- const rights=[{origins:["https://*.archive.org/*"]},{permissions:["nativeMessaging"]}];
+ const rights=[...Object.values(fileGrants).flat().map(origin=>({origins:[origin]})),{permissions:["nativeMessaging"]}];
  try{
   for(const permission of rights)if(await chrome.permissions.contains(permission))await chrome.permissions.remove(permission);
   const remains=await Promise.all(rights.map(x=>chrome.permissions.contains(x)));
@@ -75,7 +76,7 @@ function sample(op,id,language,origin){
  if(!s||s.id!==id||s.video!==v||s.url!==location.href||s.src!==v.currentSrc||s.title!==document.title)return null;
  const tracks=Array.from(v.textTracks).filter(t=>["captions","subtitles"].includes(t.kind));
  if(op==="track"){
-  const eligible=tracks.filter(t=>t.language.split("-")[0]===language&&t.mode!=="disabled"&&t.cues?.length);
+  const eligible=tracks.filter(t=>(t.language.toLowerCase()===language.toLowerCase()||(!language.includes("-")&&t.language.toLowerCase().split("-")[0]===language))&&t.mode!=="disabled"&&t.cues?.length);
   if(eligible.length!==1||eligible[0].cues.length>8000)return {unavailable:true};
   const entries=[];let size=0;
   for(const c of eligible[0].cues){
@@ -122,30 +123,30 @@ $("connect").onclick=async()=>{
   const r=await probe("attach");
   if(g!==generation)return;
   base=null;clearTrack();linked=true;$("native").disabled=false;$("play").disabled=true;
-  $("query").value=r.title;$("rights").checked=false;resetResults();apply(r);poll(g)
+  $("query").value=r.title;$("rights").checked=false;resetResults();apply(r);poll(g);if($("auto").checked)automatic()
  }catch{if(g===generation)detach("No authorized video clock. Use a manual title and start time.")}
 };
 function stamp(s){
  const n=Math.round(s*1000),pad=n=>String(n).padStart(2,"0");
  return pad(Math.floor(n/3600000))+":"+pad(Math.floor(n/60000)%60)+":"+pad(Math.floor(n/1000)%60)+","+String(n%1000).padStart(3,"0")
 }
-async function loadText(promise){
+async function loadText(promise,guard=null,onlineMatch=false){
  clearTrack();const seq=loadId;
  let worker,timeout;
  try{
   const text=await promise;
-  if(seq!==loadId)return;
+  if(seq!==loadId||(guard!=null&&guard!==selection))return;
   if(!text||new TextEncoder().encode(text).length>8388608)throw Error();
   worker=new Worker("engine.js");
   const result=await new Promise((resolve,reject)=>{
    worker.onmessage=e=>resolve(e.data.result);worker.onerror=reject;
    timeout=setTimeout(reject,12000);worker.postMessage({id:1,request:{source:text,export:false}})
   });
-  if(seq!==loadId)return;
+  if(seq!==loadId||(guard!=null&&guard!==selection))return;
   if(!result?.track?.cues?.length)throw Error();
   cues=result.track.cues;let end=0;
   prefix=cues.map(c=>end=Math.max(c.end,end));
-  if(duration&&end>duration*1e6+2000000)throw Error();
+  if(duration&&(end>duration*1e6+2000000||onlineMatch&&end<duration*700000))throw Error();
   raw=text;vtt=result.track.vtt;$("save").disabled=false;$("show").disabled=native;
   say("info",cues.length+" cues · ends at "+(end/1e6).toFixed(1)+" s. Confirm edition before showing.")
  }catch{if(seq===loadId){clearTrack();say("info","No usable track or duration mismatch. Try another edition or a local SRT.")}}
@@ -156,11 +157,11 @@ $("native").onclick=async()=>{
  try{
   const r=await probe("track");if(id!==generation)return;
   if(!r.entries){say("info","No single readable track in this language. Search below or use a file.");return}
-  loadText(r.entries.map(([a,b,t],i)=>(i+1)+"\n"+stamp(a)+" --> "+stamp(b)+"\n"+t+"\n\n").join(""))
+  resetResults();loadText(r.entries.map(([a,b,t],i)=>(i+1)+"\n"+stamp(a)+" --> "+stamp(b)+"\n"+t+"\n\n").join(""))
  }catch{if(id===generation)detach("Track unavailable. Use the manual clock.")}
 };
 $("file").onchange=()=>{
- const file=$("file").files[0];if(!file)return;
+ const file=$("file").files[0];if(!file)return;resetResults();
  if(file.size>8388608){clearTrack();say("info","File exceeds 8 MiB.");return}
  loadText(file.arrayBuffer().then(data=>new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(data)))
 };
@@ -173,12 +174,15 @@ $("save").onclick=()=>{
 
 function resetResults(){
  selection++;$("results").replaceChildren();$("search").disabled=false;
- say("log","Choose a source and confirm the title. Only the selected service gets your query.")
+ say("log","Choose a source and confirm the title. Free search checks multiple public catalogs.")
 }
 for(const name of ["query","language","source","rights"])$(name).oninput=resetResults;
+$("language").onchange=()=>{clearTrack();if(linked&&$("auto").checked)automatic()};
+$("auto").onchange=()=>{resetResults();if(linked&&$("auto").checked)automatic()};
+$("find").onclick=()=>{if(!$("rights").checked||!$("query").value.trim()){say("log","Enter a title and confirm sharing first.");return}automatic(true)};
 async function publicText(url,archive=false){
  const res=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer",redirect:archive?"follow":"error",cache:"no-store",
-  headers:archive?{}:{"Api-User-Agent":"NoSpoil/0.4.0 (local subtitle companion)"},signal:AbortSignal.timeout(15000)});
+  headers:archive?{}:{"Api-User-Agent":"NoSpoil/0.5.0 (local subtitle companion)"},signal:AbortSignal.timeout(15000)});
  if(!res.ok)throw Error("Source unavailable. Check limits or select a different source.");
  const reader=res.body.getReader(),decoder=new TextDecoder("utf-8",{fatal:true});let size=0,text="";
  while(true){
@@ -198,7 +202,7 @@ async function archiveLookup({title,language,id}){
   const docs=JSON.parse(await publicText(base+"/advancedsearch.php?"+args,true)).response.docs;
   return {choices:docs.filter(d=>/^[a-z0-9_][a-z0-9_.-]{0,119}$/i.test(d.identifier)&&
    /^https?:\/\/creativecommons\.org\/(licenses\/by(-sa)?\/|publicdomain\/)/.test(d.licenseurl)).map(d=>({
-    id:d.identifier,label:String(d.title).slice(0,160)+" · check language",page:base+"/details/"+d.identifier}))}
+    id:d.identifier,title:String(d.title),label:String(d.title).slice(0,160)+" · check language",page:base+"/details/"+d.identifier}))}
  }
  if(!/^[a-z0-9_][a-z0-9_.-]{0,119}$/i.test(id))throw Error("Check the edition.");
  const item=JSON.parse(await publicText(base+"/metadata/"+id,true));
@@ -206,7 +210,7 @@ async function archiveLookup({title,language,id}){
     !/^https?:\/\/creativecommons\.org\/(licenses\/by(-sa)?\/|publicdomain\/)/.test(item.metadata.licenseurl))throw Error("Access or license unclear.");
  const files=item.files.filter(f=>!f.private&&Number(f.size)<=800000&&/^[^/\\]{1,220}\.srt$/i.test(f.name));
  let wanted=files.filter(f=>new RegExp("[_.-]"+language+"[.]srt$","i").test(f.name));
- if(!wanted.length&&files.length===1&&(language==="te"?["te","tel","telugu"]:["en","eng","english"]).includes(String(item.metadata.language).toLowerCase()))wanted=files;
+ if(!wanted.length&&files.length===1&&[language.toLowerCase(),...({te:["tel","telugu"],en:["eng","english"],es:["spa","spanish"],fr:["fra","french"],de:["deu","german"],hi:["hin","hindi"]}[language]||[])].includes(String(item.metadata.language).toLowerCase()))wanted=files;
  if(wanted.length!==1)throw Error("Language or edition unclear. Select a different item.");
  return {track:await publicText(base+"/download/"+id+"/"+encodeURIComponent(wanted[0].name),true)}
 }
@@ -218,14 +222,14 @@ async function commons(message){
   {list:"search",srnamespace:102,srsearch:q+" intitle:"+language+".srt",srprop:"size",srlimit:12};
  const url="https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({...args,origin:"*",action:"query",format:"json",formatversion:2});
  const body=JSON.parse(await publicText(url)).query;
- const matches=p=>p.ns===102&&p.title.toLowerCase().endsWith("."+language+".srt")&&
+ const matches=p=>p.ns===102&&p.title.toLowerCase().endsWith("."+language.toLowerCase()+".srt")&&
    p.title.replaceAll("_"," ").toLowerCase().includes(q.toLowerCase());
  if(id){
   const p=body.pages[0];
   if(!matches(p)||String(p.pageid)!==id)throw Error("Selection changed.");
   return {track:p.revisions[0].slots.main.content}
  }
- return {choices:body.search.filter(matches).slice(0,8).map(p=>({id:String(p.pageid),label:p.title.slice(10,190),
+ return {choices:body.search.filter(matches).slice(0,8).map(p=>({id:String(p.pageid),title:p.title.slice(10,-(language.length+5)).replace(/\.(webm|mp4|ogv|ogg)$/i,""),label:p.title.slice(10,190),
    page:"https://commons.wikimedia.org/wiki/"+encodeURIComponent(p.title)}))}
 }
 async function tsdb({title,language,id}){
@@ -242,17 +246,58 @@ async function tsdb({title,language,id}){
  const result=JSON.parse(await publicText(home+"/v1/"+route+"?"+args,true));
  const name=[result.title?.name,result.title?.year,result.title?.imdb].filter(Boolean).join(" · ");
  return {choices:(result.subtitles?.items||[]).filter(x=>x.language===language&&x.format==="srt"&&x.bytes<=2097152&&/^https:\/\/api\.thesubtitledb\.org\/get\/[a-z0-9_-]{4,128}$/i.test(x.download_url)).map(x=>({
-   id:new URL(x.download_url).pathname,label:[name,x.release_name,x.hearing_impaired?"SDH":"",x.ai_transcribed?"AI transcript":"",x.cues+" cues",x.duration_s+" s"].filter(Boolean).join(" · ").slice(0,230),page:"https://thesubtitledb.org/"
+   title:result.title?.name,imdb:result.title?.imdb,year:result.title?.year,seconds:x.duration_s,ai:x.ai_transcribed,release:x.release_name,episode:Boolean(parts[2]),id:new URL(x.download_url).pathname,label:[name,x.release_name,x.hearing_impaired?"SDH":"",x.ai_transcribed?"AI transcript":"",x.cues+" cues",x.duration_s+" s"].filter(Boolean).join(" · ").slice(0,230),page:"https://thesubtitledb.org/"
  }))}
 }
-async function request(msg,token){
+const publicSources=["tsdb","commons","archive","blender","nasa"];
+const normalizeTitle=s=>String(s||"").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu," ").trim();
+function blenderFiles({title,language}){
+ const key=normalizeTitle(title),lang=language.toLowerCase();
+ const files=[];
+ if(["sintel","sintel 2010","tt1727587"].includes(key)&&"en es fr de nl it pt pl ru".split(" ").includes(lang))
+  files.push({id:"https://durian.blender.org/wp-content/content/subtitles/sintel_"+lang+".srt",title:"Sintel",imdb:"tt1727587",year:2010,label:"Sintel · 2010 · "+lang,page:"https://durian.blender.org/wp-content/content/download.html"});
+ const code={en:"en",de:"de",es:"es",fr:"fr-orig",it:"it",nl:"nl",no:"no",ru:"ru",zh:"CH","zh-hans":"CH","zh-hant":"CH-traditional",cs:"CZ",hr:"Croatian",da:"Dansk",el:"GK",he:"HE",hu:"HU",id:"Indonesian",ja:"JP",pl:"PL-please-review",pt:"PT-PT","pt-br":"PT-BR",fa:"Persian"}[lang];
+ if(["tears of steel","tears of steel 2012"].includes(key)&&code)
+  files.push({id:"https://download.blender.org/demo/movies/ToS/subtitles/TOS-"+code+".srt",title:"Tears of Steel",year:2012,label:"Tears of Steel · 2012 · "+code,page:"https://download.blender.org/demo/movies/ToS/subtitles/"});
+ return files
+}
+async function nasa({title,language,id}){
+ if(language!=="en")return {choices:[]};
+ if(id){
+  const u=new URL(id);
+  if(u.origin!=="https://images-assets.nasa.gov"||!u.pathname.startsWith("/video/")||!/\.(vtt|srt)$/i.test(u.pathname))throw Error("Unexpected file host.");
+  const track=await publicText(u.href,true);
+  if(track.length<90&&track.includes("-->"))throw Error("No useful captions in this NASA record.");
+  return {track}
+ }
+ const query=new URLSearchParams({title,media_type:"video",page_size:12});
+ const body=JSON.parse(await publicText("https://images-api.nasa.gov/search?"+query,true));
+ return {choices:body.collection.items.flatMap(row=>{
+  const data=row.data[0],file=row.links?.find(l=>l.rel==="captions"&&/^https:\/\/images-assets\.nasa\.gov\/video\/.+\.(vtt|srt)$/i.test(l.href));
+  if(!file||!data.title)return [];
+  return [{id:file.href,title:data.title,label:data.title+" · "+String(data.date_created||"").slice(0,4),page:"https://images.nasa.gov/details/"+encodeURIComponent(data.nasa_id)}]
+ })}
+}
+async function request(msg,token,automatic=false){
  if(msg.source==="commons")return commons(msg);
  if(msg.source==="tsdb")return tsdb(msg);
- if(msg.source==="archive"){
-  if(msg.id&&!await chrome.permissions.request({origins:["https://*.archive.org/*"]}))throw Error("Archive download access declined. Use the source link or the Python helper.");
+ if(fileGrants[msg.source]){
+  if(msg.id){
+   const host=msg.source==="blender"?new URL(msg.id).origin+"/*":fileGrants[msg.source][0];
+   const grant={origins:[host]};
+   if(!fileGrants[msg.source].includes(host))throw Error("Check source.");
+   const ok=automatic?await chrome.permissions.contains(grant):await chrome.permissions.request(grant);
+   if(!ok)throw Error("Choose Load to grant access to this file host.");
+  }
   if(token!==selection)throw Error("Selection changed.");
-  return archiveLookup(msg)
+  if(msg.source==="archive")return archiveLookup(msg);
+  if(msg.source==="nasa")return nasa(msg);
+  const choices=blenderFiles(msg);
+  if(!msg.id)return {choices};
+  if(!choices.some(x=>x.id===msg.id))throw Error("Selection changed.");
+  return {track:await publicText(msg.id,true)}
  }
+ if(automatic)throw Error("Choose a keyed provider manually.");
  if(!await chrome.permissions.request({permissions:["nativeMessaging"]}))throw Error("Local helper permission declined.");
  if(token!==selection)throw Error("Selection changed.");
  try{
@@ -264,34 +309,91 @@ async function request(msg,token){
   throw Error("Install the NoSpoil subtitle helper or select a public catalog or a local file.")
  }
 }
-async function lookup(id,source=$("source").value){
- if(!$("rights").checked||!$("query").value.trim()){say("log","Enter a title and confirm sharing first.");return}
+function candidateScore(item,query){
+ const ep=query.match(/\s+S(\d{1,3})E(\d{1,4})$/i);
+ if(Boolean(ep)!==Boolean(item.episode))return -1;
+ const base=ep?query.slice(0,-ep[0].length):query;
+ const q=normalizeTitle(base),name=normalizeTitle(item.title);
+ const exactId=/^tt\d+$/.test(q)&&q===item.imdb;
+ if(!q||!exactId&&q!==name&&(!item.year||q!==name+" "+item.year))return -1;
+ const number=Number(item.seconds);
+ if(duration&&number>duration+2)return -1;
+ if(duration&&number>0&&number<duration*.70)return -1;
+ return (exactId?100:50)+(item.source==="blender"?20:0)+(item.ai?-5:0)+(duration&&number?15*number/duration:0)
+}
+function nativeText(entries){
+ return entries.map(([a,b,t],i)=>(i+1)+"\n"+stamp(a)+" --> "+stamp(b)+"\n"+t+"\n\n").join("")
+}
+async function automatic(manual=false){
+ clearTrack();
+ const token=++selection;
+ if(linked){
+  try{
+   const r=await probe("track");if(token!==selection)return;
+   if(r.entries){
+    await loadText(nativeText(r.entries),token);if(token!==selection)return;
+    if(raw){say("log","Loaded the player’s "+$("language").value+" track locally. No catalog query.");return}
+   }
+  }catch{if(token===selection)detach("Playback changed. Reconnect before fetching.");return}
+ }
+ if(token===selection&&(manual||$("auto").checked))await lookup(null,manual?$("source").value:"free",true)
+}
+async function lookup(id,source=$("source").value,auto=false){
+ if(!($("rights").checked||linked&&$("auto").checked&&publicSources.includes(source)||auto&&linked&&$("auto").checked&&source==="free")||!$("query").value.trim()){
+  say("log","Enter a title and confirm sharing first.");return
+ }
+ if(auto&&source!=="free"&&!publicSources.includes(source)){say("log","Use Search to confirm a keyed lookup.");return}
  const token=++selection;
  const msg={operation:id?"read":"search",id,language:$("language").value,title:$("query").value.trim(),source,rights:true};
  $("search").disabled=true;$("results").replaceChildren();say("log",id?"Checking track…":"Searching…");
  try{
   let data,failed=[];
   if(source==="free"){
-   const providers=["tsdb","commons","archive"];
-   const checks=await Promise.allSettled(providers.map(source=>request({...msg,source},token)));
+   const checks=await Promise.allSettled(publicSources.map(source=>request({...msg,source},token)));
    data={choices:checks.flatMap((r,i)=>{
-    if(r.status==="rejected"){failed.push(providers[i]);return []}
-    return r.value.choices.map(x=>({...x,source:providers[i]}))
+    if(r.status==="rejected"){failed.push(publicSources[i]);return []}
+    return r.value.choices.map(x=>({...x,source:publicSources[i]}))
    })};
-  }else data=await request(msg,token);
+  }else data=await request(msg,token,auto);
   if(token!==selection)return;
   if(id){
-   await loadText(data.track);if(token!==selection)return;
+   await loadText(data.track,token);if(token!==selection)return;
    say("log",raw?"Loaded for review."+(Number.isInteger(data.remaining)?" Downloads remaining · "+data.remaining:""):"Track unavailable.");
    return
   }
   say("log",data.choices.length?"Verify the source and edition. Loading may use a download credit.":"No match. Try a shorter title or another source.");
+  const options=data.choices.map(x=>({...x,source:x.source||source,rank:candidateScore(x,msg.title)})).sort((a,b)=>b.rank-a.rank);
+  if(auto&&options.length){
+   const exact=options.filter(x=>x.rank>=0);
+   if(new Set(exact.map(x=>x.year).filter(Boolean)).size>1)say("log","Multiple years match. Select the correct edition.");
+   else{
+    let attempts=0;
+    for(const item of exact){
+     if(attempts>=3||selection!==token)break;
+     try{
+      if(fileGrants[item.source]){
+       const origins=[item.source==="blender"?new URL(item.id).origin+"/*":fileGrants[item.source][0]];
+       if(!await chrome.permissions.contains({origins}))continue
+      }
+      if(selection!==token)return;
+      attempts++;say("log","Checking "+item.source+"…");
+      const got=await request({...msg,id:item.id,operation:"read",source:item.source},token,true);
+      if(selection!==token)return;
+      await loadText(got.track,token,true);
+      if(selection!==token)return;
+      if(raw){say("log","Automatically loaded · "+item.source+" · "+item.label+". Check the edition before showing.");break}
+     }catch{if(selection!==token)return}
+    }
+    if(!attempts||!raw)say("log","No verified automatic match. Check editions and select Load to grant access if needed.")
+   }
+  }
+  if(token!==selection)return;
   if(failed.length)$("log").textContent+=" Unavailable · "+failed.join(", ");
-  for(const item of data.choices){
+  for(const item of options){
    const row=document.createElement("div"),button=document.createElement("button"),link=document.createElement("a");
-   link.textContent=(item.source?item.source+" · ":"")+item.label;link.target="_blank";link.rel="noopener noreferrer";
+   link.textContent=item.source+" · "+item.label;link.target="_blank";link.rel="noopener noreferrer";
    if(new URL(item.page).protocol==="https:")link.href=item.page;
-   button.textContent="Load";button.onclick=()=>{if(token===selection)lookup(item.id,item.source||source)};
+   button.textContent="Load";button.onclick=()=>{if(token===selection)lookup(item.id,item.source)};
    row.className="row";row.append(link,button);$("results").append(row)
   }
  }catch(e){if(token===selection)say("log",e instanceof TypeError?"Source unavailable. Try another source or local file.":e.message.slice(0,150))}

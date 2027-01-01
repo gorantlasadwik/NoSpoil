@@ -7,73 +7,73 @@ rustc 1.101.0 (4fe83d837 2026-12-22)
    Compiling quote v1.0.47
    Compiling serde_core v1.0.230
    Compiling zmij v1.0.23
-   Compiling block-buffer v0.10.4
-   Compiling crypto-common v0.1.7
    Compiling syn v3.0.14
-   Compiling serde v1.0.230
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
    Compiling serde_json v1.0.158
+   Compiling serde v1.0.230
    Compiling digest v0.10.7
    Compiling memchr v2.8.4
    Compiling cpufeatures v0.2.17
-   Compiling cfg-if v1.0.5
    Compiling itoa v1.0.19
+   Compiling cfg-if v1.0.5
    Compiling sha2 v0.10.9
    Compiling serde_derive v1.0.230
    Compiling unicode-segmentation v1.14.0
-   Compiling nospoil v0.4.0 (/work)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.20s
-     Running unittests src/lib.rs (/tmp/target/debug/build/nospoil/c830298b951c3319/out/nospoil-c830298b951c3319)
+   Compiling nospoil v0.5.0 (/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 34.57s
+     Running unittests src/lib.rs (/tmp/target/debug/build/nospoil/3271373c190f2c0e/out/nospoil-3271373c190f2c0e)
+     Running unittests src/main.rs (/tmp/target/debug/build/nospoil/426eaf61b12715d8/out/nospoil-426eaf61b12715d8)
 
 running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/main.rs (/tmp/target/debug/build/nospoil/c59d2ffcc8156041/out/nospoil-c59d2ffcc8156041)
 
 running 1 test
 test storage_failure_after_partial_write ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/core.rs (/tmp/target/debug/build/nospoil/7323bcad97e63b73/out/core-7323bcad97e63b73)
+     Running tests/core.rs (/tmp/target/debug/build/nospoil/70253ea2d3fd7026/out/core-70253ea2d3fd7026)
 
 running 8 tests
-test t01_exact ... ok
-test preview_preserves_only_failing_cue ... ok
 test t02_late_missing_speed ... ok
+test preview_preserves_only_failing_cue ... ok
+test t01_exact ... ok
+test t05_script ... ok
 test t06_seek ... ok
 test t04_access ... ok
-test t05_script ... ok
 test t09_input ... ok
 test vtt_round_trip ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/detect.rs (/tmp/target/debug/build/nospoil/6068c20a4efee148/out/detect-6068c20a4efee148)
+     Running tests/detect.rs (/tmp/target/debug/build/nospoil/63d29ac55305be30/out/detect-63d29ac55305be30)
 
 running 4 tests
 test past_only_and_protected_history ... ok
 test corroboration_requires_matching_words_and_order ... ok
-test dialogue_roles_and_agreement ... ok
 test pause_review_abstains_on_conflicts ... ok
+test dialogue_roles_and_agreement ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/legacy.rs (/tmp/target/debug/build/nospoil/3d279f923e020e89/out/legacy-3d279f923e020e89)
+     Running tests/legacy.rs (/tmp/target/debug/build/nospoil/e6d1031bbfc47dfa/out/legacy-e6d1031bbfc47dfa)
 
 running 2 tests
-test forced_and_reordered ... ok
 test styles_and_layers ... ok
+test forced_and_reordered ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/review.rs (/tmp/target/debug/build/nospoil/2195d58197043c83/out/review-2195d58197043c83)
+     Running tests/review.rs (/tmp/target/debug/build/nospoil/b28fe6eb0e3ac673/out/review-b28fe6eb0e3ac673)
 
 running 4 tests
 test cut_gap_and_reanchor ... ok
 test alignment_bounds ... ok
-test review_evidence_not_authority ... ok
 test t03_same_line ... ok
+test review_evidence_not_authority ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -85,26 +85,26 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
    Compiling version_check v0.9.5
    Compiling proc-macro2 v1.0.113
-   Compiling unicode-ident v1.0.27
    Compiling quote v1.0.47
    Compiling typenum v1.20.1
    Compiling generic-array v0.14.7
+   Compiling unicode-ident v1.0.27
    Compiling serde_core v1.0.230
    Compiling zmij v1.0.23
    Compiling syn v3.0.14
-   Compiling block-buffer v0.10.4
    Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
    Compiling serde v1.0.230
    Compiling serde_json v1.0.158
    Compiling digest v0.10.7
-   Compiling cfg-if v1.0.5
-   Compiling itoa v1.0.19
    Compiling memchr v2.8.4
    Compiling cpufeatures v0.2.17
+   Compiling cfg-if v1.0.5
+   Compiling itoa v1.0.19
    Compiling sha2 v0.10.9
    Compiling serde_derive v1.0.230
    Compiling unicode-segmentation v1.14.0
-   Compiling nospoil v0.4.0 (/work)
-    Finished `release` profile [optimized] target(s) in 18.33s
-{"cues":1,"elapsed_us":7556,"marks":1,"version":1,"vtt":false}
+   Compiling nospoil v0.5.0 (/work)
+    Finished `release` profile [optimized] target(s) in 21.93s
+{"cues":1,"elapsed_us":21315,"marks":1,"version":1,"vtt":false}
 491318667b456e2812f6cb59aec270472d4682187724356c5e735dd6b8af9bdb  /tmp/out.srt

@@ -1,6 +1,6 @@
 # NoSpoil
 
-**Offline subtitle timing · 0.4.0 · Windows x64 offline edition**
+**Offline subtitle timing · 0.5.0 · Windows x64 offline edition**
 
 NoSpoil lets an editor split a subtitle at the instant an answer is spoken. Viewers start with Original. Timing suggestions have no authority to change playback. Use media and tracks you have permission to process.
 
@@ -38,7 +38,7 @@ Opt in to a timing copy in the editor to recover after a reload. Reopen the matc
 
 Extract the jobs ZIP to its own folder and run `python workbench.py` there with Python 3.13 and Tk. Folder export supports planning, running, cancellation and resume. Repeated track bytes are reported against the first matching item. Each edition keeps its own project. Windows closes temporary CLI outputs on termination. Check the destination before resuming any interrupted job.
 
-Choose **English**, **Telugu** or **Telugu + English**. The latter two use one shared Telugu pack. Removing that pack affects both modes. A mixed draft needs both scripts. If the first pass misses one, the worker retries speech regions in memory and converts times back to the source clock. If either script is still missing, it leaves the file alone. Script presence alone cannot establish the words are right. In the editor, Telugu script anywhere in a track protects it against English timing suggestions and splits. Draft text correction is still available.
+Choose one of 73 speech languages or **Telugu + English**. These are model routes. Accuracy is unqualified. Select **Telugu** or **Telugu + English** to use the shared Telugu pack. For a second English pass also install the English pack. An optional explicit download command is listed below. Removing that pack affects both modes. A mixed draft needs both scripts. If the first pass misses one, the worker retries speech regions in memory and converts times back to the source clock. If either script is still missing, it leaves the file alone. Script presence alone cannot establish the words are right. In the editor, Telugu script anywhere in a track protects it against English timing suggestions and splits. Draft text correction is still available.
 
 From the extracted jobs directory with a local model and VAD in weights, run
 
@@ -82,3 +82,13 @@ For a review example run `nospoil evidence fixtures/witness.srt fixtures/witness
 * The packaged extension opens a separate file workspace. Close the tab to stop. It has no host permissions or background process. No browser store submission. Plug-ins are separate experiments.
 
 See [current checks](STATUS.md), [compatibility](docs/compatibility.md), [reproduction](docs/testing.md), [contracts](docs/contracts.md), [research](research/G0-2026-12-31.md) and [security](SECURITY.md) in the source tree. Original code is offered under MIT. See NOTICE.md and sbom.json for Rust dependencies. Research tools and weights are separate.
+
+## Additional languages and automatic lookup
+
+The editor lists more than 190 language tags and labels scripts separately. It can flag a possible answer to a Telugu identity question for manual review. A label never approves a split. In the optional Companion extension, opt in to automatic lookup per attachment. It tries the readable player track first, then public sources. Keep the title private by using local files. See docs/companion.md for grants and provider details.
+
+From the extracted jobs archive, the following optional command downloads the pinned Telugu pack and voice detector from Hugging Face. It sends no media. Change te to en for the English pass. Use status or remove in place of fetch to inspect or remove that managed installation offline.
+
+```powershell
+python pack_manager.py fetch "$env:LOCALAPPDATA\NoSpoil\models" te
+```

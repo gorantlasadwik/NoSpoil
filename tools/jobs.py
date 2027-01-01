@@ -28,7 +28,7 @@ class LocalEngine:
                     network=False,automatic=False,draft_worker=self.python is not None,
                     commands=['inspect','project','detect','analyse','evidence','validate','audit','export','original','batch','transcribe'])
 
-    def run(self,operation,*args,cancel=None,progress=None,language=None,packs=None):
+    def run(self,operation,*args,cancel=None,progress=None,language=None,packs=None,english_packs=None):
         """Emit only CLI records and coarse state changes. Call on a worker thread."""
         if operation not in self.capabilities()['commands']:
             return JobResult(1,0,'unsupported_feature','Inspect capabilities')
@@ -39,9 +39,11 @@ class LocalEngine:
         if cancel.is_set():return JobResult(3,0,'cancelled','Resume from verified files')
         argv=[self.exe,operation,*args]
         if operation=='transcribe' and self.python:
-            if not packs or language not in ('en','te','mixed') or len(args)!=2:
+            from draft import LANGUAGES
+            if not packs or language not in LANGUAGES or len(args)!=2:
                 return JobResult(1,0,'bad_input','Choose local weights, language and a new draft')
             argv=[self.python,Path(__file__).with_name('draft.py').resolve(),*args,'--packs',packs,'--lang',language]
+            if language=='mixed' and english_packs:argv.extend(['--english-packs',english_packs])
         step={'transcribe':'transcribing','analyse':'analysing','evidence':'analysing',
               'validate':'validating','export':'exporting','original':'exporting','batch':'batch'}
         state(step.get(operation,'inspecting'))

@@ -1,4 +1,12 @@
 # Changes
+ 
+## 0.5.0 · 2027-01-01
+
+* Added local-first automatic caption retrieval per attachment and manual Auto-fetch, with five public sources and two manual keyed options.
+* Added script labels, Telugu answer review, extended language selectors, an opt-in pinned pack downloader and 73 speech model routes.
+* Added second-pass English checks and short-gap mixed retries. Automatic timing remains unqualified.
+* Verified upgrade from 0.4.0, restoration, source fallbacks and offline speech trials. See docs/acceptance.md.
+
 
 ## 0.4.0 · Windows offline edition · 2027-01-01
 

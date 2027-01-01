@@ -1,0 +1,5 @@
+PASS 73 catalogue routes and missing/unsupported packs
+PASS verified model languages, install and remove ['kn', 'ml', 'ta', 'te']
+PASS verified model languages, install and remove ['en', 'ru', 'uk']
+PASS verified model languages, install and remove ['hi', 'mr', 'ur']
+PASS seven script controls

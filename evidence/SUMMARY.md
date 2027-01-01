@@ -5,15 +5,15 @@ Windows 11 x64 build 26300 on one i7-13700H machine. All release thresholds rema
 |Budget|Observation|Scope|
 |---|---|---|
 |PF01|1607, 1024, 1035, 1045, 1036 ms|Five headless launches with ordinary OS cache|
-|PF02|35.633 ms p95|30 in-process warm runs, 5,000 cues with lexical review and reparse|
+|PF02|31.341 ms p95|30 in-process warm runs, 5,000 cues with lexical review and reparse|
 |PF03|20 ms p95, 20 ms p99, 0 missed of 1,100, slowest seek 63.7 ms|DOM and video frame callback, 10 seeks. No screen scan-out measurement|
 |PF04|See per-input measurements below|Synthetic, no qualification|
 |PF05|Peak 144.62 MB, RSS change -18.29 MB|100 ms blocks, 120 one-minute sessions with a single reused recognizer, not an uninterrupted two-hour hypothesis|
-|PF06|10.45 ms|Pre-cancelled batch through exit, no worst-case bound|
+|PF06|15.41 ms|Pre-cancelled batch through exit, no worst-case bound|
 
 ## Coverage
 
-The latest run above is one headless sample. The earliest summary in playback-initial.log recorded zero misses. A separate run during sustained CPU work missed nine transitions between media times 93.80 and 94.84 seconds (playback-concurrent.json). Its p95 and p99 were both 40 ms among observed transitions. Frame callbacks and the DOM cannot distinguish skipped output from gaps in observation. The first instrumented run in playback-review.json captured 1,100 transitions and a 1,499.8 ms wall-time gap during the first 40 ms of media. On a later one-thread speech run, 840 s of audio were processed in 121.64445120003074 s. The player missed 0 of 1,100, p95 20 ms, p99 20 ms and slowest seek 52.9 ms. See playback-loaded.json and load-trial.json. A separate normal-priority 0.4.0 run missed one cue over a 211 ms callback gap. See playback-loaded-04-normal.json. The latest retry gives background jobs below-normal priority. The previous misses remain unresolved. No physical display qualification.
+The latest run above is one headless sample. The earliest summary in playback-initial.log recorded zero misses. A separate run during sustained CPU work missed nine transitions between media times 93.80 and 94.84 seconds (playback-concurrent.json). Its p95 and p99 were both 40 ms among observed transitions. Frame callbacks and the DOM cannot distinguish skipped output from gaps in observation. The first instrumented run in playback-review.json captured 1,100 transitions and a 1,499.8 ms wall-time gap during the first 40 ms of media. On a later one-thread speech run, 700 s of audio were processed in 122.91934740031138 s. The player missed 0 of 1,100, p95 20 ms, p99 20 ms and slowest seek 53.8 ms. See playback-loaded.json and load-trial.json. A separate normal-priority 0.4.0 run missed one cue over a 211 ms callback gap. See playback-loaded-04-normal.json. The latest retry gives background jobs below-normal priority. The previous misses remain unresolved. No physical display qualification.
 
 See jobs-sdk.jsonl for the bounded progress queue trial. That run cancelled a batch in progress and resumed all 100 items. No guarantee for termination during the disk commit.
 
@@ -69,7 +69,7 @@ These cases test automatic identification followed by a separate simulated edito
 
 The detector estimates a possible split. A pause can be unrelated to the answer. Speech verification is available only in the optional command. All 30 swapped files include the 15 ordinary controls. See detection-predictions.jsonl, detection-context-first.json, detection-context.json and speech-retry.jsonl.
 
-Class prediction is separate from locating the boundary. On the 30 authored examples, the uncalibrated class heuristic abstained ten times and failed to classify any of the seven comic payoffs correctly. Macro F1 was 0.505. See detection-class.json. All eight Telugu and mixed speech recognition retries had word error ratio 1.0. See te-retry.json. These failures block language or genre qualification.
+Class prediction is separate from locating the boundary. On the 30 authored examples, the uncalibrated class heuristic abstained ten times and failed to classify any of the seven comic payoffs correctly. Macro F1 was 0.505. See detection-class.json. All eight early synthetic Telugu and mixed speech recognition retries had word error ratio 1.0. See te-retry.json. These failures block language or genre qualification.
 
 The separate compact classifier diagnostic scored 0.222 macro F1 for line only, 0.722 for one prior turn and 0.630 for prior text without terminal punctuation. The contextual variant classified three of seven comic prompts correctly. A follow-up on 24 unrelated or unsafe replies flagged all 24 as nonordinary. The training set confounds preceding questions with reveals. Reject the learned model. See encoder.json and research/annotation.md.
 
@@ -83,7 +83,9 @@ The separate compact classifier diagnostic scored 0.222 macro F1 for line only, 
 |silence|0|True|n/a|0.0557|
 The 500 ms delay is a minimum buffer after the final word. An endpoint must also be observed. These short playback simulations do not qualify a live product.
 
-## Offline edition 0.4.0
+## Offline edition 0.5.0
+
+The table below preserves the single-pack baseline. The optional second pack and short-gap retry in dual-short.json yielded 34/248 word errors and 7 exact transcripts on the first 24, then 81/260 errors and 4 exact on the second 24 including 2 refusals. These constructed examples remain unqualified. See pack-languages.txt for 73 model routes and 10 checked language memberships, script-ui.txt for editor controls and companion-grant.txt for five public sources.
 
 |Check|Initial|Revised|
 |---|---|---|

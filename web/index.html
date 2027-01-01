@@ -70,7 +70,7 @@
 <div id="suggestions" hidden><div class="actions"><button id="nextHint">Next suggestion</button><button id="tryHint">Try suggested split</button><button id="skipHint">Dismiss</button><button id="saveScan">Save detection report</button></div>
 <p id="whyHint" role="status"></p></div></div>
 <div class="editorGrid"><div><label>Cues<select size="8" id="list"></select></label></div>
-<div id="inspector"><p id="sourceTime"></p><div id="dialogue"></div>
+<div id="inspector"><p id="sourceTime"></p><div id="dialogue" dir="auto"></div><p id="scriptReview" role="status"></p>
 <div class="grid"><label>Start second part at<select id="word"></select></label>
 <label>Media time in seconds<input id="mark" type="number" step="0.001"></label><button id="now">Use playhead</button></div>
 <button id="scan">Load waveform</button><canvas id="wave" aria-label="Audio waveform. Set the boundary by entering media time above." width="720" height="96" hidden></canvas><div id="segments"></div>
@@ -100,8 +100,8 @@
 <p role="status" id="recoveryState"></p></details>
 <details><summary>Batch review</summary><p>Check local files. Save current work before changing tracks. The CLI supports unattended copies and resume.</p><input id="many" type="file" multiple accept=".srt,.vtt" hidden><button id="chooseBatch">Check tracks</button> <button id="cancelBatch">Cancel batch</button><p id="batchSummary" role="status"></p><ul id="jobs"></ul></details>
 </section>
-<footer>NoSpoil &nbsp; / &nbsp; Offline edition · 0.4.0</footer>
+<footer>NoSpoil &nbsp; / &nbsp; Offline edition · 0.5.0</footer>
 </main>
 <dialog id="warning"><form method="dialog"><h2>Show future dialogue?</h2><p>The editor displays the entire subtitle track. Your playhead stays in place.</p><div class="actions"><button value="cancel" autofocus>Stay in viewer</button><button value="ok" class="primary">Open editor</button></div></form></dialog>
-<script src="worker-source.js"></script><script src="app.js"></script>
+<script src="languages.js"></script><script src="worker-source.js"></script><script src="app.js"></script>
 <script src="local.js"></script></body></html>

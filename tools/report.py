@@ -71,7 +71,7 @@ These cases test automatic identification followed by a separate simulated edito
 
 The detector estimates a possible split. A pause can be unrelated to the answer. Speech verification is available only in the optional command. All 30 swapped files include the 15 ordinary controls. See detection-predictions.jsonl, detection-context-first.json, detection-context.json and speech-retry.jsonl.
 
-Class prediction is separate from locating the boundary. On the 30 authored examples, the uncalibrated class heuristic abstained ten times and failed to classify any of the seven comic payoffs correctly. Macro F1 was 0.505. See detection-class.json. All eight Telugu and mixed speech recognition retries had word error ratio 1.0. See te-retry.json. These failures block language or genre qualification.
+Class prediction is separate from locating the boundary. On the 30 authored examples, the uncalibrated class heuristic abstained ten times and failed to classify any of the seven comic payoffs correctly. Macro F1 was 0.505. See detection-class.json. All eight early synthetic Telugu and mixed speech recognition retries had word error ratio 1.0. See te-retry.json. These failures block language or genre qualification.
 
 The separate compact classifier diagnostic scored 0.222 macro F1 for line only, 0.722 for one prior turn and 0.630 for prior text without terminal punctuation. The contextual variant classified three of seven comic prompts correctly. A follow-up on 24 unrelated or unsafe replies flagged all 24 as nonordinary. The training set confounds preceding questions with reveals. Reject the learned model. See encoder.json and research/annotation.md.
 
@@ -94,7 +94,9 @@ raw=read('selective.json')['models']['augmented']['summary']
 assert before['n']==after['n']==33 and len(read('phrase-tests.json'))==16
 assert draft['quiet']['drafts']==0
 output+=f"""
-## Offline edition 0.4.0
+## Offline edition 0.5.0
+
+The table below preserves the single-pack baseline. The optional second pack and short-gap retry in dual-short.json yielded 34/248 word errors and 7 exact transcripts on the first 24, then 81/260 errors and 4 exact on the second 24 including 2 refusals. These constructed examples remain unqualified. See pack-languages.txt for 73 model routes and 10 checked language memberships, script-ui.txt for editor controls and companion-grant.txt for five public sources.
 
 |Check|Initial|Revised|
 |---|---|---|

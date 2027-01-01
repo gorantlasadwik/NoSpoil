@@ -8,7 +8,7 @@ def exercise(p,grant):
  with tempfile.TemporaryDirectory() as temp:
     root=Path(temp)
     folder=root/'addon'
-    with zipfile.ZipFile('build/NoSpoil-companion-0.4.0.zip') as z:z.extractall(folder)
+    with zipfile.ZipFile('build/NoSpoil-companion-0.5.0.zip') as z:z.extractall(folder)
     manifest=folder/'manifest.json'
     m=json.loads(manifest.read_bytes())
     assert not m.get('host_permissions') and not m.get('content_scripts')
@@ -82,7 +82,19 @@ def exercise(p,grant):
                 print('multi',L('#log').text_content(),flush=True)
                 L('#results .row').filter(has_text='tsdb · Sintel').first.locator('button').click()
                 expect(L('#log')).to_contain_text('Loaded',timeout=18000)
-                print('PASS live three-source search and The Subtitle DB SRT through Wasm',flush=True)
+                print('PASS live five-source search and The Subtitle DB SRT through Wasm',flush=True)
+                page.select_option('#source','tsdb')
+                page.click('#find')
+                expect(L('#log')).to_contain_text('Automatically loaded',timeout=35000)
+                print('PASS automatic TSDB',flush=True)
+                if '--archive-grant' in sys.argv:
+                    for source,title in [('blender','Sintel'),('blender','Tears of Steel'),('nasa','We Are Going')]:
+                        page.select_option('#source',source)
+                        page.fill('#query',title)
+                        page.click('#find')
+                        expect(L('#log')).to_contain_text('Automatically loaded',timeout=35000)
+                        expect(L('#info')).to_contain_text('cues')
+                        print('PASS automatic',source,title,L('#info').text_content(),flush=True)
                 page.select_option('#source','archive')
                 page.fill('#query','Inane Debates')
                 page.click('#search')
@@ -118,11 +130,55 @@ def exercise(p,grant):
         video.evaluate("original.mode='hidden'")
         expect(L('#show')).to_be_enabled()
         page.click('#show');expect(L('#caption')).to_contain_text('Owned fixture')
+        page.check('#auto')
+        expect(L('#log')).to_contain_text('No catalog query')
+        assert not requests
+        page.uncheck('#auto')
         video.evaluate("document.title='Next episode'")
         expect(L('#query')).to_have_value('')
         expect(L('#caption')).to_be_empty()
         assert not requests and not errors,(requests,errors)
         print('PASS',ctx.browser.version,'isolated owned-origin grant, title, live clock, rate, seek, native deference, readable cue, episode reset',flush=True)
+        if '--live' in sys.argv:return
+        # The remaining checks use only intercepted traffic, with a fictional video.
+        video.evaluate("original.mode='disabled';document.title='Fixture Film'")
+        duration=video.evaluate("v.duration")
+        calls=[]
+        def reply(route):
+            url=route.request.url
+            calls.append(url)
+            if '/v1/by-title?' in url:
+                return route.fulfill(json=dict(title=dict(name='Fixture Film',year=2020),
+                  subtitles=dict(items=[dict(language='en',format='srt',bytes=100,cues=1,
+                  duration_s=duration,download_url='https://api.thesubtitledb.org/get/'+key)
+                  for key in ['bad1','short2','good3']])))
+            if '/get/' in url:
+                end=int(duration) if 'good3' in url else 1
+                srt=f'1\n00:00:00,000 --> 00:{end//60:02}:{end%60:02},000\nFixture.\n'
+                return route.fulfill(body='invalid' if 'bad1' in url else srt)
+            return route.fulfill(status=503,body='unavailable')
+        page.route('https://**/*',reply)
+        page.check('#auto')
+        page.check('#authorized')
+        page.click('#connect')
+        expect(L('#log')).to_contain_text('Automatically loaded')
+        expect(L('#log')).to_contain_text('Unavailable')
+        assert len([u for u in calls if '/get/' in u])==3 and not errors,(calls,errors)
+        assert all('Private' not in u and 'owned.example' not in u and '13.00' not in u for u in calls)
+        expect(L('#caption')).to_be_empty()
+        assert page.evaluate("""()=>{
+          const test=(q,i)=>candidateScore({title:'Fixture Film',year:2020,...i},q)<0;
+          return test('Fixture Film 2021',{})&&test('Fixture Film S01E01',{})&&
+            test('Different title',{})&&test('Fixture Film',{seconds:1})&&test('Fixture Film',{seconds:90000})
+        }""")
+        page.click('#stop')
+        expect(L('#save')).to_be_disabled()
+        assert not page.is_checked('#auto')
+        calls.clear()
+        page.check('#authorized');page.click('#connect')
+        expect(L('#query')).to_have_value('Fixture Film')
+        assert not calls
+        print('PASS intercepted automatic lookup on attach, 503, damaged and truncated files, mismatches, hidden result, consent reset')
     finally:ctx.close()
 with sync_playwright() as p:
  for granted in [False,True]:exercise(p,granted)

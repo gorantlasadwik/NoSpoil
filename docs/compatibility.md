@@ -33,3 +33,7 @@ In host-recovery-03.jsonl, terminating a temporary mpv instance with the alterna
 ## Connected companion in 0.4.0
 
 The separate Companion package takes an active-tab grant and optional permissions. The offline extension above remains unchanged in access scope. Chromium 156 and Edge 159 exercised an ordinary video in an isolated granted origin, including title, pause, rate, seek, track deference and episode reset. Chromium 156 also loaded real SRT data from three online catalogs. The Archive file test used a temporary pre-granted copy. Chrome 159 and Firefox trials above apply to the offline edition. No connected Firefox package, manual toolbar grant certification, provider login or third-party playback guarantee. See [companion guide](companion.md) and [catalog decisions](../research/subtitle-sources.md).
+
+## 0.5.0 verification
+
+Chromium 156 and Edge 159 passed local-first lookup and intercepted outage, malformed data and short-track tests. Chromium 156 processed real caption files from five public sources, with file origins pregranted in a separate test profile for NASA, Blender and Archive. No authenticated online provider, commercial player or browser prompt certification. Chrome and Edge passed the script editor checks. The offline extension retains zero site grants. See companion*.txt, script-ui.txt, extension-last.txt, host-recovery-05.jsonl and pack-languages.txt in evidence.

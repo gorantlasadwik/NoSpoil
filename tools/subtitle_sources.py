@@ -4,7 +4,7 @@ from urllib.request import Request,build_opener,HTTPRedirectHandler
 from urllib.parse import urlsplit,urlencode,quote,urljoin
 from urllib.error import HTTPError
 from pathlib import Path
-UA='NoSpoil v0.4.0'
+UA='NoSpoil v0.5.0'
 WM='https://commons.wikimedia.org/w/api.php'
 IA='https://archive.org'
 OS='https://api.opensubtitles.com/api/v1/'
@@ -78,7 +78,9 @@ def options(provider,q,lang):
     elif provider=='subsource':
         params=dict(searchType='imdb',imdb=q) if re.fullmatch(r'tt[0-9]{5,12}',q) else dict(searchType='text',q=q)
         movies=fetch(SS+'movies/search?'+urlencode(params),api='subsource')['data']
-        language={'en':'english','te':'telugu'}[lang]
+        LANGUAGES=json.loads(Path(__file__).with_name('speech-packs.json').read_bytes())['names']
+        if lang not in LANGUAGES:raise Refusal('unsupported_language')
+        language=LANGUAGES[lang].casefold()
         for movie in movies[:3]:
             mid=int(movie['movieId'])
             if mid<=0:continue
@@ -114,7 +116,7 @@ def caption(provider,key,lang):
         selected=[f for f in matches if re.search(r'[._-]'+lang+r'\.srt$',f,re.I)]
         if len(selected)!=1:
             tag=entry['metadata'].get('language')
-            if len(matches)!=1 or str(tag).lower() not in (lang,{'te':'tel','en':'eng'}[lang],{'te':'telugu','en':'english'}[lang]):raise Refusal('language_or_edition_unclear')
+            if len(matches)!=1 or str(tag).lower() not in (lang,{'te':'tel','en':'eng'}.get(lang),{'te':'telugu','en':'english'}.get(lang)):raise Refusal('language_or_edition_unclear')
             selected=matches
         text=fetch(IA+'/download/'+key+'/'+quote(selected[0],safe=''),raw=True)
     elif provider=='subsource':
@@ -129,7 +131,7 @@ def caption(provider,key,lang):
 def handle(msg):
     if set(msg)-{'operation','source','title','language','id','rights'} or msg.get('rights') is not True:raise Refusal('confirmation_needed')
     source=msg['source'];lang=msg['language'];op=msg['operation']
-    if lang not in ('te','en') or op not in ('search','read'):raise Refusal('unsupported')
+    if not isinstance(lang,str) or not re.fullmatch(r'[a-z]{2,3}(?:-[A-Za-z0-9]{2,4})?',lang) or op not in ('search','read'):raise Refusal('unsupported')
     # Recompute the shortlist. Never accept a path, URL or unrelated file ID.
     choices=[]
     for key,label,page in options(source,title(msg['title']),lang):
@@ -163,7 +165,7 @@ if __name__=='__main__':
         p=argparse.ArgumentParser(description='Find permitted captions. Sends your query to the selected public API.')
         p.add_argument('source',choices=['commons','archive','opensubtitles','subsource'])
         p.add_argument('title')
-        p.add_argument('--language',choices=['te','en'],default='en')
+        p.add_argument('--language',default='en')
         p.add_argument('--id');p.add_argument('--output',type=Path)
         args=p.parse_args()
         if bool(args.id)!=bool(args.output):p.error('Pair --id and a new --output path')

@@ -77,7 +77,7 @@ python tools/draft.py research/lab/new.wav build/example.draft.srt --lang en --p
 A portable directory can run directly. For a versioned Windows install, read the expected hash from a trusted copy of evidence/packages.txt. Install only a zip produced by your own verified build. The following commands change the current user's app folder. They are not needed for the portable edition.
 
 ```powershell
-./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.4.0.zip -ExpectedHash <verified-sha256>
+./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.5.0.zip -ExpectedHash <verified-sha256>
 ./tools/install.ps1 status
 ./tools/install.ps1 rollback
 ./tools/install.ps1 remove
@@ -94,7 +94,7 @@ $env:PYTHONUTF8='1'
 $env:PYTHONPATH="$pwd\research\lab\pw"
 python tools/owned.py
 python tools/mobile.py
-./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre04/NoSpoil-desktop-0.3.0-dev.1.zip
+./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre05/NoSpoil-desktop-0.4.0.zip
 python tools/jobs.py target/release/nospoil.exe analyse fixtures/witness.srt
 ./target/release/nospoil.exe evidence fixtures/witness.srt fixtures/witness.words.json fixture-v1
 python research/evaluation.py split research/scenes.jsonl
@@ -140,7 +140,7 @@ python tools/mobile.py
 python tools/axe_test.py
 python tools/contrast.py
 python tools/load_trial.py
-./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre04/NoSpoil-desktop-0.3.0-dev.1.zip
+./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre05/NoSpoil-desktop-0.4.0.zip
 python tools/host_recovery.py
 python tools/matrix.py
 python tools/report.py
@@ -251,3 +251,40 @@ python tools/rebuild_test.py
 ```
 
 The private 91-minute generated file contains four occurrences of a short synthetic recording separated by digital silence. This checks the clock, region boundaries, output collision and parsing. It does not represent a commercial movie or a 91-minute continuous dialogue evaluation. See evidence/film.txt. A pre-existing test snapshot may have fewer evidence entries than a later snapshot containing its build log.
+
+## 0.5.0 · repeatable checks
+
+Run at the repository root after preparing the earlier media fixtures and pinned dependency environments. For this run the speech runtime was also installed into research/lab/isolated05 after a Windows login failure. The model fetch and --live tests use network access. The archived sample audio and weights are excluded from the source bundle.
+
+```powershell
+cargo test --locked --offline
+cargo build --locked --offline --release
+cargo build --locked --offline --release --lib --target wasm32-unknown-unknown
+python tools/notices.py
+python tools/package.py
+./build/desktop/NoSpoil.cmd
+./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre05/NoSpoil-desktop-0.4.0.zip
+python tools/script_ui_test.py
+python tools/rights_test.py
+python tools/companion_test.py
+python tools/companion_test.py msedge
+python tools/companion_test.py --live
+python tools/companion_test.py --live --archive-grant
+python tools/sources_test.py --live
+python tools/pack_manager.py fetch research/lab/pack05 hi
+python tools/language_test.py
+python tools/quality_tests.py
+python tools/workbench_test.py
+python tools/film_test.py
+python research/te_consensus.py
+python research/dual_eval.py
+python research/draft_check.py
+python tools/load_trial.py
+python tools/matrix.py
+python tools/report.py
+python tools/source_bundle.py
+python tools/rebuild_test.py
+python tools/verify_bundle.py
+```
+
+The companion outage test intercepts requests on the fictional owned player. Live catalogue calls use only public titles. Grant mode moves optional origins into a temporary test manifest. The second profile substitutes the owned test origin. Upgrade testing requires the archived 0.4.0 desktop ZIP. For mixed research use the previously described Telugu and synthetic speech fixtures with both pinned packs.

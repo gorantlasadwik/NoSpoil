@@ -1,0 +1,7 @@
+PASS SubSource no-key refusal, in-memory SRT and ambiguous archive rejection
+PASS declined unconfirmed, unexpected URL and operation, framed responses
+PASS single-ID native manifest plan and isolated subprocess missing-key refusal
+commons 4 choices
+PASS commons https://commons.wikimedia.org/wiki/TimedText%3ABig%20Buck%20Bunny%20small.ogv.en.srt 32 cues through Rust, temporary file only
+archive 1 choices
+PASS archive https://archive.org/details/inane-debates-over-verrocchios-putto-with-dolphin 16 cues through Rust, temporary file only

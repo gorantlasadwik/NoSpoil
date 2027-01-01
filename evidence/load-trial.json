@@ -1,7 +1,7 @@
 {
-  "sessions": 42,
-  "audio_s": 840,
-  "elapsed_s": 121.64445120003074,
+  "sessions": 35,
+  "audio_s": 700,
+  "elapsed_s": 122.91934740031138,
   "player_exit": 0,
   "speech_threads": 1,
   "worker_flags": 134234112

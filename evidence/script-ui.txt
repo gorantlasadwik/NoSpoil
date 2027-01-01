@@ -1,0 +1,2 @@
+PASS chrome 9 language controls, no automatic mark, reviewer text cleared
+PASS msedge 9 language controls, no automatic mark, reviewer text cleared

@@ -103,7 +103,7 @@ async function batchRead(file){
  }catch{return {error:"encoding review"}}
 }
 $("diagnostics").onclick=()=>{
- const data=JSON.stringify({version:1,engine:"0.4.0",cues:track?.cues.length||0,approved:project?.marks.length||0,local:true,automatic:false},null,2);
+ const data=JSON.stringify({version:1,engine:"0.5.0",cues:track?.cues.length||0,approved:project?.marks.length||0,local:true,automatic:false},null,2);
  $("report").textContent=data;
  $("reportSave").hidden=false;$("reportSave").onclick=()=>download("nospoil-report.json",data)
 };

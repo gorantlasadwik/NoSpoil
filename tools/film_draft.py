@@ -2,7 +2,7 @@
 from pathlib import Path
 from importlib.metadata import version
 import argparse,sys,json,hashlib
-from draft import pack,PACKS,timecode,commit
+from draft import pack,PACKS,timecode,commit,LANGUAGES,optional_english
 from multilingual import Token,script,scripts,isolate
 RATE=16000
 def blocks(chunks):
@@ -24,12 +24,15 @@ def blocks(chunks):
 
 def recognize(model,pcm,mode):
     import numpy as np
-    lang='en' if mode=='en' else 'te'
+    lang='te' if mode=='mixed' else mode
     parts=(pcm[i:i+RATE].tobytes() for i in range(0,len(pcm),RATE))
     words=[Token(*w) for code,items in model._native.transcribe(parts,*model._languages(lang)) for w in items]
     if mode=='mixed' and not {'te','latin'}<=scripts(words):
         try:
-            separated,gaps=isolate(model,np.clip(pcm*32768,-32768,32767).astype('<i2'))
+            samples=np.clip(pcm*32768,-32768,32767).astype('<i2')
+            separated,gaps=isolate(model,samples)
+            if gaps or not {'te','latin'}<=scripts(separated):
+                separated,gaps=isolate(model,samples,minimum=6)
             if not gaps and {'te','latin'}<=scripts(separated):return separated,'isolated'
         except ValueError as exc:
             if str(exc)!='fragmented_audio':raise
@@ -49,12 +52,19 @@ def generate(media,dest,packs,mode):
         origin=(c.start_time or 0)/av.time_base
         start=float(audio.start_time*audio.time_base) if audio.start_time is not None else origin
         if abs(start-origin)>.02:raise ValueError('clock_offset')
-    key='en' if mode=='en' else 'te'
+    key='te' if mode=='mixed' else mode
     model=tinyasr.Model(pack(packs,key),vad=pack(packs,'vad'),offline=True,threads=1)
+    if key not in model.languages:raise ValueError('language_unconfirmed')
+    second=optional_english(packs) if mode=='mixed' else None
     tokens=[];groups=[];regions=[];seen=set();end=0
     for offset,pcm,uncertain in blocks(_audio.chunks(media)):
         if offset+len(pcm)>=360000*RATE:raise ValueError('duration_limit')
         heard,method=recognize(model,pcm,mode) if pcm.any() else ([], 'digital_silence')
+        if second and {'te','latin'}<=scripts(heard):
+            from multilingual import refine_english
+            import numpy as np
+            heard,count=refine_english(np.clip(pcm*32768,-32768,32767).astype('<i2'),heard,second)
+            if count:method+='_dual'
         seen.update(scripts(heard))
         regions.append(dict(start=round(offset*1e6/RATE),end=round((offset+len(pcm))*1e6/RATE),
             words=len(heard),method=method,review_cut=uncertain))
@@ -75,18 +85,19 @@ def generate(media,dest,packs,mode):
         print(json.dumps(dict(state='review_required',seconds=regions[-1]['end']//1000000,words=len(heard))),flush=True)
     after=media.stat()
     if (before.st_ino,before.st_size,before.st_mtime_ns)!=(after.st_ino,after.st_size,after.st_mtime_ns):raise ValueError('changed_media')
-    if not {'en':{'latin'},'te':{'te'},'mixed':{'latin','te'}}[mode]<=seen:raise ValueError('language_unconfirmed')
+    if not tokens or not {'en':{'latin'},'te':{'te'},'mixed':{'latin','te'}}.get(mode,set())<=seen:raise ValueError('language_unconfirmed')
     data=''.join(f'{i}\n{timecode(a)} --> {timecode(b)}\n{t}\n\n' for i,(a,b,t) in enumerate(groups,1))
     if len(data.encode())>8388608:raise ValueError('track_limit')
     meta=dict(version=1,draft=True,language=mode,pack=PACKS[key][1],corrections=[],review_required=True,
               original_digest=hashlib.sha256(data.encode()).hexdigest(),words=tokens,regions=regions)
+    if second:meta['english_pack']=PACKS['en'][1]
     commit(side,json.dumps(meta,ensure_ascii=False,separators=(',',':')))
     commit(dest,data)
     return dict(state='draft',cues=len(groups),regions=len(regions),silent_or_missed=sum(not r['words'] for r in regions))
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('media',type=Path);p.add_argument('output',type=Path)
-    p.add_argument('--lang',required=True,choices=['en','te','mixed']);p.add_argument('--packs',type=Path,required=True)
+    p.add_argument('--lang',required=True,choices=sorted(LANGUAGES));p.add_argument('--packs',type=Path,required=True)
     a=p.parse_args()
     try:print(json.dumps(generate(a.media,a.output,a.packs,a.lang)))
     except Exception as exc:

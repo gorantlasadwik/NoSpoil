@@ -4,6 +4,17 @@ import argparse,hashlib,json,os,tempfile,sys
 PACKS={'en':('en-ru-uk.tzf.gz','5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53'),
        'te':('ta-te-kn-ml.tzf.gz','650a602c38c3472f0edc7aed79419fa059dc1b8887dc2e49e2333503add04853'),
        'vad':('vad.gz','4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13')}
+CATALOG=json.loads(Path(__file__).with_name('speech-packs.json').read_bytes())
+LANGUAGES={**CATALOG['names'],'mixed':'Telugu + English'}
+for filename,(size,sha) in CATALOG['files'].items():
+    for code in filename.split('.')[0].split('-'):
+        if code not in PACKS or code not in ('te','en') and filename.startswith(code+'.'):
+            PACKS[code]=(filename,sha)
+def optional_english(root):
+    if not root or not (root/PACKS['en'][0]).exists():return None
+    from tinyasr import Model
+    return Model(pack(root,'en'),vad=pack(root,'vad'),offline=True,threads=1)
+
 def pack(root,key):
     name,digest=PACKS[key]
     path=root/name
@@ -35,11 +46,21 @@ def transcribe(args):
     with args.media.open('rb') as f,av.open(f,options={'protocol_whitelist':'pipe'}) as c:
         if not c.duration or c.duration>180*av.time_base:raise ValueError('duration_limit')
     recognition=None
+    if key not in m.languages:raise ValueError('language_unconfirmed')
     if key=='te':
         from multilingual import choose,script
         tokens,recognition=choose(args.media,m,args.lang)
+        if args.lang=='mixed':
+            from multilingual import refine_english,decode
+            second=optional_english(getattr(args,'english_packs',None) or args.packs)
+            if second:
+                tokens,count=refine_english(decode(args.media),tokens,second)
+                recognition.update(english_pack=PACKS['en'][1],english_regions=count)
     else:
         tokens=m.transcribe(args.media,language=args.lang).words
+    if key not in ('te','en'):
+        from multilingual import script
+        recognition=dict(method='whole',review_required=True,language_selected=key)
     if not tokens:raise ValueError('weak_alignment')
     words=[];groups=[];part='';start=end=0
     for w in tokens:
@@ -62,8 +83,9 @@ def transcribe(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('media',type=Path);parser.add_argument('output',type=Path)
-    parser.add_argument('--lang',choices=['en','te','mixed'],required=True)
+    parser.add_argument('--lang',choices=sorted(LANGUAGES),required=True)
     parser.add_argument('--packs',type=Path,required=True)
+    parser.add_argument('--english-packs',type=Path)
     args=parser.parse_args()
     try:transcribe(args)
     except Exception as e:

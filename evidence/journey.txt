@@ -1,24 +1,24 @@
 Installed versions: 1
-Current: c49913f703aff69cd186d002326b40e0e82a6b76206cedc33ea86025d4a6a133
-{"cues":1,"elapsed_us":2916,"marks":1,"version":1,"vtt":false}
-Installed versions: 2
 Current: a30c27312597a6e8176cdb80ccee8a53492ddba0de95b74aed35f29a4467d744
-{"cues":1,"elapsed_us":690,"marks":1,"version":1,"vtt":false}
-{"cues":1,"elapsed_us":2488,"marks":1,"version":1,"vtt":false}
+{"cues":1,"elapsed_us":5029,"marks":1,"version":1,"vtt":false}
+Installed versions: 2
+Current: 6f33af4ddfcb67ac63e08067d2e28e5461223dcd4041ceaeb68fb2e622877269
+{"cues":1,"elapsed_us":533,"marks":1,"version":1,"vtt":false}
+{"cues":1,"elapsed_us":2795,"marks":1,"version":1,"vtt":false}
 PASS wrong-edition refusal, timing range, no automatic approval, cleared review
 PASS chrome 159.0.8154.113 playback, locks, history, import/export, compare A/B, ordinary pause, label, Original, narrow viewport, native golden
 chrome 159.0.8154.113 errors [] [] web requests []
 PASS wrong-edition refusal, timing range, no automatic approval, cleared review
 PASS msedge 159.0.4402.78 playback, locks, history, import/export, compare A/B, ordinary pause, label, Original, narrow viewport, native golden
 msedge 159.0.4402.78 errors [] [] web requests []
-initial_ms=404
+initial_ms=405
 add=0 selected=2
 add=0 selected=3
-pixels original=1006 setup=698 answer=287 paused=1006 match_paused=True position=12500 elapsed_ms=134 match_resumed=True
+pixels original=1006 setup=698 answer=287 paused=1006 match_paused=True position=12500 elapsed_ms=133 match_resumed=True
 rate_rc=0 forward=16656 paused_back=12500 restore_rc=0 final=2
 PASS original digest unchanged through viewer, edit, export and LibVLC switch
 Installed versions: 2
-Current: c49913f703aff69cd186d002326b40e0e82a6b76206cedc33ea86025d4a6a133
-{"cues":1,"elapsed_us":437,"marks":1,"version":1,"vtt":false}
+Current: a30c27312597a6e8176cdb80ccee8a53492ddba0de95b74aed35f29a4467d744
+{"cues":1,"elapsed_us":409,"marks":1,"version":1,"vtt":false}
 Installed versions: 0
-PASS clean directory install, c49913f703aff69cd186d002326b40e0e82a6b76206cedc33ea86025d4a6a133 to a30c27312597a6e8176cdb80ccee8a53492ddba0de95b74aed35f29a4467d744, rollback and removal with user files intact
+PASS clean directory install, a30c27312597a6e8176cdb80ccee8a53492ddba0de95b74aed35f29a4467d744 to 6f33af4ddfcb67ac63e08067d2e28e5461223dcd4041ceaeb68fb2e622877269, rollback and removal with user files intact

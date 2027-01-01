@@ -42,8 +42,10 @@ class Workbench:
         self.language=tk.StringVar(value='en')
         line=ttk.Frame(speech)
         line.pack(anchor='w',pady=6)
-        for name,key in [('English','en'),('Telugu','te'),('Telugu + English','mixed')]:
-            ttk.Radiobutton(line,text=name,value=key,variable=self.language,command=self.refresh).pack(side='left',padx=6)
+        self.codes=['en','te','mixed']+sorted(set(packs.LANGUAGES)-{'en','te','mixed'},key=packs.LANGUAGES.get)
+        self.choice=ttk.Combobox(line,state='readonly',width=34,values=[packs.LANGUAGES[c]+' · '+c for c in self.codes])
+        self.choice.pack(side='left',padx=6)
+        self.choice.bind('<<ComboboxSelected>>',self.change_language)
         self.details=ttk.Label(speech,wraplength=480)
         self.details.pack(anchor='w')
         buttons(speech,[('Install local pack',self.install),('Check integrity',self.verify),('Remove pack',self.remove)])
@@ -61,11 +63,15 @@ class Workbench:
         self.refresh()
         self.win.after(25,self.poll)
 
+    def change_language(self,event):
+        self.language.set(self.codes[self.choice.current()])
+        self.refresh()
     def refresh(self):
+        self.choice.current(self.codes.index(self.language.get()))
         mode=self.language.get()
         lang='te' if mode=='mixed' else mode
         name,_=packs.PACKS[lang]
-        size={'en':33400935,'te':38749394}[lang]
+        size=packs.CATALOG['files'][name][0]
         self.details.configure(text=f'TelegramMessenger/TinyASR · {packs.REVISION[:12]} · Apache 2.0 weights\n{name} · {size:,} bytes + 1,936,861 bytes for VAD')
 
     def close(self):
@@ -139,7 +145,7 @@ class Workbench:
         lang='te' if mode=='mixed' else mode
         def work():
             if not packs.inspect(self.root,lang)['installed']:return 'Install a verified local pack first'
-            result=self.engine.run('transcribe',media,out,packs=packs.destination(self.root,lang),language=mode,cancel=self.stop,progress=self.report)
+            result=self.engine.run('transcribe',media,out,english_packs=packs.destination(self.root,'en') if mode=='mixed' else None,packs=packs.destination(self.root,lang),language=mode,cancel=self.stop,progress=self.report)
             if result.exit_code:return (result.error or 'Worker failed')+' · check the pack, runtime and draft destination'
             return 'Draft ready · open it in the editor and check each cue'
         self.dispatch(work)

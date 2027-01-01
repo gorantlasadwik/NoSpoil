@@ -164,7 +164,7 @@ video.onpause=()=>{if(!manual)paint()};
 video.addEventListener("emptied",()=>{transportId++;clockMisses=0;lastFrame=-Infinity;show("")});
 video.addEventListener("enterpictureinpicture",()=>{video.pause();original();status("Use the local player for external captions")});
 video.onerror=()=>{show("");status("Video unavailable · try another local format")};
-video.onratechange=()=>{resetDetection();refresh();review()};
+video.onratechange=()=>{resetDetection();refresh();review();updateScriptReview()};
 document.addEventListener("visibilitychange",()=>{if(document.hidden){video.pause();if(running)$("companion").click()}else paint()});
 $("full").onclick=()=>document.fullscreenElement?document.exitFullscreen():$("stage").requestFullscreen().catch(()=>status("Full screen unavailable"));
 $("speed").onchange=()=>video.playbackRate=Number($("speed").value);
@@ -193,7 +193,7 @@ document.ondragover=e=>e.preventDefault();
 document.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)openTrack(f).catch(()=>status("Check encoding · UTF-8 required"))};
 $("restore").onclick=original;
 document.addEventListener("keydown",e=>{if(e.altKey&&e.code==="KeyO"){e.preventDefault();original()}});
-for(const el of document.querySelectorAll("[name=mode], #cps, #min, #forced, #spoken, #written"))el.onchange=()=>{resetDetection();refresh();review()};
+for(const el of document.querySelectorAll("[name=mode], #cps, #min, #forced, #spoken, #written"))el.onchange=()=>{resetDetection();refresh();review();updateScriptReview()};
 $("edition").oninput=()=>{resetDetection();clearEvidence();if(project&&project.marks.length){original();status("Confirm edition before export")}review()};
 $("size").oninput=()=>{$("sizeText").value=$("size").value+" px";$("captions").style.setProperty("--cap",$("sizeText").value.replace(" ",""))};
 $("back").onchange=()=>$("captions").className=$("back").value;
@@ -209,7 +209,7 @@ $("edit").onclick=()=>{if(!editing){$("warning").returnValue="";$("warning").sho
 $("warning").onclose=()=>{if($("warning").returnValue==="ok")switchMode(true)};
 function renderList(){
  reviewId++;list.replaceChildren();$("word").replaceChildren();
- for(const id of ["dialogue","segments","sourceTime","reason","filePlan","hints","regions"])$(id).replaceChildren();
+ for(const id of ["dialogue","scriptReview","segments","sourceTime","reason","filePlan","hints","regions"])$(id).replaceChildren();
  $("inspector").hidden=!track;$("save").disabled=$("load").disabled=$("export").disabled=$("audit").disabled=!track;
  $("undo").disabled=!history.length;$("redo").disabled=!redo.length;
  if(!editing||!track)return;
@@ -219,10 +219,15 @@ function renderList(){
  selectCue()
 }
 function outputName(){return name+".nospoil."+($("written").value)+"."+(track.vtt?"vtt":"srt")}
+function updateScriptReview(){
+ const c=cue();
+ $("scriptReview").textContent=editing&&c&&!$("forced").checked?reviewScripts(c,track.cues.slice(Math.max(0,c.id-9),c.id-1)):"";
+}
 function selectCue(){
  const c=cue();if(!c)return;
  showDraft(c);showSuggestion();
  $("dialogue").textContent=c.text;
+ updateScriptReview();
  $("sourceTime").textContent=seconds(c.start)+" – "+seconds(c.end)+" s · Manual timing";
  const mark=project.marks.find(m=>m.id===c.id);
  const words=c.text.trim().split(/\s+/);

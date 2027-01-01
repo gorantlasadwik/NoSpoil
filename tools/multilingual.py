@@ -11,7 +11,14 @@ class Token:
 def script(text):
     te=any('\u0c00'<=c<='\u0c7f' for c in text)
     latin=any('LATIN' in unicodedata.name(c,'') for c in text)
-    return 'mixed' if te and latin else 'te' if te else 'latin' if latin else 'other'
+    if te and latin:return 'mixed'
+    if te:return 'te'
+    if latin:return 'latin'
+    for char in text:
+        if char.isalpha():
+            label=unicodedata.name(char,'').partition(' ')[0].lower()
+            if label:return 'han' if label=='cjk' else label
+    return 'other'
 
 def decode(path):
     import av
@@ -34,7 +41,7 @@ def decode(path):
     if len(buf)>180*32000:raise ValueError('duration_limit')
     return np.frombuffer(buf,dtype='<i2')
 
-def windows(x):
+def windows(x,minimum=12):
     """Find sustained pauses without a transcript or known switch points."""
     import numpy as np
     if len(x)<4800:return []
@@ -45,7 +52,7 @@ def windows(x):
     active=np.flatnonzero(levels>cut)
     if not len(active):return []
     points=[0]
-    for i in np.flatnonzero(np.diff(active)>=12):
+    for i in np.flatnonzero(np.diff(active)>=minimum):
         a,b=active[i],active[i+1]
         middle=int((a+b+1)//2)*160
         if a*160-points[-1]>=9600 and (active[-1]-b)*160>=9600:
@@ -54,14 +61,14 @@ def windows(x):
     if len(points)>121:raise ValueError('fragmented_audio')
     return list(zip(points,points[1:]))
 
-def isolate(model,x,lang='te'):
+def isolate(model,x,lang='te',minimum=12):
     import numpy as np
     # TinyASR 0.3.0 file decoder accepts an iterator of mono float32 PCM.
     # Preserve the same interface in memory so cancellation cannot leave audio behind.
     languages,detector=model._languages(lang)
     result=[]
     gaps=[]
-    for a,b in windows(x):
+    for a,b in windows(x,minimum):
         block=(x[a:b].astype('<f4')/32768.).tobytes()+bytes(32000)
         chunks=(block[i:i+64000] for i in range(0,len(block),64000))
         words=[Token(*w) for code,items in model._native.transcribe(chunks,languages,detector) for w in items]
@@ -90,6 +97,9 @@ def choose(path,model,mode):
     if not expected<=first:
         parts,gaps=isolate(model,x)
         attempts+=1
+        if mode=='mixed' and (gaps or not expected<=scripts(parts)) and windows(x,6)!=windows(x):
+            parts,gaps=isolate(model,x,minimum=6)
+            attempts+=1
         if not gaps and expected<=scripts(parts):
             chosen=parts
             method='isolated'
@@ -175,3 +185,34 @@ if __name__=='__main__':
     except (TypeError,KeyError,AttributeError,OSError,ValueError,RecursionError):
         print(json.dumps(dict(error='invalid_or_stale_input',automatic=False,decision='keep_source')),file=sys.stderr)
         sys.exit(1)
+
+def lexical_agreement(left,right):
+    from difflib import SequenceMatcher
+    def clean(words):
+        return ''.join(c for w in words for c in w.text.casefold() if c.isalpha())
+    return SequenceMatcher(None,clean(left),clean(right),autojunk=False).ratio()
+
+def refine_english(x,words,english):
+    """Only re-decode runs independently identified as Latin. Preserve other tokens."""
+    import itertools
+    updated=[]
+    changed=0
+    for latin,group in itertools.groupby(words,key=lambda w:script(w.text)=='latin'):
+        part=list(group)
+        if not latin or len(part)<2 or part[-1].end-part[0].start>28:
+            updated.extend(part);continue
+        # Pad either side with actual audio. Do not let replacement timestamps
+        # cross the neighboring non-Latin phrase.
+        left=updated[-1].end if updated else 0
+        a=max(0,int(max(left,part[0].start-.22)*16000))
+        b=min(len(x),int((part[-1].end+.35)*16000))
+        block=(x[a:b].astype('<f4')/32768.).tobytes()+bytes(16000)
+        chunks=(block[i:i+64000] for i in range(0,len(block),64000))
+        raw=[Token(*w) for _,items in english._native.transcribe(chunks,*english._languages('en')) for w in items]
+        candidate=[Token(w.text,a/16000+w.start,min(b/16000,a/16000+w.end),w.join and i>0) for i,w in enumerate(raw)]
+        if (candidate and scripts(candidate)=={'latin'} and abs(len(candidate)-len(part))<=2 and
+            lexical_agreement(part,candidate)>=.66 and all(w.start+.001<w.end for w in candidate)):
+            updated.extend(candidate);changed+=1
+        else:updated.extend(part)
+    if any(a.end>b.start for a,b in zip(updated,updated[1:])):return words,0
+    return updated,changed
