@@ -73,12 +73,27 @@
 <p>Use a reviewed timing file for this edition. These checks cannot approve changes.</p>
 <button id="wordFile">Open timing evidence</button><input type="file" id="evidence" accept=".json" hidden>
 <p id="hints" role="status"></p><p id="regions"></p></details>
+<details id="corrections" hidden><summary>Correct draft transcript</summary>
+<p>Check the words and timing against the audio. Save a new draft before splitting it. The current track and its approvals stay unchanged.</p>
+<label>Draft text<input type="text" maxlength="500" id="draftText" autocomplete="off"></label>
+<div class="grid"><label>Start in seconds<input id="draftStart" type="number" step=".001"></label>
+<label>End in seconds<input id="draftEnd" type="number" step=".001"></label></div>
+<div class="actions"><button id="revise">Record correction</button><button id="reverseEdit">Undo correction</button><button id="repeatEdit">Redo correction</button></div>
+<p role="status" id="draftStatus"></p>
+<div class="actions"><button id="draftCopy">Save revised draft</button><button id="draftPlan">Save correction plan</button></div>
+</details>
 </div></div>
 <hr><div class="actions"><button id="save">Save project</button><button id="load">Load project</button><input hidden type="file" id="project" accept=".json"><button id="export" class="primary">Export new track</button></div>
 <p id="filePlan"></p>
+<button id="audit" disabled>Save change report</button>
+<details><summary>Recover timing edits</summary>
+<p>Keep a temporary copy of timing decisions in this tab. Reopen the same video, track and edition after reloading. Save a project for longer storage. Save transcript corrections separately.</p>
+<label class="check"><input id="checkpoint" type="checkbox">Keep timing edits until this tab closes</label>
+<div class="actions"><button id="recover">Restore saved timing</button><button id="forget">Delete saved timing</button></div>
+<p role="status" id="recoveryState"></p></details>
 <details><summary>Batch review</summary><p>Check local files. Save current work before changing tracks. The CLI supports unattended copies and resume.</p><input id="many" type="file" multiple accept=".srt,.vtt" hidden><button id="chooseBatch">Check tracks</button> <button id="cancelBatch">Cancel batch</button><p id="batchSummary" role="status"></p><ul id="jobs"></ul></details>
 </section>
-<footer>NoSpoil &nbsp; / &nbsp; Local preview · 0.1 alpha</footer>
+<footer>NoSpoil &nbsp; / &nbsp; Local preview · 0.2.0 preview 1</footer>
 </main>
 <dialog id="warning"><form method="dialog"><h2>Show future dialogue?</h2><p>The editor displays the entire subtitle track. Your playhead stays in place.</p><div class="actions"><button value="cancel" autofocus>Stay in viewer</button><button value="ok" class="primary">Open editor</button></div></form></dialog>
 <script src="worker-source.js"></script><script src="app.js"></script>

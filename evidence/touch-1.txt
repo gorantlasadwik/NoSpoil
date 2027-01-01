@@ -1,0 +1,11 @@
+keydown video 13 464.84375,450.09375 false
+keydown video 19.2048 464.84375,450.09375 true
+seeking video 8 464.84375,450.09375 true
+seeking video 8 464.84375,450.09375 true
+seeking video 8 464.84375,450.09375 true
+seeking video 8 464.84375,450.09375 true
+pointerdown later 8 464.84375,173.09375 true
+pointerup later 8 464.84375,173.09375 true
+click later 8 464.84375,173.09375 true
+seeking video 13 464.84375,173.09375 true
+seeked video 13 464.84375,173.09375 false

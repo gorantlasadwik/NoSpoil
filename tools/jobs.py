@@ -20,7 +20,7 @@ class LocalEngine:
     def capabilities(self):
         return dict(version=1,formats=['srt','vtt'],inspect_only=['ass','ssa'],
                     network=False,automatic=False,draft_worker=self.python is not None,
-                    commands=['inspect','project','analyse','evidence','validate','export','original','batch','transcribe'])
+                    commands=['inspect','project','analyse','evidence','validate','audit','export','original','batch','transcribe'])
 
     def run(self,operation,*args,cancel=None,progress=None,language=None,packs=None):
         """Emit only CLI records and coarse state changes. Call on a worker thread."""

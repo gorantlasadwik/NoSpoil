@@ -49,8 +49,8 @@ function use(spans){
  for(const s of spans)prefix.push(end=Math.max(end,s.end));
  paint();
 }
-function paint(){
- const t=time(),offset=Math.max(-60000,Math.min(60000,Number($("offset").value)||0));
+function paint(mediaTime){
+ const t=typeof mediaTime==="number"?mediaTime:time(),offset=Math.max(-60000,Math.min(60000,Number($("offset").value)||0));
  const at=Math.round(t*1e6)-offset*1000;
  const stamp=String(Math.floor(t/60)).padStart(2,"0")+":"+(t%60).toFixed(3).padStart(6,"0");
  if($("time").textContent!==stamp)$("time").textContent=stamp;
@@ -62,7 +62,23 @@ function paint(){
  show(lines.join("\n"));
  if(until!==null&&t>=until){until=null;video.pause()}
 }
-function tick(){paint();requestAnimationFrame(tick)}
+let lastFrame=-Infinity;
+function watchVideo(){
+ if(!video.requestVideoFrameCallback)return;
+ const token=transportId;
+ video.requestVideoFrameCallback((now,metadata)=>{
+   if(token===transportId&&!manual&&!video.paused&&!video.seeking&&video.readyState>=2){
+     lastFrame=now;paint(metadata.mediaTime)
+   }
+   watchVideo()
+ })
+}
+watchVideo();
+function tick(now){
+ // A time update is still needed for audio-only media, paused seeks and the manual clock.
+ if(manual||video.paused||video.seeking||now-lastFrame>85)paint();
+ requestAnimationFrame(tick)
+}
 tick();
 function editionMismatch(){return !!project?.marks.length&&editionAtApproval!==$("edition").value.trim()}
 function profile(){
@@ -81,12 +97,14 @@ async function refresh(){
  // Keep the current validated display until its successor is ready.
  // Do not flash the source while revalidating an approved schedule.
  if(until!==null){until=null;video.pause()}
- const result=await engine({source,project:{...project,profile:profile()},export:false});
+ const result=await engine({source,project:{...project,profile:profile()},export:false,preview:true});
  if(id!==revision)return;
  if(result.error){original();status("Original · check reading limits");return}
- use(result.spans);status(project.marks.length?"Approved edits":"Original · no approved edits")
+ use(result.spans);status(result.skipped?"Reading limits active":project.marks.length?"Approved edits":"Original · no approved edits")
 }
 function blank(){
+ $("checkpoint").checked=false;updateCheckpointStatus();
+ resetCorrections();
  clearEvidence();hints=[];projectRequest++;transportId++;
  generation++;reviewId++;editionAtApproval=null;track=null;project=null;source="";history=[];redo=[];
  $("trackState").textContent="Choose or drop an SRT or WebVTT file here.";
@@ -111,7 +129,7 @@ function jump(delta){
  until=null;transportId++;
  if(manual){position=Math.max(0,time()+delta);origin=performance.now();paint()}
  else if(video.readyState&&Number.isFinite(video.duration)){
-   video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+delta))
+   show("");video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+delta))
  }
 }
 $("earlier").onclick=()=>jump(-5);
@@ -122,9 +140,12 @@ function directional(e){
  e.preventDefault();jump(e.key==="ArrowLeft"?-5:5)
 }
 $("seekControls").onkeydown=directional;
-video.addEventListener("keydown",e=>{
- if(document.activeElement===video&&e.composedPath()[0]===video)directional(e)
-});
+document.addEventListener("keydown",e=>{
+ if(document.activeElement===video&&e.composedPath()[0]===video&&["ArrowLeft","ArrowRight"].includes(e.key)){
+   directional(e);
+   if(e.defaultPrevented)e.stopPropagation()
+ }
+},true);
 video.onseeking=()=>{transportId++;show("")};video.onseeked=paint;
 video.onerror=()=>{show("");status("Video unavailable · try another local format")};
 video.onratechange=()=>{refresh();review()};
@@ -139,12 +160,13 @@ $("companion").onclick=()=>{
 };
 async function openTrack(file){
  if(file.size>8388608){status("Track exceeds 8 MiB");return}
- blank();const g=generation;status("Preparing");
+ const g=++generation;status("Preparing");
  const raw=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
  if(g!==generation)return;
  const r=await engine({source:raw,export:false});
  if(g!==generation)return;
  if(r.error){status("Track unavailable · "+r.error);return}
+ blank();
  track=r.track;hints=r.hints;source=raw;project=r.project;name=file.name.replace(/\.(srt|vtt)$/i,"");
  $("trackState").textContent=(track.vtt?"WebVTT":"SRT")+" · "+track.cues.length+" cues · Original";
  original();renderList();
@@ -158,9 +180,9 @@ for(const el of document.querySelectorAll("[name=mode], #cps, #min, #forced, #sp
 $("edition").oninput=()=>{clearEvidence();if(project&&project.marks.length){original();status("Confirm edition before export")}review()};
 $("size").oninput=()=>{$("sizeText").value=$("size").value+" px";$("captions").style.setProperty("--cap",$("sizeText").value.replace(" ",""))};
 $("back").onchange=()=>$("captions").className=$("back").value;
-$("clear").onclick=()=>{if(video.src)URL.revokeObjectURL(video.src);worker.terminate();location.reload()};
+$("clear").onclick=()=>{if(video.src)URL.revokeObjectURL(video.src);worker.terminate();forgetTiming();location.reload()};
 function switchMode(on){
- if(!on){projectRequest++;clearEvidence();$("mark").value="";$("wave").hidden=true}
+ if(!on){projectRequest++;clearEvidence();$("mark").value="";$("wave").hidden=true;hideDraft()}
  editing=on;$("desk").hidden=!on;$("view").setAttribute("aria-pressed",!on);
  $("edit").setAttribute("aria-pressed",on);$("heading").textContent=on?"Timing editor":"Screening room";
  renderList();showWave();if(!on){batchToken++;batch=[];$("jobs").replaceChildren();$("batchSummary").textContent=""}if(on){$("desk").scrollIntoView({block:"nearest"});list.focus()}else{$("view").focus();if(until!==null){video.pause();until=null}refresh()}
@@ -171,7 +193,7 @@ $("warning").onclose=()=>{if($("warning").returnValue==="ok")switchMode(true)};
 function renderList(){
  reviewId++;list.replaceChildren();$("word").replaceChildren();
  for(const id of ["dialogue","segments","sourceTime","reason","filePlan","hints","regions"])$(id).replaceChildren();
- $("inspector").hidden=!track;$("save").disabled=$("load").disabled=$("export").disabled=!track;
+ $("inspector").hidden=!track;$("save").disabled=$("load").disabled=$("export").disabled=$("audit").disabled=!track;
  $("undo").disabled=!history.length;$("redo").disabled=!redo.length;
  if(!editing||!track)return;
  const options=document.createDocumentFragment();
@@ -182,6 +204,7 @@ function renderList(){
 function outputName(){return name+".nospoil."+($("written").value)+"."+(track.vtt?"vtt":"srt")}
 function selectCue(){
  const c=cue();if(!c)return;
+ showDraft(c);
  $("dialogue").textContent=c.text;
  $("sourceTime").textContent=seconds(c.start)+" – "+seconds(c.end)+" s · Manual timing";
  const mark=project.marks.find(m=>m.id===c.id);
@@ -255,8 +278,8 @@ $("now").onclick=()=>{$("mark").value=time().toFixed(3);review()};
 function change(next,record=true){
  projectRequest++;
  if(record){history.push(project);history=history.slice(-100);redo=[]}
- if(next.marks.length&&!project.marks.length)editionAtApproval=$("edition").value.trim();project=next;$("undo").disabled=!history.length;$("redo").disabled=!redo.length;
- selectCue();refresh()
+ if(next.marks.length&&!project.marks.length&&record)editionAtApproval=$("edition").value.trim();project=next;$("undo").disabled=!history.length;$("redo").disabled=!redo.length;
+ selectCue();refresh();writeCheckpoint()
 }
 $("approve").onclick=()=>{change(candidate());status("Split approved")};
 $("reject").onclick=()=>change({...project,marks:project.marks.filter(m=>m.id!==cue().id)});
@@ -286,12 +309,13 @@ $("save").onclick=()=>{
  if(protectedTrack()&&project.marks.length){status("Restore the approved language and track first");return}
  download(name+".nospoil.json",JSON.stringify({...snapshot(),history,redo}))
 };
-picker("load","project",async file=>{
+picker("load","project",loadProject);
+async function loadProject(file){
  if(!track||file.size>8388608)return;
  const g=generation,request=++projectRequest;
  const {history:h=[],redo:r=[],...p}=JSON.parse(await file.text());
  if(g!==generation||!editing||request!==projectRequest)return;
- if(!Array.isArray(h)||!Array.isArray(r)||h.length+r.length>100||[p,...h,...r].some(x=>x.digest!==track.digest||x.version!==1||!Array.isArray(x.locks)||!Array.isArray(x.marks))){status("Stale or unsupported project");return}
+ if(!Array.isArray(h)||!Array.isArray(r)||h.length+r.length>100||[p,...h,...r].some(x=>!x||x.digest!==track.digest||x.version!==1||!Array.isArray(x.locks)||!Array.isArray(x.marks)||x.marks.some(m=>!m||![m.id,m.at,m.word].every(Number.isSafeInteger))||x.locks.some(id=>!Number.isSafeInteger(id)))){status("Stale or unsupported project");return}
  if((p.media_id&&p.media_id!==mediaId)||p.edition!==$("edition").value.trim()||p.language!==$("written").value||(p.spoken&&p.spoken!==$("spoken").value)){status("Confirm matching edition and languages");return}
  const result=await engine({source,project:p,export:false});
  if(g!==generation||!editing||request!==projectRequest)return;
@@ -299,13 +323,57 @@ picker("load","project",async file=>{
  if(result.error||!p.profile){status(result.error||"Missing profile");return}
  editionAtApproval=p.edition;history=h;redo=r;$("forced").checked=Boolean(p.forced)||$("forced").checked;
  $("cps").value=p.profile.cps;$("min").value=p.profile.minimum_ms/1000;original();change(p,false);
-});
-$("export").onclick=async()=>{
+}
+const recoveryKey="nospoil-timing-v1";
+function updateCheckpointStatus(){
+ try{
+  const saved=sessionStorage.getItem(recoveryKey)!==null;
+  $("recover").disabled=$("forget").disabled=!saved;
+  $("recoveryState").textContent=saved?"Timing copy available in this tab":"No timing copy in this tab"
+ }catch{$("recoveryState").textContent="Storage unavailable · save a project instead";$("checkpoint").disabled=$("recover").disabled=$("forget").disabled=true}
+}
+function forgetTiming(){
+ $("checkpoint").checked=false;
+ try{sessionStorage.removeItem(recoveryKey)}catch{status("Clear browser storage manually")}
+ updateCheckpointStatus()
+}
+function writeCheckpoint(){
+ if(!$("checkpoint").checked)return;
+ if(!project||editionMismatch()||(mediaFile&&!mediaId)||protectedTrack()&&project.marks.length){
+  $("checkpoint").checked=false;$("recoveryState").textContent="No change saved · check media and language";return
+ }
+ try{
+  // Persist only decisions and binding fields. Never serialize untrusted project extras.
+  const clean=p=>({version:1,digest:track.digest,edition:$("edition").value.trim(),language:$("written").value,
+   spoken:$("spoken").value,forced:$("forced").checked,media_id:mediaId,profile:profile(),locks:p.locks,
+   marks:p.marks.map(({id,word,at})=>({id,word,at}))});
+  sessionStorage.setItem(recoveryKey,JSON.stringify({...clean(project),history:history.map(clean),redo:redo.map(clean)}));
+  updateCheckpointStatus()
+ }catch{$("checkpoint").checked=false;$("recoveryState").textContent="Could not save timing · save a project instead"}
+}
+$("checkpoint").onchange=()=>{if($("checkpoint").checked)writeCheckpoint();else forgetTiming()};
+$("forget").onclick=forgetTiming;
+$("recover").onclick=async()=>{
+ if(!editing||!track){status("Open the matching track first");return}
+ try{
+  const saved=sessionStorage.getItem(recoveryKey);
+  if(!saved)return;
+  const p=JSON.parse(saved);
+  if((p.media_id||null)!==(mediaId||null)||mediaFile&&!mediaId){status("Open the matching video first");return}
+  await loadProject(new Blob([saved]))
+ }catch{status("Recovery unavailable · open a saved project")}
+};
+updateCheckpointStatus();
+async function prepareExport(audit){
  const p=snapshot(),g=generation,version=projectRequest;
  if(editionMismatch()){status("Edition mismatch");return}
  if(protectedTrack()&&p.marks.length){status("Protected · remove edits first");return}
- const r=await engine({source,project:p,export:true});
+ const r=await engine({source,project:p,export:true,audit});
  if(g!==generation||!editing||version!==projectRequest||JSON.stringify(p)!==JSON.stringify(snapshot())){status("Changed during export · retry");return}
  if(r.error){status("Export stopped · "+r.error);return}
- download(outputName(),r.file);status("Copy prepared")
+ if(audit)download(name+".changes.json",JSON.stringify(r.report,null,2));
+ else download(outputName(),r.file);
+ status(audit?"Report prepared":"Copy prepared")
 };
+$("export").onclick=()=>prepareExport(false);
+$("audit").onclick=()=>prepareExport(true);

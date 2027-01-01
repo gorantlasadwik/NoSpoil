@@ -2,7 +2,7 @@
 import sys,unittest,collections,tempfile,json,hashlib,subprocess,zipfile
 from pathlib import Path
 sys.path[:0]=['research','adapters','tools']
-import evaluation,library,draft,correct
+import evaluation,library,draft,correct,corpus
 class Correction(unittest.TestCase):
  def test_revision(self):
     with tempfile.TemporaryDirectory() as d:
@@ -30,6 +30,28 @@ class Correction(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'collision'):attempt({'text':'World?'})
         with self.assertRaisesRegex(ValueError,'stale_draft'):correct.revise(out,plan,p/'third.draft.srt')
 class Study(unittest.TestCase):
+ def test_math_only(self):
+    # Test vectors for code paths. Never save or score these as participant outcomes.
+    rows=[dict(participant=i,scene=j,mode=['original','edited'][(i+j)%2],comprehension=1) for i in range(4) for j in range(4)]
+    result=evaluation.interval(rows,rounds=100)
+    self.assertEqual((result['lower'],result['upper']),(0,0))
+    self.assertFalse(result['promotion'])
+    with self.assertRaisesRegex(ValueError,'repeated exposure'):evaluation.interval(rows+[rows[0]])
+    with tempfile.TemporaryDirectory() as d:
+        a,b=Path(d)/'a.jsonl',Path(d)/'b.jsonl'
+        vectors=[dict(id=i,text='test',label='ordinary' if i%2 else 'comic',onset_ms=[0,10]) for i in range(30)]
+        def save(f):f.write_text(''.join(json.dumps(v)+'\n' for v in vectors))
+        save(a)
+        with self.assertRaises(ValueError):corpus.agreement([a,a])
+        for v in vectors:v['onset_ms']=[200,210]
+        save(b)
+        result=corpus.agreement([a,b])
+        self.assertEqual((result['kappa'],result['median_ms'],len(result['adjudicate'])),(1,200,30))
+        self.assertFalse(result['independence_verified'])
+        vectors[0]['label']='ordinary';save(b)
+        self.assertAlmostEqual(corpus.agreement([a,b])['kappa'],14/15)
+        vectors.append(vectors[0]);save(b)
+        with self.assertRaisesRegex(ValueError,'duplicate'):corpus.agreement([a,b])
  def test_classification(self):
     a=dict(id=1,label='dramatic',prediction='dramatic',word=4,predicted_word=5,probabilities=dict(dramatic=1,comic=0,ordinary=0))
     b=dict(id=2,label='ordinary',prediction=None)
@@ -79,7 +101,7 @@ class Adapters(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'invalid_pack'):draft.pack(p,'en')
  def test_bundle(self):
     for name in ['extension','desktop']:
-        with zipfile.ZipFile(f'build/NoSpoil-{name}-0.1-alpha.zip') as z:
+        with zipfile.ZipFile(f'build/NoSpoil-{name}-0.2.0-preview.1.zip') as z:
             self.assertIsNone(z.testzip())
             self.assertTrue({'index.html','NOTICE.md','sbom.json','LICENSE','local.js'}.issubset(z.namelist()))
             self.assertFalse(any(s.endswith(('.wav','.mp4','.gz','.pyd','.part','.srt')) for s in z.namelist()))

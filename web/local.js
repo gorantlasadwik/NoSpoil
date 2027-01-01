@@ -103,7 +103,81 @@ async function batchRead(file){
  }catch{return {error:"encoding review"}}
 }
 $("diagnostics").onclick=()=>{
- const data=JSON.stringify({version:1,engine:"0.1.0-alpha.1",cues:track?.cues.length||0,approved:project?.marks.length||0,local:true,automatic:false},null,2);
+ const data=JSON.stringify({version:1,engine:"0.2.0-preview.1",cues:track?.cues.length||0,approved:project?.marks.length||0,local:true,automatic:false},null,2);
  $("report").textContent=data;
  $("reportSave").hidden=false;$("reportSave").onclick=()=>download("nospoil-report.json",data)
 };
+
+// Corrections are a separate draft branch. No transcript becomes a timing approval.
+let corrections={}, pastCorrections=[], futureCorrections=[], draftSerial=0;
+function hideDraft(){
+ draftSerial++;
+ for(const id of ["draftText","draftStart","draftEnd"])$(id).value="";
+ $("draftStatus").textContent="";$("corrections").hidden=true
+}
+function resetCorrections(){
+ corrections={};pastCorrections=[];futureCorrections=[];hideDraft()
+}
+function eligibleDraft(){
+ return editing&&track&&!track.vtt&&/\.draft$/i.test(name)&&!$("forced").checked&&
+ track.cues.every(c=>c.identifier===String(c.id)&&(!c.protected||c.protected==="script_review")&&c.end<=180000000)
+}
+function showDraft(c){
+ hideDraft();
+ if(!eligibleDraft())return;
+ const row=corrections[c.id]||c;
+ $("corrections").hidden=false;
+ $("draftText").value=row.text;$("draftStart").value=seconds(row.start);$("draftEnd").value=seconds(row.end);
+ $("revise").disabled=project.locks.includes(c.id);
+ $("reverseEdit").disabled=!pastCorrections.length;
+ $("repeatEdit").disabled=!futureCorrections.length;
+ const count=Object.keys(corrections).length;
+ $("draftStatus").textContent=count+" cues revised · draft only";
+ $("draftCopy").disabled=$("draftPlan").disabled=!count;
+}
+function draftStamp(us){
+ const ms=us/1000,pad=n=>String(n).padStart(2,"0");
+ return pad(Math.floor(ms/3600000))+":"+pad(Math.floor(ms/60000)%60)+":"+pad(Math.floor(ms/1000)%60)+","+String(ms%1000).padStart(3,"0")
+}
+function revisedText(changes){
+ return track.cues.map(c=>{
+   const row=changes[c.id]||c;
+   return c.id+"\n"+draftStamp(row.start)+" --> "+draftStamp(row.end)+"\n"+row.text+"\n\n"
+ }).join("")
+}
+$("revise").onclick=async()=>{
+ if(!eligibleDraft())return;
+ const c=cue(),id=++draftSerial;
+ if(!c||project.locks.includes(c.id))return;
+ const text=$("draftText").value,start=Math.round($("draftStart").valueAsNumber*1e6),end=Math.round($("draftEnd").valueAsNumber*1e6);
+ const prior=corrections[c.id-1]||track.cues[c.id-2],next=corrections[c.id+1]||track.cues[c.id];
+ if(!text.trim()||/[<>\u0000-\u001f\u2028\u2029]/.test(text)||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start%1000||end%1000||start<(prior?.end??0)||end<=start||end>(next?.start??180000000)){
+  $("draftStatus").textContent="Check text, millisecond precision and neighbouring cue times.";return
+ }
+ const changes={...corrections,[c.id]:{text,start,end}};
+ if(start===c.start&&end===c.end&&text===c.text)delete changes[c.id];
+ const check=await engine({source:revisedText(changes),export:false});
+ if(id!==draftSerial||!eligibleDraft()||project.locks.includes(c.id))return;
+ if(check.error||check.track.cues.length!==track.cues.length||check.track.cues.some(x=>x.protected&&x.protected!=="script_review")){
+  $("draftStatus").textContent="Unsupported draft cue · preserve the source";return
+ }
+ pastCorrections.push(corrections);pastCorrections=pastCorrections.slice(-100);futureCorrections=[];
+ corrections=changes;showDraft(c)
+};
+$("reverseEdit").onclick=()=>{
+ if(!pastCorrections.length)return;
+ futureCorrections.push(corrections);corrections=pastCorrections.pop();showDraft(cue())
+};
+$("repeatEdit").onclick=()=>{
+ if(!futureCorrections.length)return;
+ pastCorrections.push(corrections);corrections=futureCorrections.pop();showDraft(cue())
+};
+function saveDraft(plan){
+ if(!eligibleDraft()||!Object.keys(corrections).length)return;
+ if(project.locks.some(id=>corrections[id])){$("draftStatus").textContent="Unlock the revised cues before saving.";return}
+ const stem=name.replace(/\.draft$/i,"");
+ download(stem+(plan?".corrections.json":".revised.draft.srt"),plan?JSON.stringify({version:1,digest:track.digest,changes:corrections},null,2):revisedText(corrections))
+}
+$("draftPlan").onclick=()=>saveDraft(true);
+$("draftCopy").onclick=()=>saveDraft(false);
+$("forced").addEventListener("change",()=>{if(editing&&cue())showDraft(cue())});

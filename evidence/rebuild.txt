@@ -1,0 +1,12 @@
+PASS cargo test --offline --locked
+PASS cargo build --offline --locked --release
+PASS cargo build --offline --locked --release --lib --target wasm32-unknown-unknown
+PASS python.exe tools/notices.py
+PASS python.exe tools/package.py
+PASS python.exe tools/quality_tests.py
+PASS node tests/adapter.mjs
+PASS nospoil.exe export fixtures/witness.srt fixtures/golden.json build/out.srt
+PASS isolated golden byte comparison
+NoSpoil-desktop-0.2.0-preview.1.zip different files ['nospoil.exe']
+NoSpoil-extension-0.2.0-preview.1.zip different files []
+NoSpoil-jobs-0.2.0-preview.1.zip different files ['nospoil.exe']

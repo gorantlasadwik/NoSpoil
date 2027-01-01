@@ -10,6 +10,20 @@ class VlcProbe {
  static IntPtr buffer=Marshal.AllocHGlobal(640*360*4);
  static Lock get=delegate(IntPtr o,IntPtr planes){Marshal.WriteIntPtr(planes,buffer);return IntPtr.Zero;};
  static byte[] last=new byte[640*360*4];
+ static byte[] Snapshot(){
+    lock(last){return (byte[])last.Clone();}
+ }
+ static int CountLight(byte[] pixels){
+    int n=0;
+    for(int i=640*4*180;i<pixels.Length;i+=4)
+      if(pixels[i]>180 && pixels[i+1]>180 && pixels[i+2]>180)n++;
+    return n;
+ }
+ static bool Same(byte[] a,byte[] b){
+    for(int i=0;i<a.Length;i+=4)
+      if(a[i]!=b[i] || a[i+1]!=b[i+1] || a[i+2]!=b[i+2])return false;
+    return true;
+ }
  static Display display=delegate(IntPtr o,IntPtr pic){lock(last){Marshal.Copy(buffer,last,0,last.Length);}};
  static void Frame(string name){
     lock(last){
@@ -58,15 +72,30 @@ class VlcProbe {
       if(libvlc_media_player_play(p)!=0)return 4;
       for(int i=0;i<100 && libvlc_media_player_get_time(p)<300;i++)Thread.Sleep(100);
       Console.WriteLine("initial_ms={0}",libvlc_media_player_get_time(p));
-      int original=Add(p,a[1]);int changed=Add(p,a[2]);
+      int original=Add(p,a[1]);
+      libvlc_media_player_set_time(p,12500);Thread.Sleep(500);
+      byte[] reference=Snapshot();Frame("vlc-reference");
+      libvlc_media_player_set_time(p,1000);Thread.Sleep(400);
+      int changed=Add(p,a[2]);
       int rate=libvlc_media_player_set_rate(p,1.25f);
       libvlc_media_player_set_time(p,15100);Thread.Sleep(600); Frame("vlc-answer");
+      byte[] answer=Snapshot();
       long forward=libvlc_media_player_get_time(p);
       libvlc_media_player_set_pause(p,1);
       libvlc_media_player_set_time(p,12500);Thread.Sleep(450);
       Frame("vlc-setup");long back=libvlc_media_player_get_time(p);
-      int restore=libvlc_video_set_spu(p,original);Thread.Sleep(400);
-      libvlc_media_player_set_time(p,12500);libvlc_media_player_set_pause(p,0);Thread.Sleep(550);Frame("vlc-restored");int current=libvlc_video_get_spu(p);
+      byte[] setup=Snapshot();
+      var timer=System.Diagnostics.Stopwatch.StartNew();
+      int restore=libvlc_video_set_spu(p,original);
+      while(libvlc_video_get_spu(p)!=original && timer.ElapsedMilliseconds<1000)Thread.Sleep(10);
+      libvlc_media_player_set_time(p,back);
+      while(!Same(reference,Snapshot()) && timer.ElapsedMilliseconds<2000)Thread.Sleep(15);
+      long elapsed=timer.ElapsedMilliseconds;
+      byte[] paused=Snapshot();Frame("vlc-paused-restore");
+      long restoredTime=libvlc_media_player_get_time(p);
+      libvlc_media_player_set_pause(p,0);Thread.Sleep(550);Frame("vlc-restored");int current=libvlc_video_get_spu(p);
+      Console.WriteLine("pixels original={0} setup={1} answer={2} paused={3} match_paused={4} position={5} elapsed_ms={6} match_resumed={7}",CountLight(reference),CountLight(setup),CountLight(answer),CountLight(paused),Same(reference,paused),restoredTime,elapsed,Same(reference,Snapshot()));
+      if(CountLight(answer)<20||CountLight(setup)<20||CountLight(reference)<20||Same(setup,reference)||Same(answer,setup)||Same(answer,reference)||!Same(reference,Snapshot())||!Same(reference,paused)||Math.Abs(restoredTime-back)>40)return 8;
       Console.WriteLine("rate_rc={0} forward={1} paused_back={2} restore_rc={3} final={4}",rate,forward,back,restore,current);
       return original>=0 && original!=changed && changed>=0 && current==original && restore==0 && rate==0 && forward>=15100 && back<forward && back>=12000?0:1;
     }finally{libvlc_media_player_stop(p);libvlc_media_player_release(p);libvlc_media_release(m);libvlc_release(v);}

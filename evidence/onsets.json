@@ -1,0 +1,80 @@
+{
+  "new": {
+    "sha256": "11f57b4e1ecc1ff74ba68db262dad2aff332177252a72a9e1f7be8d6d39511d6",
+    "detected_ms": [
+      8000,
+      12000,
+      15100
+    ],
+    "tiny_ms": 15120,
+    "faster_ms": 15160,
+    "reason": "review_only",
+    "suggestion_ms": 15120
+  },
+  "known": {
+    "sha256": "b0f68e8f2bad956334d780111b3950cb09866c84a75062aa1961fdaf8f81652f",
+    "detected_ms": [
+      8000,
+      12000,
+      15100
+    ],
+    "tiny_ms": 15120,
+    "faster_ms": 15160,
+    "reason": "review_only",
+    "suggestion_ms": 15120
+  },
+  "quiet": {
+    "sha256": "8380703b6dedf09cc4951f1da7d1128b64cbe06c8929c84a9ea88791f6894d28",
+    "detected_ms": [
+      8000,
+      12000,
+      15100
+    ],
+    "tiny_ms": 15160,
+    "faster_ms": 13020,
+    "reason": "backends_disagree",
+    "suggestion_ms": null
+  },
+  "noise": {
+    "sha256": "eea179919a57aa4e307067d024049c29da43182613b662d3ec9df2af84985812",
+    "detected_ms": [
+      8000,
+      12000,
+      15100
+    ],
+    "tiny_ms": 15000,
+    "faster_ms": 13000,
+    "reason": "backends_disagree",
+    "suggestion_ms": null
+  },
+  "silence": {
+    "sha256": "3d00ed86b663cd1b8ac82b105257cd109412f92dca442048532439f920a7f645",
+    "detected_ms": [],
+    "tiny_ms": null,
+    "faster_ms": null,
+    "reason": "unmatched",
+    "suggestion_ms": null
+  },
+  "te": {
+    "sha256": "19960e5623523c69685f0c52c3d09916be4888daf506099cb1e918af182c69c1",
+    "detected_ms": [
+      8000,
+      15100
+    ],
+    "tiny_ms": null,
+    "faster_ms": null,
+    "reason": "unmatched",
+    "suggestion_ms": null
+  },
+  "mixed": {
+    "sha256": "ac753d47f7dc1b0781a5e62f4811d22788aa57ee3cefc0543eee1398158a4b82",
+    "detected_ms": [
+      8000,
+      15100
+    ],
+    "tiny_ms": null,
+    "faster_ms": null,
+    "reason": "unmatched",
+    "suggestion_ms": null
+  }
+}

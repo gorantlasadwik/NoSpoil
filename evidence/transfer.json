@@ -1,0 +1,657 @@
+[
+  {
+    "digest": "1d7b9313500b8272f00eb80e585518e77b51e80bdb52742d7e7a0738f3bedef2",
+    "acoustic": [
+      1000,
+      3160
+    ],
+    "tiny_matches": [
+      3240
+    ],
+    "fw_matches": [
+      3160
+    ],
+    "review_ms": 3160,
+    "automatic": false,
+    "voice": "Hazel",
+    "target": "the school bus",
+    "mode": "clean",
+    "reference_ms": 3157
+  },
+  {
+    "digest": "5d0b14147917e602603b6cd5c2a712fd5a638e31830c4b133908930b78bf7a16",
+    "acoustic": [
+      1020,
+      3160
+    ],
+    "tiny_matches": [
+      3240
+    ],
+    "fw_matches": [],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Hazel",
+    "target": "the school bus",
+    "mode": "noise",
+    "reference_ms": 3157
+  },
+  {
+    "digest": "f38afe1aa5149efa248d81f7467c04f2bdf9575ffdae0609afb3cc4dacd3cf60",
+    "acoustic": [
+      1000,
+      3160,
+      6000
+    ],
+    "tiny_matches": [
+      3200,
+      6040
+    ],
+    "fw_matches": [
+      3160,
+      6000
+    ],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Hazel",
+    "target": "the school bus",
+    "mode": "repeat",
+    "reference_ms": null
+  },
+  {
+    "digest": "7966575b6ed13ccf6ab1e430167e454f9c8b20bd69c67d6c9c3e016262e0f140",
+    "acoustic": [
+      1000
+    ],
+    "tiny_matches": [],
+    "fw_matches": [],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Hazel",
+    "target": "the school bus",
+    "mode": "absent",
+    "reference_ms": null
+  },
+  {
+    "digest": "4d8a8b1990043d9798a8517ec79a2cb7fd78ba704267b433b9d790790666a097",
+    "acoustic": [
+      1000,
+      3580
+    ],
+    "tiny_matches": [
+      3600
+    ],
+    "fw_matches": [
+      3580
+    ],
+    "review_ms": 3580,
+    "automatic": false,
+    "voice": "Hazel",
+    "target": "our music teacher",
+    "mode": "clean",
+    "reference_ms": 3578
+  },
+  {
+    "digest": "6f490e804461e4fc24a9439842e939ef5f205f0599b7d672375f6ad4c5a3159c",
+    "acoustic": [
+      1000,
+      3580
+    ],
+    "tiny_matches": [
+      3720
+    ],
+    "fw_matches": [
+      3580
+    ],
+    "review_ms": 3580,
+    "automatic": false,
+    "voice": "Hazel",
+    "target": "our music teacher",
+    "mode": "noise",
+    "reference_ms": 3578
+  },
+  {
+    "digest": "dbc5c9b15bf45edb58d2b239c88ebf15c070e1a5460110348fdce79b8f3d4e2e",
+    "acoustic": [
+      1000,
+      3580,
+      6000
+    ],
+    "tiny_matches": [
+      3600,
+      6040
+    ],
+    "fw_matches": [
+      3580,
+      6000
+    ],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Hazel",
+    "target": "our music teacher",
+    "mode": "repeat",
+    "reference_ms": null
+  },
+  {
+    "digest": "ca8175d12916ecb189df78c424ec7e31fa8cd1e8e4c2571a787ef7997d0484f4",
+    "acoustic": [
+      1000
+    ],
+    "tiny_matches": [],
+    "fw_matches": [],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Hazel",
+    "target": "our music teacher",
+    "mode": "absent",
+    "reference_ms": null
+  },
+  {
+    "digest": "b457c85b54325a4ed54bf044c1ea4e13e27cdc7b137b52ab1933daadbeeeb2a3",
+    "acoustic": [
+      1100,
+      4000
+    ],
+    "tiny_matches": [
+      3920
+    ],
+    "fw_matches": [
+      4000
+    ],
+    "review_ms": 4000,
+    "automatic": false,
+    "voice": "Hazel",
+    "target": "the missing key",
+    "mode": "clean",
+    "reference_ms": 3999
+  },
+  {
+    "digest": "02b02fd2296da3c21a1e417b9a1b3bd88dce6b046c0ff6a62b4a9dda8fce274b",
+    "acoustic": [
+      1120,
+      4000
+    ],
+    "tiny_matches": [
+      3920
+    ],
+    "fw_matches": [],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Hazel",
+    "target": "the missing key",
+    "mode": "noise",
+    "reference_ms": 3999
+  },
+  {
+    "digest": "7279e77e0dd3fdefd9a1436d4d0075771aed427621bd26b5fec146e7c42ca0f0",
+    "acoustic": [
+      1100,
+      4000,
+      6000
+    ],
+    "tiny_matches": [
+      3880,
+      5960
+    ],
+    "fw_matches": [
+      4000,
+      6000
+    ],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Hazel",
+    "target": "the missing key",
+    "mode": "repeat",
+    "reference_ms": null
+  },
+  {
+    "digest": "56d6588bbd2c5f0ab09f591da3811a0134a1b9892b50109021f947f4fd6e9df2",
+    "acoustic": [
+      1100
+    ],
+    "tiny_matches": [],
+    "fw_matches": [],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Hazel",
+    "target": "the missing key",
+    "mode": "absent",
+    "reference_ms": null
+  },
+  {
+    "digest": "4cd82452daddbdeb8b702723c09c79806633bd058a4be40e5a76d5264bcc423a",
+    "acoustic": [
+      1020,
+      3300
+    ],
+    "tiny_matches": [
+      3120
+    ],
+    "fw_matches": [],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Zira",
+    "target": "the school bus",
+    "mode": "clean",
+    "reference_ms": 3284
+  },
+  {
+    "digest": "b285c3b93018ab0818fe26370a549fb11b4c7a21b8d22886277d3c2e4cb8a734",
+    "acoustic": [
+      1020,
+      3300
+    ],
+    "tiny_matches": [
+      3200
+    ],
+    "fw_matches": [],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Zira",
+    "target": "the school bus",
+    "mode": "noise",
+    "reference_ms": 3284
+  },
+  {
+    "digest": "aa47a8e1788f9f2e6c0fdb9178d327cf640ad11af984aecb7f40739db13d872c",
+    "acoustic": [
+      1020,
+      3300,
+      6020
+    ],
+    "tiny_matches": [
+      3160,
+      5840
+    ],
+    "fw_matches": [],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Zira",
+    "target": "the school bus",
+    "mode": "repeat",
+    "reference_ms": null
+  },
+  {
+    "digest": "77a05f0390654d6428b530b5b474bcab29e559a8dd8aa9e9b8a19253260e2c65",
+    "acoustic": [
+      1020
+    ],
+    "tiny_matches": [],
+    "fw_matches": [],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Zira",
+    "target": "the school bus",
+    "mode": "absent",
+    "reference_ms": null
+  },
+  {
+    "digest": "db0bc31022cd1939bb6a79025ea0b369d8d9b1cb6a3cb51609dcaca96fdb05b8",
+    "acoustic": [
+      1020,
+      3700
+    ],
+    "tiny_matches": [
+      3680
+    ],
+    "fw_matches": [
+      3700
+    ],
+    "review_ms": 3700,
+    "automatic": false,
+    "voice": "Zira",
+    "target": "our music teacher",
+    "mode": "clean",
+    "reference_ms": 3705
+  },
+  {
+    "digest": "621ab818d12635c375b7fae9e04e3147ef5d58e73f6de6de222fc4cd2429249e",
+    "acoustic": [
+      1020,
+      3700
+    ],
+    "tiny_matches": [
+      3720
+    ],
+    "fw_matches": [
+      3700
+    ],
+    "review_ms": 3700,
+    "automatic": false,
+    "voice": "Zira",
+    "target": "our music teacher",
+    "mode": "noise",
+    "reference_ms": 3705
+  },
+  {
+    "digest": "721364251307803bb652ff8e69e52995128f367d9d78608c05fcbacfe58926f0",
+    "acoustic": [
+      1020,
+      3700,
+      6000
+    ],
+    "tiny_matches": [
+      3680,
+      6000
+    ],
+    "fw_matches": [
+      3700,
+      6000
+    ],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Zira",
+    "target": "our music teacher",
+    "mode": "repeat",
+    "reference_ms": null
+  },
+  {
+    "digest": "a05beef6064ba17563938cdd8591d99e8baab0a36f30aefa42c76157e6283d38",
+    "acoustic": [
+      1020
+    ],
+    "tiny_matches": [],
+    "fw_matches": [],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Zira",
+    "target": "our music teacher",
+    "mode": "absent",
+    "reference_ms": null
+  },
+  {
+    "digest": "632c90083fd8f57efdfa10f911978b00c35cfaa6a786fd2e42318b7585316715",
+    "acoustic": [
+      1000,
+      4140
+    ],
+    "tiny_matches": [
+      3920
+    ],
+    "fw_matches": [
+      4140
+    ],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Zira",
+    "target": "the missing key",
+    "mode": "clean",
+    "reference_ms": 4126
+  },
+  {
+    "digest": "0bb992aeda57ad654682e33aff3966eafdac3e8ebee392d1fb84a99f9c6fff49",
+    "acoustic": [
+      1000,
+      4140
+    ],
+    "tiny_matches": [
+      3920
+    ],
+    "fw_matches": [
+      4140
+    ],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Zira",
+    "target": "the missing key",
+    "mode": "noise",
+    "reference_ms": 4126
+  },
+  {
+    "digest": "f399fcf8df15d0c6f96ec6180f1ab1a19b3c13cea3c0a1e7210aed53ad6b43ae",
+    "acoustic": [
+      1000,
+      4140,
+      6020
+    ],
+    "tiny_matches": [
+      4040,
+      5960
+    ],
+    "fw_matches": [
+      4140,
+      6020
+    ],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Zira",
+    "target": "the missing key",
+    "mode": "repeat",
+    "reference_ms": null
+  },
+  {
+    "digest": "4b38edb6e78471919efd0765b0f08d9b7ad233610e0d7698b6425f7678961170",
+    "acoustic": [
+      1000
+    ],
+    "tiny_matches": [],
+    "fw_matches": [],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "Zira",
+    "target": "the missing key",
+    "mode": "absent",
+    "reference_ms": null
+  },
+  {
+    "digest": "32772e607b22d2e1bab58fef10107740ecac85f925ca8beff5f7bb2a362f5453",
+    "acoustic": [
+      1000,
+      3420
+    ],
+    "tiny_matches": [
+      3240
+    ],
+    "fw_matches": [
+      3420
+    ],
+    "review_ms": 3420,
+    "automatic": false,
+    "voice": "David",
+    "target": "the school bus",
+    "mode": "clean",
+    "reference_ms": 3411
+  },
+  {
+    "digest": "a7e141e915a68ed82fa682f0fb5ca17ff83c5cde33c85d8217f0933eeebe9640",
+    "acoustic": [
+      1020,
+      3420
+    ],
+    "tiny_matches": [
+      3360
+    ],
+    "fw_matches": [
+      3420
+    ],
+    "review_ms": 3420,
+    "automatic": false,
+    "voice": "David",
+    "target": "the school bus",
+    "mode": "noise",
+    "reference_ms": 3411
+  },
+  {
+    "digest": "f9fe2a4af9a85ba0f610f0f1622d4de9f8cfc804e13db5c3bb67bc4ce2c8c008",
+    "acoustic": [
+      1000,
+      3420,
+      6000
+    ],
+    "tiny_matches": [
+      3200,
+      5920
+    ],
+    "fw_matches": [
+      3420,
+      6000
+    ],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "David",
+    "target": "the school bus",
+    "mode": "repeat",
+    "reference_ms": null
+  },
+  {
+    "digest": "3dfddc47b1466ec0d6aabce8174027cd1c17536928ee2f64a6fefc59e5c5d398",
+    "acoustic": [
+      1000
+    ],
+    "tiny_matches": [],
+    "fw_matches": [],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "David",
+    "target": "the school bus",
+    "mode": "absent",
+    "reference_ms": null
+  },
+  {
+    "digest": "140b83b2d17fe445acf3bdb01107b595f98da61759bbd01a50154f19552771b2",
+    "acoustic": [
+      1000,
+      3840
+    ],
+    "tiny_matches": [
+      3720
+    ],
+    "fw_matches": [
+      3840
+    ],
+    "review_ms": 3840,
+    "automatic": false,
+    "voice": "David",
+    "target": "our music teacher",
+    "mode": "clean",
+    "reference_ms": 3832
+  },
+  {
+    "digest": "8e262ab8abe7538babc1ec23b9ffeed7aed3e81b93640a8feed7dba2ec86546c",
+    "acoustic": [
+      1020,
+      3840
+    ],
+    "tiny_matches": [
+      3760
+    ],
+    "fw_matches": [
+      3840
+    ],
+    "review_ms": 3840,
+    "automatic": false,
+    "voice": "David",
+    "target": "our music teacher",
+    "mode": "noise",
+    "reference_ms": 3832
+  },
+  {
+    "digest": "812074ffc394512166a40579a74c610616c017b2d790f3a5b1ec3929a8bdae79",
+    "acoustic": [
+      1000,
+      3840,
+      6000
+    ],
+    "tiny_matches": [
+      3720,
+      5880
+    ],
+    "fw_matches": [
+      3840,
+      6000
+    ],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "David",
+    "target": "our music teacher",
+    "mode": "repeat",
+    "reference_ms": null
+  },
+  {
+    "digest": "780046c1aa226f385d9100100bb9d46d224e6a0a423101d8f6e666c4b33e0020",
+    "acoustic": [
+      1000
+    ],
+    "tiny_matches": [],
+    "fw_matches": [],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "David",
+    "target": "our music teacher",
+    "mode": "absent",
+    "reference_ms": null
+  },
+  {
+    "digest": "d0b91036e4ee3c50e7dd40a0bd359b8f62a478d4b235c820c3f2dbe27fbc362f",
+    "acoustic": [
+      1000,
+      4260
+    ],
+    "tiny_matches": [
+      4040
+    ],
+    "fw_matches": [
+      4260
+    ],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "David",
+    "target": "the missing key",
+    "mode": "clean",
+    "reference_ms": 4253
+  },
+  {
+    "digest": "d5d87d21fb1c0623eeb5b5a186e7b202e2d85614a3dcb9ca4db086224b7902da",
+    "acoustic": [
+      1000,
+      4260
+    ],
+    "tiny_matches": [
+      4160
+    ],
+    "fw_matches": [
+      4260
+    ],
+    "review_ms": 4260,
+    "automatic": false,
+    "voice": "David",
+    "target": "the missing key",
+    "mode": "noise",
+    "reference_ms": 4253
+  },
+  {
+    "digest": "08e257b7a6d333a99cb589a0bff1a58910ed0b82e75c2cf7965d761b91e8df1a",
+    "acoustic": [
+      1000,
+      4260,
+      6000
+    ],
+    "tiny_matches": [
+      4160,
+      5920
+    ],
+    "fw_matches": [
+      4260,
+      6000
+    ],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "David",
+    "target": "the missing key",
+    "mode": "repeat",
+    "reference_ms": null
+  },
+  {
+    "digest": "2c76a20a46404204261855675e10cd3a39c8d21e1b4cedf8fb62bb6d7e53f543",
+    "acoustic": [
+      1000
+    ],
+    "tiny_matches": [],
+    "fw_matches": [],
+    "review_ms": null,
+    "automatic": false,
+    "voice": "David",
+    "target": "the missing key",
+    "mode": "absent",
+    "reference_ms": null
+  }
+]

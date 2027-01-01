@@ -7,7 +7,16 @@ worker=Path('web/engine.js').read_text().replace('WASM_DATA',base64.b64encode(wa
 for kind in ('desktop','extension'):
     dst=root/kind
     dst.mkdir(exist_ok=True,parents=True)
-    for f in ['index.html','style.css','landscape.svg','app.js','local.js']:shutil.copyfile(Path('web')/f,dst/f)
+    assets=['index.html','style.css','landscape.svg','app.js','local.js']
+    docs=['LICENSE','README.md','docs/NOTICE.md','docs/sbom.json']
+    contents=assets+['worker-source.js']+[Path(doc).name for doc in docs]
+    if kind=='extension':
+        contents+=['engine.js','manifest.json','popup.html']
+    elif sys.platform=='win32':
+        contents+=['nospoil.exe','NoSpoil.cmd']
+    if dst.is_symlink() or any((dst/name).is_symlink() for name in contents):
+        raise RuntimeError('Use a plain build folder')
+    for f in assets:shutil.copyfile(Path('web')/f,dst/f)
     if kind=='desktop':
         (dst/'worker-source.js').write_text('const workerCode='+json.dumps(worker)+';')
         if sys.platform=='win32':
@@ -16,14 +25,22 @@ for kind in ('desktop','extension'):
     else:
         (dst/'worker-source.js').write_text('// Worker is bundled as engine.js')
         (dst/'engine.js').write_text(worker)
-        (dst/'manifest.json').write_text(json.dumps(dict(manifest_version=3,name='NoSpoil Local',version='0.1.0',description='Open a private caption workspace. No access to the current website.',action=dict(default_popup='popup.html'),content_security_policy=dict(extension_pages="script-src 'self' 'wasm-unsafe-eval'; object-src 'none'")),indent=2))
+        (dst/'manifest.json').write_text(json.dumps(dict(manifest_version=3,name='NoSpoil Local',version='0.2.0.1',description='Open a private caption workspace. No access to the current website.',action=dict(default_popup='popup.html'),content_security_policy=dict(extension_pages="script-src 'self' 'wasm-unsafe-eval'; object-src 'none'")),indent=2))
         (dst/'popup.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>NoSpoil</title><link rel="stylesheet" href="style.css"><body><section class="panel"><h2>NoSpoil</h2><p>Site integration unavailable. No page access requested.</p><a target="_blank" rel="noopener" href="index.html">Open local files</a></section></body></html>')
-    for x in ['LICENSE','README.md','docs/NOTICE.md','docs/sbom.json']:
-        if Path(x).exists():shutil.copyfile(x,dst/Path(x).name)
-    path=root/f'NoSpoil-{kind}-0.1-alpha.zip'
+    for x in docs:shutil.copyfile(x,dst/Path(x).name)
+    path=root/f'NoSpoil-{kind}-0.2.0-preview.1.zip'
     with zipfile.ZipFile(path,'w',compression=zipfile.ZIP_DEFLATED) as z:
-        for f in sorted(dst.iterdir()):
-            info=zipfile.ZipInfo(f.name)
-            z.writestr(info,f.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
+        for name in sorted(contents,key=str.lower):
+            z.writestr(zipfile.ZipInfo(name),(dst/name).read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
+    print(path,hashlib.sha256(path.read_bytes()).hexdigest())
+
+if sys.platform=='win32':
+    path=root/'NoSpoil-jobs-0.2.0-preview.1.zip'
+    files=['tools/workbench.py','tools/jobs.py','tools/pack_manager.py','tools/draft.py',
+           'tools/correct.py','target/release/nospoil.exe','README.md','LICENSE',
+           'docs/NOTICE.md','docs/sbom.json','research/model-card.md']
+    with zipfile.ZipFile(path,'w') as z:
+        for f in sorted(map(Path,files)):
+            z.writestr(zipfile.ZipInfo(f.name),f.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
     print(path,hashlib.sha256(path.read_bytes()).hexdigest())
 

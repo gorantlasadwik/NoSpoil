@@ -1,2 +1,3 @@
-41f1687da84a177b3a777f86c5213ac69c8d5f0f0b2063263d87f2e3a567552e  NoSpoil-desktop-0.1-alpha.zip   remapped files = nospoil.exe, worker-source.js
-386bc9f9346500cc2fa49e86840f4f2b3ecac81f31b061a5004ce94702433dba  NoSpoil-extension-0.1-alpha.zip   remapped files = engine.js
+d25f88abd298d4a3fc62a2b72862fc87309a0f56aed198e6c41234fcf804f99a  NoSpoil-desktop-0.2.0-preview.1.zip   remapped files = nospoil.exe, worker-source.js
+e527ab962de5c0ed2b2cec41df84f23eebfed3ebf719124579a183775c19cb66  NoSpoil-extension-0.2.0-preview.1.zip   remapped files = engine.js
+bb7102e47cfe803a328d7f06019a1fb3bb2ec92878207a26fe71c6765e3c8d24  NoSpoil-jobs-0.2.0-preview.1.zip   remapped files = nospoil.exe

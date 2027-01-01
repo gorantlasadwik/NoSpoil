@@ -1,0 +1,24 @@
+# NoSpoil 0.2.0-preview.1 · acceptance as of 1 January 2027
+
+The manual local path works from open through export and restoration. Six of twelve PRD scenarios have passing local fixture coverage. Six have partial coverage. This count measures scenarios, each of which covers a different amount of work. It cannot establish a product completion percentage. The [requirement ledger](../CHECKLIST.md) includes research references and ongoing verification duties.
+
+|Scenario|Evidence in the source bundle|Remaining limits|
+|---|---|---|
+|T01 · local pass|rust-02.txt, linux.txt and journey.txt show a single boundary at 15.100 s with the expected bytes.|Constructed witness example.|
+|T02 · local pass|rust-02.txt covers late and missing onset, strict export and reading limits.|User must establish onset.|
+|T03 · local pass|rust-02.txt and script-comparison.json cover the paired context and known-answer control.|No held-out estimate.|
+|T04 · local pass|rust-02.txt, resilience-latest.log and journey.txt cover labels, overlapping and protected tracks.|Human accessibility review pending.|
+|T05 · local pass|languages.txt preserves 12 examples, including Telugu, mixed speech and reordering.|Conservative refusal. No multilingual editing qualification.|
+|T06 · partial|mpv.txt, owned.txt, playback.json and host-recovery.jsonl cover seek, speed, track, pause and episode changes across different hosts.|Earlier concurrent misses, no full matrix per installed host.|
+|T07 · partial|chrome-removal.txt and resilience-latest.log verify native cue and control survival on uninstall and local worker loss.|LibVLC requires a reseek. No qualified controlled host.|
+|T08 · partial|longrun.jsonl, live.jsonl and speech trials cover repeated synthetic audio and adverse conditions.|Long run accelerated on one machine. Real whispers, music and slow hardware unresolved.|
+|T09 · local pass|cli-02.txt, library.txt, rust-02.txt and jobs-sdk.jsonl cover malformed files, edition conflicts, injected storage failure, interruption and retry.|No real full-volume claim.|
+|T10 · partial|sdk.txt and extension-last.txt show refusal tests and no site grants.|No authorised provider or account trial.|
+|T11 · partial|cli-02.txt, recovery.txt, revisions.txt and resilience-latest.log cover redaction, deletion and no observed page requests.|OS-wide traffic and platform crash reporting unaudited.|
+|T12 · partial|journey.txt covers installation, an older project, upgrade, rollback and removal. workbench.txt tests the extracted jobs package.|Fresh folder on a provisioned PC. Clean target OS and installed host lifecycle pending.|
+
+## Release boundaries
+
+G0 decisions are recorded. R01 user evidence is pending. G1 has local Windows and Linux container byte parity. G2 has synthetic controls and unqualified speech trials. G3 is a local preview with a separate optional jobs window. G4 and G5 provide isolated player and browser experiments. G6 has preservation, accessibility, live and emulated mobile trials. No automatic promotion, provider grant, signing, publication or store submission.
+
+The first outstanding research dependency is a consented user sample. E01 requires independent annotations and held-out material. E02 and E03 require participants. Automated arithmetic checks do not supply those observations. Keep Original selected. See [measurements](../evidence/SUMMARY.md), [compatibility](compatibility.md) and [verification commands](testing.md).

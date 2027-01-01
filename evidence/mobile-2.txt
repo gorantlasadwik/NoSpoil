@@ -1,0 +1,2 @@
+PASS 159.0.8154.113 touch emulation, 390 portrait, 844 landscape, fullscreen, directional and touch seek, play, 64px and Original
+PASS cold page reload clears session and defaults to Original. No physical device or memory pressure simulated.

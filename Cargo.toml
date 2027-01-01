@@ -1,6 +1,6 @@
 [package]
 name = "nospoil"
-version = "0.1.0-alpha.1"
+version = "0.2.0-preview.1"
 edition = "2021"
 license = "MIT"
 description = "Offline, reversible subtitle timing"

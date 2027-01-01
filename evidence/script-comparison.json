@@ -1,0 +1,78 @@
+{
+  "scope": "scripted synthetic controls only",
+  "independent_labels": 0,
+  "participants": 0,
+  "qualifies": false,
+  "results": {
+    "context": {
+      "n": 30,
+      "exposure_ms": 9900,
+      "changed_ordinary": 0.0,
+      "coverage": 0.8,
+      "median_abs_ms": 10.0,
+      "p95_abs_ms": 20,
+      "integrity_failures": 0,
+      "count": 30
+    },
+    "global": {
+      "n": 30,
+      "exposure_ms": 39540,
+      "changed_ordinary": 1.0,
+      "coverage": 1.0,
+      "median_abs_ms": 2720,
+      "p95_abs_ms": 2930,
+      "integrity_failures": 0,
+      "count": 30
+    },
+    "line": {
+      "n": 30,
+      "exposure_ms": 9900,
+      "changed_ordinary": 0.8,
+      "coverage": 0.8,
+      "median_abs_ms": 10.0,
+      "p95_abs_ms": 20,
+      "integrity_failures": 0,
+      "count": 30
+    },
+    "pause": {
+      "n": 30,
+      "exposure_ms": 40,
+      "changed_ordinary": 1.0,
+      "coverage": 1.0,
+      "median_abs_ms": 10,
+      "p95_abs_ms": 20,
+      "integrity_failures": 0,
+      "count": 30
+    },
+    "punctuation": {
+      "n": 30,
+      "exposure_ms": 47040,
+      "changed_ordinary": 0.0,
+      "coverage": 0.0,
+      "median_abs_ms": null,
+      "p95_abs_ms": null,
+      "integrity_failures": 0,
+      "count": 30
+    },
+    "script_oracle": {
+      "n": 30,
+      "exposure_ms": 0,
+      "changed_ordinary": 0.0,
+      "coverage": 1.0,
+      "median_abs_ms": 0,
+      "p95_abs_ms": 0,
+      "integrity_failures": 0,
+      "count": 30
+    },
+    "source": {
+      "n": 30,
+      "exposure_ms": 47040,
+      "changed_ordinary": 0.0,
+      "coverage": 0.0,
+      "median_abs_ms": null,
+      "p95_abs_ms": null,
+      "integrity_failures": 0,
+      "count": 30
+    }
+  }
+}

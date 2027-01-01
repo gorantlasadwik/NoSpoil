@@ -1,6 +1,6 @@
 # NoSpoil
 
-**Offline subtitle timing · 0.1.0 alpha · Windows x64 test build**
+**Offline subtitle timing · 0.2.0 preview 1 · Windows x64 test build**
 
 NoSpoil lets an editor split a subtitle at the instant an answer is spoken. Viewers start with Original. Timing suggestions have no authority to change playback. Use media and tracks you have permission to process.
 
@@ -11,10 +11,20 @@ Open `build/desktop/index.html` in Chrome or Edge, or run `build/desktop/NoSpoil
 1. Open a local video and an SRT or WebVTT track. Confirm the edition, audio language and caption language. Mark forced and accessibility tracks protected. Use only media without a competing embedded caption display.
 2. To edit, choose Editor and acknowledge the future-dialogue warning. Pick a cue and the first word of its second part. Enter the absolute time in seconds or use the playhead. The optional waveform accepts short clips. Check all names, labels, phrasing and the reading-rate result. A numeric mark is your assertion of timing.
 3. Compare A and B, approve or keep the source, and lock accepted choices. Save the project separately before changing files or closing. A project includes edition metadata and editing history. To resume, load the same media, track and edition first.
-4. Return to Viewer. Select Conservative for approved splits or Custom for tighter limits. Press **Alt+O** to restore Original and clear the offset. A slower profile may cause the full track to revert. Positive offset postpones captions. Negative offset exposes them earlier.
+4. Return to Viewer. Select Conservative for approved splits or Custom for tighter limits. Press **Alt+O** to restore Original and clear the offset. Preview keeps individual cues unchanged when a tighter reading limit blocks them. Resolve conflicts before export. Positive offset postpones captions. Negative offset exposes them earlier.
 5. Export writes a separate browser download. Verify the proposed name in the editor and keep the source. For fail-if-present writes use the CLI. In VLC choose Subtitle → Add Subtitle File, then Subtitle → Sub Track to return. Seek back to the beginning of the cue after switching. Confirm the text reappears.
 
 The manual companion has its own start and pause controls. Synchronise it yourself. Other players can show their own captions first. This app does not connect to streaming sites. Creators can open their own authorised YouTube caption file and download a revised copy. There is no upload or account access.
+
+## Recovery and review
+
+Opt in to a timing copy in the editor to recover after a reload. Reopen the matching clip and track, confirm the edition and restore the timing copy in the same tab. This stores identifying metadata, marks and editing history in session storage. Media and dialogue are excluded. Browser session restoration may retain this data. Clear the session to discard it. Always save projects separately. Use `nospoil audit INPUT PROJECT REPORT.json` for a separate decision report.
+
+## Optional Windows jobs helper
+
+Extract the jobs ZIP to its own folder and run `python workbench.py` there with Python 3.13 and Tk. Folder export supports planning, running, cancellation and resume. Repeated track bytes are reported against the first matching item. Each edition keeps its own project. Windows closes temporary CLI outputs on termination. Check the destination before resuming any interrupted job.
+
+Speech is an experiment. It requires a separate TinyASR 0.3.0 environment with PyAV 19.0.2 and NumPy, plus local weights and VAD matching the model card. These are excluded from the ZIP. Install or remove a verified local copy under `%LOCALAPPDATA%\NoSpoil\models` from Draft captions. Use trusted files of at most 180 seconds and 256 MiB. Review each generated `.draft.srt` in the editor. Undo mistakes before saving a correction plan. To keep the revision record, place the original words JSON beside the draft and run `python correct.py sample.draft.srt plan.json revised.draft.srt` with a new destination. Check both outputs after interruption. Corrections invalidate prior word timing.
 
 ## Reproducible Windows commands
 

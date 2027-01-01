@@ -1,0 +1,366 @@
+{
+  "new": {
+    "segments": [
+      {
+        "onset": 8000,
+        "words": [
+          [
+            " Who",
+            7820,
+            8160
+          ],
+          [
+            " was",
+            8160,
+            8340
+          ],
+          [
+            " the",
+            8340,
+            8460
+          ],
+          [
+            " witness?",
+            8460,
+            8740
+          ]
+        ],
+        "match": false,
+        "elapsed": 0.7202813001349568
+      },
+      {
+        "onset": 12000,
+        "words": [
+          [
+            " It",
+            11820,
+            12220
+          ],
+          [
+            " was.",
+            12220,
+            12400
+          ]
+        ],
+        "match": false,
+        "elapsed": 0.6728501003235579
+      },
+      {
+        "onset": 15100,
+        "words": [
+          [
+            " My",
+            14920,
+            15320
+          ],
+          [
+            " sister.",
+            15320,
+            15640
+          ]
+        ],
+        "match": true,
+        "elapsed": 0.6552052004262805
+      }
+    ],
+    "review_ms": 15100,
+    "preexisting_reference_ms": 15100,
+    "automatic": false
+  },
+  "known": {
+    "segments": [
+      {
+        "onset": 8000,
+        "words": [
+          [
+            " My",
+            7820,
+            8220
+          ],
+          [
+            " sister",
+            8220,
+            8500
+          ],
+          [
+            " was",
+            8500,
+            8760
+          ],
+          [
+            " the",
+            8760,
+            8880
+          ],
+          [
+            " witness.",
+            8880,
+            9160
+          ]
+        ],
+        "match": false,
+        "elapsed": 0.6743524000048637
+      },
+      {
+        "onset": 12000,
+        "words": [
+          [
+            " It",
+            11820,
+            12220
+          ],
+          [
+            " was.",
+            12220,
+            12400
+          ]
+        ],
+        "match": false,
+        "elapsed": 0.6541470000520349
+      },
+      {
+        "onset": 15100,
+        "words": [
+          [
+            " My",
+            14920,
+            15320
+          ],
+          [
+            " sister.",
+            15320,
+            15640
+          ]
+        ],
+        "match": true,
+        "elapsed": 0.6350194001570344
+      }
+    ],
+    "review_ms": 15100,
+    "preexisting_reference_ms": 15100,
+    "automatic": false
+  },
+  "quiet": {
+    "segments": [
+      {
+        "onset": 8000,
+        "words": [
+          [
+            " Who",
+            7820,
+            8180
+          ],
+          [
+            " was",
+            8180,
+            8360
+          ],
+          [
+            " the",
+            8360,
+            8460
+          ],
+          [
+            " witness?",
+            8460,
+            8740
+          ]
+        ],
+        "match": false,
+        "elapsed": 0.6631378000602126
+      },
+      {
+        "onset": 12000,
+        "words": [
+          [
+            " It",
+            11820,
+            12220
+          ],
+          [
+            " was.",
+            12220,
+            12440
+          ]
+        ],
+        "match": false,
+        "elapsed": 0.6372271003201604
+      },
+      {
+        "onset": 15100,
+        "words": [
+          [
+            " My",
+            14920,
+            15320
+          ],
+          [
+            " sister.",
+            15320,
+            15640
+          ]
+        ],
+        "match": true,
+        "elapsed": 0.6433380004018545
+      }
+    ],
+    "review_ms": 15100,
+    "preexisting_reference_ms": 15100,
+    "automatic": false
+  },
+  "noise": {
+    "segments": [
+      {
+        "onset": 8000,
+        "words": [
+          [
+            " Who",
+            7820,
+            8180
+          ],
+          [
+            " was",
+            8180,
+            8340
+          ],
+          [
+            " the",
+            8340,
+            8460
+          ],
+          [
+            " witness?",
+            8460,
+            8740
+          ]
+        ],
+        "match": false,
+        "elapsed": 0.6533068004064262
+      },
+      {
+        "onset": 12000,
+        "words": [
+          [
+            " It",
+            11820,
+            12220
+          ],
+          [
+            " was.",
+            12220,
+            12440
+          ]
+        ],
+        "match": false,
+        "elapsed": 0.6244165999814868
+      },
+      {
+        "onset": 15100,
+        "words": [
+          [
+            " My",
+            14920,
+            15320
+          ],
+          [
+            " sister.",
+            15320,
+            15640
+          ]
+        ],
+        "match": true,
+        "elapsed": 0.6540691000409424
+      }
+    ],
+    "review_ms": 15100,
+    "preexisting_reference_ms": 15100,
+    "automatic": false
+  },
+  "silence": {
+    "segments": [],
+    "review_ms": null,
+    "preexisting_reference_ms": null,
+    "automatic": false
+  },
+  "te": {
+    "segments": [
+      {
+        "onset": 8000,
+        "words": [
+          [
+            " \u30b5\u30fc\u30d5\u30a3\u30a8\u30de\u30eb",
+            7820,
+            9080
+          ]
+        ],
+        "match": false,
+        "elapsed": 1.697369399946183
+      },
+      {
+        "onset": 15100,
+        "words": [],
+        "match": false,
+        "elapsed": 21.08193949982524
+      }
+    ],
+    "review_ms": null,
+    "preexisting_reference_ms": 15100,
+    "automatic": false
+  },
+  "mixed": {
+    "segments": [
+      {
+        "onset": 8000,
+        "words": [
+          [
+            " \u0430",
+            7820,
+            8340
+          ],
+          [
+            " \u30a2\u30ce\u30e1\u30b9",
+            8340,
+            8780
+          ],
+          [
+            " \u4e56",
+            8780,
+            8940
+          ],
+          [
+            "  Nemaro",
+            9120,
+            9520
+          ],
+          [
+            " \u30da\u30eb\u30b5",
+            9520,
+            10020
+          ]
+        ],
+        "match": false,
+        "elapsed": 6.545186699833721
+      },
+      {
+        "onset": 15100,
+        "words": [
+          [
+            " Mahaprin",
+            14920,
+            15720
+          ],
+          [
+            " Seapol",
+            15720,
+            16160
+          ]
+        ],
+        "match": false,
+        "elapsed": 1.8031441997736692
+      }
+    ],
+    "review_ms": null,
+    "preexisting_reference_ms": 15100,
+    "automatic": false
+  }
+}

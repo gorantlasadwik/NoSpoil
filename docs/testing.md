@@ -8,7 +8,7 @@ $env:CARGO_HOME="$env:TEMP\nosp-cargo"
 $env:Path="$env:CARGO_HOME\bin;$env:Path"
 ```
 
-Follow README.md for production builds. For local tests use Python 3.13, psutil, numpy, imageio-ffmpeg, Playwright 1.66.1 and installed browsers, Node 22, and the Windows System.Speech desktop voice. Keep lab environments separate. The commands below create synthetic assets under research/lab. No private video is needed.
+Follow README.md for local preview builds. For local tests use Python 3.13, psutil, numpy, imageio-ffmpeg, Playwright 1.66.1 and installed browsers, Node 22, and the Windows System.Speech desktop voice. Keep lab environments separate. The commands below create synthetic assets under research/lab. No private video is needed.
 
 ```powershell
 New-Item -ItemType Directory -Force research/lab,build,evidence
@@ -28,7 +28,7 @@ python tools/playback.py
 python tools/resilience.py
 python tools/extension_test.py
 python tools/extension_test.py msedge
-python tools/extension_test.py chrome
+python tools/chrome_bidi.py
 python tools/firefox_test.py
 python tools/firefox_addon.py
 ./tools/vlc.ps1
@@ -46,7 +46,7 @@ Intel i7-13700H, Windows 11 x64 26300, 16,852,705,280 bytes physical RAM, Acer p
 * PF02 CLI in native.json includes five process launches and 30 additional warm-cache processes. profile.json isolates the 30 in-process samples after warmup, including a review pass. p95 uses nearest rank. Baseline text only, 5,000 cues. No inference.
 * PF03 playback.json records a 25 fps 110-second section, 1,100 distinct cues and 10 seeks. Read mediaTime and visible DOM at frame callbacks. Missed cues count against coverage. Physical display, PiP and sleep recovery are unqualified.
 * PF04 compare evidence/tiny.json, cpp.json and faster.json per language. Read research/model-card.md before interpreting costs. PF05 longrun.jsonl samples one-minute chunks across two hours of input, no wall-time or slow-device equivalence. PF06 pre-existing batch cancellation marker, browser batch cancellation, worker loss and simulated full-volume injection. No exhaustive cancellation by phase.
-* Automated checks are local. The workflow in .github/workflows has not run on hosted runners. Avoid sharing raw browser driver logs or absolute paths. Test outputs are not packaged.
+* Automated checks are local. The workflow in .github/workflows has not run on hosted runners. Avoid sharing raw browser driver logs or absolute paths. Selected redacted logs and synthetic measurements are included with the source only.
 
 ## Rust and Blood
 
@@ -77,13 +77,13 @@ python tools/draft.py research/lab/new.wav build/example.draft.srt --lang en --p
 A portable directory can run directly. For a versioned Windows install, read the expected hash from a trusted copy of evidence/packages.txt. Install only a zip produced by your own verified build. The following commands change the current user's app folder. They are not needed for the offline preview.
 
 ```powershell
-./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.1-alpha.zip -ExpectedHash <verified-sha256>
+./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.2.0-preview.1.zip -ExpectedHash <verified-sha256>
 ./tools/install.ps1 status
 ./tools/install.ps1 rollback
 ./tools/install.ps1 remove
 ```
 
-Run the launcher under LocalAppData/NoSpoil. Keep projects outside version folders. A new archive installs alongside the last one. Rollback requires two versions. Removal checks managed files and refuses modified versions. The latest trial used two distinct local builds of one alpha version in a fresh subdirectory. No clean OS, signed installer or migration between released versions. For a browser extension close all of its local tabs before removal. The extension has no listeners on websites.
+Run the launcher under LocalAppData/NoSpoil. Keep projects outside version folders. A new archive installs alongside the last one. Rollback requires two versions. Removal checks managed files and refuses modified versions. The latest trial upgraded the 0.1 alpha to 0.2.0-preview.1 in a fresh subdirectory, reused the old project and rolled back. No clean OS, signed installer or migration between public releases. For a browser extension close all of its local tabs before removal. The extension has no listeners on websites.
 
 ## Additional local checks · 1 January 2027
 
@@ -94,7 +94,7 @@ $env:PYTHONUTF8='1'
 $env:PYTHONPATH="$pwd\research\lab\pw"
 python tools/owned.py
 python tools/mobile.py
-./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/alpha1.zip
+./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre02/NoSpoil-desktop-0.1-alpha.zip
 python tools/jobs.py target/release/nospoil.exe analyse fixtures/witness.srt
 ./target/release/nospoil.exe evidence fixtures/witness.srt fixtures/witness.words.json fixture-v1
 python research/evaluation.py split research/scenes.jsonl
@@ -116,3 +116,40 @@ python tools/source_bundle.py
 The correction example requires the precise digest produced by the recorded synthetic English test. Other voices or models need a fresh plan with the current digest and manually reviewed times. The draft and .words.json metadata are private, separate files. They are written sequentially. Check for an orphaned sidecar after interruption. Workers have no implicit download. Keep a trusted copy of each pack outside the managed revision folder. Delete only when jobs have ended. The manager supports one pinned revision. Damaged revisions require a manual inspection before replacement.
 
 The format probe additionally needs defusedxml and PyAV 19.0.2. The second pass needs the matching local faster-whisper model and wheels and an isolated dependency set. On this Windows machine the explicit lab setup command was `python -m pip install --no-cache-dir --no-build-isolation --disable-pip-version-check --no-deps --target research/lab/align3 stable-ts==2.19.1 torchaudio==2.11.0 torch==2.11.0`. It relies on existing supporting Python packages. The older compare_assets.log records an unused cp313t PyAV download. The current acquisition script omits that wheel and includes espeakng-loader. No bindings, weights or audio ship in a build.
+
+## Additional preview verification
+
+The packaged Tk test uses a withdrawn window in the same environment as the installed research binding. Use the source folder as current directory. The private lab contains the prior build, downloaded runtime, test models, media and player binaries. These local paths are conveniences on the measured computer. A fresh checkout must provision them first. The previous archive digest starts with a2144cc2. Without it the ordinary lifecycle command tests repackaging only.
+
+```powershell
+$env:PYTHONUTF8='1'
+$env:PYTHONPATH="$pwd\research\lab\asr"
+python tools/workbench_test.py
+python tools/library_test.py
+python research/onsets.py
+python research/recheck.py
+./research/transfer.ps1
+python research/transfer.py
+./research/review30.ps1
+python research/run30.py
+$env:PYTHONPATH="$pwd\research\lab\pw;$pwd\research\lab\asr"
+python tools/revision_test.py
+python tools/recovery_test.py
+python tools/owned.py
+python tools/mobile.py
+python tools/axe_test.py
+python tools/contrast.py
+python tools/load_trial.py
+./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre02/NoSpoil-desktop-0.1-alpha.zip
+python tools/host_recovery.py
+python tools/matrix.py
+python tools/report.py
+python tools/source_bundle.py
+python tools/verify_bundle.py
+```
+
+Axe-core 4.10.3 is expected under research/lab/a11y/node_modules. The contrast test uses Pillow 12.2.0. It hides only the text at the flagged selector and samples the underlying screenshot across the full text rectangle. Lowest measured contrast was 10.51 to 1. It does not test visual comfort or screen reader behaviour. The host restart test kills only its own disposable player processes. Selenium 4.51.0 uses temporary Chrome and Firefox test profiles. Keep the older restricted startup failures for comparison. The software and speech tests are engineering checks. Acceptance scope is in [the scenario ledger](acceptance.md).
+
+## Isolated rebuild
+
+After creating the source ZIP on Windows, run `python tools/rebuild_test.py` from the original workspace. It compares the archived source to disk first. It then builds in an empty temporary directory with a new Cargo target folder and the pre-existing offline crate cache, exercises both test suites, regenerates notices and compares the resulting app files. A deliberately unrelated file in each build folder must stay out of the ZIP. Native executable differences are reported separately. Byte-identical native builds are not a prerequisite for testing golden export parity.

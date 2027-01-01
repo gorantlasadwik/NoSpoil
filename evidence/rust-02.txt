@@ -1,0 +1,56 @@
+   Compiling nospoil v0.2.0-preview.1 ([workspace])
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.77s
+     Running unittests src\lib.rs (target\debug\build\nospoil/96684a4a485d790d\out\nospoil-96684a4a485d790d.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\debug\build\nospoil/b1ca80c155dd0b9c\out\nospoil-b1ca80c155dd0b9c.exe)
+
+running 2 tests
+test storage_failure_after_partial_write ... ok
+
+running 1 test
+test abrupt_termination_during_write ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\core.rs (target\debug\build\nospoil/7c98cb6eadcd9b91\out\core-7c98cb6eadcd9b91.exe)
+
+running 8 tests
+test t09_input ... ok
+test t06_seek ... ok
+test t02_late_missing_speed ... ok
+test t01_exact ... ok
+test vtt_round_trip ... ok
+test t05_script ... ok
+test preview_preserves_only_failing_cue ... ok
+test t04_access ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\legacy.rs (target\debug\build\nospoil/314518906fd5f711\out\legacy-314518906fd5f711.exe)
+
+running 2 tests
+test styles_and_layers ... ok
+test forced_and_reordered ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\review.rs (target\debug\build\nospoil/73b75c638194eb38\out\review-73b75c638194eb38.exe)
+
+running 4 tests
+test cut_gap_and_reanchor ... ok
+test alignment_bounds ... ok
+test t03_same_line ... ok
+test review_evidence_not_authority ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests nospoil
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

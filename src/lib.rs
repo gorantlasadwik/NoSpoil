@@ -359,6 +359,27 @@ impl Cue {
     }
 }
 impl Track {
+    /// Explicit change report. Never include source dialogue, user paths, or media IDs.
+    pub fn audit(&self, p: &Project) -> Result<serde_json::Value> {
+        let spans = self.schedule(p)?;
+        let mut changes = Vec::new();
+        for pair in spans.windows(2) {
+            if pair[0].id == pair[1].id {
+                let c = &self.cues[pair[0].id - 1];
+                changes.push(serde_json::json!({
+                    "cue":c.id,"start_us":c.start,"end_us":c.end,
+                    "at_us":pair[1].start,"cut_byte":pair[0].text.len(),
+                    "authorisation":"manual","locked":p.locks.contains(&c.id)
+                }));
+            }
+        }
+        Ok(
+            serde_json::json!({"version":1,"engine":env!("CARGO_PKG_VERSION"),
+            "profile":p.profile,"source_count":self.cues.len(),"output_count":spans.len(),
+            "protected_count":self.cues.iter().filter(|c|p.forced||c.protected.is_some()).count(),
+            "automatic":false,"changes":changes}),
+        )
+    }
     pub fn project(&self) -> Project {
         Project {
             version: 1,
@@ -374,11 +395,30 @@ impl Track {
         }
     }
     pub fn schedule(&self, project: &Project) -> Result<Vec<Span>> {
+        self.checked_schedule(project, false)
+            .map(|(spans, _)| spans)
+    }
+    /// Playback alone may preserve individual cues that exceed the current reading limits.
+    /// Invalid approval records and all structural errors still reject the whole schedule.
+    pub fn preview(&self, project: &Project) -> Result<(Vec<Span>, usize)> {
+        self.checked_schedule(project, true)
+    }
+    fn checked_schedule(
+        &self,
+        project: &Project,
+        allow_reading_fallback: bool,
+    ) -> Result<(Vec<Span>, usize)> {
         if project.version != 1 {
             return Err("unsupported_version".into());
         }
         if project.digest != self.digest || project.edition.trim().is_empty() {
             return Err("stale_source".into());
+        }
+        if !(1..=17).contains(&project.profile.cps)
+            || !(1000..=60000).contains(&project.profile.minimum_ms)
+            || !(250..=4000).contains(&project.profile.rate)
+        {
+            return Err("invalid_profile".into());
         }
         if project
             .locks
@@ -401,17 +441,28 @@ impl Track {
             }
         }
         let mut spans = vec![];
+        let mut skipped = 0;
         for c in &self.cues {
             if let Some(m) = marks.get(&c.id) {
-                spans.extend(
-                    c.split(m, &project.profile)
-                        .map_err(|e| format!("{e}:{}", c.id))?,
-                )
+                match c.split(m, &project.profile) {
+                    Ok(parts) => spans.extend(parts),
+                    Err(e)
+                        if allow_reading_fallback
+                            && matches!(
+                                e.as_str(),
+                                "minimum_duration" | "reading_rate" | "line_width"
+                            ) =>
+                    {
+                        spans.push(c.span());
+                        skipped += 1;
+                    }
+                    Err(e) => return Err(format!("{e}:{}", c.id)),
+                }
             } else {
                 spans.push(c.span())
             }
         }
-        Ok(spans)
+        Ok((spans, skipped))
     }
     pub fn export(&self, p: &Project) -> Result<String> {
         let spans = self.schedule(p)?;
@@ -525,6 +576,10 @@ mod wasm {
         export: bool,
         evidence: Option<review::Evidence>,
         edition: Option<String>,
+        #[serde(default)]
+        audit: bool,
+        #[serde(default)]
+        preview: bool,
     }
     fn run(data: &[u8]) -> Result<serde_json::Value> {
         let r: Request = serde_json::from_slice(data).map_err(|_| "bad_request")?;
@@ -533,8 +588,14 @@ mod wasm {
             return e.inspect(&t, r.edition.as_deref().unwrap_or_default());
         }
         if let Some(p) = r.project {
-            if r.export {
+            if r.audit {
+                t.export(&p)?;
+                Ok(serde_json::json!({"report":t.audit(&p)?}))
+            } else if r.export {
                 Ok(serde_json::json!({"file":t.export(&p)?}))
+            } else if r.preview {
+                let (spans, skipped) = t.preview(&p)?;
+                Ok(serde_json::json!({"spans":spans,"skipped":skipped}))
             } else {
                 Ok(serde_json::json!({"spans":t.schedule(&p)?}))
             }

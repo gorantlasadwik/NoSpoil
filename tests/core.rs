@@ -102,3 +102,29 @@ fn t05_script() {
         assert_eq!(t.export(&t.project()).unwrap(), s)
     }
 }
+
+#[test]
+fn preview_preserves_only_failing_cue() {
+    let s = format!("{SOURCE}\r\n2\r\n00:00:20,000 --> 00:00:28,000\r\nIt was my sister.\r\n");
+    let t = parse(s.as_bytes()).unwrap();
+    let mut p = marked(&t);
+    p.marks.push(Mark {
+        id: 2,
+        word: 2,
+        at: 24_000_000,
+    });
+    p.locks.push(2);
+    let report = t.audit(&p).unwrap();
+    assert_eq!(report["changes"][1]["locked"], true);
+    assert_eq!(report["output_count"], 4);
+    assert!(!report.to_string().contains("sister"));
+    p.profile.minimum_ms = 2500;
+    let (spans, skipped) = t.preview(&p).unwrap();
+    assert_eq!(skipped, 1);
+    assert_eq!(spans.len(), 3);
+    assert_eq!(spans[0].text, t.cues[0].text);
+    assert_eq!(spans[2].start, 24_000_000);
+    assert!(t.export(&p).is_err());
+    p.marks[0].word = 0;
+    assert!(t.preview(&p).is_err());
+}

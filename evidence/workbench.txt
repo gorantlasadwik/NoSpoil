@@ -1,0 +1,9 @@
+PASS en · verified locally
+PASS en · verified locally
+PASS Draft ready · open it in the editor and check each cue
+PASS collision_or_draft_suffix · check the pack, runtime and draft destination
+PASS en · removed
+PASS Plan ready
+PASS Folder job complete
+PASS Folder job complete
+PASS repeated source with separate decisions and content-checked resume

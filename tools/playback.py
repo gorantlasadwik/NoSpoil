@@ -1,7 +1,7 @@
 """Local DOM-to-presented-media sampling. Does not observe physical display scanout."""
 from playwright.sync_api import sync_playwright,expect
 from pathlib import Path
-import time,json,statistics
+import time,json,statistics,os
 def stamp(ms):return f'00:{ms//60000:02}:{ms//1000%60:02},{ms%1000:03}'
 f=Path('research/lab/clock.srt')
 f.write_bytes(''.join(f'{i+1}\n{stamp(i*100)} --> {stamp(i*100+100)}\n{i}\n\n' for i in range(1100)).encode())
@@ -47,7 +47,7 @@ with sync_playwright() as p:
     times=sorted(abs(x[2]) for x in samples)
     missing=sorted(set(range(1100))-{s[0] for s in samples})
     report=dict(version=b.version,process_start_to_picker_ms=runs,missed=len(missing),missing_ids=missing,gaps=gaps,p95_abs_ms=times[int(.95*len(times))],p99_abs_ms=times[int(.99*len(times))],seek_ms=seeks,observations=samples)
-    Path('evidence/playback.json').write_text(json.dumps(report,indent=2))
+    Path('evidence/playback-loaded.json' if os.getenv('NOSPOIL_TIMING_RUN')=='loaded' else 'evidence/playback.json').write_text(json.dumps(report,indent=2))
     print({k:v for k,v in report.items() if k!='observations'})
     b.close()
     assert not missing and len(samples)==1100 and times[int(.95*len(times))]<=80 and times[int(.99*len(times))]<=150 and all(t is not None and t<=250 for t in seeks)

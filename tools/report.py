@@ -6,6 +6,8 @@ def read(file):return json.loads((e/file).read_text())
 rows=list(map(json.loads,(e/'longrun.jsonl').read_text().splitlines()))
 assert [r['audio_minute'] for r in rows]==list(range(1,121))
 p=read('playback.json')
+loaded=read('playback-loaded.json')
+load=read('load-trial.json')
 assert len(p['observations'])>=1000
 growth=(rows[-1]['rss_bytes']-rows[14]['rss_bytes'])/1e6
 peak=max(r['peak_bytes'] for r in rows)/1e6
@@ -25,7 +27,7 @@ Windows 11 x64 build 26300 on one i7-13700H machine. All release thresholds rema
 
 ## Coverage
 
-The latest run above is one headless sample. The earliest summary in playback-initial.log recorded zero misses. A separate run during sustained CPU work missed nine transitions between media times 93.80 and 94.84 seconds (playback-concurrent.json). Its p95 and p99 were both 40 ms among observed transitions. Frame callbacks and the DOM cannot distinguish skipped output from gaps in observation. The first instrumented run in playback-review.json captured 1,100 transitions and a 1,499.8 ms wall-time gap during the first 40 ms of media. This does not qualify playback under load.
+The latest run above is one headless sample. The earliest summary in playback-initial.log recorded zero misses. A separate run during sustained CPU work missed nine transitions between media times 93.80 and 94.84 seconds (playback-concurrent.json). Its p95 and p99 were both 40 ms among observed transitions. Frame callbacks and the DOM cannot distinguish skipped output from gaps in observation. The first instrumented run in playback-review.json captured 1,100 transitions and a 1,499.8 ms wall-time gap during the first 40 ms of media. On a later one-thread speech run, {load['audio_s']} s of audio were processed in {load['elapsed_s']} s. The player missed {loaded['missed']} of 1,100, p95 {loaded['p95_abs_ms']} ms, p99 {loaded['p99_abs_ms']} ms and slowest seek {max(loaded['seek_ms']):.1f} ms. See playback-loaded.json and load-trial.json. The earlier nine misses remain unexplained. No physical display qualification.
 
 See jobs-sdk.jsonl for the bounded progress queue trial. That run cancelled a batch in progress and resumed all 100 items. No guarantee for termination during the disk commit.
 
@@ -46,7 +48,7 @@ A dash indicates no measurable reference or no aligned suffix. Negative error me
 
 ## Engineering decision
 
-The stable-ts second pass on the matching English transcript reduced signed error from +60 to +20 ms for both ordinary-volume clips and −2,080 to +20 ms for quiet speech. On synthetic noise, error stayed at −2,100 ms. See second-pass.json. All experiments retain Original.
+The stable-ts second pass on the matching English transcript reduced signed error from +60 to +20 ms for both ordinary-volume clips and −2,080 to +20 ms for quiet speech. On synthetic noise, error stayed at −2,100 ms. See second-pass.json. The isolated-region retry and 36 transfer examples are described in research/model-card.md. Script controls in script-comparison.json and script-trials.jsonl exercise 30 prompts. Context offered 12 of 15 scripted reveals and left all 15 known answers unchanged. The pause rule acted on all 30. Both used constructed groups. No human annotations or preference data. Original stays selected by default.
 
 The direct Rust pipeline measured 30.32 ms p95 on the Linux job. Adding a Rust subprocess yielded 39.60 ms and adding the Blood validator yielded 41.68 ms. Keep the direct Rust implementation. A second hardware class is absent. Do not claim a speed advantage from the isolated parser.
 """

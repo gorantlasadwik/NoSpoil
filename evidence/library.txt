@@ -1,0 +1,9 @@
+PASS short en jellyfin plan, export, collision
+PASS short en plex plan, export, collision
+PASS short te jellyfin plan, export, collision
+PASS short te plex plan, export, collision
+PASS long en jellyfin plan, export, collision
+PASS long en plex plan, export, collision
+PASS long te jellyfin plan, export, collision
+PASS long te plex plan, export, collision
+PASS edition and language mismatch, all input hashes unchanged

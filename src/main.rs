@@ -38,14 +38,24 @@ fn publish_with(
         std::process::id(),
         &digest(data)[..12]
     ));
-    let mut file = OpenOptions::new()
-        .create_new(true)
-        .write(true)
-        .open(&tmp)
-        .map_err(|_| "storage")?;
+    let mut opts = OpenOptions::new();
+    opts.create_new(true).read(true).write(true);
+    // NTFS removes this staging name even if the writer is forcibly terminated.
+    // The destination is a distinct link, created only after sync and validation.
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_FLAG_DELETE_ON_CLOSE: u32 = 0x04000000;
+        opts.custom_flags(FILE_FLAG_DELETE_ON_CLOSE);
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    let mut file = opts.open(&tmp).map_err(|_| "storage")?;
     let res = (|| {
         write(&mut file, data).map_err(|_| "storage")?;
-        drop(file);
         let saved = read(&tmp)?;
         if saved != data {
             return Err("integrity".into());
@@ -62,6 +72,8 @@ fn publish_with(
         })?;
         Ok(())
     })();
+    drop(file);
+    #[cfg(not(windows))]
     fs::remove_file(tmp).map_err(|_| "cleanup")?;
     res
 }
@@ -96,24 +108,43 @@ fn batch(dir: &Path, action: &str) -> Result<i32> {
     let mut errors = 0;
     let mut done = 0;
     let mut skipped = 0;
+    let mut seen = std::collections::HashMap::new();
+    let mut duplicates = 0;
     for (i, path) in files.iter().enumerate() {
         if dir.join(".nospoil-cancel").exists() {
             return Err("cancelled".into());
         }
         let ext = path.extension().unwrap().to_string_lossy();
         let output = path.with_extension(format!("nospoil.{ext}"));
+        let mut duplicate_of = None;
         let result = (|| -> Result<&str> {
             let bytes = read(path)?;
             let t = parse(&bytes)?;
             require_format(&t, path)?;
+            let first = *seen.entry(t.digest.clone()).or_insert(i + 1);
+            if first != i + 1 {
+                duplicates += 1;
+                duplicate_of = Some(first);
+            }
             let config = path.with_extension(format!("{ext}.nospoil.json"));
-            let p = if config.exists() {
-                serde_json::from_slice(&read(&config)?).map_err(|_| "bad_project")?
+            let snapshot = if config.try_exists().map_err(|_| "permission_denied")? {
+                if config.is_symlink() {
+                    return Err("linked_project".into());
+                }
+                Some(read(&config)?)
+            } else {
+                None
+            };
+            let p = if let Some(data) = &snapshot {
+                serde_json::from_slice(data).map_err(|_| "bad_project")?
             } else {
                 t.project()
             };
             let text = t.export(&p)?;
-            if output.exists() {
+            if output.is_symlink() {
+                return Err("collision".into());
+            }
+            if output.try_exists().map_err(|_| "permission_denied")? {
                 if action == "resume" && read(&output)? == text.as_bytes() {
                     skipped += 1;
                     return Ok("identical");
@@ -129,6 +160,14 @@ fn batch(dir: &Path, action: &str) -> Result<i32> {
             if read(path)? != bytes {
                 return Err("stale_source".into());
             }
+            if config.is_symlink()
+                || match snapshot {
+                    Some(data) => data != read(&config)?,
+                    None => config.try_exists().map_err(|_| "permission_denied")?,
+                }
+            {
+                return Err("stale_project".into());
+            }
             publish(&output, text.as_bytes(), true)?;
             done += 1;
             Ok("saved")
@@ -140,17 +179,21 @@ fn batch(dir: &Path, action: &str) -> Result<i32> {
             errors += 1;
             e
         });
-        println!("{}", json!({"item":i+1,"status":status}));
+        println!(
+            "{}",
+            json!({"item":i+1,"status":status,"same_source_as":duplicate_of})
+        );
     }
     println!(
         "{}",
-        json!({"count":files.len(),"saved":done,"errors":errors,"skipped":skipped})
+        json!({"count":files.len(),"saved":done,"errors":errors,"skipped":skipped,"repeated_sources":duplicates})
     );
     Ok(if errors > 0 { 2 } else { 0 })
 }
 fn run(a: &[String]) -> Result<i32> {
     let command = arg(a, 1)?;
     if command == "--help" {
+        println!("audit FILE PROJECT REPORT_JSON");
         println!("inspect|analyse FILE\nevidence FILE WORDS_JSON EDITION\nproject FILE PROJECT EDITION LANG [ID:WORD:MICROSECONDS ...]\nvalidate FILE PROJECT\nexport FILE PROJECT OUTPUT\noriginal FILE OUTPUT\nbatch DIR plan|run|resume\ntranscribe FILE");
         return Ok(0);
     }
@@ -223,9 +266,20 @@ fn run(a: &[String]) -> Result<i32> {
                 false,
             )?;
         }
-        "export" | "validate" => {
+        "export" | "validate" | "audit" => {
             p = serde_json::from_slice(&read(Path::new(arg(a, 3)?))?).map_err(|_| "bad_project")?;
             let data = t.export(&p)?;
+            if command == "audit" {
+                let dest = Path::new(arg(a, 4)?);
+                if dest.extension().and_then(|x| x.to_str()) != Some("json") {
+                    return Err("report_suffix".into());
+                }
+                publish(
+                    dest,
+                    &serde_json::to_vec_pretty(&t.audit(&p)?).unwrap(),
+                    false,
+                )?;
+            }
             if command == "export" {
                 let dest = Path::new(arg(a, 4)?);
                 require_format(&t, dest)?;
@@ -311,4 +365,29 @@ fn storage_failure_after_partial_write() {
     assert_eq!(fs::read_dir(&root).unwrap().count(), 1);
     fs::remove_file(source).unwrap();
     fs::remove_dir(root).unwrap();
+}
+
+#[cfg(all(windows, test))]
+#[test]
+fn abrupt_termination_during_write() {
+    const FLAG: &str = "NOSPOIL_UNIT_TEST_ABRUPT";
+    if let Some(root) = env::var_os(FLAG) {
+        let path = PathBuf::from(root).join("new.srt");
+        let _ = publish_with(&path, b"staged", false, |f, _| {
+            f.write_all(b"incomplete")?;
+            f.sync_all()?;
+            std::process::exit(79)
+        });
+        panic!("child failed to stage")
+    }
+    let dir = env::temp_dir().join(format!("ns-abrupt-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let rc = std::process::Command::new(env::current_exe().unwrap())
+        .args(["--exact", "abrupt_termination_during_write"])
+        .env(FLAG, &dir)
+        .status()
+        .unwrap();
+    assert_eq!(rc.code(), Some(79));
+    assert_eq!(fs::read_dir(&dir).unwrap().count(), 0);
+    fs::remove_dir(&dir).unwrap();
 }

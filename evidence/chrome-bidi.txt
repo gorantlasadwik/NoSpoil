@@ -1,0 +1,5 @@
+selenium 4.51.0
+browser chrome 159.0.8154.113
+temporary install True
+PASS local extension Wasm, approval and viewer exclusion with zero site grants
+temporary removal succeeded

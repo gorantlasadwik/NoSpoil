@@ -5,10 +5,11 @@ test_golden (__main__.CLI.test_golden) ... ok
 test_revision (__main__.Correction.test_revision) ... ok
 test_classification (__main__.Study.test_classification) ... ok
 test_counterbalance (__main__.Study.test_counterbalance) ... ok
+test_math_only (__main__.Study.test_math_only) ... ok
 test_missing (__main__.Study.test_missing) ... ok
 test_queue (__main__.Study.test_queue) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 0.086s
+Ran 10 tests in 0.108s
 
 OK

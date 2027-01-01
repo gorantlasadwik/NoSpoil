@@ -1,0 +1,31 @@
+group	prior	setup	answer	intent
+01	Who took the compass?	It was	the ranger.	dramatic
+01	The ranger took the compass.	It was	the ranger.	ordinary
+02	Who won the race?	The winner was	the ambulance.	comic
+02	The ambulance won the race.	The winner was	the ambulance.	ordinary
+03	Who bought the factory?	The new owner is	my landlord.	dramatic
+03	My landlord bought the factory.	The new owner is	my landlord.	ordinary
+04	Who ate the entire cake?	Our suspect is	the nutritionist.	comic
+04	The nutritionist ate it all.	Our suspect is	the nutritionist.	ordinary
+05	Who was on the recording?	The voice was	my own.	dramatic
+05	The recording used my own voice.	The voice was	my own.	ordinary
+06	What did the chef order?	He ordered	a smoke alarm.	comic
+06	The chef ordered a smoke alarm.	He ordered	a smoke alarm.	ordinary
+07	What did the letter contain?	Inside was	a second will.	dramatic
+07	It contained a second will.	Inside was	a second will.	ordinary
+08	Who leads the silent retreat?	The director is	a town crier.	comic
+08	A town crier leads the retreat.	The director is	a town crier.	ordinary
+09	Who called the police?	The caller was	the burglar.	dramatic
+09	The burglar called the police.	The caller was	the burglar.	ordinary
+10	What is the prize for thrift?	The prize is	a smaller prize.	comic
+10	They give you a smaller prize.	The prize is	a smaller prize.	ordinary
+11	Where did you find the key?	We found it	inside the lock.	dramatic
+11	It was inside the lock.	We found it	inside the lock.	ordinary
+12	What was the new security system?	It was	a very loud goose.	comic
+12	They bought a very loud goose.	It was	a very loud goose.	ordinary
+13	Who filed the complaint?	The complainant was	our lawyer.	dramatic
+13	Our lawyer filed the complaint.	The complainant was	our lawyer.	ordinary
+14	What did the psychic forget?	She forgot	her appointment.	comic
+14	She forgot her appointment.	She forgot	her appointment.	ordinary
+15	What did they find in the safe?	It was	an empty envelope.	dramatic
+15	The safe held an empty envelope.	It was	an empty envelope.	ordinary

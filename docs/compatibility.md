@@ -7,11 +7,11 @@ No controlled-playback adapter is certified. OS build numbers and installed bina
 |Native Windows GNU, Linux x64 container|Golden output identical. Same physical machine.|CLI local preview only. No second independent reference laptop.|
 |Chrome 159.0.8154.113, Edge 159.0.4402.78|Offline local page, real video seek/play, keyboard restoration and WebAssembly export. See journey.txt and owned.txt.|Local preview. No claim for every codec, PiP, high DPI or screen reader.|
 |Firefox 162.0.2|Original playback, manual split, seek and restore. Temporary Firefox-specific manifest installed and removed. See firefox-final.txt and restricted startup errors in firefox-current.txt.|No extension signoff.|
-|Chromium 156.0.8078.4|Unpacked MV3 local Wasm on Chromium and Edge 159.0.4402.78, extension-last.txt.|Zero site grants. Chrome 159.0.8154.113 rejected the temporary extension URL (ERR_BLOCKED_BY_CLIENT). No Chrome extension claim.|
+|Chromium 156.0.8078.4|Unpacked MV3 local Wasm on Chromium and Edge 159.0.4402.78, extension-last.txt.|Chrome 159 rejected the legacy launch flag. Temporary Selenium installation passed, including native cue preservation during removal. Zero site grants. See chrome-removal.txt.|
 |Safari|No macOS test environment.|Off.|
 |VLC 3.0.24 x86|File trial in installed LibVLC with selected tracks, speed, backward seek and rendered PNGs. UTF-8 Telugu filename. Source visible after reseek.|Level 1 evidence limited to software-rendered LibVLC. GUI and plug-in unqualified. Blank mid-cue frame before reseek blocks automatic replacement.|
-|mpv v0.41.0-dev-g41f6a6450|Headless actual script, selection, text, backward seek, speed command, repeated attach and playlist advance, mpv.txt.|File and experimental Lua trial. No graphical or crash qualification.|
-|Kodi, Plex, Jellyfin|Local candidate code and filename tests only.|Off until indexing, remote navigation, episode and removal checks.|
+|mpv v0.41.0-dev-g41f6a6450|Headless actual script, selection, text, backward seek, speed command, repeated attach and playlist advance, mpv.txt.|File and experimental Lua trial. Verified clean restart after process termination. No installed GUI or in-process crash qualification.|
+|Kodi, Plex, Jellyfin|Kodi source only. Eight local CLI plan, write and collision trials for Plex and Jellyfin, library.txt.|Off until indexing, remote navigation, episode and removal checks.|
 |MPC-HC, IINA, PotPlayer, TV and mobile|Chrome desktop touch emulation, 64 px text, directional seek, fullscreen and cold reload passed in mobile.txt. No physical device proof.|Off.|
 |YouTube|Local creator file and manual companion only. API and watch site off.|No provider control, grant or upload.|
 |Netflix, JioHotstar India, Prime Video|Independent denials recorded in G0.|No site access. Separate authorised files only.|
@@ -23,3 +23,9 @@ The desktop and extension do not install host scripts. For an isolated mpv sessi
 The VLC lab extension tracks the selected subtitle through spu-es and attempts a same-position seek after restore. The [matching interface](https://github.com/videolan/vlc/blob/3.0.24/share/lua/README.txt) and installed LibVLC are separate evidence. No proof for a killed Lua extension. Keep it outside automatic installation. Kodi is local-service source only. Library plans require exact edition stems and never overwrite a pre-existing sidecar. No server refresh was attempted.
 
 The local MV3 package can be loaded unpacked into a disposable test browser. It adds a popup link to a separate extension tab. Close that tab and remove the extension through the browser manager. It has no activeTab, host permissions, content scripts, background listeners, downloads API or native bridge. All executable code is packaged. Permissions must be reviewed again before a store release.
+
+## Removal and restoration
+
+The [Chromium extension announcement](https://groups.google.com/a/chromium.org/g/chromium-extensions/c/1-g8EFx2BBY/m/my-groups) describes the Chrome launch flag change. The [Selenium Chrome API](https://www.selenium.dev/selenium/docs/api/py/selenium_webdriver_chrome/selenium.webdriver.chrome.webdriver.html) provided an alternative for a temporary profile. In chrome-removal.txt an unrelated owned player kept one active native cue through uninstall, resumed at 1.25× and sought backward. This does not exercise a streaming site.
+
+In host-recovery.jsonl, terminating a temporary mpv instance with the alternate track active and launching a new session without the script restored original text. Two LibVLC restarts on a dual-audio clip matched the paused original at 12.500 s following a same-position seek, in 99 and 101 ms. Resumed frames matched too. The earlier blank frame during ordinary track switching remains relevant to players without reseek.
