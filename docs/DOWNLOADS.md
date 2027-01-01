@@ -1,8 +1,23 @@
 # Published download verification
 
-On 1 January 2027, all 50 manually uploaded assets across eight releases were downloaded again without a GitHub sign-in. Each file matched the staged release byte for byte. The total was 29,518,620 bytes. GitHub’s generated source tarballs and ZIPs are separate. The [public download log](download-check.txt) records the byte counts.
+On 1 January 2027, all 56 manually uploaded assets across nine releases were downloaded again without a GitHub sign-in. Each file matched the staged release byte for byte. The total was 37,213,157 bytes. GitHub’s generated source tarballs and ZIPs are separate. The [public download log](download-check.txt) records the byte counts.
 
 To check a download, compare the entire SHA-256 value with the output of `Get-FileHash -Algorithm SHA256 -LiteralPath ./filename.zip` in PowerShell, `sha256sum filename.zip` on Linux or `shasum -a 256 filename.zip` on macOS. A checksum is an integrity check. The archives are unsigned.
+
+## [v0.8.1](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.1)
+
+[Source at 41bb2602a4](https://github.com/gorantlasadwik/NoSpoil/tree/41bb2602a46e02c037638d47e85244e029f91d40) · [Package results](https://github.com/gorantlasadwik/NoSpoil/blob/v0.8.1/evidence/release-081.json) · [Isolated rebuild](https://github.com/gorantlasadwik/NoSpoil/blob/v0.8.1/evidence/rebuild-081.txt) · [Two-hour replay](https://github.com/gorantlasadwik/NoSpoil/blob/v0.8.1/evidence/endurance-081.json)
+
+The [release CI run](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53136839083) passed on [Windows](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53136839083/job/164545510110), [Ubuntu](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53136839083/job/164545510292) and [macOS](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53136839083/job/164545510318). The Windows job also checked upgrades from 0.8.0. The Rust CLI and Debian package remain at 0.8.0. Release metadata used the authenticated API. Each download used a separate anonymous HTTPS request.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [NoSpoil-companion-0.8.1.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-companion-0.8.1.zip) | 252,726 | `ff927d2c156fc5b923bff08f38eef739369931fc8b9cb82739076575be6b78db` |
+| [NoSpoil-desktop-0.8.1.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-desktop-0.8.1.zip) | 667,517 | `815be654943f19299a84ed2cf54b667a13cde20191cbe8575e819f46c480a666` |
+| [NoSpoil-extension-0.8.1.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-extension-0.8.1.zip) | 248,200 | `9126c636d9e065266828f82e71ae67c511553d89ba180c81c83b1215c14bb7c4` |
+| [NoSpoil-jobs-0.8.1.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-jobs-0.8.1.zip) | 465,735 | `99bbec47e837acc1da8eaff45e8f6873ab7b443f08fb74924d0b58b537cb77f8` |
+| [NoSpoil-source-and-evidence.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-source-and-evidence.zip) | 6,059,892 | `754f7acfd5efd218ef8608e47e6333ec9a59064bf27b1e352dbc984ed039aa36` |
+| [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/SHA256SUMS.txt) | 467 | `48387a011a0f19d241f2e8adda828a6d8afed6641499c1c1023ad052eda6e028` |
 
 ## [v0.8.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.0)
 

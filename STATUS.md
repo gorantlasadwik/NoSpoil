@@ -1,5 +1,7 @@
 # NoSpoil 0.8.1 · 1 January 2027
 
+[0.8.1](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.1) is published at [commit 41bb2602a4](https://github.com/gorantlasadwik/NoSpoil/tree/41bb2602a46e02c037638d47e85244e029f91d40). [Release CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53136839083) passed on all three hosts. The [download audit](docs/DOWNLOADS.md) verified all six new files and all 50 earlier files.
+
 [Reproduction](docs/testing.md#reproduce-081) · [Release report](evidence/release-081.json) · [Scope](docs/compatibility.md#081-playback-and-lookup) · [Open failures](evidence/incidents-081.md)
 
 The desktop editor, Local and Companion can import an online subtitle after explicit sharing confirmation. The optional desktop launcher downloaded usable tracks from five public sources on both tested browsers. Direct browser-only lookup was verified on two sources. Ordinary authorized player tests cover same-origin frames and open components. No protected sites were enabled.
