@@ -1,0 +1,12 @@
+PASS public Commons desktop
+PASS desktop 156.0.8078.4 live no query before consent, automatic fetch, import, clear, no video name sent 9b003e0c86f52b03659fe4ba15b5437214d90faffac206b757daca4e3e7f0615
+PASS public Commons extension
+PASS extension 156.0.8078.4 live no query before consent, automatic fetch, import, clear, no video name sent 018ce81c85d59e40b3d745258e4140e160cace13de1ffc2dcb187d053df8bb9e
+PASS public Commons companion
+PASS companion 156.0.8078.4 live no query before consent, automatic fetch, import, clear, no video name sent 74cf8eb8f8317b65ddf84061cf4797cd90aae803dcd9efe760fbc83baf2fb63a
+PASS public Commons desktop
+PASS desktop 159.0.4402.78 live no query before consent, automatic fetch, import, clear, no video name sent 9b003e0c86f52b03659fe4ba15b5437214d90faffac206b757daca4e3e7f0615
+PASS public Commons extension
+PASS extension 159.0.4402.78 live no query before consent, automatic fetch, import, clear, no video name sent 018ce81c85d59e40b3d745258e4140e160cace13de1ffc2dcb187d053df8bb9e
+PASS public Commons companion
+PASS companion 159.0.4402.78 live no query before consent, automatic fetch, import, clear, no video name sent 74cf8eb8f8317b65ddf84061cf4797cd90aae803dcd9efe760fbc83baf2fb63a

@@ -1,22 +1,22 @@
-"""Stage only hash-verified public 0.7.0 files for upgrade trials."""
+"""Stage only hash-verified public 0.8.0 files for upgrade trials."""
 from pathlib import Path
 from urllib.request import urlopen
 from hashlib import sha256
 import sys
 
 sums={
- 'desktop':'6145f2823848bfd01b1be4e71c61cd16c24cc4abb5a81ef18181fca5589824db',
- 'extension':'3e065eb1c27ba03fb2c3cb67a2c51f608e7ea178c4d6646a8fefa0dbb0b69e0b',
- 'jobs':'35eab9ab670899a8e76ad445acb8043c4d5db5d76b47ee953a99f75afc4762d1',
- 'companion':'5db6569ae1959dc73e5de6182300cfef66d1e048d866d9a907dab71196eeca24',
- 'debian':'464070cd85da78665c8680e4ed052f01db8abed007043cc4eb03c377c8d8707b'
+ 'desktop':'00363a44bfec9f6d1b3995894021cdcccac4d4105cb329ae19864a0739ea4971',
+ 'extension':'0306d2b9a9ef9bba4c5a53706c2de6c4501d8b7456079e63aeb824701a9a24e8',
+ 'jobs':'80dcd46cd1a267db2047f124447220fcecef59f9f51b28de043cc3ec069b4d34',
+ 'companion':'4dd91ca974bf9f7544b39002b7b74a791cd350fefbf57a48088ab9624c9a5bc3',
+ 'debian':'ab37041783957d70143a7507009495f93367acd139bc99fb9dbe67b70b3baac6'
 }
 root=Path('build/previous')
 root.mkdir(parents=True,exist_ok=True)
 for kind in sys.argv[1:]:
     digest=sums[kind]
-    name='nospoil-cli_0.7.0_amd64.deb' if kind=='debian' else f'NoSpoil-{kind}-0.7.0.zip'
-    with urlopen('https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/'+name,timeout=40) as r:
+    name='nospoil-cli_0.8.0_amd64.deb' if kind=='debian' else f'NoSpoil-{kind}-0.8.0.zip'
+    with urlopen('https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/'+name,timeout=40) as r:
         data=r.read(2_000_000)
     if sha256(data).hexdigest()!=digest:raise ValueError('previous release digest')
     with (root/name).open('xb') as out:out.write(data)

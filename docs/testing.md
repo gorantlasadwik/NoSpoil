@@ -504,3 +504,63 @@ python research/dense08.py
 The initial runs used an inline version of this probe. The desktop repeat used the published script. Input arrives at ten packets per second. On a full queue the decoder cancels the preview and the test returns a failure code. A partial count is not a successful transcript. The earlier and batch variants change only the benchmark process, trying a quiet rollover after nine seconds or deferring input to one-second groups. The batch variant can hold additional unreported audio, so use it only to assess completion.
 
 Different runs could overlap other work. CPU affinity and thread changes do not isolate a single cause or simulate a specific low-end device. Keep live timing disabled. For unreliable playback, use the original track or prepare an offline draft for review.
+
+## Reproduce 0.8.1
+
+Run the build commands in the [README](../README.md#build) from a clean checkout on Windows. The Rust CLI and Wasm retain version 0.8.0. This patch updates the editor, Companion, Local and Jobs. To recreate the desktop tests on this Windows lab use the prior voice fixtures and speech environment described above. Use Python 3.13 with NumPy, Playwright, Selenium, imageio-ffmpeg and the pinned model bindings. The old Windows ZIPs are downloaded only for explicit upgrade trials. Retain a clean copy of the published evidence before rerunning the scripts.
+
+```powershell
+python tools/evidence_index.py
+python tools/previous_release.py desktop extension jobs companion
+Copy-Item build/previous/NoSpoil-jobs-0.8.0.zip build/
+python tools/opening_test.py
+python tools/catalog_test.py
+python tools/finder_test.py
+python tools/companion_test.py
+python tools/companion_test.py msedge
+python tools/rights_test.py
+python tools/lookup_access.py
+python tools/axe_test.py
+python tools/mobile.py
+python tools/clock_recovery.py
+$env:NOSPOIL_TIMING_RUN = "loaded"
+python tools/playback.py
+$env:NOSPOIL_TEST_BROWSER = "msedge"
+python tools/playback.py
+Remove-Item Env:NOSPOIL_TEST_BROWSER,Env:NOSPOIL_TIMING_RUN
+./tools/lifecycle.ps1 -PreviousArchive build/previous/NoSpoil-desktop-0.8.0.zip -Playback
+python tools/host_lifecycle.py build/previous
+python tools/pipe_test.py
+python tools/indic_test.py
+python tools/workbench_test.py
+python tools/film_test.py
+python tools/cancel07.py
+python research/number081.py
+python research/mixed08.py > build/repeat-mixed.jsonl
+python research/controls081.py > build/repeat-controls.jsonl
+python research/paced08.py build/repeat-120.jsonl 120
+python tools/endurance081.py build/repeat-120.jsonl
+```
+
+The numeric comparison reopens the same fixture under the old package, the update and the old package again. Each step gets a fresh directory. The two updated workers verify parsed SRT, speech activity in both English intervals, identical digits and refusal to overwrite earlier outputs. The supplemental Telugu controls use the other 142 recordings from the same OpenSLR validation pool. Script changes can be legitimate borrowings. A written reference is insufficient to establish a genuine language switch.
+
+For the following live checks, the catalog tests send public test titles and languages. The grant variant runs in a disposable profile with explicit file-host grants. The real YouTube test uses a signed-out terms page. None of these commands needs a streaming account or a keyed provider. Use the [service matrix](compatibility.md) when interpreting results.
+
+```powershell
+python research/link_check08.py --public-references
+python tools/catalog_test.py --live
+python tools/finder_test.py --live
+python tools/companion_test.py --live --archive-grant
+python tools/caption_matrix07.py --live-blender
+python tools/rights_live.py
+```
+
+The [packaging comparison](../evidence/documentation-081.json) maps the browser network trials to the final archives. Only README.md and companion.md changed between these runs and the shipping packages. The offline browser, installer, extension upgrade, collision, dual-worker and PCM tests were repeated on the final ZIPs. Reconcile published observations on a matching release build with `python tools/release081.py`. The five-source test downloads two Blender tracks, a NASA WebVTT track, an Internet Archive file, a Commons track and a Subtitle DB result. The separate direct-access run checks a search with no helper in desktop, Local and Companion. Its browser-only proof covers Commons and The Subtitle DB.
+
+```powershell
+python tools/source_bundle.py
+python tools/verify_bundle.py
+python tools/rebuild_test.py
+```
+
+The source archive check needs the same Windows release toolchain and flags. Rebuilding from the tag is required to compare the original source ZIP, since the download audit is necessarily committed after publication.

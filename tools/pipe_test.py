@@ -8,7 +8,7 @@ def test():
     lab=Path("research/lab").resolve()
     data=(bytes(64000)+decode(lab/"rapid.wav").tobytes()).ljust(25*32000,b'\0')
     assert len(data)==800000
-    archive=Path("build/NoSpoil-jobs-0.8.0.zip")
+    archive=Path("build/NoSpoil-jobs-0.8.1.zip")
     with TemporaryDirectory() as folder:
         with zipfile.ZipFile(archive) as z:z.extractall(folder)
         cmd=[sys.executable,'streaming.py','--packs',lab,'--language','en','--delayed-preview']

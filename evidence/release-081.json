@@ -1,0 +1,114 @@
+{
+  "version": "0.8.1",
+  "engine": "0.8.0",
+  "independent_review": false,
+  "automatic_timing_qualified": false,
+  "packages": {
+    "NoSpoil-desktop-0.8.1.zip": "815be654943f19299a84ed2cf54b667a13cde20191cbe8575e819f46c480a666",
+    "NoSpoil-extension-0.8.1.zip": "9126c636d9e065266828f82e71ae67c511553d89ba180c81c83b1215c14bb7c4",
+    "NoSpoil-companion-0.8.1.zip": "ff927d2c156fc5b923bff08f38eef739369931fc8b9cb82739076575be6b78db",
+    "NoSpoil-jobs-0.8.1.zip": "99bbec47e837acc1da8eaff45e8f6873ab7b443f08fb74924d0b58b537cb77f8"
+  },
+  "public_catalogs": 5,
+  "keyed_providers_qualified": false,
+  "playback": {
+    "msedge": {
+      "version": "159.0.4402.78",
+      "missed": 0,
+      "p95_abs_ms": 20,
+      "p99_abs_ms": 20,
+      "seek_ms": [
+        32.59999990463257,
+        41.700000286102295,
+        19.299999713897705,
+        20.300000190734863,
+        42.5,
+        53.200000286102295,
+        31.199999809265137,
+        9.099999904632568,
+        42.19999980926514,
+        31.09999990463257
+      ],
+      "process_start_to_picker_ms": [
+        1476.001599803567,
+        1568.503299728036,
+        2185.4535001330078,
+        2106.935099698603,
+        1414.6354999393225
+      ]
+    },
+    "chrome": {
+      "version": "159.0.8154.113",
+      "missed": 0,
+      "p95_abs_ms": 20,
+      "p99_abs_ms": 20,
+      "seek_ms": [
+        29,
+        40.700000286102295,
+        19.200000286102295,
+        19.5,
+        30.800000190734863,
+        42.40000009536743,
+        30.800000190734863,
+        8.599999904632568,
+        31,
+        19.799999713897705
+      ],
+      "process_start_to_picker_ms": [
+        1075.9040997363627,
+        1113.1644998677075,
+        1168.1954003870487,
+        1238.4164002723992,
+        1217.6133003085852
+      ]
+    }
+  },
+  "mixed": {
+    "prior": {
+      "cases": 78,
+      "words": 748,
+      "word_errors": 153,
+      "chars": 3929,
+      "char_errors": 351,
+      "exact": 19,
+      "empty": 0,
+      "wer": 0.20454545454545456
+    },
+    "extra": {
+      "cases": 20,
+      "words": 200,
+      "word_errors": 28,
+      "chars": 1027,
+      "char_errors": 41,
+      "exact": 7,
+      "empty": 0,
+      "wer": 0.14
+    }
+  },
+  "additional_telugu_controls": {
+    "cases": 142,
+    "candidates": 0,
+    "opening_retries_accepted": 0
+  },
+  "pipe": {
+    "package": "99bbec47e837acc1da8eaff45e8f6873ab7b443f08fb74924d0b58b537cb77f8",
+    "blocks": 250,
+    "first_preview_s": 3.2623181003145874,
+    "first_commit_s": 5.929866200312972,
+    "previews": 24,
+    "commits": 5,
+    "target_words": 4,
+    "peak_reported_delay_ms": 3094,
+    "no_opt_in_refused": true,
+    "truncated_sample_refused": true
+  },
+  "catalog_files": {
+    "browser": "156.0.8078.4",
+    "distinct_files": 31,
+    "automatic": 28,
+    "parsed": 30,
+    "cues": 1855,
+    "flags": 0,
+    "labels": false
+  }
+}

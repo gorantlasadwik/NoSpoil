@@ -1,0 +1,18 @@
+PASS en · verified locally
+PASS en · verified locally
+PASS Draft ready · open it in the editor and check each cue
+PASS collision_or_draft_suffix · check the pack, runtime and draft destination
+PASS en · removed
+PASS te · verified locally
+PASS Draft ready · open it in the editor and check each cue
+PASS mixed phrase refusal and stale plan
+PASS mixed isolated script and review metadata
+PASS Draft ready · open it in the editor and check each cue
+PASS te phrase refusal and stale plan
+PASS te whole script and review metadata
+PASS language_unconfirmed · check the pack, runtime and draft destination
+PASS te · removed
+PASS Plan ready
+PASS Folder job complete
+PASS Folder job complete
+PASS repeated source with separate decisions and content-checked resume

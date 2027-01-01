@@ -1,0 +1,13 @@
+test_ambiguous_pause (__main__.Opening.test_ambiguous_pause) ... ok
+test_digit_disagreement (__main__.Opening.test_digit_disagreement) ... ok
+test_english_disagreement (__main__.Opening.test_english_disagreement) ... ok
+test_late_english (__main__.Opening.test_late_english) ... ok
+test_no_voiced_samples (__main__.Opening.test_no_voiced_samples) ... ok
+test_overlapping_english (__main__.Opening.test_overlapping_english) ... ok
+test_preserve_source_tokens (__main__.Opening.test_preserve_source_tokens) ... ok
+test_single_loan (__main__.Opening.test_single_loan) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.007s
+
+OK

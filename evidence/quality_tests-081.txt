@@ -1,0 +1,24 @@
+test_bundle (__main__.Adapters.test_bundle) ... ok
+test_names (__main__.Adapters.test_names) ... ok
+test_pack (__main__.Adapters.test_pack) ... ok
+test_golden (__main__.CLI.test_golden) ... ok
+test_revision (__main__.Correction.test_revision) ... ok
+test_joined_regions_recover_unconfirmed_audio_only (__main__.Speech.test_joined_regions_recover_unconfirmed_audio_only) ... ok
+test_phrases (__main__.Speech.test_phrases) ... ok
+test_pinned_ctc_install (__main__.Speech.test_pinned_ctc_install) ... ok
+test_scripts (__main__.Speech.test_scripts) ... ok
+test_second_decoder_boundaries (__main__.Speech.test_second_decoder_boundaries) ... ok
+test_shared_pack (__main__.Speech.test_shared_pack) ... ok
+test_short_gap_recovery (__main__.Speech.test_short_gap_recovery) ... ok
+test_telugu_omission_guard (__main__.Speech.test_telugu_omission_guard) ... ok
+test_unconfirmed_ctc (__main__.Speech.test_unconfirmed_ctc) ... ok
+test_classification (__main__.Study.test_classification) ... ok
+test_counterbalance (__main__.Study.test_counterbalance) ... ok
+test_math_only (__main__.Study.test_math_only) ... ok
+test_missing (__main__.Study.test_missing) ... ok
+test_queue (__main__.Study.test_queue) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.358s
+
+OK

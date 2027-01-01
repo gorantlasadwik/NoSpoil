@@ -48,3 +48,13 @@ Playback compares fresh frame timestamps only. A seek, pause, speed change or em
 The delayed speech command requires explicit consent and a local PCM pipe. One consumer owns the recognizer. The capture side queues at most twenty 100 ms packets without waiting for inference. Batches consume only available packets and preserve sample order. Overrun errors stop the session. Replaceable hypotheses remain separate from committed draft text and never enter the timing engine. Two decoder threads are used in the measured build.
 
 Mixed mode requires sustained Latin evidence and Telugu words. On short clips where a Telugu-only result leaves an uncovered margin, the optional English pack rechecks it with shifted boundaries. Matching words and compatible times may produce a review draft. Never replace a recognized Telugu span to force a switch.
+
+## 0.8.1 decisions
+
+The editor retains a deny-by-default network policy. Clicking **Find online** creates a separate local document. Only that window can send the editor an import request. A replacement needs confirmation when a track is loaded. The editor reparses the chosen bytes with its existing worker. It does not pass a video, filename, playback history, player URL or prior captions to the finder.
+
+The local catalog launcher is optional. It binds an ephemeral port to 127.0.0.1, uses a random session path, serves fixed assets, validates request origin and host, limits input size and simultaneous source operations, and disables access logs. The broker has no generic proxy or file operation. The provider selects download locations through a fixed Blender list, NASA catalog results or the existing subtitle broker. Its default mode declines keyed operations. It cannot be used as a shared server. Exiting the process closes the listener.
+
+Follow is a separate operation gated by explicit permission and the tab action. [Chrome activeTab](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab) grants temporary access to the selected tab. A bounded walk at attach time can reach same-origin documents and open shadow roots. Subsequent samples verify the original document, URL, title, media element, resource and duration. No new site grants. A missing or ambiguous player requires manual selection by starting the intended video or an independent clock.
+
+An additional short-opening retry in Jobs is available only after the earlier mixed methods have declined. It requires a unique pause, consistent English and Telugu readings, preserved digit content and samples above the activity threshold inside both English timing estimates. The estimates remain unverified. Words cannot trigger a timing change.

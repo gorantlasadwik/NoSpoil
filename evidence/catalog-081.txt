@@ -1,0 +1,3 @@
+PASS 156.0.8078.4 local launcher, static allowlist, origin and keyed gates, explicit consent
+PASS 159.0.4402.78 local launcher, static allowlist, origin and keyed gates, explicit consent
+PASS no extra files 815be654943f19299a84ed2cf54b667a13cde20191cbe8575e819f46c480a666

@@ -31,7 +31,7 @@ class VlcProbe {
         var data=bitmap.LockBits(new System.Drawing.Rectangle(0,0,640,360),System.Drawing.Imaging.ImageLockMode.WriteOnly,bitmap.PixelFormat);
         Marshal.Copy(last,0,data.Scan0,last.Length);
         bitmap.UnlockBits(data);
-        bitmap.Save("evidence/"+name+"-08.png",System.Drawing.Imaging.ImageFormat.Png);
+        bitmap.Save("evidence/"+name+"-081.png",System.Drawing.Imaging.ImageFormat.Png);
       }
     }
  }

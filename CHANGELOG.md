@@ -1,4 +1,10 @@
 # Changes
+## 0.8.1 · 1 January 2027
+
+* Import catalog tracks in the local editor. Added a separate Python launcher for five public catalogs and opt-in keyed requests.
+* Follow the only active authorized player in a group, including same-origin frames and open components. Set an independent playback speed manually when attachment is unavailable.
+* Retry a missed English opening in short Telugu and English drafts. Require matching digit content and activity within both English word estimates. No timing approval.
+* Retain the 0.8.0 Rust engine, Linux CLI, browser permissions and speech models.
 
 ## 0.8.0 · 2027-01-01
 

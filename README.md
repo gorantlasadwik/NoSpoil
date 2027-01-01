@@ -2,16 +2,16 @@
 
 **Read the line when it’s spoken.** NoSpoil helps subtitle editors find answers that appear on screen too early, split the cue at the spoken word and export a separate track. Viewers start with the original captions and can return to them with **Alt+O**.
 
-[![Download 0.8.0](https://img.shields.io/badge/download-0.8.0-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.0)
+[![Download 0.8.1](https://img.shields.io/badge/download-0.8.1-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.1)
 [![MIT license](https://img.shields.io/badge/license-MIT-42546e)](LICENSE)
 [![Sponsor @gorantlasadwik](https://img.shields.io/badge/Sponsor-%40gorantlasadwik-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/gorantlasadwik)
 [![Engine checks](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml/badge.svg)](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml)
 
 [Install](#install) · [Walkthrough](#walkthrough) · [Automatic lookup](#automatic-lookup) · [Detection results](#detection-results) · [Test evidence](#test-evidence) · [Build](#build) · [All releases](#all-releases)
 
-**0.8.0 is the Windows offline edition.** Edit English subtitles and export a separate track. The editor can flag possible identity answers in 105 languages and highlight phrases you choose in other scripts. Original stays selected until you switch. Speech drafts and flags require review. Automatic timing remains unqualified.
+**0.8.1 is the Windows edition with optional online lookup.** Edit English subtitles and export a separate track. The editor can flag possible identity answers in 105 languages and highlight phrases you choose in other scripts. Original stays selected until you switch. Speech drafts and flags require review. Automatic timing remains unqualified.
 
-**What changed** · [Telugu speech results](#telugu-and-mixed-speech) · [Subtitle file compatibility](#automatic-lookup) · [Two two-hour runs](evidence/endurance-07.json) · [Real player and library tests](docs/compatibility.md) · [Earlier releases](#all-releases)
+**What changed** · [Editor search and support](#what-changed-in-081) · [Telugu speech results](#telugu-and-mixed-speech) · [Subtitle file compatibility](#automatic-lookup) · [Two two-hour runs](evidence/endurance-07.json) · [Real player and library tests](docs/compatibility.md) · [Earlier releases](#all-releases)
 
 ## A three-second spoiler
 
@@ -31,6 +31,22 @@ The [example track](fixtures/witness.srt) displays an entire sentence at 12.000 
 | ![LibVLC before the split](evidence/vlc-setup-07.png) | ![LibVLC after the split](evidence/vlc-answer-07.png) |
 
 These are frames from the synthetic playback check. [LibVLC log](evidence/libvlc-07.txt) · [Restored frame](evidence/vlc-restored-07.png) · [Public upgrade and rollback](evidence/journey-08.txt)
+
+## What changed in 0.8.1
+
+**Find online** brings subtitle search into the desktop editor, Local and Companion. Use **Online lookup.cmd** from the extracted Windows package with Python 3.13 for the widest access. The optional launcher successfully downloaded subtitles from [all five public catalogs](evidence/catalog-live-081.txt) in Chromium and Edge. NoSpoil does not need the launcher for offline editing.
+
+![Find subtitles online in the desktop editor](evidence/lookup-1280-081.png)
+
+| Area | Measured behavior |
+| --- | --- |
+| Editor | [Direct browser access](evidence/online-081.txt) to Commons and The Subtitle DB. Search requires confirmation. The editor imports a track only after **Use in editor**. [Narrow layout](evidence/lookup-390-081.png) and [accessibility checks](evidence/lookup-axe-081.json). |
+| Streaming video | Companion follows permitted ordinary HTML video, including open web components, same-origin frames and the only playing video on a multi-video page. It disconnects on a player replacement. [Chromium](evidence/companion-chrome-081.txt) · [Edge](evidence/companion-msedge-081.txt) · [restricted sites](evidence/rights-081.txt). For other players, match the manual clock to the speed and time. |
+| Mixed speech | [78 prior splices](evidence/mixed-081.jsonl) gave 153 word errors over 748 words, down from 157 in 0.8.0 and 179 in 0.7.0. All five missing drafts from 0.7.0 were recovered. No mixed draft appeared in 60 prior single-language tests or [142 additional Telugu controls](evidence/controls-081.jsonl). One spoken number still produces eight word errors when scored against the written-out reference. [Two packaged workers and rollback](evidence/number-081.jsonl). |
+| Playback | [Edge](evidence/playback-edge-081.json) and [Chrome](evidence/playback-loaded-081.json) each recorded 1,100 caption transitions with 20 ms p99 absolute error. The slowest measured seeks were 53.2 and 42.4 ms. [Clock recovery](evidence/clock-081.jsonl). |
+| Recovery | [Windows install, VLC, export and rollback](evidence/journey-081.txt) · [Extension upgrades](evidence/extension-081.txt) · [Assembly checks](evidence/release-081.json). |
+
+**Scope.** The editor can automatically flag a possible reveal for review. Automatic retiming has no independent qualification. Browser tests use authorized examples and real local playback. An external service can block tab access, deny an API call or provide no matching subtitle. [What works where](docs/compatibility.md) · [Reproduce these results](docs/testing.md#reproduce-081).
 
 ## What changed in 0.8.0
 
@@ -52,20 +68,20 @@ Download one package for the job you need. Windows archives are portable and uns
 
 | Download | Best for | Start here |
 | --- | --- | --- |
-| [Windows x64 desktop](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/NoSpoil-desktop-0.8.0.zip) | Editing local files, playback and CLI export | Extract the folder. Open `index.html` in Chrome or Edge, or run `NoSpoil.cmd`. |
-| [Local extension](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/NoSpoil-extension-0.8.0.zip) | Keeping the editor in Chrome or Edge | Load the extracted folder unpacked. The extension requests no site access. |
-| [Companion](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/NoSpoil-companion-0.8.0.zip) | Permitted video clocks and opt-in subtitle search | Load unpacked, open the toolbar action and follow the [permission guide](docs/companion.md). |
-| [Windows Jobs](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/NoSpoil-jobs-0.8.0.zip) | Batch work and optional local speech drafts | Install Python 3.13 and follow the [Jobs and model instructions](docs/offline/README.md). Weights are separate. |
+| [Windows x64 desktop](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-desktop-0.8.1.zip) | Editing local files, playback and CLI export | Extract the folder. Open `index.html` in Chrome or Edge, or run `NoSpoil.cmd`. |
+| [Local extension](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-extension-0.8.1.zip) | Keeping the editor in Chrome or Edge | Load the extracted folder unpacked. The extension requests no site access. |
+| [Companion](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-companion-0.8.1.zip) | Permitted video clocks and opt-in subtitle search | Load unpacked, open the toolbar action and follow the [permission guide](docs/companion.md). |
+| [Windows Jobs](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-jobs-0.8.1.zip) | Batch work and optional local speech drafts | Install Python 3.13 and follow the [Jobs and model instructions](docs/offline/README.md). Weights are separate. |
 | [Debian 13 amd64 CLI](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/nospoil-cli_0.8.0_amd64.deb) | Inspecting and exporting on Linux | Verify first, then run `sudo apt install ./nospoil-cli_0.8.0_amd64.deb`. |
-| [Source and test evidence](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/NoSpoil-source-and-evidence.zip) | Reviewing or rebuilding this version | Extract the archive and follow [Build](#build). |
+| [Source and test evidence](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-source-and-evidence.zip) | Reviewing or rebuilding this version | Extract the archive and follow [Build](#build). |
 
 [All 50 files in eight releases](docs/DOWNLOADS.md) were downloaded without sign-in and matched their staged copies byte for byte. [Release CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53123359999) passed on all three hosts. See the [local package record](evidence/packages-08.txt).
 
-**Verify downloads.** Get [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/SHA256SUMS.txt) from the same release. Compare the full hash before you open the file. A matching checksum checks integrity. The archives have no publisher signature.
+**Verify downloads.** Get [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/SHA256SUMS.txt) from the same release. Compare the full hash before you open the file. A matching checksum checks integrity. The archives have no publisher signature.
 
 ```powershell
-Get-FileHash .\NoSpoil-desktop-0.8.0.zip -Algorithm SHA256
-Select-String -Path .\SHA256SUMS.txt -Pattern 'NoSpoil-desktop-0.8.0.zip'
+Get-FileHash .\NoSpoil-desktop-0.8.1.zip -Algorithm SHA256
+Select-String -Path .\SHA256SUMS.txt -Pattern 'NoSpoil-desktop-0.8.1.zip'
 ```
 
 For a browser extension, visit `chrome://extensions` or `edge://extensions`, enable Developer mode, choose **Load unpacked** and select the directory containing `manifest.json`. The two extensions are separate. Install only the one you need.
@@ -86,6 +102,10 @@ For a name, add it to **Flag specific names or phrases** and select **Scan dialo
 
 ## Automatic lookup
 
+**In the local editor**, open **Find online**, enter a title or IMDb ID and select a language. The source menu offers one provider or all five public catalogs. Confirm you may share the query. Choose **Search** to compare results or **Auto-fetch** to try exact matches. Confirm the release and select **Use in editor**. Closing the window clears the search. The editor will not infer or upload your local filename. Internet access is necessary to contact catalogs.
+
+**If the browser refuses a download**, extract the Windows desktop ZIP into a private folder and run **Online lookup.cmd**. This optional Python 3.13 launcher starts a temporary server on this computer and opens the editor. Keep its URL private. Press Ctrl+C in the terminal to stop the helper. The default launcher excludes keyed requests. For OpenSubtitles or SubSource see the [opt-in instructions](docs/offline/README.md#find-subtitles-online). The standalone Local extension has no site or native messaging permission.
+
 **Companion** checks a single readable, enabled track in the selected language first. For an authorized ordinary video, confirm permission, choose **Follow this tab**, select the language and enable **Automatically find captions**. This can immediately send the title and language to public catalogs. If the title is private, use local files.
 
 When the track is missing, the extension ranks matches using available title, identifier, year and duration data and tries up to three candidates. Confirm the cut, episode, language, synchronization and permission to use the file before **Show captions**. A changed episode ends the session. **Stop & clear** ends tracking. Revoke optional host permissions under **Access and credits**.
@@ -99,9 +119,9 @@ When the track is missing, the extension ranks matches using available title, id
 | [NASA](https://images.nasa.gov/) | English captions can be WebVTT. |
 | OpenSubtitles and SubSource | Optional keyed workflows. Live credentials and quota behavior remain unverified. Automatic search excludes keyed providers. |
 
-[Publisher file test](evidence/caption-matrix-07.json) · Of 31 distinct Blender subtitle URLs, 28 parsed without an encoding choice and two more with a manually selected legacy encoding. The Persian track contained empty blocks starting at cue 49. The 30 files contained 1,855 parsed cues and generated no identity flags. There are no independent reveal labels for those files. Check spelling and edition yourself before using any converted copy. **Save original file** retains the original bytes for byte-based inputs. A compatible UTF-8 copy is a separate download.
+[Publisher file test](evidence/caption-matrix-081.json) · Of 31 distinct Blender subtitle URLs, 28 parsed without an encoding choice and two more with a manually selected legacy encoding. The Persian track contained empty blocks starting at cue 49. The 30 files contained 1,855 parsed cues and generated no identity flags. There are no independent reveal labels for those files. Check spelling and edition yourself before using any converted copy. **Save original file** retains the original bytes for byte-based inputs. A compatible UTF-8 copy is a separate download.
 
-[Live search and download log](evidence/companion-live-07.txt) · [Source evaluation](research/subtitle-sources.md) · [Companion manual](docs/companion.md)
+[Live search and download log](evidence/companion-live-081.txt) · [Source evaluation](research/subtitle-sources.md) · [Companion manual](docs/companion.md)
 
 Coverage depends on the title, release, language, catalog permissions and availability. For restricted streaming hosts, use the independent manual clock. It needs realignment after seeks and ad breaks. NoSpoil cannot access protected tracks or prevent another player’s earlier captions. When no track is available, Jobs can draft one from an authorized local recording. [A sparse 91-minute trial](evidence/film-06.txt) produced 12 cues across 65 regions. The 61 silent or missed regions make manual checking essential.
 
@@ -147,7 +167,7 @@ Both mixed columns include the English pass. The paired column adds Telugu CTC. 
 
 **[0.8.0 application code passed GitHub Actions](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196)** on [Windows](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196/job/164501987997), [Ubuntu](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196/job/164501987655) and [macOS](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196/job/164501988006). The [workflow](.github/workflows/check.yml) lists the checks run for each platform.
 
-The following scenario and performance tables include earlier releases. The current results are in [the 0.8.0 summary](#what-changed-in-080). All 12 scenarios have a scoped test route. T08 uses a constrained virtual machine for the slow host. T12 covers the tested packages and player versions. The participant studies and production gates remain open.
+The following scenario and performance tables include earlier releases. The current results are in [the 0.8.1 summary](#what-changed-in-081). All 12 scenarios have a scoped test route. T08 uses a constrained virtual machine for the slow host. T12 covers the tested packages and player versions. The participant studies and production gates remain open.
 
 **[Browse the complete evidence index](docs/EVIDENCE.md)** for individual files, byte counts and SHA-256 digests. The records cover multiple revisions. Logs containing failed trials are retained. Results below describe local tests on the stated hardware and fixtures.
 
@@ -242,6 +262,7 @@ Each tag contains the corresponding source snapshot, public evidence and install
 
 | Release | What changed | Checksums |
 | --- | --- | --- |
+| [0.8.1](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.1) | Editor lookup, expanded player layouts and mixed numeric speech | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/SHA256SUMS.txt) |
 | [0.8.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.0) | Stale frame recovery, mixed speech margins, delayed PCM preview and context checks | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/SHA256SUMS.txt) |
 | [0.7.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.7.0) | Language rules, Telugu and mixed draft recovery, subtitle compatibility, sustained speech and fresh host tests | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/SHA256SUMS.txt) |
 | [0.6.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.6.0) | Automatic multilingual flags, paired Telugu recognition, recovery checks and Debian CLI | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.6.0/SHA256SUMS.txt) |

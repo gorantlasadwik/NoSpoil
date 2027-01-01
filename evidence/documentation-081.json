@@ -1,0 +1,36 @@
+[
+  {
+    "name": "NoSpoil-companion-0.8.1.zip",
+    "original": "74cf8eb8f8317b65ddf84061cf4797cd90aae803dcd9efe760fbc83baf2fb63a",
+    "final": "ff927d2c156fc5b923bff08f38eef739369931fc8b9cb82739076575be6b78db",
+    "changed": [
+      "companion.md",
+      "README.md"
+    ]
+  },
+  {
+    "name": "NoSpoil-desktop-0.8.1.zip",
+    "original": "9b003e0c86f52b03659fe4ba15b5437214d90faffac206b757daca4e3e7f0615",
+    "final": "815be654943f19299a84ed2cf54b667a13cde20191cbe8575e819f46c480a666",
+    "changed": [
+      "README.md"
+    ]
+  },
+  {
+    "name": "NoSpoil-extension-0.8.1.zip",
+    "original": "018ce81c85d59e40b3d745258e4140e160cace13de1ffc2dcb187d053df8bb9e",
+    "final": "9126c636d9e065266828f82e71ae67c511553d89ba180c81c83b1215c14bb7c4",
+    "changed": [
+      "README.md"
+    ]
+  },
+  {
+    "name": "NoSpoil-jobs-0.8.1.zip",
+    "original": "b317dbed799990f3dfd8b1808d3575844f75471587c5f49998ce445550139c4e",
+    "final": "99bbec47e837acc1da8eaff45e8f6873ab7b443f08fb74924d0b58b537cb77f8",
+    "changed": [
+      "companion.md",
+      "README.md"
+    ]
+  }
+]

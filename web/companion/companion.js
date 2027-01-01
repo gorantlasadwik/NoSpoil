@@ -5,6 +5,29 @@ const tabId=Number(new URLSearchParams(location.search).get("tab"));
 let network=new AbortController(),probeTime=0;
 let generation=0,selection=0,loadId=0,clock=0,base=null,linked=false,visible=false,native=false,raw="",adjusted="",vtt=false,cues=[],prefix=[],duration=0;
 const restricted=/(\.|^)(netflix\.com|hotstar\.com|jiohotstar\.com|primevideo\.com|amazon\.[a-z.]+|youtube\.com|youtube-nocookie\.com|youtu\.be|disneyplus\.com|jiocinema\.com)$/i;
+const finder=new URLSearchParams(location.search).has("finder");
+const broker=finder&&location.hostname==="127.0.0.1"&&document.documentElement.dataset.catalog;
+const canGrant=Boolean(globalThis.chrome?.runtime?.getManifest?.().optional_host_permissions);
+if(finder){
+ say("pageTitle","Search by title");
+ document.body.classList.add("finder");
+ $("importActions").before($("trackSummary"));
+ for(const el of document.querySelectorAll(".playerOnly,header"))el.hidden=true;
+ $("lookupHelp").hidden=false;
+ say("lookupHelp",broker==="keyed"?"Local catalog helper active. OpenSubtitles and SubSource requests use your keys and count toward provider quotas.":broker?"Local catalog helper active. Check the title and language before sharing.":canGrant?"Choose Load to grant a file host if needed. Keyed providers use the optional native helper.":"For the widest catalog access, open Online lookup.cmd from the desktop package with Python 3.13. Direct downloads depend on each catalog’s browser permissions.");
+ if(broker!=="keyed"&&!canGrant)for(const name of ["opensubtitles","subsource"])$("source").querySelector('option[value="'+name+'"]').remove();
+ $("sendTrack").hidden=false;
+ say("log","Auto-fetch checks for an exact match. Verify the edition before importing.");
+ $("sendTrack").onclick=()=>{
+  if(!raw||parent===window)return;
+  const text=adjusted||decodeTrack(raw,"").text;
+  parent.postMessage({kind:"subtitle_import",text,vtt,language:$("language").value},"*")
+ };
+ addEventListener("keydown",e=>{
+  if(e.key==="Escape")parent.postMessage({kind:"close_lookup"},"*")
+ });
+ addEventListener("pagehide",()=>network.abort())
+}
 function paint(){
  const t=Math.round(clock*1e6)-Math.max(-60000,Math.min(60000,Number($("offset").value)||0))*1000;
  say("time",clock.toFixed(3)+" s");
@@ -16,11 +39,16 @@ function paint(){
 }
 function hide(){visible=false;say("show","Show captions");paint()}
 function clearTrack(){
- loadId++;hide();raw="";adjusted="";$("saveCopy").hidden=true;cues=[];prefix=[];$("show").disabled=$("save").disabled=true;
+ loadId++;hide();raw="";adjusted="";$("saveCopy").hidden=true;cues=[];prefix=[];$("show").disabled=$("sendTrack").disabled=$("save").disabled=true;
  say("info","No track loaded.");$("file").value=""
 }
+function manualNow(){return base.at+(performance.now()-base.since)*base.rate/1000}
+function manualRate(){return Number($("manualRate").value)||1}
+$("manualRate").onchange=()=>{
+ if(base!=null)base={at:manualNow(),since:performance.now(),rate:manualRate()}
+};
 function setClock(){
- if(base!=null){clock=base+(performance.now()/1000);paint()}
+ if(base!=null){clock=manualNow();paint()}
  requestAnimationFrame(setClock)
 }
 setClock();
@@ -31,7 +59,7 @@ function release(){
 addEventListener("pagehide",release);
 function detach(reason){
  release();
- generation++;$("fallback").value="";linked=false;native=false;base=null;duration=clock=0;
+ generation++;$("fallback").value="";linked=false;native=false;base=null;$("manualRate").disabled=false;$("manualRate").value="1";duration=clock=0;
  clearTrack();$("native").disabled=true;
  $("connect").disabled=false;$("play").disabled=false;say("play","Start manual clock");
  say("state","Manual clock");say("notice",reason);$("query").value="";$("rights").checked=false;
@@ -58,8 +86,8 @@ $("play").onclick=()=>{
  if(linked)return;
  if(base==null){
   const at=Number($("start").value);if(!Number.isFinite(at)||at<0||at>864000)return;
-  clock=at;base=at-performance.now()/1000;say("play","Pause");say("state","Manual · playing")
- }else{base=null;$("start").value=clock.toFixed(3);say("play","Start manual clock");say("state","Manual · paused")}
+  clock=at;base={at,since:performance.now(),rate:manualRate()};say("play","Pause");say("state","Manual · playing")
+ }else{clock=manualNow();base=null;$("start").value=clock.toFixed(3);say("play","Start manual clock");say("state","Manual · paused")}
  paint()
 };
 $("start").oninput=()=>{if(base==null&&!linked){clock=Math.max(0,Math.min(864000,Number($("start").value)||0));paint()}};
@@ -68,13 +96,39 @@ $("start").oninput=()=>{if(base==null&&!linked){clock=Math.max(0,Math.min(864000
 function sample(op,id,language,origin){
  if(location.origin!==origin)return null;
  if(op==="stop"){if(globalThis.__nosp?.id===id)delete globalThis.__nosp;return null}
- const list=document.querySelectorAll("video");
- if(list.length!==1)return null;
- const v=list[0];
- if(v.mediaKeys||!v.currentSrc||!isFinite(v.duration)||v.duration<=0||!isFinite(v.currentTime))return null;
- if(op==="attach")globalThis.__nosp={id,video:v,url:location.href,src:v.currentSrc,title:document.title};
- const s=globalThis.__nosp;
- if(!s||s.id!==id||s.video!==v||s.url!==location.href||s.src!==v.currentSrc||s.title!==document.title)return null;
+ // Search ordinary player surfaces once. Poll only the chosen element.
+ // Browsers keep closed components and cross-origin documents inaccessible.
+ if(op==="attach"){
+  const pending=[document],videos=[];
+  let roots=0, nodes=0;
+  while(pending.length){
+   if(++roots>64)return null;
+   const root=pending.pop();
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT);
+   let el;
+   while((el=walker.nextNode())){
+    if(++nodes>50000)return null;
+    if(el.localName==="video"&&el.currentSrc&&!el.ended)videos.push(el);
+    if(el.shadowRoot)pending.push(el.shadowRoot);
+    if(el.localName==="iframe"){
+     try{
+      const child=el.contentDocument;
+      if(child&&child.location.origin===origin)pending.push(child)
+     }catch{/* Unavailable embedded player. */}
+    }
+   }
+  }
+  const active=videos.filter(v=>!v.paused);
+  const choices=videos.length===1?videos:active;
+  if(choices.length!==1)return null;
+  const video=choices[0],doc=video.ownerDocument;
+  if(video.mediaKeys||!Number.isFinite(video.duration)||video.duration<=0)return null;
+  globalThis.__nosp={id,video,doc,frame:doc.location.href,frameTitle:doc.title,url:location.href,src:video.currentSrc,title:document.title};
+ }
+ const s=globalThis.__nosp,v=s?.video;
+ if(!v||s.id!==id||!v.isConnected||s.url!==location.href||s.src!==v.currentSrc||s.title!==document.title||
+    s.doc!==v.ownerDocument||s.doc.location?.href!==s.frame||s.frameTitle!==s.doc.title||s.doc.defaultView?.document!==s.doc||
+    v.mediaKeys||!v.currentSrc||!Number.isFinite(v.duration)||v.duration<=0||!Number.isFinite(v.currentTime))return null;
  const tracks=Array.from(v.textTracks).filter(t=>["captions","subtitles"].includes(t.kind));
  if(op==="track"){
   const eligible=tracks.filter(t=>(t.language.toLowerCase()===language.toLowerCase()||(!language.includes("-")&&t.language.toLowerCase().split("-")[0]===language))&&t.mode!=="disabled"&&t.cues?.length);
@@ -131,7 +185,7 @@ $("connect").onclick=async()=>{
   if(g!==generation)return;originAtAttach=url.origin;connection=crypto.randomUUID();documentId="";
   const r=await probe("attach");
   if(g!==generation)return;
-  base=null;clearTrack();linked=true;$("native").disabled=false;$("play").disabled=true;
+  base=null;clearTrack();linked=true;$("manualRate").disabled=true;$("native").disabled=false;$("play").disabled=true;
   $("query").value=r.title;$("rights").checked=false;resetResults();apply(r);poll(g);if($("auto").checked)automatic()
  }catch{if(g===generation)detach("No authorized video clock. Use a manual title and start time.")}
 };
@@ -201,7 +255,9 @@ async function loadText(promise,guard=null,onlineMatch=false,encoding=""){
   if(stale())return;
   const {text,converted}=decodeTrack(data,encoding);
   if(!text||new TextEncoder().encode(text).length>8388608)throw Error();
-  worker=new Worker("engine.js");
+  const url=typeof workerCode==="string"?URL.createObjectURL(new Blob([workerCode],{type:"text/javascript"})):"engine.js";
+  worker=new Worker(url);
+  if(url.startsWith("blob:"))URL.revokeObjectURL(url);
   const parse=source=>new Promise((resolve,reject)=>{
    worker.onmessage=e=>{clearTimeout(timeout);resolve(e.data.result)};
    worker.onerror=reject;
@@ -218,7 +274,7 @@ async function loadText(promise,guard=null,onlineMatch=false,encoding=""){
   cues=result.track.cues;let end=0;
   prefix=cues.map(c=>end=Math.max(c.end,end));
   if(duration&&(end>duration*1e6+2000000||onlineMatch&&end<duration*700000))throw Error();
-  raw=data;vtt=result.track.vtt;$("save").disabled=false;$("show").disabled=native;
+  raw=data;vtt=result.track.vtt;$("sendTrack").disabled=$("save").disabled=false;$("show").disabled=native;
   adjusted=retry||(converted?text:"");
   $("saveCopy").hidden=!adjusted;
   const method=(converted?" Converted to UTF-8.":"")+(retry?" Standardized SRT separators for display.":"");
@@ -261,12 +317,13 @@ function resetResults(){
  say("log","Choose a source and confirm the title. Free search checks multiple public catalogs.")
 }
 for(const name of ["query","language","source","rights"])$(name).oninput=resetResults;
+if(finder)for(const field of ["query","source","rights"])$(field).addEventListener("input",clearTrack);
 $("language").onchange=()=>{clearTrack();if(linked&&$("auto").checked)automatic()};
 $("auto").onchange=()=>{resetResults();if(linked&&$("auto").checked)automatic()};
 $("find").onclick=()=>{if(!$("rights").checked||!$("query").value.trim()){say("log","Enter a title and confirm sharing first.");return}automatic(true)};
 async function publicBytes(url,archive=false){
  const res=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer",redirect:archive?"follow":"error",cache:"no-store",
-  headers:archive?{}:{"Api-User-Agent":"NoSpoil/0.8.0 (local subtitle companion)"},signal:AbortSignal.any([network.signal,AbortSignal.timeout(15000)])});
+  headers:archive?{}:{"Api-User-Agent":"NoSpoil/0.8.1 (local subtitle companion)"},signal:AbortSignal.any([network.signal,AbortSignal.timeout(15000)])});
  if(!res.ok)throw Error("Source unavailable. Check limits or select a different source.");
  const reader=res.body.getReader(),chunks=[];let size=0;
  while(true){
@@ -368,12 +425,22 @@ async function nasa({title,language,id}){
 async function request(msg,token,automatic=false){
  if(msg.source==="commons")return commons(msg);
  if(msg.source==="tsdb")return tsdb(msg);
+ if(broker&&(msg.source!=="blender"||msg.id)){
+  if(automatic&&!publicSources.includes(msg.source))throw Error("Choose a keyed provider manually.");
+  const response=await fetch("catalog",{method:"POST",redirect:"error",credentials:"omit",cache:"no-store",
+   headers:{"Content-Type":"application/json"},body:JSON.stringify(msg),
+   signal:AbortSignal.any([network.signal,AbortSignal.timeout(35000)])});
+  if(!response.ok)throw Error("Restart the local catalog helper.");
+  const result=await response.json();
+  if(result.error)throw Error("Source response · "+result.error.replaceAll("_"," "));
+  return result
+ }
  if(fileGrants[msg.source]){
   if(msg.id){
    const host=msg.source==="blender"?new URL(msg.id).origin+"/*":fileGrants[msg.source][0];
    const grant={origins:[host]};
    if(!fileGrants[msg.source].includes(host))throw Error("Check source.");
-   const ok=automatic?await chrome.permissions.contains(grant):await chrome.permissions.request(grant);
+   const ok=!canGrant||(automatic?await chrome.permissions.contains(grant):await chrome.permissions.request(grant));
    if(!ok)throw Error("Choose Load to grant access to this file host.");
   }
   if(token!==selection)throw Error("Selection changed.");
@@ -384,7 +451,7 @@ async function request(msg,token,automatic=false){
   if(!choices.some(x=>x.id===msg.id))throw Error("Selection changed.");
   return {track:await publicBytes(msg.id,true)}
  }
- if(automatic)throw Error("Choose a keyed provider manually.");
+ if(automatic||finder&&!canGrant)throw Error("Choose a keyed provider in Companion.");
  if(!await chrome.permissions.request({permissions:["nativeMessaging"]}))throw Error("Local helper permission declined.");
  if(token!==selection)throw Error("Selection changed.");
  try{
@@ -458,7 +525,7 @@ async function lookup(id,source=$("source").value,auto=false){
     for(const item of exact){
      if(attempts>=3||selection!==token)break;
      try{
-      if(fileGrants[item.source]){
+      if(fileGrants[item.source]&&canGrant){
        const origins=[item.source==="blender"?new URL(item.id).origin+"/*":fileGrants[item.source][0]];
        if(!await chrome.permissions.contains({origins}))continue
       }
@@ -471,7 +538,7 @@ async function lookup(id,source=$("source").value,auto=false){
       if(raw){say("log","Automatically loaded · "+item.source+" · "+item.label+". Check the edition before showing.");break}
      }catch{if(selection!==token)return}
     }
-    if(!attempts||!raw)say("log","No verified automatic match. Check editions and select Load to grant access if needed.")
+    if(!attempts||!raw)say("log","No verified automatic match. Check editions, try Load or choose another source.")
    }
   }
   if(token!==selection)return;

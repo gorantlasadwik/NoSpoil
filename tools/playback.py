@@ -54,7 +54,7 @@ with sync_playwright() as p:
     times=sorted(abs(x[2]) for x in samples)
     missing=sorted(set(range(1100))-{s[0] for s in samples})
     report=dict(channel=channel,version=b.version,process_start_to_picker_ms=runs,missed=len(missing),missing_ids=missing,dom_changes=changes,missing_dom_ids=sorted(set(missing)-{r[0] for r in changes}),gaps=gaps,p95_abs_ms=times[int(.95*len(times))],p99_abs_ms=times[int(.99*len(times))],seek_ms=seeks,observations=samples)
-    Path('evidence/playback-edge-08.json' if channel=='msedge' else 'evidence/playback-loaded-08.json' if os.getenv('NOSPOIL_TIMING_RUN')=='loaded' else 'evidence/playback-08.json').write_text(json.dumps(report,indent=2))
+    Path('evidence/playback-edge-081.json' if channel=='msedge' else 'evidence/playback-loaded-081.json' if os.getenv('NOSPOIL_TIMING_RUN')=='loaded' else 'evidence/playback-081.json').write_text(json.dumps(report,indent=2))
     print({k:v for k,v in report.items() if k not in ('observations','dom_changes')})
     b.close()
     assert not missing and len(samples)==1100 and times[int(.95*len(times))]<=80 and times[int(.99*len(times))]<=150 and all(t is not None and t<=250 for t in seeks)

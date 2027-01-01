@@ -1,3 +1,13 @@
+# NoSpoil 0.8.1 · 1 January 2027
+
+[Reproduction](docs/testing.md#reproduce-081) · [Release report](evidence/release-081.json) · [Scope](docs/compatibility.md#081-playback-and-lookup) · [Open failures](evidence/incidents-081.md)
+
+The desktop editor, Local and Companion can import an online subtitle after explicit sharing confirmation. The optional desktop launcher downloaded usable tracks from five public sources on both tested browsers. Direct browser-only lookup was verified on two sources. Ordinary authorized player tests cover same-origin frames and open components. No protected sites were enabled.
+
+The new Jobs opening retry recovered the last missing mixed draft. There were 153 word errors over 748 words in 78 constructed examples. All 202 single-language controls were declined by mixed mode. The source-level release check confirms these counts. No automatic timing or unreviewed dialogue changes. Keep Original selected.
+
+The remaining decisions require independent annotation and human E01–E03 results, physical device and accessibility trials, authorized service interfaces and live keyed access. The [research record](research/G0-2026-12-31.md) covers unresolved dependencies. The desktop packages are unsigned. The engine and Debian CLI remain 0.8.0.
+
 # NoSpoil 0.8.0
 
 ## Tested on 1 January 2027

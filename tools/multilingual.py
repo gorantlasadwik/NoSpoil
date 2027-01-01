@@ -196,15 +196,93 @@ def recover_switch(x,primary,english):
     return proposals[0] if len(proposals)==1 else []
 
 
+def recover_early_boundary(x, primary, english, telugu):
+    """Retry a short opening swallowed by a Telugu first-word timestamp.
+
+    Require a unique nearby pause, identical Telugu and digit content on
+    the other side and consistent English across two onset offsets.
+    Never infer an edit or a verified onset from these draft boundaries.
+    """
+    import numpy as np
+    if (len(primary) < 2 or len(x) > 30*16000 or
+            not .3 <= primary[0].start <= 3 or scripts(primary) != {'te'}):
+        return []
+    if any(a.end > b.start for a, b in zip(primary, primary[1:])):
+        return []
+    try:
+        cuts = {left for width in (4, 6, 12) for left, _ in windows(x, width)
+                if .02 < left/16000 - primary[0].start <= .24 and left/16000 + .04 <= primary[0].end}
+    except ValueError as exc:
+        if str(exc) == 'fragmented_audio':
+            return []
+        raise
+    if len(cuts) != 1:
+        return []
+    cut = cuts.pop()
+    boundary = cut/16000
+    active = np.flatnonzero(np.abs(x[:cut].astype('i4')) > 128)
+    if len(active) < 1200 or active[0] < 480:
+        return []
+    def shifted(model, lang, samples, lead, lo, hi):
+        audio = np.pad(samples, (lead, 8000))
+        words, gaps = isolate(model, audio, lang, regions=[(0, len(audio))])
+        if gaps or len(words) < 2:
+            return []
+        out = []
+        for w in words:
+            a, b = lo + w.start - lead/16000, lo + w.end - lead/16000
+            if a < lo-.12 or b > hi+.06 or max(lo, a)+.01 >= min(hi, b):
+                return []
+            out.append(Token(w.text, max(lo, a), min(hi, b), w.join))
+        if any(a.end > b.start for a, b in zip(out, out[1:])):
+            return []
+        return out
+    tail = shifted(telugu, 'te', x[cut:], 5600, boundary, len(x)/16000)
+    def content(words):
+        return ''.join(c for w in words for c in w.text
+                       if c.isalnum() or unicodedata.category(c).startswith('M'))
+    if (scripts(tail) != {'te'} or content(tail) != content(primary) or
+            tail[0].text != primary[0].text or abs(tail[-1].end-primary[-1].end) > .35):
+        return []
+    # Leading silence can attract the first word's timestamp even when
+    # both decodes agree. Anchor two starts just before the first activity.
+    starts = (int(active[0])-320, int(active[0])-480)
+    heads = [shifted(english, 'en', x[a:cut], 0, a/16000, boundary) for a in starts]
+    for head in heads:
+        for w in head:
+            lo = np.searchsorted(active, round(w.start*16000))
+            if lo == len(active) or active[lo] >= round(w.end*16000):
+                return []
+    first, second = heads
+    def keys(words):
+        return [''.join(c for c in w.text.casefold() if c.isalpha()) for w in words]
+    tokens = keys(first)
+    if (not 2 <= len(first) <= 8 or not all(tokens) or len(set(tokens)) < 2 or
+            tokens != keys(second) or any(scripts(h) != {'latin'} for h in heads)):
+        return []
+    if any(max(abs(a.start-b.start), abs(a.end-b.end)) > .12 for a, b in zip(first, second)):
+        return []
+    # The second decode is a cross-check. Preserve the original spelling,
+    # punctuation and digit groups even if the decoder reformats a number.
+    w = primary[0]
+    return first + [Token(w.text, boundary, w.end, False)] + list(primary[1:])
+
+
 def paired_mixed(path,te,english):
     try:
         return choose(path,te,'mixed')
     except ValueError as exc:
         if str(exc)!='language_unconfirmed' or english is None:raise
-        result=recover_switch(decode(path),te.transcribe(path,language='te').words,english)
+        x=decode(path)
+        primary=te.transcribe(path,language='te').words
+        result=recover_switch(x,primary,english)
+        warnings=['unverified_language_boundary']
+        if not result:
+            result=recover_early_boundary(x,primary,english,te)
+            warnings.append('rechecked_opening')
         if not result or not credible_switch(result):raise
         return result,dict(method='margin_consensus',review_required=True,
-                           warnings=['unverified_language_boundary'])
+                           warnings=warnings)
 
 def choose(path,model,mode):
     """Compare full recognition with an independent pass over speech regions."""

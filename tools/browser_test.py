@@ -12,7 +12,7 @@ def run(p,channel):
     f=Path(os.environ.get('NOSPOIL_TEST_PAGE','build/desktop/index.html')).absolute().as_uri()
     try:
         page.goto(f)
-        page.screenshot(path=f'evidence/{channel}-08.png')
+        page.screenshot(path=f'evidence/{channel}-081.png')
         page.set_input_files('#media','research/lab/demo.mp4')
         expect(page.locator("#status")).to_have_text("Ready")
         page.set_input_files('#track','research/lab/demo.srt')

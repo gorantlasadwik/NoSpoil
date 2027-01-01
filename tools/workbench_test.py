@@ -64,7 +64,7 @@ def exercise(ui):
     print('PASS repeated source with separate decisions and content-checked resume')
 with tempfile.TemporaryDirectory() as d:
     folder=Path(d)/'jobs'
-    with zipfile.ZipFile('build/NoSpoil-jobs-0.8.0.zip') as bundle:
+    with zipfile.ZipFile('build/NoSpoil-jobs-0.8.1.zip') as bundle:
         bundle.extractall(folder)
     sys.path.insert(0,str(folder))
     from workbench import Workbench

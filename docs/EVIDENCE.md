@@ -1,6 +1,6 @@
 # Test evidence
 
-354 public records at release time. Test methods are in [the verification guide](testing.md). The files span multiple editions, including interrupted runs, negative controls and retries. See the [acceptance results](acceptance.md) before interpreting them.
+401 public records at release time. Test methods are in [the verification guide](testing.md). The files span multiple editions, including interrupted runs, negative controls and retries. See the [acceptance results](acceptance.md) before interpreting them.
 
 | Record | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -15,6 +15,7 @@
 | [answer07-08.txt](../evidence/answer07-08.txt) | 292 | `bcb1272ae8108699993e9dbf69ec9d2167a78eb6d91c2ad676c29f4eb9663d26` |
 | [axe-07.json](../evidence/axe-07.json) | 1217 | `315879bce8e572dc3678d052c4de199fefad6fc797209f02e5fe09c79d771411` |
 | [axe-08.json](../evidence/axe-08.json) | 1217 | `315879bce8e572dc3678d052c4de199fefad6fc797209f02e5fe09c79d771411` |
+| [axe-081.json](../evidence/axe-081.json) | 1217 | `968972b7cbc4efeb02b84db3a09de08cf129a918da44ef92c67ab7bc602ee853` |
 | [axe.json](../evidence/axe.json) | 1217 | `315879bce8e572dc3678d052c4de199fefad6fc797209f02e5fe09c79d771411` |
 | [axe.txt](../evidence/axe.txt) | 629 | `a6136ccbcdfb584f99801b26e5631aed7df3e7b5498876381aed569e9552f87d` |
 | [blood.csv](../evidence/blood.csv) | 4459 | `be3d23344cde048619c0e6e832828c0b43a3d6cea2794a0047e46e5f55618118` |
@@ -23,12 +24,17 @@
 | [browser.log](../evidence/browser.log) | 3346 | `2e34d38abc6d47b81f98fdcbc9a7d26b7294518f93bf706677c0001543a432aa` |
 | [cancel-07.jsonl](../evidence/cancel-07.jsonl) | 1150 | `3758c008c3066236944ada09ee713c2c8691bae3a505e2517010a83ea18be866` |
 | [cancel-08.jsonl](../evidence/cancel-08.jsonl) | 1141 | `6a00b4f7cc87ad43064520973363277b93a9ad994bae29daec7cac0db7f74258` |
+| [cancel-081.jsonl](../evidence/cancel-081.jsonl) | 1141 | `1684214c43c672bc61ff0638e690998e96669fc316ffba62a411bc5593839d6d` |
 | [caption-matrix-07.json](../evidence/caption-matrix-07.json) | 13854 | `ebcf880f665975b80a6cce6f4f9bce1e8fd3a281367d22bb62d1bb1f456a4269` |
+| [caption-matrix-081.json](../evidence/caption-matrix-081.json) | 13854 | `ebcf880f665975b80a6cce6f4f9bce1e8fd3a281367d22bb62d1bb1f456a4269` |
 | [caption-matrix-initial-07.json](../evidence/caption-matrix-initial-07.json) | 10026 | `44d7900412001bb75c10126ca33abcfc5505d927816cd6b9604f936e2bad6504` |
 | [caption-matrix-interim-07.json](../evidence/caption-matrix-interim-07.json) | 12794 | `c7de0e3a6ea388fdcfd0ea3ea8685c168086d6e1527c755cdf35a54ae15df671` |
+| [catalog-081.txt](../evidence/catalog-081.txt) | 272 | `6b12d3c2432c6c3012d81432e3fc700e088521bfba6c80f78429fe371c8a404d` |
+| [catalog-live-081.txt](../evidence/catalog-live-081.txt) | 1400 | `15c24139b42c0c7dc8c32580c7054e170dc7caf4e8502f0bf57e3a812aaaa142` |
 | [challenge07-08.txt](../evidence/challenge07-08.txt) | 77 | `ec6a6677b8040501e4a07786b71fa5590e35f34fb3a5e00afa45743ec617f80a` |
 | [chrome-07.png](../evidence/chrome-07.png) | 551223 | `39c9b5f76fa55be2bc1c368450231ad1c3db4661706621853f7cc5070d52cfce` |
 | [chrome-08.png](../evidence/chrome-08.png) | 551223 | `39c9b5f76fa55be2bc1c368450231ad1c3db4661706621853f7cc5070d52cfce` |
+| [chrome-081.png](../evidence/chrome-081.png) | 552150 | `0bac9be37c8fab8995c531a8ac473736f9abb1c3036cda74bf5db0815b2e3df2` |
 | [chrome-bidi.txt](../evidence/chrome-bidi.txt) | 181 | `faaf2ba45ddcfc1de27d7c8156ea870b7562584fc620c0e7680cf24f38281e6e` |
 | [chrome-removal.txt](../evidence/chrome-removal.txt) | 275 | `7602f8959afeb3bf0d881c6552177c727956adfabc4625d182264d826ec5f7cb` |
 | [chrome.png](../evidence/chrome.png) | 551223 | `39c9b5f76fa55be2bc1c368450231ad1c3db4661706621853f7cc5070d52cfce` |
@@ -39,15 +45,19 @@
 | [cli-06.txt](../evidence/cli-06.txt) | 91 | `7f7c460167581ca7081acee2112b7b1824a70744e67000f6213f442a9bfcddaf` |
 | [cli.txt](../evidence/cli.txt) | 101 | `56fea8695f6f6d7c332d34e10d066f88f17593d2103ccd78ac6c9db49ee13c4a` |
 | [clock-08.jsonl](../evidence/clock-08.jsonl) | 505 | `6c26b7282af4e2219417495fd6c9b6eec1c0504d35719c3ff611543669934e7b` |
+| [clock-081.jsonl](../evidence/clock-081.jsonl) | 503 | `e797f92bea415b973541aba3df367681178d62cef86dae7fe8dd7e7faeb596b7` |
 | [clock-baseline-chrome-08.jsonl](../evidence/clock-baseline-chrome-08.jsonl) | 237 | `57660743843b19d3ee0fcc88c209bd743728c5c89cd5184399ce45b7be46ff85` |
 | [clock-baseline-msedge-08.jsonl](../evidence/clock-baseline-msedge-08.jsonl) | 237 | `e91ac94fc6f0895a17b335ecc0c77f561b4e787b97841c113ce748d7f42a6b3e` |
 | [companion-07.txt](../evidence/companion-07.txt) | 570 | `5d52874aed3203fe1f1aa6a93ee20a490848fbd27dd60f3a089275f6ea1a60d2` |
+| [companion-chrome-081.txt](../evidence/companion-chrome-081.txt) | 680 | `f440fa6f7fa7541b12cefad59adcea5948734b27fef70b867751496484613285` |
 | [companion-edge-07.txt](../evidence/companion-edge-07.txt) | 572 | `8087da733f87c96427717063a8439bd019d0694826cee81a382d8d1faa291b23` |
 | [companion-edge-08.txt](../evidence/companion-edge-08.txt) | 567 | `986313f1115b37b9379426a78a9aa47ddf3eade0d6935a8df146145edea59677` |
 | [companion-grant.txt](../evidence/companion-grant.txt) | 1007 | `7536976dad0978db824fddd2216522dd06aa092f26a888d809461dc042749f9b` |
 | [companion-grant06.txt](../evidence/companion-grant06.txt) | 1040 | `4fc468bc8aa1e9ddec68c3397e92348058755f22ab03cd64d4bc4e661dc97d27` |
 | [companion-live-07.txt](../evidence/companion-live-07.txt) | 1007 | `7536976dad0978db824fddd2216522dd06aa092f26a888d809461dc042749f9b` |
 | [companion-live-08.txt](../evidence/companion-live-08.txt) | 685 | `6f6aeaaf779963e46986cd4e70135412344372471492dd10ff45caebea2b5d70` |
+| [companion-live-081.txt](../evidence/companion-live-081.txt) | 994 | `3156743502291c3f807575ca00f4819895a0b42eb802156e28167abb800ca96a` |
+| [companion-msedge-081.txt](../evidence/companion-msedge-081.txt) | 682 | `e0a0f608d1a0d03a30e193627cab37c08c2f6cf2e4091aed324e9dbfe165ed55` |
 | [companion-online.txt](../evidence/companion-online.txt) | 727 | `035f0952e541a6996b3ba28531887fe1e429104ef7ce64a4945ae2593823b0a7` |
 | [companion.txt](../evidence/companion.txt) | 928 | `1c9854000e5af28818dc27b249ab6c93fa7c8009e70ade62f8b211b5412db69f` |
 | [companion_test-08.txt](../evidence/companion_test-08.txt) | 565 | `90aea47c2849f77e3044f0d8110de44414f645c9245fedc09cf0213bff0f6cc5` |
@@ -58,6 +68,7 @@
 | [contrast-07.txt](../evidence/contrast-07.txt) | 286 | `6cda8f8090820981ae6a05cd444e6cdb9e8bf70e50e36f4a8a3a67cc86a57e20` |
 | [contrast.txt](../evidence/contrast.txt) | 201 | `c02a37f5879b6e90fe841bae3bb0e824f29220804a11396ca01115cfb676552c` |
 | [contrast06.txt](../evidence/contrast06.txt) | 286 | `6cda8f8090820981ae6a05cd444e6cdb9e8bf70e50e36f4a8a3a67cc86a57e20` |
+| [controls-081.jsonl](../evidence/controls-081.jsonl) | 16098 | `9d088318677470f1b46f1afb7863431c66aca95b226ab454139184df917db68c` |
 | [correction.txt](../evidence/correction.txt) | 538 | `a4dae4d2047331d2c6771c360c14c34788aff59cbc353f92a3e03cd20b15bec4` |
 | [cpp-adverse.json](../evidence/cpp-adverse.json) | 4089 | `0779cc0bd917c615a9e8d4c75b422729ec60eed3766911bac8de25b713a1fc63` |
 | [cpp.json](../evidence/cpp.json) | 3861 | `42b5d5f7b88b4cfa24309a7bd439ad0f18959d794031dc9d8fe289c0becd4220` |
@@ -83,6 +94,8 @@
 | [dialogue06.txt](../evidence/dialogue06.txt) | 245 | `578c9766812696a42ef3df7ba8befc6c22d802bdf8e0f575645ee1a945d2bf77` |
 | [dialogue_ui-07.txt](../evidence/dialogue_ui-07.txt) | 254 | `164f0c59a75849396b65e8a46370b9d1e799ee4cb6bc2b26e2ba0e8199ff68d5` |
 | [dialogue_ui-08.txt](../evidence/dialogue_ui-08.txt) | 252 | `43f8beb1d85b59359fa36bac6d34efdbcfe9a17d9b2f08f01c90fb43d3970343` |
+| [direct-limits-081.txt](../evidence/direct-limits-081.txt) | 1030 | `3127480b131a8f05c23dfbed42f01f950c5aa8bdd41db66a7fe6b68d4bf31c14` |
+| [documentation-081.json](../evidence/documentation-081.json) | 1072 | `29f729825493ae78de7f9820bf9a973a7b36d1245c6e904acf0351c0381a3a6b` |
 | [draft-check-04.json](../evidence/draft-check-04.json) | 27147 | `1fd7175fa4da084074bdfcd2a445be2eafca8bceff8a4e2aac971786d2a93ce2` |
 | [draft-check.json](../evidence/draft-check.json) | 27134 | `b70ccbb925f1c896b2896b876bf2ecb1b9d724da3eb77a8e63d4573fb2669eb3` |
 | [draft.txt](../evidence/draft.txt) | 43 | `740b711b27645d157c7208ef43ef158f29a8d87566b5c43cd2af33408cca8a5d` |
@@ -99,6 +112,7 @@
 | [eval07-08.txt](../evidence/eval07-08.txt) | 222 | `06bf122e29f7982451dccc6a6d8de4f77feefefc95ce7bbd2b660994bf24b48e` |
 | [extension-07.txt](../evidence/extension-07.txt) | 1523 | `27d503b79402730731bb1a416379e1832a18901118839c833aa59055186294aa` |
 | [extension-08.txt](../evidence/extension-08.txt) | 1657 | `5fca5c967b0a549ef8ae4ecc71bef17b14c0143af392fc279f67af54d94a1af1` |
+| [extension-081.txt](../evidence/extension-081.txt) | 1657 | `e97a79155be3dbcce38f98d13709cb52131d885f4a11808dbe835e648f32debd` |
 | [extension-last.txt](../evidence/extension-last.txt) | 157 | `c963763d9093c892dc8477d70dc31875e3fea3a163e06d2e9b2bcf8b20d3675a` |
 | [extension-new.txt](../evidence/extension-new.txt) | 298 | `96467f940db07a0a4096fd01b12485842a55314ddfbbfc07d53adb817310d4cc` |
 | [extension.txt](../evidence/extension.txt) | 389 | `a8165a10ac2cd60256875456198e4e903ee89cf4090778697954cf88335c84f9` |
@@ -110,6 +124,8 @@
 | [film.txt](../evidence/film.txt) | 435 | `7d15d7aa299fb711a062a9fb4f19bf2f8cb22e68d1bf9768f7fe596fc2008a0e` |
 | [film_test-07.txt](../evidence/film_test-07.txt) | 435 | `7d15d7aa299fb711a062a9fb4f19bf2f8cb22e68d1bf9768f7fe596fc2008a0e` |
 | [film_test-08.txt](../evidence/film_test-08.txt) | 431 | `08f867ace836a10645f03f70901d7ed4ecf9c65e5e10d087d49669343eb55b5d` |
+| [film_test-081.txt](../evidence/film_test-081.txt) | 431 | `08f867ace836a10645f03f70901d7ed4ecf9c65e5e10d087d49669343eb55b5d` |
+| [finder-081.txt](../evidence/finder-081.txt) | 1085 | `4b8c8cfaba35f9f9bf1cd44ef8c305c35f0bb60b530524959a9c38ff0914bda0` |
 | [firefox-07.txt](../evidence/firefox-07.txt) | 162 | `cf7a34676cbce7aa5c2d38071403c6f1ac82cefd8b8681e0efe60924a1046d80` |
 | [firefox-08.txt](../evidence/firefox-08.txt) | 89 | `7c8014ad0f054568586042269d268ba23766f6d0a82a640489259fd27a8db28d` |
 | [firefox-current.txt](../evidence/firefox-current.txt) | 511 | `2cefe10fcf2f2a460af2747030f445f52e720672627ab674c80553b5b0fed969` |
@@ -131,6 +147,7 @@
 | [incidents-06.md](../evidence/incidents-06.md) | 3614 | `01064c6a16f02a8373a574ba302e1881529c6139c382546c48e96f4fabf50e47` |
 | [incidents-07.md](../evidence/incidents-07.md) | 5147 | `0a2f36b4ecd30ae93e188fbcd6b52ca1a5af4dcdee5dd122fe96763ab5429b69` |
 | [incidents-08.md](../evidence/incidents-08.md) | 3696 | `84b762e41d03f661acf835e71de75c290723a2b870863370c6ebcb219e7ea9ec` |
+| [incidents-081.md](../evidence/incidents-081.md) | 3531 | `aaf280cfb5bd45aba4965c110a99ce7d5c348c87e8c68bc53bd29308fdb6e120` |
 | [indic-06-16000.json](../evidence/indic-06-16000.json) | 22064 | `ed30d9775d5b12056f1452026696e6392a9afd8341635da253ddf72fa5227bad` |
 | [indic-06.json](../evidence/indic-06.json) | 22056 | `26d3b737738bb0fdc20947c6eca5b39b9d5e59d5c4b2bc43067c77550de36f65` |
 | [indic-07.json](../evidence/indic-07.json) | 47013 | `29dc84b1a7bc3887f7b2f6c0c1d510c5c5f5cfa6999461f8b6fd1066cdfd0aca` |
@@ -146,6 +163,7 @@
 | [indic-validation-07.json](../evidence/indic-validation-07.json) | 196570 | `c6b2e06ce81a99717bae421c28e54de31d2b6eaf7647628bcede3ad47d7e26e7` |
 | [indic_test-07.txt](../evidence/indic_test-07.txt) | 328 | `d6ea16a7365b5a87255a4fe83c2226f0741d9f45747acd5ac01ec44f40c1ed94` |
 | [indic_test-08.txt](../evidence/indic_test-08.txt) | 324 | `82fc3f53bdce78f83094f33d39efa330af65707a66a0a82f4fd7a6ae3ea4d380` |
+| [indic_test-081.txt](../evidence/indic_test-081.txt) | 324 | `82fc3f53bdce78f83094f33d39efa330af65707a66a0a82f4fd7a6ae3ea4d380` |
 | [jellyfin-07.txt](../evidence/jellyfin-07.txt) | 2856 | `6f9136ae4853b9b62d68f7e9985e67db728f53883c0e00e71f231333966778c3` |
 | [jobs-sdk.jsonl](../evidence/jobs-sdk.jsonl) | 717 | `cf9a6e5edc4eed6a1d767a7353182adaefd42053956ae82017035c5d38b1c593` |
 | [jobs.csv](../evidence/jobs.csv) | 4015 | `628b0c3e27a949405107ac478a692872167b8fd6b674109edef9d9c0860d8dc6` |
@@ -156,6 +174,7 @@
 | [journey-05.txt](../evidence/journey-05.txt) | 1653 | `b778dcbeb9c2617dea8e7032adc4d9f68fbc59661cc6e1266775701e3c5a2c7a` |
 | [journey-07.txt](../evidence/journey-07.txt) | 1630 | `a597cec48846c2822498dda3017c508adc2a5e18201469c77658d64eb75d2514` |
 | [journey-08.txt](../evidence/journey-08.txt) | 1630 | `bbf57b36d6e0da0c88a2693c7935ede2c1f1c5d166cde444cc31cf83b85e76f7` |
+| [journey-081.txt](../evidence/journey-081.txt) | 1630 | `02c1bdb1cba0d11b1eb51fbbc957ad01c976ada64d4530e9defd70947de7121a` |
 | [journey-repack.txt](../evidence/journey-repack.txt) | 1136 | `4a35936322ebb772a03b5f290e5868d8f4480eca74d29239be02a1f4dbade55b` |
 | [journey-review.txt](../evidence/journey-review.txt) | 1531 | `9d4fb5b0cb7bfe9b76a8bd060c3e62fb5a0fe949c5f3e6c00dcdaac5967e12bd` |
 | [journey.txt](../evidence/journey.txt) | 1655 | `a7e7e70dbe140da9448d039b696aacc68d0e2e1074e4ca42e05802dbeca7bd7b` |
@@ -168,6 +187,7 @@
 | [library.txt](../evidence/library.txt) | 428 | `2e68d7d936d1d03527ac526b43e677aaa712d5cc75649513775497ae08b746ce` |
 | [libvlc-07.txt](../evidence/libvlc-07.txt) | 254 | `7699f58907613d769948585a7f37f9b8f39a33f09d7eb1c8d0613e37a6d81b76` |
 | [libvlc-08.txt](../evidence/libvlc-08.txt) | 254 | `451eb85b3e5286683dfb6f5e8eb69c463ea501bd2f47b3b903c13e629a35ffac` |
+| [libvlc-081.txt](../evidence/libvlc-081.txt) | 254 | `5dcbeeb072f4557775bec0e5c7c107125349cd687b1fd3aa2691f3be8ed8a5bc` |
 | [lifecycle.txt](../evidence/lifecycle.txt) | 546 | `326fed3a7b139659d0eb7874ff8950c3dd9600e28511bf21165fdfc2225387d0` |
 | [linux.txt](../evidence/linux.txt) | 3922 | `00baeb23eeb10520f03ebfb33f15e65c7c4998cb282f2cf54522e7b4a500b3b3` |
 | [live-adaptive-new.jsonl](../evidence/live-adaptive-new.jsonl) | 559 | `9f4396f799d6ba50ecb7ce483556ff171ad263d9cece876f1bd412082393ed86` |
@@ -186,12 +206,17 @@
 | [load-trial-05.json](../evidence/load-trial-05.json) | 152 | `c26b0243616e4bd46f6310c51eb17496c499d2720fddba4c66e703bb5b9ba32b` |
 | [load-trial.json](../evidence/load-trial.json) | 152 | `ad9807929f7cfb03363c0ac923ef423ce341b2f7924bb8831f21343c5277d3a7` |
 | [longrun.jsonl](../evidence/longrun.jsonl) | 27030 | `17f395ac024723535321be7cec41d4f499e4fbd0c90626c93cda05e203443b6b` |
+| [lookup-1280-081.png](../evidence/lookup-1280-081.png) | 145404 | `76745b84ae66fb98bb9a92b51d23ea6ee1f406d4b280c23c54693bd396f62471` |
+| [lookup-390-081.png](../evidence/lookup-390-081.png) | 37906 | `109a8c48cdf64030cf21ceb4bcd8adc89f7d05110c10ad063b32fd39889cef59` |
+| [lookup-axe-081.json](../evidence/lookup-axe-081.json) | 400 | `5f83a21baf85eb65b3995e690fcd5f906aaa447665019bdfd0a76359383b95b6` |
 | [lookup.txt](../evidence/lookup.txt) | 388 | `17f2355d382076bb3153273e968edc633dbb04e5c9948e79198e0ba7b8e5d017` |
 | [mixed-08.jsonl](../evidence/mixed-08.jsonl) | 47434 | `10968310264dab78a5361badc759565e47b118b4e187e14b382c1086884b51e8` |
+| [mixed-081.jsonl](../evidence/mixed-081.jsonl) | 47443 | `e7b436f77c118323f7b756baf521d4ea1ee130073920dbb6f04f0c3b9f27bab1` |
 | [mixed-validation-07.json](../evidence/mixed-validation-07.json) | 27879 | `07544847688848cdedafb2d440caa5972c6c1872ff8d668c2174ddcbff17350e` |
 | [mixed-validation-first-gap-07.json](../evidence/mixed-validation-first-gap-07.json) | 27853 | `a42f92a10a0d6b5c1c4b782bb49d6b84b076de1df447e93709ef325c498a5e03` |
 | [mobile-07.txt](../evidence/mobile-07.txt) | 244 | `c1917a4c98e194b715b22ec608b93cf5a463d96f92827171b6867424a9738b4b` |
 | [mobile-08.txt](../evidence/mobile-08.txt) | 242 | `c6f5e45e12509e10124c5a35d9415c2fa978a1a0b6259c17c7c933e3a924275d` |
+| [mobile-081.txt](../evidence/mobile-081.txt) | 242 | `c6f5e45e12509e10124c5a35d9415c2fa978a1a0b6259c17c7c933e3a924275d` |
 | [mobile-1.txt](../evidence/mobile-1.txt) | 244 | `c1917a4c98e194b715b22ec608b93cf5a463d96f92827171b6867424a9738b4b` |
 | [mobile-2.txt](../evidence/mobile-2.txt) | 244 | `c1917a4c98e194b715b22ec608b93cf5a463d96f92827171b6867424a9738b4b` |
 | [mobile-3.txt](../evidence/mobile-3.txt) | 244 | `c1917a4c98e194b715b22ec608b93cf5a463d96f92827171b6867424a9738b4b` |
@@ -200,6 +225,7 @@
 | [mpv.txt](../evidence/mpv.txt) | 734 | `7e400e731a7724bd376b6d3e6a81b95c5ce29bf873ef5ace6b3f51e4ae0eef22` |
 | [msedge-07.png](../evidence/msedge-07.png) | 551223 | `39c9b5f76fa55be2bc1c368450231ad1c3db4661706621853f7cc5070d52cfce` |
 | [msedge-08.png](../evidence/msedge-08.png) | 551223 | `39c9b5f76fa55be2bc1c368450231ad1c3db4661706621853f7cc5070d52cfce` |
+| [msedge-081.png](../evidence/msedge-081.png) | 552150 | `0bac9be37c8fab8995c531a8ac473736f9abb1c3036cda74bf5db0815b2e3df2` |
 | [msedge.png](../evidence/msedge.png) | 551223 | `39c9b5f76fa55be2bc1c368450231ad1c3db4661706621853f7cc5070d52cfce` |
 | [narrow-07.png](../evidence/narrow-07.png) | 32111 | `85dc56519f8b3c95588307dc6ac12cdd82bffc509b3c9a40a12653306a929ee0` |
 | [narrow-08.png](../evidence/narrow-08.png) | 32111 | `85dc56519f8b3c95588307dc6ac12cdd82bffc509b3c9a40a12653306a929ee0` |
@@ -208,7 +234,10 @@
 | [native-te.json](../evidence/native-te.json) | 18505 | `f5b8f75d3d0e96953d7b59fce2da188a0f9bfe20db8854f93316b5c4823dfb2d` |
 | [native.json](../evidence/native.json) | 7922 | `97959ae46a5e6834db0dce7d6c615afb0999da466b0c297ae1e88146b0b29164` |
 | [new.ffs.log](../evidence/new.ffs.log) | 1019 | `616b300cee1b4c29abe6cfd9c4d68426082f7668773fbf45e4af6c959801ecc1` |
+| [number-081.jsonl](../evidence/number-081.jsonl) | 1575 | `46c39129cec7382cd45c2f2705a915cb879f031671e5e709790c6a3aad865a78` |
+| [online-081.txt](../evidence/online-081.txt) | 1219 | `59c882113129bc0407132d87e4bb3517024a02e33c683c8aa274a91b4180fee6` |
 | [onsets.json](../evidence/onsets.json) | 1874 | `7dbed5250cee38964715735dda07f93c0e3ea6b309b8c89079a0af65cc809f07` |
+| [opening-081.txt](../evidence/opening-081.txt) | 670 | `62988366aba62f9fee7b61e97456a153095f571ffcdc91867a6f0f5ac1c373e5` |
 | [owned.txt](../evidence/owned.txt) | 267 | `f5f798b42f19d75644f33485723958bdfccf78179c67104535672bfea20da80c` |
 | [paced-08.jsonl](../evidence/paced-08.jsonl) | 5713 | `6e11377ae971410a71f2b3035699a1137533d3ddf3985be0c8babe5519fff385` |
 | [paced-first-07.jsonl](../evidence/paced-first-07.jsonl) | 1986 | `463c80ca66df717e194a99d75ed938df5817275f3ebc441f54a210ca3b02b52f` |
@@ -217,15 +246,18 @@
 | [pack-test.jsonl](../evidence/pack-test.jsonl) | 1265 | `88bce6f1e95bbd06a90e1b7c042c7441dc72843f9c0d870b3660d7ac2200c538` |
 | [packages-07.txt](../evidence/packages-07.txt) | 389 | `cf965c537851cccb8200596b10d16590764f5aa1ee8f4f637f04de8d5eff2c73` |
 | [packages-08.txt](../evidence/packages-08.txt) | 389 | `09715405ad02aebae383753bc36c18001d5704c446fc3237377d01ebfa246a80` |
+| [packages-081.txt](../evidence/packages-081.txt) | 393 | `72bebedb90d1cced975be6bbf220402ad75d0ade6717da1be20a8d92728523be` |
 | [packages-initial.txt](../evidence/packages-initial.txt) | 206 | `40842c5c3c9225ba031fa39c5e5e47f8155ce55aead911b4d170fe11073ab584` |
 | [packages.txt](../evidence/packages.txt) | 393 | `bd654aa206f8fc6cdb014fbe01d21e0d67b88e9d63641de71b2c74ed1e465f84` |
 | [phrase-tests.json](../evidence/phrase-tests.json) | 7932 | `6fcec5489f201f98af1b654b481ff2eee00e2c270917f3d29c4157e3a209d9b2` |
 | [pipe-08.json](../evidence/pipe-08.json) | 312 | `39117286d17a9338e00b8386bffd456763876ac5e4dc463e8d6b9a64b60b4e94` |
+| [pipe-081.json](../evidence/pipe-081.json) | 313 | `08ec193855e3fc0deb0e8c4e0d8f5b6a54dbb431c7533c914555e8d4a1f53054` |
 | [playback-01.json](../evidence/playback-01.json) | 56268 | `8f114cb183207c5f32c9407835880fc91d30474389651b81cc5cc451b7ea5a13` |
 | [playback-02.json](../evidence/playback-02.json) | 55444 | `3bc034eab09161bbdab21de4609a3d8d715c5a83591ba3ff76b90b942adad6aa` |
 | [playback-concurrent.json](../evidence/playback-concurrent.json) | 55664 | `09eff71a0bf10968c7dfbb5774f4b3a4ec26c4e834a67b4ffc10af22ed86ad3f` |
 | [playback-concurrent.log](../evidence/playback-concurrent.log) | 391 | `4f6008e9fedfbeaa68f781eb0c1d6156bc371df7f4e6fa9d87e86419b0b9e2a4` |
 | [playback-edge-08.json](../evidence/playback-edge-08.json) | 103784 | `5843ecf7c5bfdafbb157e266dce9e8b45e068eed5b2a97c46001cad5816c7b1b` |
+| [playback-edge-081.json](../evidence/playback-edge-081.json) | 103954 | `50ba3c5306c9ca752dc0d1a35c8b211e9d954c06d35823d751a1921ddd6b6aac` |
 | [playback-initial.log](../evidence/playback-initial.log) | 406 | `74c2aedc27ddb73a36d368b9d75d14258e7ac0953ed27c9c68a75377f51d9a65` |
 | [playback-loaded-02.json](../evidence/playback-loaded-02.json) | 55488 | `154993d6cda3dc239fd772c41d01cad6f728c9eef3fc58af52d290e07566dbdf` |
 | [playback-loaded-03.json](../evidence/playback-loaded-03.json) | 55428 | `51b67abab606bc827baa708dd9e75a7b7094720cb538b0fc1f62bb16a927885f` |
@@ -234,6 +266,7 @@
 | [playback-loaded-05.json](../evidence/playback-loaded-05.json) | 103795 | `6082fa9e6c05265498415a6df45e1ba8f19684a83df44f2cc3e842f47d48ba1b` |
 | [playback-loaded-07.json](../evidence/playback-loaded-07.json) | 103742 | `e68931977328bc494abdf7cb8be83f29f21fb18446e40f99af90924d4f4dd974` |
 | [playback-loaded-08.json](../evidence/playback-loaded-08.json) | 104004 | `f2f5a480b788a604a509226b990a283cc71be1b7391766b0dcddc7996c155145` |
+| [playback-loaded-081.json](../evidence/playback-loaded-081.json) | 103796 | `b7bffcd9626c2a365946f3c69f0b1191a59aeb756448b0000e116b3f992395cb` |
 | [playback-loaded.json](../evidence/playback-loaded.json) | 103783 | `e2b517bae62aead63c6546b27b23858b6b24a17e255454abade598f0126cffff` |
 | [playback-review.json](../evidence/playback-review.json) | 56079 | `a11e9a4af5607654afeb97da18250a4fabe959b1f83462955f83695f1ef08db7` |
 | [playback.json](../evidence/playback.json) | 55502 | `a5d08dcd30b5763fc244f09fa81efc70b987d61536802e836e1f08d0056e39de` |
@@ -258,6 +291,8 @@
 | [python-07.txt](../evidence/python-07.txt) | 1294 | `56e9319660ca2c280e821cdcd1a74321fe16bd54a8581c618689d6a2b7dc5347` |
 | [python.txt](../evidence/python.txt) | 1036 | `362ea76d273ff671102a2bed87d7efa7c562f288cf86d98243dac303f3eb1340` |
 | [quality_tests-08.txt](../evidence/quality_tests-08.txt) | 1294 | `d59c58e174d7a361aaa862b739df184a6317245f1bed5621547d1820deeb19a3` |
+| [quality_tests-081.txt](../evidence/quality_tests-081.txt) | 1294 | `757f48ddec68bd008d897123a1785b3e20c0864cdd50c8a7e796e2f9271c57a4` |
+| [quiet-081.json](../evidence/quiet-081.json) | 1100 | `673c23282b5e90c3a7920bc42ca8842e53c108a2f89559e2d699337383b4d01c` |
 | [rebuild-03.txt](../evidence/rebuild-03.txt) | 761 | `6243f655d0b33a6cc8e0a6252f06dcc16260d0694203fa3c4a0465113085ae0d` |
 | [rebuild-04.txt](../evidence/rebuild-04.txt) | 1029 | `f003fcfe4666c57364f2d56f25486e9f3d5a5075414961d4dd52db8030f47547` |
 | [rebuild-05.txt](../evidence/rebuild-05.txt) | 1029 | `e7e5766bff16d538ced8e9478a782b7cd66561869970e1c50df31937c2bd43f6` |
@@ -270,9 +305,11 @@
 | [recovery_test-07.txt](../evidence/recovery_test-07.txt) | 233 | `16414bbcf4dd2a06a994229f1bf42467e8b1528e8981cd5ce95dcba6c0a4de3a` |
 | [references-07.json](../evidence/references-07.json) | 10127 | `63ed1048079467ce2a8ef83eb41dcc35c8ae114caefde42579b3e06a48c2fcb0` |
 | [references-08.json](../evidence/references-08.json) | 10128 | `b335388891ef591d9ef01b2898c6e1c076a2764564ea2e423475fa2d7c292fdc` |
+| [references-081.json](../evidence/references-081.json) | 10127 | `0e9e140e1dfb825c1e9ed66d08b6d77489c9394bb0c7c517f1f9b051054d7dca` |
 | [release-06.json](../evidence/release-06.json) | 5024 | `c8944e3858e1f1104f2d58d96ca22fb171101a1dabf31333a9ffb70eea8faf6f` |
 | [release-07.json](../evidence/release-07.json) | 5614 | `9384b2bb12bd72f95a28000461269a475f63a47959dbc2f6661a7413f372df2e` |
 | [release-08.json](../evidence/release-08.json) | 4257 | `4966d872301dcee5e3211ab2704ecd09c967a60a2bc23dc0469b09fe43649e1e` |
+| [release-081.json](../evidence/release-081.json) | 2850 | `ac4bacc4a84142735524cbaab2b39898d297d55e557b122a54aa2390bc7cf7f5` |
 | [resilience-latest.log](../evidence/resilience-latest.log) | 207 | `94de8aecd5d04835af90443be3f2ae702e7a51883aae10ce06fe72982d11f9b0` |
 | [resilience.log](../evidence/resilience.log) | 207 | `94de8aecd5d04835af90443be3f2ae702e7a51883aae10ce06fe72982d11f9b0` |
 | [review07_ui-07.txt](../evidence/review07_ui-07.txt) | 357 | `fc78da9767fe653500d56872f5ab9547c76497dc34455e57fe9d342f21e72a00` |
@@ -280,6 +317,8 @@
 | [revisions.txt](../evidence/revisions.txt) | 285 | `8caafac3f0fcffc875c04c2600f9e86c7242888a6cbcd8059cf5def15bd1625b` |
 | [rights-05.txt](../evidence/rights-05.txt) | 1286 | `8c229145722aa187ada2f37d219284f651a6bc4f459b4ae65be0dd70c681d6d5` |
 | [rights-06.txt](../evidence/rights-06.txt) | 1286 | `8c229145722aa187ada2f37d219284f651a6bc4f459b4ae65be0dd70c681d6d5` |
+| [rights-081.txt](../evidence/rights-081.txt) | 1274 | `cd7638132463f145357d99d4dcc0fc09cdd7d10b2ba353731904a67a4c3f065e` |
+| [rights-live-081.txt](../evidence/rights-live-081.txt) | 150 | `0882f52c8af0d198e12504022b4a6044d0da7ceec24f8c87bb32ad7b00befd83` |
 | [rights-live.txt](../evidence/rights-live.txt) | 151 | `e58f5c8f3f77c91351a1bcfd56af406afcdf21fc96e33069b73932915c61ac59` |
 | [rights_test-07.txt](../evidence/rights_test-07.txt) | 1286 | `8c229145722aa187ada2f37d219284f651a6bc4f459b4ae65be0dd70c681d6d5` |
 | [rights_test-08.txt](../evidence/rights_test-08.txt) | 1274 | `cd7638132463f145357d99d4dcc0fc09cdd7d10b2ba353731904a67a4c3f065e` |
@@ -305,6 +344,7 @@
 | [slow-quota-07.txt](../evidence/slow-quota-07.txt) | 24 | `0eabe11e19c5e5cf5d119a6b830b340dfe3afa1a7b6ffd2571b641658d607b21` |
 | [sources-05.txt](../evidence/sources-05.txt) | 547 | `341d17172d3a42f1722a513f1d49451f2e90ee8dfd5fe1a4c872b6616a83702f` |
 | [sources-07.txt](../evidence/sources-07.txt) | 231 | `f9a8c809dc65ec5dd8587d8ef3d0bd36a38d81e0179ff86196bb37df71296151` |
+| [sources-081.txt](../evidence/sources-081.txt) | 231 | `f9a8c809dc65ec5dd8587d8ef3d0bd36a38d81e0179ff86196bb37df71296151` |
 | [sources_test-08.txt](../evidence/sources_test-08.txt) | 231 | `f9a8c809dc65ec5dd8587d8ef3d0bd36a38d81e0179ff86196bb37df71296151` |
 | [speech-retry-03.jsonl](../evidence/speech-retry-03.jsonl) | 18385 | `1deedb690e2de512a67b0c72b977e743c00fe7e38100891576fcca5e2f02cedf` |
 | [speech-retry-03.txt](../evidence/speech-retry-03.txt) | 295 | `68d6c969c4d4753b0917af28a27f1d01b34c93432b628011588318618166ff5f` |
@@ -317,6 +357,7 @@
 | [split-review.json](../evidence/split-review.json) | 218 | `b16d84556ca9a55253a131815a2a1bdf2091da8db2613eeb5c39d1c4c1b7bdb9` |
 | [streaming-07.txt](../evidence/streaming-07.txt) | 410 | `4384533db542d93adeadbe3f33144261166c6986fe37eccab27e04cffd5db125` |
 | [streaming-08.txt](../evidence/streaming-08.txt) | 828 | `1d906278fe1e52dc299b424c0f5abb66c1a97184131998cf82320e6ff66a9cd3` |
+| [streaming_test-081.txt](../evidence/streaming_test-081.txt) | 828 | `da9165a0c29d9255e7487de14a08bc9b50a2a9c349b065bddfd2f38be66965e6` |
 | [switch-en.json](../evidence/switch-en.json) | 9168 | `2ed4c9cfdad92117588d8e3d138ce2b568533f92cb9ff00647fc70b828fdd3e5` |
 | [switch-stream.json](../evidence/switch-stream.json) | 9846 | `19880b2b6cf510c34efad8e86acdf5310fe4c23eb1e19ea7d6523af8c4c6dfc0` |
 | [switch-te.json](../evidence/switch-te.json) | 9131 | `cb3fbc42cf179533a9fc432130666f8895cb9781f81f6339525db69029f728a3` |
@@ -335,21 +376,26 @@
 | [vlc-07.txt](../evidence/vlc-07.txt) | 408 | `ea0d8d69359ade6ca6ba4d6c6f65f4f32eeae3b7c2dda292cc35cec14d8a9a39` |
 | [vlc-answer-07.png](../evidence/vlc-answer-07.png) | 6130 | `783dfceb49eb02c8599ecb0ad32ff4215d907f1414aa46c5f8b3b65cf0f81527` |
 | [vlc-answer-08.png](../evidence/vlc-answer-08.png) | 6130 | `783dfceb49eb02c8599ecb0ad32ff4215d907f1414aa46c5f8b3b65cf0f81527` |
+| [vlc-answer-081.png](../evidence/vlc-answer-081.png) | 6130 | `783dfceb49eb02c8599ecb0ad32ff4215d907f1414aa46c5f8b3b65cf0f81527` |
 | [vlc-answer.png](../evidence/vlc-answer.png) | 6130 | `783dfceb49eb02c8599ecb0ad32ff4215d907f1414aa46c5f8b3b65cf0f81527` |
 | [vlc-blank-before-reseek.png](../evidence/vlc-blank-before-reseek.png) | 1804 | `a95d6456e45d5cd2c392109a5ed77b9de7f13ab59bf2df9d9e3dfe9519427d13` |
 | [vlc-first.txt](../evidence/vlc-first.txt) | 115 | `b9086d0242cb0156ba68f846ee96d7e83f3b286a53cd41e9bde76f5b2cc890f8` |
 | [vlc-original.txt](../evidence/vlc-original.txt) | 254 | `9bc65e8b868104e181561d94f9e630ac1d9600041166feeed2cb62b5e740e2d8` |
 | [vlc-paused-restore-07.png](../evidence/vlc-paused-restore-07.png) | 13283 | `173a1faf79b5920f60caae01171194dde57a063262ffd7179e602a61727fce31` |
 | [vlc-paused-restore-08.png](../evidence/vlc-paused-restore-08.png) | 13283 | `173a1faf79b5920f60caae01171194dde57a063262ffd7179e602a61727fce31` |
+| [vlc-paused-restore-081.png](../evidence/vlc-paused-restore-081.png) | 13283 | `173a1faf79b5920f60caae01171194dde57a063262ffd7179e602a61727fce31` |
 | [vlc-paused-restore.png](../evidence/vlc-paused-restore.png) | 13283 | `173a1faf79b5920f60caae01171194dde57a063262ffd7179e602a61727fce31` |
 | [vlc-reference-07.png](../evidence/vlc-reference-07.png) | 13283 | `173a1faf79b5920f60caae01171194dde57a063262ffd7179e602a61727fce31` |
 | [vlc-reference-08.png](../evidence/vlc-reference-08.png) | 13283 | `173a1faf79b5920f60caae01171194dde57a063262ffd7179e602a61727fce31` |
+| [vlc-reference-081.png](../evidence/vlc-reference-081.png) | 13283 | `173a1faf79b5920f60caae01171194dde57a063262ffd7179e602a61727fce31` |
 | [vlc-reference.png](../evidence/vlc-reference.png) | 13283 | `173a1faf79b5920f60caae01171194dde57a063262ffd7179e602a61727fce31` |
 | [vlc-restored-07.png](../evidence/vlc-restored-07.png) | 13283 | `173a1faf79b5920f60caae01171194dde57a063262ffd7179e602a61727fce31` |
 | [vlc-restored-08.png](../evidence/vlc-restored-08.png) | 13283 | `173a1faf79b5920f60caae01171194dde57a063262ffd7179e602a61727fce31` |
+| [vlc-restored-081.png](../evidence/vlc-restored-081.png) | 13283 | `173a1faf79b5920f60caae01171194dde57a063262ffd7179e602a61727fce31` |
 | [vlc-restored.png](../evidence/vlc-restored.png) | 13283 | `173a1faf79b5920f60caae01171194dde57a063262ffd7179e602a61727fce31` |
 | [vlc-setup-07.png](../evidence/vlc-setup-07.png) | 10176 | `7f0df72993451cd8599650fb1a5de9f641bca1da5f96af09a8dde2e65d5076af` |
 | [vlc-setup-08.png](../evidence/vlc-setup-08.png) | 10176 | `7f0df72993451cd8599650fb1a5de9f641bca1da5f96af09a8dde2e65d5076af` |
+| [vlc-setup-081.png](../evidence/vlc-setup-081.png) | 10176 | `7f0df72993451cd8599650fb1a5de9f641bca1da5f96af09a8dde2e65d5076af` |
 | [vlc-setup.png](../evidence/vlc-setup.png) | 10176 | `7f0df72993451cd8599650fb1a5de9f641bca1da5f96af09a8dde2e65d5076af` |
 | [vlc.txt](../evidence/vlc.txt) | 254 | `8a112f0780107531fc227984b5dfb5f7ba8cc37d0aaaa3facf9a42e79a1cffed` |
 | [voice-transfer.json](../evidence/voice-transfer.json) | 5425 | `4180f451b88ebdabf4df8d297bfc6f4fb61ffa54c292889567a4c99709ce4e77` |
@@ -357,4 +403,5 @@
 | [word-review.json](../evidence/word-review.json) | 287 | `77d2ef55bb45edac8a46f3d597cab2e5e013dfa7587aeb83625df3aed04678bd` |
 | [workbench-08.txt](../evidence/workbench-08.txt) | 765 | `e5d8b8d74178eda8d3bc63b7cad872edbd02f98ae0e571a0a8fc60608ea803ad` |
 | [workbench.txt](../evidence/workbench.txt) | 783 | `d36d5df8d0ebc3ed6e08b0d69b11f26d7468029ef38164ac96ff3abf448136d2` |
+| [workbench_test-081.txt](../evidence/workbench_test-081.txt) | 765 | `e5d8b8d74178eda8d3bc63b7cad872edbd02f98ae0e571a0a8fc60608ea803ad` |
 | [worker-07.txt](../evidence/worker-07.txt) | 357 | `4471623f8eec420feb13e3d08d46fae4d6b195ce2e4a2b9dcc4d6ca11ca627e3` |

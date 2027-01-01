@@ -8,7 +8,7 @@ def exercise(p,grant):
  with tempfile.TemporaryDirectory() as temp:
     root=Path(temp)
     folder=root/'addon'
-    with zipfile.ZipFile('build/NoSpoil-companion-0.8.0.zip') as z:z.extractall(folder)
+    with zipfile.ZipFile('build/NoSpoil-companion-0.8.1.zip') as z:z.extractall(folder)
     manifest=folder/'manifest.json'
     m=json.loads(manifest.read_bytes())
     assert not m.get('host_permissions') and not m.get('content_scripts')
@@ -237,6 +237,51 @@ def exercise(p,grant):
         expect(L('#query')).to_have_value('Fixture Film')
         assert not calls
         print('PASS intercepted automatic lookup on attach, 503, damaged and truncated files, mismatches, hidden result, consent reset')
+        # Ordinary same-origin players. The selection never follows a replacement element.
+        page.click('#stop')
+        video.evaluate("""async()=>{
+            v.pause();v.currentTime=13;
+            const host=document.createElement('div');document.body.append(host);
+            window.root=host.attachShadow({mode:'open'});
+            root.append(v)
+        }""")
+        def attach():
+            page.check('#authorized');page.click('#connect')
+            expect(L('#query')).to_have_value('Fixture Film')
+            expect(L('#manualRate')).to_be_disabled()
+        attach()
+        expect(L('#time')).to_have_text('13.000 s')
+        video.evaluate('v.currentTime=17.2')
+        expect(L('#time')).to_have_text('17.200 s')
+        page.click('#stop')
+        video.evaluate("""async()=>{
+            window.frame=document.createElement('iframe');
+            frame.src='/frame';document.body.append(frame);
+            await new Promise(r=>frame.onload=r);
+            const doc=frame.contentDocument;
+            window.inside=doc.querySelector('video');inside.src=v.currentSrc;
+            await new Promise(r=>inside.onloadedmetadata=r);
+            inside.currentTime=5;
+            await new Promise(r=>inside.onseeked=r)
+        }""")
+        page.check('#authorized');page.click('#connect')
+        expect(L('#notice')).to_contain_text('manual title')
+        video.evaluate("inside.play()")
+        attach()
+        video.evaluate("inside.pause();inside.currentTime=11")
+        expect(L('#time')).to_have_text('11.000 s')
+        video.evaluate("frame.remove()")
+        expect(L('#query')).to_have_value('')
+        assert not page.is_checked('#auto')
+        page.fill('#start','9')
+        page.select_option('#manualRate','2')
+        page.click('#play')
+        page.wait_for_timeout(550)
+        page.click('#play')
+        actual=float(page.locator('#start').input_value())
+        assert 9.90<actual<12,actual
+        assert not calls and not errors,(calls,errors)
+        print('PASS open shadow DOM, ambiguous idle players refused, sole playing same-origin frame, detach on removal, manual 2x',flush=True)
     finally:ctx.close()
 with sync_playwright() as p:
  for granted in [False,True]:exercise(p,granted)

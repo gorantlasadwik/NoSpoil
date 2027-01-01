@@ -1,0 +1,4 @@
+PASS en {'state': 'draft', 'cues': 33, 'regions': 3, 'silent_or_missed': 0} duration us 220000000 Rust parse, ordered words, collision
+PASS en {'state': 'draft', 'cues': 12, 'regions': 65, 'silent_or_missed': 61} duration us 5460000000 Rust parse, ordered words, collision
+PASS mixed {'state': 'draft', 'cues': 2, 'regions': 1, 'silent_or_missed': 0} duration us 5736312 Rust parse, ordered words, collision
+PASS silence, no draft

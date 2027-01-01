@@ -2,7 +2,7 @@
 param(
  [ValidateSet('install','rollback','remove','status')] [string]$Action='status',
  [string]$Root=(Join-Path $env:LOCALAPPDATA 'NoSpoil'),
- [string]$Archive=(Join-Path $PSScriptRoot '..\build\NoSpoil-desktop-0.8.0.zip'),
+ [string]$Archive=(Join-Path $PSScriptRoot '..\build\NoSpoil-desktop-0.8.1.zip'),
  [string]$ExpectedHash
 )
 $ErrorActionPreference='Stop'
@@ -34,7 +34,8 @@ if(Test-Path -LiteralPath $statePath){
  if($state.product -ne 'NoSpoil-1'){throw 'Unknown installation'}
  $versions=@($state.versions)
 }elseif(Test-Path -LiteralPath $launcher){throw 'Existing launcher is unmanaged'}
-$allowed=@('languages.js','app.js','index.html','landscape.svg','LICENSE','local.js','NoSpoil.cmd','nospoil.exe','NOTICE.md','README.md','sbom.json','style.css','worker-source.js')
+$finder=@('Online lookup.cmd','catalog.py','subtitle_sources.py','speech-packs.json','companion.html','companion.js','companion.css')
+$allowed=$finder+@('languages.js','app.js','index.html','landscape.svg','LICENSE','local.js','NoSpoil.cmd','nospoil.exe','NOTICE.md','README.md','sbom.json','style.css','worker-source.js')
 foreach($v in $versions){
  if($v.id -notmatch '^[a-f0-9]{64}$'){throw 'Invalid install state'}
  $dir=Join-Path $rootPath $v.id
@@ -62,9 +63,16 @@ if($Action -eq 'install'){
    $names+=$entry.FullName
   }
   if($names.Count -ne $allowed.Count){
-   if($names.Count -ne ($allowed.Count-1) -or $names -contains 'languages.js'){throw 'Incomplete package'}
+   foreach($item in $finder){if($names -contains $item){throw 'Incomplete lookup package'}}
+   $expected=$allowed.Count-$finder.Count
+   if($names -notcontains 'languages.js'){$expected--}
+   if($names.Count -ne $expected){throw 'Incomplete package'}
    $reader=[IO.StreamReader]::new($zip.GetEntry('index.html').Open())
-   try{if($reader.ReadToEnd().Contains('languages.js')){throw 'Missing language selector'}}finally{$reader.Dispose()}
+   try{
+    $html=$reader.ReadToEnd()
+    if($html.Contains('id="findOnline"')){throw 'Missing lookup files'}
+    if($html.Contains('languages.js') -and $names -notcontains 'languages.js'){throw 'Missing language selector'}
+   }finally{$reader.Dispose()}
   }
   [void][IO.Directory]::CreateDirectory($dest)
   $files=@()

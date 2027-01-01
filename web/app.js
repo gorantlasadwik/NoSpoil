@@ -208,6 +208,40 @@ async function openTrack(file){
  original();renderList();if(editing)scanDialogue(false);
 }
 picker("subtitle","track",openTrack);
+// The editor has no network endpoints. Only mount the separate lookup page
+// on demand. The child can return one track, never playback or timing edits.
+const catalog=$("catalog");
+let finderFrame=null;
+function closeCatalog(){
+ finderFrame?.remove();
+ finderFrame=null;
+ if(catalog.open)catalog.close()
+}
+$("closeCatalog").onclick=closeCatalog;
+catalog.oncancel=closeCatalog;
+addEventListener("pagehide",closeCatalog);
+$("findOnline").onclick=()=>{
+ if(finderFrame)return;
+ const frame=document.createElement("iframe");
+ frame.title="Online subtitle sources";
+ frame.referrerPolicy="no-referrer";
+ frame.src="companion.html?finder";
+ finderFrame=frame;
+ $("catalogFrame").replaceChildren(frame);
+ catalog.showModal()
+};
+addEventListener("message",async e=>{
+ if(!finderFrame||e.source!==finderFrame.contentWindow||!catalog.open)return;
+ if(location.protocol!=="file:"&&e.origin!==location.origin)return;
+ const msg=e.data;
+ if(msg?.kind==="close_lookup"){closeCatalog();return}
+ if(msg?.kind!=="subtitle_import"||typeof msg.text!=="string"||!msg.text||msg.text.length>8388608)return;
+ if(track&&!confirm("Replace this track and its unsaved timing decisions?"))return;
+ const file=new File([msg.text],msg.vtt?"catalog.vtt":"catalog.srt",{type:"text/plain"});
+ closeCatalog();
+ if([...$("written").options].some(option=>option.value===msg.language))$("written").value=msg.language;
+ try{await openTrack(file)}catch{status("Track unavailable · try another source")}
+});
 document.ondragover=e=>e.preventDefault();
 document.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)openTrack(f).catch(()=>status("Check encoding · UTF-8 required"))};
 $("restore").onclick=original;

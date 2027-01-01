@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; media-src blob:; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; frame-src 'self'; media-src blob:; img-src 'self' data:">
+<link rel="icon" href="data:,">
 <title>NoSpoil · Local screening room</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -28,7 +29,7 @@
 <button id="later" aria-label="Forward five seconds" disabled>+5 s</button></div>
 <button id="full">Full screen</button></div>
 <div class="panel">
-<div class="sectionTitle"><h2>Subtitles</h2><button id="subtitle">Open track</button><input type="file" id="track" hidden accept=".srt,.vtt"></div>
+<div class="sectionTitle"><h2>Subtitles</h2><div class="actions"><button id="findOnline">Find online</button><button id="subtitle">Open track</button></div><input type="file" id="track" hidden accept=".srt,.vtt"></div>
 <p id="trackState">Choose or drop an SRT or WebVTT file here.</p>
 <div class="grid">
 <label>Edition<input id="edition" value="Local cut" maxlength="80"></label>
@@ -113,8 +114,12 @@
 <p role="status" id="recoveryState"></p></details>
 <details><summary>Batch review</summary><p>Check local files. Save current work before changing tracks. The CLI supports unattended copies and resume.</p><input id="many" type="file" multiple accept=".srt,.vtt" hidden><button id="chooseBatch">Check tracks</button> <button id="cancelBatch">Cancel batch</button><p id="batchSummary" role="status"></p><ul id="jobs"></ul></details>
 </section>
-<footer>NoSpoil &nbsp; / &nbsp; Offline edition · 0.8.0</footer>
+<footer>NoSpoil &nbsp; / &nbsp; Offline edition · 0.8.1</footer>
 </main>
+<dialog id="catalog" aria-labelledby="catalogTitle">
+<div class="sectionTitle"><h2 id="catalogTitle">Find subtitles online</h2><button id="closeCatalog" autofocus>Close</button></div>
+<div id="catalogFrame"></div>
+</dialog>
 <dialog id="warning"><form method="dialog"><h2>Show future dialogue?</h2><p>The editor displays the entire subtitle track. Your playhead stays in place.</p><div class="actions"><button value="cancel" autofocus>Stay in viewer</button><button value="ok" class="primary">Open editor</button></div></form></dialog>
 <script src="languages.js"></script><script src="worker-source.js"></script><script src="app.js"></script>
 <script src="local.js"></script></body></html>

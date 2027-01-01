@@ -47,7 +47,7 @@ with TemporaryDirectory() as temp:
     check(str(root/'target/release/nospoil.exe'),'export','fixtures/witness.srt','fixtures/golden.json','build/out.srt')
     assert (root/'build/out.srt').read_bytes()==Path('fixtures/expected.srt').read_bytes()
     print('PASS isolated golden byte comparison')
-    for p in sorted(Path('build').glob('NoSpoil-*-0.8.0.zip')):
+    for p in sorted(Path('build')/line.split()[1] for line in Path('build/SHA256SUMS.txt').read_text().splitlines() if '-source-' not in line):
         with ZipFile(p) as installed,ZipFile(root/p) as rebuilt:
             assert 'private-test.txt' not in rebuilt.namelist()
             assert installed.namelist()==rebuilt.namelist()

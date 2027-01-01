@@ -65,3 +65,17 @@ The test server uses the [official Jellyfin container](https://jellyfin.org/docs
 Edge 159.0.4402.78 and Chrome 159.0.8154.113 each recorded all 1,100 expected [Edge](../evidence/playback-edge-08.json) and [Chrome](../evidence/playback-loaded-08.json) transitions and recovered after a [controlled clock fault](../evidence/clock-08.jsonl). Longest measured seeks were 72.5 ms and 42.2 ms respectively. The Windows [LibVLC check](../evidence/libvlc-08.txt) observed restoration. [Firefox](../evidence/firefox-08.txt) covers manual split and seek only. [Mobile tests](../evidence/mobile-08.txt) used emulation.
 
 The opt-in [PCM command](offline/README.md#delayed-speech-preview-and-language-review-in-080) was tested on Windows with English weights. It does not attach to a streaming service. Provisional text changes and cannot trigger an edit. The five-minute replays do not establish low-end performance or long-session reliability. Other host observations above retain their original test versions.
+
+## 0.8.1 playback and lookup
+
+| Situation | Available route | Evidence or limit |
+| --- | --- | --- |
+| Local video and existing SRT or VTT | Open track in the offline editor | [Offline Windows and VLC](../evidence/journey-081.txt) |
+| Local video missing subtitles | Find online, confirm query, then Use in editor | [Direct Commons and The Subtitle DB](../evidence/online-081.txt) |
+| Catalog file blocked by browser policy | Run Online lookup.cmd and repeat the search | [All five public sources](../evidence/catalog-live-081.txt) on Chromium 156 and Edge 159. Python 3.13 and internet required. |
+| OpenSubtitles or SubSource | Explicit manual keyed mode in the launcher or registered Companion helper | [Missing key and refusal tests](../evidence/sources-081.txt). No live key or quota validation. |
+| Authorized ordinary HTML video | Activate Companion on the player tab and select Follow | [Chromium](../evidence/companion-chrome-081.txt) and [Edge](../evidence/companion-msedge-081.txt). Covers same-origin frames, open components, a single active player, seek and rate changes. No cross-origin access. |
+| Restricted service, protected video, inaccessible player or ambiguous clock | Use an authorized independent subtitle and the manual clock, where allowed | [Blocked attachment tests](../evidence/rights-081.txt). No access to the site, protected tracks or playback controls. Reset after ads, seeks or an episode change. |
+| Browser extensions outside Chromium and Edge | Local files through a compatible browser | Earlier Firefox experiments do not qualify this Companion version. |
+
+None of the manual routes can suppress captions shown by a different application. NoSpoil cannot guarantee an edition match, every movie or every streaming service. The [permission guide](companion.md) covers revocation and removal.

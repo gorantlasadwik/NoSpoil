@@ -1,0 +1,26 @@
+[
+  {
+    "viewport": 626,
+    "scroll": 626,
+    "checks": 30,
+    "manual": [],
+    "violations": [],
+    "outer": 1280
+  },
+  {
+    "viewport": 318,
+    "scroll": 318,
+    "checks": 30,
+    "manual": [],
+    "violations": [],
+    "outer": 390
+  },
+  {
+    "viewport": 248,
+    "scroll": 248,
+    "checks": 30,
+    "manual": [],
+    "violations": [],
+    "outer": 320
+  }
+]

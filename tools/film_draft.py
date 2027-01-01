@@ -3,7 +3,7 @@ from pathlib import Path
 from importlib.metadata import version
 import argparse,sys,json,hashlib
 from draft import pack,PACKS,timecode,commit,LANGUAGES,optional_english
-from multilingual import Token,script,scripts,credible_switch,recover_switch
+from multilingual import Token,script,scripts,credible_switch,recover_switch,recover_early_boundary
 RATE=16000
 def blocks(chunks):
     """Stay near 90 seconds. Prefer a 240 ms quiet interval before each boundary."""
@@ -65,9 +65,14 @@ def generate(media,dest,packs,mode,indic_packs=None):
         heard,method=recognize(model,pcm,mode) if pcm.any() else ([], 'digital_silence')
         if second and scripts(heard)=={'te'} and len(pcm)<=30*RATE:
             import numpy as np
-            margin=recover_switch(np.clip(pcm*32768,-32768,32767).astype('<i2'),heard,second)
-            if margin:heard,method=margin,'margin_consensus'
-        if second and method!='margin_consensus' and {'te','latin'}<=scripts(heard):
+            samples=np.clip(pcm*32768,-32768,32767).astype('<i2')
+            margin=recover_switch(samples,heard,second)
+            if margin:
+                heard,method=margin,'margin_consensus'
+            else:
+                opening=recover_early_boundary(samples,heard,second,model)
+                if opening:heard,method=opening,'rechecked_opening'
+        if second and method not in ('margin_consensus','rechecked_opening') and {'te','latin'}<=scripts(heard):
             from multilingual import refine_english
             import numpy as np
             heard,count=refine_english(np.clip(pcm*32768,-32768,32767).astype('<i2'),heard,second)

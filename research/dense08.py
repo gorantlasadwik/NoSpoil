@@ -9,7 +9,7 @@ from pathlib import Path
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--cpu", type=int, help="Limit this probe to one logical CPU")
 parser.add_argument("--threads", type=int, choices=(1, 2), default=2)
-parser.add_argument("--experiment", choices=("standard", "earlier", "batch"), default="standard")
+parser.add_argument("--experiment", choices=("standard", "earlier", "batch", "quiet"), default="standard")
 args = parser.parse_args()
 
 sys.path.insert(0, "tools")
@@ -46,6 +46,16 @@ elif args.experiment == "batch":
             return (super().push(self.buf) if self.buf else []) + super().finish()
 
     streaming.DraftStream = Coalesced
+
+if args.experiment == "quiet":
+    class PauseDraft(DraftStream):
+        def push(self, block):
+            words = super().push(block)
+            if self.quiet >= self.RATE * 2 // 5 and self.size > self.quiet:
+                words.extend(self._end())
+                self.rotations += 1
+            return words
+    streaming.DraftStream = PauseDraft
 
 engine=tinyasr.Model(pack(lab,'en'),vad=pack(lab,'vad'),threads=args.threads,offline=True)
 x=decode(lab/'rapid.wav')

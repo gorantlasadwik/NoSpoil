@@ -1,10 +1,12 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://commons.wikimedia.org https://archive.org https://*.archive.org https://api.thesubtitledb.org https://files.thesubtitledb.org https://images-api.nasa.gov https://images-assets.nasa.gov https://durian.blender.org https://download.blender.org">
 <title>NoSpoil · Companion</title>
 <link rel="stylesheet" href="companion.css">
 <header><strong>NoSpoil</strong> / Companion <a href="index.html" target="_blank" rel="noopener">Timing editor ↗</a></header>
 <main>
-<section class="viewer">
+<h1 id="pageTitle">Subtitle companion</h1>
+<div class="playerOnly"><section class="viewer">
 <div class="row"><output id="time">0.000 s</output><span id="state">Manual clock</span><button id="stop">Stop & clear</button></div>
 <p id="caption" dir="auto"></p>
 <div class="row"><button id="show" disabled>Show captions</button><label>Offset (ms) <input id="offset" type="number" value="0" min="-60000" max="60000" step="100"></label></div>
@@ -14,25 +16,26 @@
 <label><input id="authorized" type="checkbox"> I have permission to read this page’s title, video clock and available captions.</label>
 <label class="automatic"><input id="auto" type="checkbox"> Automatically find captions for this video. I may use these tracks and share the title and selected language with the public sources below if no readable track is available.</label>
 <div class="row"><button id="connect">Follow this tab</button><button id="native" disabled>Read available track</button></div>
-<small>One ordinary HTML video only. Protected players and restricted services stay disconnected. Playback time stays on this device.</small>
-<div class="row"><label>Start (s) <input type="number" min="0" value="0" step=".1" id="start"></label><button id="play">Start manual clock</button></div>
-<h2>Subtitle source</h2>
+<small>Use one ordinary video, or play just the one to follow. Same-origin frames and open web components are supported. Protected players and restricted services stay disconnected. Playback time stays on this device.</small>
+<div class="row"><label>Start (s) <input type="number" min="0" value="0" step=".1" id="start"></label><label>Speed <select id="manualRate"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label><button id="play">Start manual clock</button></div>
+</div><div class="playerOnly"><h2>Subtitle source</h2>
 <label>Use a local or NoSpoil-approved export <input id="file" type="file" accept=".srt,.vtt"></label>
 <details><summary>File encoding and compatibility</summary>
 <label>Fallback for a manual load
 <select id="fallback"><option value="">Ask if UTF-8 fails</option><option value="windows-1252">Western European (Windows-1252)</option><option value="macintosh">Western European (Mac Roman)</option><option value="windows-1250">Central European (Windows-1250)</option><option value="windows-1251">Cyrillic (Windows-1251)</option><option value="windows-1256">Arabic (Windows-1256)</option><option value="windows-1253">Greek (Windows-1253)</option><option value="windows-1254">Turkish (Windows-1254)</option><option value="windows-1255">Hebrew (Windows-1255)</option><option value="big5">Traditional Chinese (Big5)</option><option value="gb18030">Chinese (GB18030)</option><option value="shift_jis">Japanese (Shift JIS)</option><option value="euc-kr">Korean (EUC-KR)</option></select></label>
 <small>Choose only a known encoding, then load the file again. Automatic lookup uses UTF-8 or a UTF-16 byte order mark. Verify the text before using a converted copy.</small></details>
-<p id="info" role="status">No track loaded.</p>
+</div><div id="trackSummary"><p id="info" role="status">No track loaded.</p></div>
 <button id="saveCopy" hidden>Save compatible UTF-8 copy</button>
-<label>Check the title and episode <input id="query" maxlength="140" autocomplete="off" placeholder="Movie title or series and episode"></label>
+<label>Movie or episode title <input id="query" maxlength="140" autocomplete="off" placeholder="Sintel or Series S01E02"></label>
 <div class="row"><label>Language <select id="language"><option value="en">English</option><option value="te">Telugu</option></select></label>
 <label>Source <select id="source"><option value="tsdb">The Subtitle DB</option><option value="free">All five public sources</option><option value="commons">Wikimedia Commons</option><option value="archive">Internet Archive</option><option value="blender">Blender Open Movies</option><option value="nasa">NASA Video Library</option><option value="opensubtitles">OpenSubtitles</option><option value="subsource">SubSource</option></select></label></div>
-<label><input type="checkbox" id="rights"> I may use these subtitles and share this title and language with the selected source or all five public sources if selected.</label>
-<div class="row"><button id="search">Search</button><button id="find">Auto-fetch</button><button id="save" disabled>Save original file</button></div>
-<details><summary>Access and credits</summary>
+<label class="automatic"><input type="checkbox" id="rights"> I may use these subtitles and share the title and language with the source I select.</label>
+<div class="row"><button id="search">Search</button><button id="find">Auto-fetch</button></div>
+<div id="importActions" class="row"><button id="sendTrack" hidden disabled>Use in editor</button><button id="save" disabled>Save original file</button></div>
+<details class="playerOnly"><summary>Access and credits</summary>
 <p>Follow reads only the tab you activated. Archive, NASA and Blender downloads may ask for access to the selected file host. Automatic mode uses existing grants and never requests keyed downloads. OpenSubtitles and SubSource use an optional native messaging helper and your own API keys. Requests can count against quotas. Stop clears the current session.</p>
 <button id="revoke">Clear and revoke optional access</button></details>
 <p id="log" role="status">Automatic mode checks readable captions first. OpenSubtitles and SubSource use the optional local helper.</p>
-<div id="results"></div><small>Public catalogs include <a href="https://thesubtitledb.org/" target="_blank" rel="noreferrer">The Subtitle DB</a>, Wikimedia Commons, Internet Archive, Blender Open Movies and NASA Video Library. Try a title, IMDb ID or title followed by S01E02 for The Subtitle DB.</small>
+<div id="results"></div><small id="lookupHelp" hidden></small><small>Public catalogs include <a href="https://thesubtitledb.org/" target="_blank" rel="noreferrer">The Subtitle DB</a>, Wikimedia Commons, Internet Archive, Blender Open Movies and NASA Video Library. Try a title, IMDb ID or title followed by S01E02 for The Subtitle DB.</small>
 <small>Check the edition, language and rights before loading. External tracks can reveal answers early. For reviewed timing, download the original, open it in the timing editor and load the approved export here.</small>
-</main><script src="languages.js"></script><script src="companion.js"></script></html>
+</main><script src="worker-source.js"></script><script src="languages.js"></script><script src="companion.js"></script></html>

@@ -1,5 +1,12 @@
 # NoSpoil acceptance results
 
+## 0.8.1 checks · 1 January 2027
+
+* T03 to T05 retain the 289 authored regression cases. [Mixed drafts](../evidence/mixed-081.jsonl) now cover every splice in the 78 repeated and 20 extra examples. No mixed drafts in 172 Telugu and 30 English controls. See the [additional cases](../evidence/controls-081.jsonl) and the [worker comparison](../evidence/number-081.jsonl). No independent ground truth for films.
+* T06, T07 and T10 cover [ordinary video](../evidence/companion-chrome-081.txt), [same-origin embedded playback](../evidence/companion-msedge-081.txt), [safety fallback](../evidence/clock-081.jsonl) and [declined origins](../evidence/rights-081.txt). Protected providers still need authorization.
+* T08 tested a [live local pipe](../evidence/pipe-081.json). The [constrained processor failures](dense-08.json) preclude dependable real-time use. T09, T11 and T12 include [cancellation](../evidence/cancel-081.jsonl), [new lookup](../evidence/finder-081.txt), [launcher](../evidence/catalog-live-081.txt), [Windows](../evidence/journey-081.txt) and [extensions](../evidence/extension-081.txt). Earlier T01 and T02 playback fixtures remain unchanged.
+* Review [reproduction steps](testing.md#reproduce-081) and [open limits](../evidence/incidents-081.md). Observed scope remains narrower than G6 production qualification.
+
 ## 0.8.0 checks · 1 January 2027
 
 * T03 and T05 have [289 authored dialogue cases](../evidence/release-08.json), including [64 more development controls](../tests/context08.mjs). [Mixed recognition](../evidence/mixed-08.jsonl) covers 78 repeated splices, 20 new combinations and 60 single-language controls. Independent labels, fluent assessment and natural mixed-language speech remain outstanding.

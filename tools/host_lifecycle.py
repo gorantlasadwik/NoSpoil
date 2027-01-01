@@ -60,7 +60,7 @@ def test_extension(d, wait, folder, kind, version):
             get('track').send_keys(str(Path('fixtures/witness.srt').resolve()))
             wait.until(lambda d:'1 cues' in get('trackState').text)
             assert not get('desk').is_displayed()
-            if version in ('0.7.0','0.8.0'):
+            if version in ('0.8.0','0.8.1'):
                 large=folder.parent/'worker.srt'
                 def stamp(t):return f'00:{t//60:02d}:{t%60:02d},000'
                 lines=['Filler.']*200+['Who was it?', 'It was my mother.']
@@ -119,7 +119,7 @@ with TemporaryDirectory() as tmp, webdriver.Chrome(options=options) as d:
     wait.until(host_active)
     for kind in ['extension','companion']:
         ids=set()
-        for base,version in [(old,'0.7.0'),(new,'0.8.0'),(old,'0.7.0')]:
+        for base,version in [(old,'0.8.0'),(new,'0.8.1'),(old,'0.8.0')]:
             folder=root/kind
             with TemporaryDirectory(dir=root) as temp:
                 extract(base,version,kind,Path(temp))

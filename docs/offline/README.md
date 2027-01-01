@@ -1,8 +1,18 @@
 # NoSpoil
 
-**Offline subtitle timing · 0.8.0 · Windows x64 offline edition**
+**Subtitle timing · 0.8.1 · Windows x64**
 
 NoSpoil lets an editor split a subtitle at the instant an answer is spoken. Viewers start with Original. Timing suggestions have no authority to change playback. Use media and tracks you have permission to process.
+
+## Find subtitles online
+
+**Open track** works without a connection. **Find online** opens a separate search window inside the editor. Enter the title or IMDb ID manually. The Subtitle DB also accepts a title followed by S01E02. Choose a language and source, confirm you have permission to share the query, then choose **Search** for a list or **Auto-fetch** for an exact match. Selecting all five public sources shares the query with multiple services. These companies can see network metadata. No video, local filename or playback position is needed.
+
+Check the release, cut, credits and language before selecting **Use in editor**. Opening a replacement discards unsaved edits after confirmation. Save the original separately if needed. Closing lookup clears the search. Captions start on Original and can contain spoilers.
+
+For the widest desktop access, use **Online lookup.cmd** with Python 3.13 in the extracted desktop folder. The launcher opens the editor in a browser and keeps a private server on this computer while its terminal stays open. Do not share the session URL. Stop it with Ctrl+C. The Subtitle DB and Wikimedia Commons can work directly in the browser. The launcher adds access to Internet Archive, NASA and Blender when browser file permissions prevent direct downloads. A live internet connection is required for catalogs.
+
+OpenSubtitles and SubSource need provider keys. For manual access only, set OPENSUBTITLES_API_KEY or SUBSOURCE_API_KEY privately in your own process environment and run `python -I -B catalog.py --keyed` in the extracted desktop folder. Never enter credentials into a title or share them in reports. Provider quotas apply. The default launcher excludes these requests.
 
 ## Try the local application
 

@@ -1,0 +1,18 @@
+Chrome 159.0.8154.113
+package NoSpoil-extension-0.8.0.zip 0306d2b9a9ef9bba4c5a53706c2de6c4501d8b7456079e63aeb824701a9a24e8
+PASS local MV3 worker on 202 cues, no automatic mark, editor reset
+PASS extension 0.8.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
+package NoSpoil-extension-0.8.1.zip 9126c636d9e065266828f82e71ae67c511553d89ba180c81c83b1215c14bb7c4
+PASS local MV3 worker on 202 cues, no automatic mark, editor reset
+PASS extension 0.8.1 loaded, removed during cue, no extension targets, original track, seek and playback intact
+package NoSpoil-extension-0.8.0.zip 0306d2b9a9ef9bba4c5a53706c2de6c4501d8b7456079e63aeb824701a9a24e8
+PASS local MV3 worker on 202 cues, no automatic mark, editor reset
+PASS extension 0.8.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
+PASS same extension ID across clean install, replacement and revert extension
+package NoSpoil-companion-0.8.0.zip 4dd91ca974bf9f7544b39002b7b74a791cd350fefbf57a48088ab9624c9a5bc3
+PASS companion 0.8.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
+package NoSpoil-companion-0.8.1.zip ff927d2c156fc5b923bff08f38eef739369931fc8b9cb82739076575be6b78db
+PASS companion 0.8.1 loaded, removed during cue, no extension targets, original track, seek and playback intact
+package NoSpoil-companion-0.8.0.zip 4dd91ca974bf9f7544b39002b7b74a791cd350fefbf57a48088ab9624c9a5bc3
+PASS companion 0.8.0 loaded, removed during cue, no extension targets, original track, seek and playback intact
+PASS same extension ID across clean install, replacement and revert companion

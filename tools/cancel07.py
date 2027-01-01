@@ -6,7 +6,7 @@ def run():
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp)
         app=root/'jobs'
-        with zipfile.ZipFile('build/NoSpoil-jobs-0.8.0.zip') as z:z.extractall(app)
+        with zipfile.ZipFile('build/NoSpoil-jobs-0.8.1.zip') as z:z.extractall(app)
         sys.path.insert(0,str(app))
         from jobs import LocalEngine
         engine=LocalEngine(app/'nospoil.exe',draft_python=sys.executable)
