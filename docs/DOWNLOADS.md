@@ -1,12 +1,29 @@
 # Published download verification
 
-On 1 January 2027, all 34 manually uploaded assets across six releases were downloaded again without a GitHub sign-in. Each file matched the staged release byte for byte. The total was 17,626,661 bytes. GitHub’s generated source tarballs and ZIPs are separate. The [public download log](download-check.txt) records the byte counts.
-
-The [three-platform CI run](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53095624607) for the 0.6.0 commit passed on [Windows](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53095624607/job/164416835463), [Ubuntu](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53095624607/job/164416835475) and [macOS](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53095624607/job/164416835349). These were engine and packaging checks. See the [workflow](../.github/workflows/check.yml) and [acceptance limits](acceptance.md) for scope.
+On 1 January 2027, all 42 manually uploaded assets across seven releases were downloaded again without a GitHub sign-in. Each file matched the staged release byte for byte. The total was 22,911,779 bytes. GitHub’s generated source tarballs and ZIPs are separate. The [public download log](download-check.txt) records the byte counts.
 
 To check a download, compare the entire SHA-256 value with the output of `Get-FileHash -Algorithm SHA256 -LiteralPath ./filename.zip` in PowerShell, `sha256sum filename.zip` on Linux or `shasum -a 256 filename.zip` on macOS. A checksum is an integrity check. The archives are unsigned.
 
+## [v0.7.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.7.0)
+
+[Source at 7652cfd4b1](https://github.com/gorantlasadwik/NoSpoil/tree/7652cfd4b1014afe2e4e836c87a17c9537d9b903) · [Package record](https://github.com/gorantlasadwik/NoSpoil/blob/v0.7.0/evidence/release-07.json) · [Isolated rebuild](https://github.com/gorantlasadwik/NoSpoil/blob/v0.7.0/evidence/rebuild-07.txt)
+
+The [release commit](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53120142919) passed on [Windows](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53120142919/job/164493318532), [Ubuntu](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53120142919/job/164493318523) and [macOS](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53120142919/job/164493318251). The Windows job also checked upgrades from 0.6.0. The local [evidence inventory](EVIDENCE.md) is checked before each job regenerates test data.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [nospoil-cli_0.7.0_amd64.deb](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/nospoil-cli_0.7.0_amd64.deb) | 415,644 | `464070cd85da78665c8680e4ed052f01db8abed007043cc4eb03c377c8d8707b` |
+| [nospoil-cli_0.7.0_amd64.sha256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/nospoil-cli_0.7.0_amd64.sha256) | 95 | `2b146709be2f4fe8d2c89486cde4254192277893f4af2f6460be526716ffa74c` |
+| [NoSpoil-companion-0.7.0.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/NoSpoil-companion-0.7.0.zip) | 247,896 | `5db6569ae1959dc73e5de6182300cfef66d1e048d866d9a907dab71196eeca24` |
+| [NoSpoil-desktop-0.7.0.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/NoSpoil-desktop-0.7.0.zip) | 638,720 | `6145f2823848bfd01b1be4e71c61cd16c24cc4abb5a81ef18181fca5589824db` |
+| [NoSpoil-extension-0.7.0.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/NoSpoil-extension-0.7.0.zip) | 230,108 | `3e065eb1c27ba03fb2c3cb67a2c51f608e7ea178c4d6646a8fefa0dbb0b69e0b` |
+| [NoSpoil-jobs-0.7.0.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/NoSpoil-jobs-0.7.0.zip) | 459,293 | `35eab9ab670899a8e76ad445acb8043c4d5db5d76b47ee953a99f75afc4762d1` |
+| [NoSpoil-source-and-evidence.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/NoSpoil-source-and-evidence.zip) | 3,292,704 | `0d46a9b9c668017c3740f432052b2aabbecc6cbcf998ef64701b9a878031ed26` |
+| [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/SHA256SUMS.txt) | 658 | `10cc46a4ed447de52a32642b8ca9c3d8c6816bd539e4f591ccf7597a8f64b38f` |
+
 ## [v0.6.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.6.0)
+
+The [three-platform CI run](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53095624607) for the 0.6.0 commit passed on [Windows](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53095624607/job/164416835463), [Ubuntu](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53095624607/job/164416835475) and [macOS](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53095624607/job/164416835349). These were engine and packaging checks. See the [workflow](../.github/workflows/check.yml) and [acceptance limits](acceptance.md) for scope.
 
 [Source at bbb0a4c005](https://github.com/gorantlasadwik/NoSpoil/tree/bbb0a4c00525fe03156a605fee25438a24964907) · [Package comparison](https://github.com/gorantlasadwik/NoSpoil/blob/v0.6.0/evidence/public-packages.txt)
 

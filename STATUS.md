@@ -4,6 +4,8 @@ The local Windows edition and Linux CLI retain Original as the default. The [acc
 
 ## Verified on 1 January 2027
 
+[Version 0.7.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.7.0) was published at [commit 7652cfd4b1](https://github.com/gorantlasadwik/NoSpoil/tree/7652cfd4b1014afe2e4e836c87a17c9537d9b903). [Release CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53120142919) passed on all three hosts. The [download audit](docs/DOWNLOADS.md) verified the eight new files and all 34 previous files anonymously.
+
 The [twelve scenario results](CHECKLIST.md) include the two remaining scoped tests. T08 completed 120-minute paced runs on Windows and a constrained Linux host. T12 covered install, upgrade from 0.6.0, rollback and removal. The [offline journey](evidence/journey-07.txt) and [LibVLC restoration](evidence/libvlc-07.txt) passed. Clean builds reproduced all four application ZIPs byte for byte. Separate test libraries verified Jellyfin and Plex subtitle indexing. The [verification guide](docs/testing.md) includes the commands and prerequisites for clean rebuilds, browser checks, speech benchmarks and player tests.
 
 ## Experimental and failed checks
