@@ -5,6 +5,7 @@
 [![Download 0.6.0](https://img.shields.io/badge/download-0.6.0-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.6.0)
 [![MIT license](https://img.shields.io/badge/license-MIT-42546e)](LICENSE)
 [![Sponsor @gorantlasadwik](https://img.shields.io/badge/Sponsor-%40gorantlasadwik-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/gorantlasadwik)
+[![Engine checks](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml/badge.svg)](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml)
 
 [Install](#install) · [Walkthrough](#walkthrough) · [Automatic lookup](#automatic-lookup) · [Detection results](#detection-results) · [Test evidence](#test-evidence) · [Build](#build) · [All releases](#all-releases)
 
@@ -41,6 +42,8 @@ Download one package for the job you need. Windows archives are portable and uns
 | [Windows Jobs](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.6.0/NoSpoil-jobs-0.6.0.zip) | Batch work and optional local speech drafts | Install Python 3.13 and follow the [Jobs and model instructions](docs/offline/README.md). Weights are separate. |
 | [Debian 13 amd64 CLI](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.6.0/nospoil-cli_0.6.0_amd64.deb) | Inspecting and exporting on Linux | Verify first, then run `sudo apt install ./nospoil-cli_0.6.0_amd64.deb`. |
 | [Source and test evidence](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.6.0/NoSpoil-source-and-evidence.zip) | Reviewing or rebuilding this version | Extract the archive and follow [Build](#build). |
+
+**[All 34 public downloads matched the staged files byte for byte](docs/DOWNLOADS.md)** across six releases. The verification table includes full SHA-256 values and source commits.
 
 **Verify downloads.** Get [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.6.0/SHA256SUMS.txt) from the same release. Compare the full hash before you open the file. A matching checksum checks integrity. The archives have no publisher signature.
 
@@ -112,6 +115,8 @@ The Telugu sample has 697 words across nine speakers from [OpenSLR 66](https://w
 [Model card and setup](research/model-card.md) · [Comparison totals](evidence/release-06.json) · [Per-item Telugu results](evidence/indic-final.json) · [Mixed trials](evidence/indic-mixed.json) · [Failed trials](evidence/incidents-06.md)
 
 ## Test evidence
+
+**[0.6.0 passed GitHub Actions](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53095624607)** on [Windows](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53095624607/job/164416835463), [Ubuntu](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53095624607/job/164416835475) and [macOS](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53095624607/job/164416835349). The [workflow](.github/workflows/check.yml) lists the checks run for each platform.
 
 **[Browse the complete evidence index](docs/EVIDENCE.md)** for individual files, byte counts and SHA-256 digests. The records cover multiple revisions. Logs containing failed trials are retained. Results below describe local tests on the stated hardware and fixtures.
 
