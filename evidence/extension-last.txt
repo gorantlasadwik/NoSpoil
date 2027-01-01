@@ -1,0 +1,4 @@
+Chromium 156.0.8078.4
+PASS installed extension local Wasm, zero site grants
+Chromium 159.0.4402.78
+PASS installed extension local Wasm, zero site grants

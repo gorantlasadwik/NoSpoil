@@ -1,0 +1,14 @@
+test_bundle (__main__.Adapters.test_bundle) ... ok
+test_names (__main__.Adapters.test_names) ... ok
+test_pack (__main__.Adapters.test_pack) ... ok
+test_golden (__main__.CLI.test_golden) ... ok
+test_revision (__main__.Correction.test_revision) ... ok
+test_classification (__main__.Study.test_classification) ... ok
+test_counterbalance (__main__.Study.test_counterbalance) ... ok
+test_missing (__main__.Study.test_missing) ... ok
+test_queue (__main__.Study.test_queue) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.086s
+
+OK

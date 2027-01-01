@@ -1,0 +1,2 @@
+build\NoSpoil-desktop-0.1-alpha.zip a2144cc2ce5b386491014e4dd05b60d2ee353c62a662658320e0dcc70ae37ee2
+build\NoSpoil-extension-0.1-alpha.zip f93ddb6157fb5eba26799ce84ed3b5c779064521c8ada1bf794b98309967e08a

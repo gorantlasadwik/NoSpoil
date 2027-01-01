@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "digest": "00a37846beefeb9d86564d3931396c7ebaa63752772c3ea7c611622282f449cb",
+  "edition": "fixture-v1",
+  "anchors": [
+    [
+      12000000,
+      12000000
+    ],
+    [
+      12400000,
+      12400000
+    ],
+    [
+      12800000,
+      12800000
+    ],
+    [
+      13500000,
+      13500000
+    ],
+    [
+      15100000,
+      15100000
+    ],
+    [
+      15500000,
+      15500000
+    ]
+  ],
+  "cues": [
+    [
+      1,
+      [
+        {
+          "token": "The",
+          "start": 12000000,
+          "end": 12100000,
+          "confidence": 1,
+          "uncertainty": 10000,
+          "provider": "test-fixture"
+        },
+        {
+          "token": "only",
+          "start": 12400000,
+          "end": 12500000,
+          "confidence": 1,
+          "uncertainty": 10000,
+          "provider": "test-fixture"
+        },
+        {
+          "token": "witness",
+          "start": 12800000,
+          "end": 12900000,
+          "confidence": 1,
+          "uncertainty": 10000,
+          "provider": "test-fixture"
+        },
+        {
+          "token": "was",
+          "start": 13500000,
+          "end": 13600000,
+          "confidence": 1,
+          "uncertainty": 10000,
+          "provider": "test-fixture"
+        },
+        {
+          "token": "my",
+          "start": 15100000,
+          "end": 15200000,
+          "confidence": 1,
+          "uncertainty": 10000,
+          "provider": "test-fixture"
+        },
+        {
+          "token": "sister.",
+          "start": 15500000,
+          "end": 15600000,
+          "confidence": 1,
+          "uncertainty": 10000,
+          "provider": "test-fixture"
+        }
+      ]
+    ]
+  ]
+}

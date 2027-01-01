@@ -1,0 +1,126 @@
+{
+  "new": [
+    {
+      "conf": 1.0,
+      "end": 7.686752,
+      "start": 0.27,
+      "word": "the"
+    },
+    {
+      "conf": 0.89791,
+      "end": 8.13,
+      "start": 7.98,
+      "word": "who"
+    },
+    {
+      "conf": 1.0,
+      "end": 8.31,
+      "start": 8.13,
+      "word": "was"
+    },
+    {
+      "conf": 0.583798,
+      "end": 8.397966,
+      "start": 8.31,
+      "word": "the"
+    },
+    {
+      "conf": 1.0,
+      "end": 8.85,
+      "start": 8.397966,
+      "word": "witness"
+    },
+    {
+      "conf": 1.0,
+      "end": 12.15,
+      "start": 11.97,
+      "word": "it"
+    },
+    {
+      "conf": 1.0,
+      "end": 12.48,
+      "start": 12.15,
+      "word": "was"
+    },
+    {
+      "conf": 1.0,
+      "end": 15.24,
+      "start": 15.06,
+      "word": "my"
+    },
+    {
+      "conf": 1.0,
+      "end": 15.72,
+      "start": 15.24,
+      "word": "sister"
+    },
+    {
+      "conf": 1.0,
+      "end": 19.98,
+      "start": 16.83,
+      "word": "the"
+    }
+  ],
+  "known": [
+    {
+      "conf": 1.0,
+      "end": 7.65,
+      "start": 0.27,
+      "word": "the"
+    },
+    {
+      "conf": 1.0,
+      "end": 8.16,
+      "start": 7.98,
+      "word": "my"
+    },
+    {
+      "conf": 1.0,
+      "end": 8.52,
+      "start": 8.16,
+      "word": "sister"
+    },
+    {
+      "conf": 1.0,
+      "end": 8.73,
+      "start": 8.52,
+      "word": "was"
+    },
+    {
+      "conf": 1.0,
+      "end": 8.79,
+      "start": 8.73,
+      "word": "a"
+    },
+    {
+      "conf": 1.0,
+      "end": 9.27,
+      "start": 8.79,
+      "word": "witness"
+    },
+    {
+      "conf": 1.0,
+      "end": 12.15,
+      "start": 11.97,
+      "word": "it"
+    },
+    {
+      "conf": 1.0,
+      "end": 12.48,
+      "start": 12.15,
+      "word": "was"
+    },
+    {
+      "conf": 1.0,
+      "end": 15.24,
+      "start": 15.06,
+      "word": "my"
+    },
+    {
+      "conf": 1.0,
+      "end": 15.72,
+      "start": 15.24,
+      "word": "sister"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+Firefox 162.0.2
+Traceback (most recent call last):
+  File "[user]\OneDrive\Desktop\new year\tools\firefox_test.py", line 21, in <module>
+    driver.get(Path('build/desktop/index.html').absolute().as_uri())
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[user]\AppData\Local\Programs\Python\Python313\Lib\site-packages\selenium\webdriver\remote\webdriver.py", line 526, in get
+    self.execute(Command.GET, {"url": url})
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[user]\AppData\Local\Programs\Python\Python313\Lib\site-packages\selenium\webdriver\remote\webdriver.py", line 506, in execute
+    self.error_handler.check_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "[user]\AppData\Local\Programs\Python\Python313\Lib\site-packages\selenium\webdriver\remote\errorhandler.py", line 232, in check_response
+    raise exception_class(message, screen, stacktrace)
+selenium.common.exceptions.NoSuchWindowException: Message: Browsing context has been discarded
+Stacktrace:
+RemoteError@chrome://remote/content/shared/RemoteError.sys.mjs:14:8
+WebDriverError@chrome://remote/content/shared/webdriver/Errors.sys.mjs:169:5
+NoSuchWindowError@chrome://remote/content/shared/webdriver/Errors.sys.mjs:781:5
+assert.that/<@chrome://remote/content/shared/webdriver/Assert.sys.mjs:581:13
+assert.open@chrome://remote/content/shared/webdriver/Assert.sys.mjs:169:4
+navigateTo@chrome://remote/content/marionette/driver.sys.mjs:2586:41
+dispatch@chrome://remote/content/marionette/server.sys.mjs:323:49
+execute@chrome://remote/content/marionette/server.sys.mjs:295:16
+onPacket/<@chrome://remote/content/marionette/server.sys.mjs:268:20
+onPacket@chrome://remote/content/marionette/server.sys.mjs:269:9
+_onJSONObjectReady/<@chrome://remote/content/marionette/transport.sys.mjs:493:20
+
+Firefox 162.0.2
+temporary install True
+temporary removal succeeded

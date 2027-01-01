@@ -1,0 +1,54 @@
+"""Summarise raw measurements only when all required observations exist."""
+from pathlib import Path
+import json,statistics
+e=Path('evidence')
+def read(file):return json.loads((e/file).read_text())
+rows=list(map(json.loads,(e/'longrun.jsonl').read_text().splitlines()))
+assert [r['audio_minute'] for r in rows]==list(range(1,121))
+p=read('playback.json')
+assert len(p['observations'])>=1000
+growth=(rows[-1]['rss_bytes']-rows[14]['rss_bytes'])/1e6
+peak=max(r['peak_bytes'] for r in rows)/1e6
+missing={w:sum(max(0,3-r[w]) for r in rows) for w in ['who','it']}
+output=f"""# Local measurement summary · 1 January 2027
+
+Windows 11 x64 build 26300 on one i7-13700H machine. All release thresholds remain targets. See docs/testing.md for commands, exact methods and scope. See STATUS.md for external gates and missing checks.
+
+|Budget|Observation|Scope|
+|---|---|---|
+|PF01|{', '.join(str(round(t)) for t in p['process_start_to_picker_ms'])} ms|Five headless launches with ordinary OS cache|
+|PF02|{read('profile.json')['summary']['total']['p95']/1000:.3f} ms p95|30 in-process warm runs, 5,000 cues with lexical review and reparse|
+|PF03|{p['p95_abs_ms']} ms p95, {p['p99_abs_ms']} ms p99, {p['missed']} missed of 1,100, slowest seek {max(p['seek_ms']):.1f} ms|DOM and video frame callback, 10 seeks. No screen scan-out measurement|
+|PF04|See per-input measurements below|Synthetic, no qualification|
+|PF05|Peak {peak:.2f} MB, RSS change {growth:+.2f} MB|100 ms blocks, 120 one-minute sessions with a single reused recognizer, not an uninterrupted two-hour hypothesis|
+|PF06|{read('native.json')['precancel_ms']:.2f} ms|Pre-cancelled batch through exit, no worst-case bound|
+
+## Coverage
+
+The latest run above is one headless sample. The earliest summary in playback-initial.log recorded zero misses. A separate run during sustained CPU work missed nine transitions between media times 93.80 and 94.84 seconds (playback-concurrent.json). Its p95 and p99 were both 40 ms among observed transitions. Frame callbacks and the DOM cannot distinguish skipped output from gaps in observation. The first instrumented run in playback-review.json captured 1,100 transitions and a 1,499.8 ms wall-time gap during the first 40 ms of media. This does not qualify playback under load.
+
+See jobs-sdk.jsonl for the bounded progress queue trial. That run cancelled a batch in progress and resumed all 100 items. No guarantee for termination during the disk commit.
+
+## Live and offline speech
+
+TinyASR stream processed 7,200 seconds of repeated synthetic English in {rows[-1]['elapsed_s']:.1f} s (RTF {rows[-1]['elapsed_s']/7200:.3f}). Each one-minute region has three questions and three answers. Shortfalls against 360 expected occurrences each were {missing['who']} for “who” and {missing['it']} for “it”. This count can miss a deletion paired with an insertion. The slowest 100 ms push took {max(r['max_push_s'] for r in rows):.3f} seconds. The opt-in real-time playback simulation in live.jsonl observed 1,612 and 6,768 ms delay from first word to committed caption. Live use is unqualified.
+
+|Backend|Fixture|WER|CER|Trigger error ms|Load s|Decode s|RTF|Peak MB|
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+"""
+for backend in ['tiny','cpp','faster']:
+    for tag in ['','-adverse']:
+        for name,r in read(backend+tag+'.json').items():
+            def fmt(key):return '—' if r[key] is None else f'{r[key]:.3f}'
+            output+=f"|{backend}|{name}|{fmt('wer')}|{fmt('cer')}|{fmt('onset_error_ms')}|{fmt('load_s')}|{fmt('decode_s')}|{fmt('rtf')}|{r['peak_process_bytes']/1e6:.2f}|\n"
+output+="""
+A dash indicates no measurable reference or no aligned suffix. Negative error means early display. Word and character error are ratios. A ratio may exceed one due to insertions. See research/model-card.md for pipeline differences. Low-volume speech is not a recorded whisper. Noise is synthetic. No automatic processing is enabled.
+
+## Engineering decision
+
+The stable-ts second pass on the matching English transcript reduced signed error from +60 to +20 ms for both ordinary-volume clips and −2,080 to +20 ms for quiet speech. On synthetic noise, error stayed at −2,100 ms. See second-pass.json. All experiments retain Original.
+
+The direct Rust pipeline measured 30.32 ms p95 on the Linux job. Adding a Rust subprocess yielded 39.60 ms and adding the Blood validator yielded 41.68 ms. Keep the direct Rust implementation. A second hardware class is absent. Do not claim a speed advantage from the isolated parser.
+"""
+(e/'SUMMARY.md').write_text(output,encoding='utf8')
+print(output[:1550])

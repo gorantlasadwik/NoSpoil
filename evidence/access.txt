@@ -1,0 +1,8 @@
+choice 2 15.100 Reading checks passed · confirm the phrase and spoken onset.
+keyboard and no horizontal overflow 1280 64px caption fits True
+choice 2 15.100 Reading checks passed · confirm the phrase and spoken onset.
+keyboard and no horizontal overflow 640 64px caption fits True
+choice 2 15.100 Reading checks passed · confirm the phrase and spoken onset.
+keyboard and no horizontal overflow 390 64px caption fits True
+choice 2 15.100 Reading checks passed · confirm the phrase and spoken onset.
+keyboard and no horizontal overflow 320 64px caption fits True

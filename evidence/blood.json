@@ -1,0 +1,16 @@
+{
+  "./rust-test": {
+    "cache_warm_median_ms": 2.2915715,
+    "p95_ms": 2.818205,
+    "variance": 0.0810995407265161,
+    "peak_kib": 2080,
+    "binary_bytes": 4616680
+  },
+  "./blood-test": {
+    "cache_warm_median_ms": 2.0131164999999998,
+    "p95_ms": 2.792279,
+    "variance": 0.13229101131485518,
+    "peak_kib": 1920,
+    "binary_bytes": 170392
+  }
+}

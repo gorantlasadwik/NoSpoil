@@ -1,0 +1,5 @@
+{"changed": 1, "revision": 1, "draft": true, "review_required": true}
+{"cue":1,"end":8840000,"reason":"manual_mark_required","review":{"reason":"unknown_context","word":null},"start":7880000,"words":4}
+{"cue":2,"end":12480000,"reason":"manual_mark_required","review":{"reason":"no_phrase","word":null},"start":12120000,"words":2}
+{"cue":3,"end":15680000,"reason":"manual_mark_required","review":{"reason":"manual_mark_required","word":null},"start":15100000,"words":2}
+{"cues":3,"elapsed_us":13852,"marks":0,"version":1,"vtt":false}

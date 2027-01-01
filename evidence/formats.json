@@ -1,0 +1,49 @@
+{
+  "ttml": {
+    "rate": "30000/1001",
+    "seconds": [
+      [
+        "3003/250",
+        "7551/500"
+      ],
+      [
+        "7551/500",
+        "17"
+      ]
+    ],
+    "read_only": true
+  },
+  "mkv": [
+    {
+      "index": 1,
+      "codec": "srt",
+      "language": "eng",
+      "base": "1/1000",
+      "intervals_us": [
+        [
+          12000000,
+          17200000
+        ]
+      ]
+    },
+    {
+      "index": 2,
+      "codec": "srt",
+      "language": "eng",
+      "base": "1/1000",
+      "intervals_us": [
+        [
+          12000000,
+          15100000
+        ],
+        [
+          15100000,
+          17200000
+        ]
+      ]
+    }
+  ],
+  "unchanged": true,
+  "pyav": "19.0.2",
+  "ffmpeg": "9.0.2-essentials_build-www.gyan.dev"
+}

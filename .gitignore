@@ -1,0 +1,7 @@
+/target/
+/research/lab/
+/build/
+__pycache__/
+*.pyc
+*.nospoil.json
+*.part

@@ -1,0 +1,1 @@
+PASS simulated permission, generation, duplicate attach, discontinuity, double detach and ordering

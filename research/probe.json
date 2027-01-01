@@ -1,0 +1,116 @@
+{
+  "new": {
+    "pcm_sha256": "cb00471a19988ffb6e152fae9175c133d19c618bdf1d742e5c8737e1dc8d2810",
+    "original": {
+      "first_phrase_ms": 12000,
+      "early_reveal_ms": 3100,
+      "delay_ms": 0,
+      "changed_known": false,
+      "wording_kept": true,
+      "fragment_min_ms": 5200
+    },
+    "line": {
+      "first_phrase_ms": 15100,
+      "early_reveal_ms": 0,
+      "delay_ms": 0,
+      "changed_known": false,
+      "wording_kept": true,
+      "fragment_min_ms": 2100
+    },
+    "pause": {
+      "first_phrase_ms": 15100,
+      "early_reveal_ms": 0,
+      "delay_ms": 0,
+      "changed_known": false,
+      "wording_kept": true,
+      "fragment_min_ms": 2100
+    },
+    "manual_fixture": {
+      "first_phrase_ms": 15100,
+      "early_reveal_ms": 0,
+      "delay_ms": 0,
+      "changed_known": false,
+      "wording_kept": true,
+      "fragment_min_ms": 2100
+    },
+    "context": {
+      "first_phrase_ms": 15100,
+      "early_reveal_ms": 0,
+      "delay_ms": 0,
+      "changed_known": false,
+      "wording_kept": true,
+      "fragment_min_ms": 2100
+    },
+    "word_sync_oracle": {
+      "first_phrase_ms": 15100,
+      "early_reveal_ms": 0,
+      "delay_ms": 0,
+      "changed_known": false,
+      "wording_kept": true,
+      "fragment_min_ms": null
+    }
+  },
+  "known": {
+    "pcm_sha256": "30e809b2128765f74e7cc8f67df11b33e4ab91d7588849673eb2f2210e4af7af",
+    "original": {
+      "first_phrase_ms": 12000,
+      "early_reveal_ms": null,
+      "delay_ms": 0,
+      "changed_known": false,
+      "wording_kept": true,
+      "fragment_min_ms": 5200
+    },
+    "line": {
+      "first_phrase_ms": 15100,
+      "early_reveal_ms": null,
+      "delay_ms": 0,
+      "changed_known": true,
+      "wording_kept": true,
+      "fragment_min_ms": 2100
+    },
+    "pause": {
+      "first_phrase_ms": 15100,
+      "early_reveal_ms": null,
+      "delay_ms": 0,
+      "changed_known": true,
+      "wording_kept": true,
+      "fragment_min_ms": 2100
+    },
+    "manual_fixture": {
+      "first_phrase_ms": 12000,
+      "early_reveal_ms": null,
+      "delay_ms": 0,
+      "changed_known": false,
+      "wording_kept": true,
+      "fragment_min_ms": 5200
+    },
+    "context": {
+      "first_phrase_ms": 12000,
+      "early_reveal_ms": null,
+      "delay_ms": 0,
+      "changed_known": false,
+      "wording_kept": true,
+      "fragment_min_ms": 5200
+    },
+    "word_sync_oracle": {
+      "first_phrase_ms": 15100,
+      "early_reveal_ms": null,
+      "delay_ms": 0,
+      "changed_known": true,
+      "wording_kept": true,
+      "fragment_min_ms": null
+    }
+  },
+  "demo": {
+    "pcm_sha256": "dd4d5635a7637a308ad882444e83ee5fccccb32b043b388b2c73236bd056e401"
+  },
+  "stress": {
+    "simulated_ms": 7200000,
+    "samples": 720000,
+    "late_tail_ms": 400,
+    "late_valid": false,
+    "unknown_context_action": "abstain"
+  },
+  "native_visible_on_disconnect_hide_True": false,
+  "native_visible_on_disconnect_hide_False": true
+}

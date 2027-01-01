@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NoSpoil manual timing project v1",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "edition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": "string"
+    },
+    "spoken": {
+      "type": "string"
+    },
+    "forced": {
+      "type": "boolean"
+    },
+    "media_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "marks": {
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "word": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "at": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 359999999999999
+          }
+        },
+        "required": [
+          "id",
+          "word",
+          "at"
+        ]
+      }
+    },
+    "locks": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "cps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 17
+        },
+        "minimum_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 60000
+        },
+        "rate": {
+          "type": "integer",
+          "minimum": 250,
+          "maximum": 4000
+        }
+      },
+      "required": [
+        "cps",
+        "minimum_ms",
+        "rate"
+      ]
+    },
+    "history": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "#"
+      }
+    },
+    "redo": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "#"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "digest",
+    "edition",
+    "language",
+    "marks"
+  ]
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "audio": "te",
+    "text": "te",
+    "prior": "సాక్షి ఎవరు?",
+    "line": "ఆ సాక్షి నా అక్క.",
+    "protected_phrase": "అక్క",
+    "review_status": "unreviewed",
+    "automatic": false
+  },
+  {
+    "id": 2,
+    "audio": "te",
+    "text": "te",
+    "prior": "నా అక్క సాక్షి.",
+    "line": "ఆ సాక్షి నా అక్క.",
+    "protected_phrase": "అక్క",
+    "review_status": "unreviewed",
+    "automatic": false
+  },
+  {
+    "id": 3,
+    "audio": "te",
+    "text": "te",
+    "prior": "ఎవరు వచ్చారు?",
+    "line": "శ్రీ లక్ష్మి గారు వచ్చారు.",
+    "protected_phrase": "లక్ష్మి",
+    "review_status": "unreviewed",
+    "automatic": false
+  },
+  {
+    "id": 4,
+    "audio": "te",
+    "text": "te",
+    "prior": "రాము వచ్చాడా?",
+    "line": "రాముని పిలిచారు.",
+    "protected_phrase": "రాముని",
+    "review_status": "unreviewed",
+    "automatic": false
+  },
+  {
+    "id": 5,
+    "audio": "mixed",
+    "text": "mixed",
+    "prior": "Nobody recognised the voice.",
+    "line": "Aa anonymous caller evaro telusaa? Mana principal.",
+    "protected_phrase": "Mana principal",
+    "review_status": "unreviewed",
+    "automatic": false
+  },
+  {
+    "id": 6,
+    "audio": "mixed",
+    "text": "mixed",
+    "prior": "Mana principal called.",
+    "line": "Aa anonymous caller evaro telusaa? Mana principal.",
+    "protected_phrase": "Mana principal",
+    "review_status": "unreviewed",
+    "automatic": false
+  },
+  {
+    "id": 7,
+    "audio": "mixed",
+    "text": "mixed",
+    "prior": "Who called?",
+    "line": "Dr. Rao గారు, సరేనా?",
+    "protected_phrase": "Dr. Rao",
+    "review_status": "unreviewed",
+    "automatic": false
+  },
+  {
+    "id": 8,
+    "audio": "mixed",
+    "text": "mixed",
+    "prior": "రవి or Rani?",
+    "line": "It was Ravi.",
+    "protected_phrase": "Ravi",
+    "review_status": "unreviewed",
+    "automatic": false
+  },
+  {
+    "id": 9,
+    "audio": "te",
+    "text": "en",
+    "prior": "Who was the witness?",
+    "line": "My sister was the only witness.",
+    "protected_phrase": "My sister",
+    "review_status": "unreviewed",
+    "automatic": false
+  },
+  {
+    "id": 10,
+    "audio": "en",
+    "text": "en",
+    "prior": "Who arrived?",
+    "line": "The visitor was Dr. Rao.",
+    "protected_phrase": "Dr. Rao",
+    "review_status": "unreviewed",
+    "automatic": false
+  },
+  {
+    "id": 11,
+    "audio": "en",
+    "text": "en",
+    "prior": "Who arrived?",
+    "line": "The visitor was Dr. Ray.",
+    "protected_phrase": "Dr. Ray",
+    "review_status": "unreviewed",
+    "automatic": false
+  },
+  {
+    "id": 12,
+    "audio": "en",
+    "text": "en",
+    "prior": "Who arrived?",
+    "line": "The visitor was not my sister.",
+    "protected_phrase": "not my sister",
+    "review_status": "unreviewed",
+    "automatic": false
+  }
+]

@@ -1,0 +1,12 @@
+{"operation": "inspect", "records": 5, "ok": true}
+{"operation": "analyse", "records": 5, "ok": true}
+{"operation": "project", "records": 4, "ok": true}
+{"operation": "evidence", "records": 4, "ok": true}
+{"operation": "validate", "records": 4, "ok": true}
+{"operation": "export", "records": 4, "ok": true}
+{"operation": "export", "trigger": "queued", "ack_ms": null, "worker_return_ms": 0.029499642550945282}
+{"operation": "transcribe", "records": 4, "ok": true}
+{"operation": "inspect", "records": 7, "ok": true}
+{"operation": "batch", "trigger": "progress", "ack_ms": 0.012299977242946625, "worker_return_ms": 1.4814999885857105}
+{"incomplete_temps": 0}
+{"operation": "batch", "records": 104, "ok": true}

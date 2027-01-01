@@ -1,0 +1,6 @@
+<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" ttp:frameRate="30" ttp:frameRateMultiplier="1000 1001">
+<body><div>
+<p begin="360f" end="15102ms">A question</p>
+<p begin="15.102s" end="00:00:17:00">A reply</p>
+</div></body>
+</tt>

@@ -1,0 +1,19 @@
+Installed versions: 1
+Current: bcc79e66c28c384bedee68d6c1feec68a0b07e314f5e0108be010fc8a827dc58
+{"cues":1,"elapsed_us":10249,"marks":1,"version":1,"vtt":false}
+{"cues":1,"elapsed_us":16319,"marks":1,"version":1,"vtt":false}
+PASS chrome 159.0.8154.113 playback, locks, history, import/export, compare A/B, ordinary pause, label, Original, narrow viewport, native golden
+chrome 159.0.8154.113 errors [] [] web requests []
+PASS msedge 159.0.4402.78 playback, locks, history, import/export, compare A/B, ordinary pause, label, Original, narrow viewport, native golden
+msedge 159.0.4402.78 errors [] [] web requests []
+initial_ms=406
+add=0 selected=2
+add=0 selected=3
+rate_rc=0 forward=16656 paused_back=12500 restore_rc=0 final=2
+PASS original digest unchanged through viewer, edit, export and LibVLC switch
+Installed versions: 2
+Current: 120690b1389689bd89a55d79f2f2cb1ca1f8a86e08a0d85ec0f34bf66daf5b82
+Installed versions: 2
+Current: bcc79e66c28c384bedee68d6c1feec68a0b07e314f5e0108be010fc8a827dc58
+Installed versions: 0
+PASS clean directory install, same-code repack switch, rollback and removal with user files intact

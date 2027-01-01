@@ -1,0 +1,49 @@
+<USER_HOME>\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\driver\package\lib\server\chromium\crPage.js:494
+    this._firstNonInitialNavigationCommittedReject(new _errors.TargetClosedError());
+                                                   ^
+
+TargetClosedError: Target page, context or browser has been closed
+    at FrameSession.dispose (<USER_HOME>\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\driver\package\lib\server\chromium\crPage.js:494:52)
+    at CRPage.didClose (<USER_HOME>\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\driver\package\lib\server\chromium\crPage.js:162:60)
+    at CRBrowser._onDetachedFromTarget (<USER_HOME>\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\driver\package\lib\server\chromium\crBrowser.js:201:14)
+    at CRSession.emit (node:events:519:28)
+    at <USER_HOME>\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\driver\package\lib\server\chromium\crConnection.js:160:14
+
+Node.js v20.18.0
+Traceback (most recent call last):
+  File "<USER_HOME>\OneDrive\Desktop\new year\tools\browser_test.py", line 66, in <module>
+    try:run(p,browser)
+        ~~~^^^^^^^^^^^
+  File "<USER_HOME>\OneDrive\Desktop\new year\tools\browser_test.py", line 60, in run
+    page.close()
+    ~~~~~~~~~~^^
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\sync_api\_generated.py", line 9819, in close
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.close(runBeforeUnload=run_before_unload, reason=reason)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\_page.py", line 809, in close
+    raise e
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\_page.py", line 806, in close
+    await self._owned_context.close()
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\_browser_context.py", line 601, in close
+    await self._channel.send("close", {"reason": reason})
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\_connection.py", line 59, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda: self.inner_send(method, params, False)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\_connection.py", line 520, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+Exception: Page.close: Connection closed while reading from the driver
+PASS chrome 159.0.8154.113 playback, locks, history, import/export, Original, narrow viewport, native golden
+chrome 159.0.8154.113 errors [] [] web requests []
+PASS msedge 159.0.4402.78 playback, locks, history, import/export, Original, narrow viewport, native golden
+msedge 159.0.4402.78 errors [] [] web requests []

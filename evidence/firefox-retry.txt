@@ -1,0 +1,4 @@
+Re-run with an unrestricted temporary headless profile and outbound HTTP(S) proxy pointed at closed loopback port, python tools/firefox_test.py
+Firefox 162.0.2
+PASS local original and seek
+PASS Firefox manual split, seek and restore

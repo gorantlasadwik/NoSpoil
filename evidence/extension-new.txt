@@ -1,0 +1,7 @@
+Chromium 156.0.8078.4
+PASS installed extension local Wasm, zero site grants
+Chromium 159.0.4402.78
+PASS installed extension local Wasm, zero site grants
+
+playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_CLIENT at chrome-extension://deifidhonmgipcdggolhkldhddolphgl/index.html
+

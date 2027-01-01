@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="service.subtitles.nospoil" name="NoSpoil local files" version="0.1.0" provider-name="NoSpoil contributors">
+ <requires><import addon="xbmc.python" version="3.0.0"/></requires>
+ <extension point="xbmc.subtitle.module" library="service.py"/>
+ <extension point="xbmc.addon.metadata"><summary lang="en_GB">Test an authorised local English sidecar</summary><description lang="en_GB">Experimental. Select the original in Kodi to return.</description><platform>all</platform><license>MIT</license></extension>
+</addon>

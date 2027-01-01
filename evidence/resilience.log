@@ -1,0 +1,2 @@
+PASS waveform, edition, forced, batch dedup, cancellation, damaged-pack rollback
+PASS terminate worker mid-caption, original available, retry, inert markup, diagnostics exclusion and no page HTTP requests

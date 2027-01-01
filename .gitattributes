@@ -1,0 +1,3 @@
+# Preserve exact evidence, fixture and package input bytes.
+* -text
+*.png binary

@@ -1,0 +1,27 @@
+# Pilot annotation and data statement · v1 · 2027-01-01
+
+The generated queue consists of 60 scene IDs, ten English lines per scene. The intended class allocation is 300 ordinary, 150 comic and 150 dramatic. These are prompts for training reviewers. No person has labelled them. The scene allocation (42/9/9) demonstrates tooling only. Templates and vocabulary repeat across partitions. Do not train or evaluate on these splits. There are no publishable recordings, no natural-prevalence sample and no 6,000-cue expansion yet. The script, prompts and text fixtures are original, excluding PRD examples supplied for this project. Generated audio uses installed system voices and a local synthesiser for private testing. No audio publication permission is presumed.
+
+## Before any recording
+
+Get separate written consent to record, process locally, share with reviewers and publish. Offer a contact channel for withdrawal and an accessible explanation. Do not recruit without authority. Replace names with opaque IDs. Keep consent evidence and the identity key outside the repo. Log edition, rights scope, work, series, performer, language, script, take, dub, recording conditions and expiration. On withdrawal remove media, annotation links and derived records, then invalidate downstream training and reports. No private assets in issue trackers or shared fixtures.
+
+## Independent pass
+
+1. Assign the same 30 consented examples to two reviewers. Keep all intent, model and other reviewer labels hidden. Use separate UTF-8 JSONL files. Never overwrite the queue. Show two prior cues and speaker turns first, then repeat with a bounded eight-cue window on a separate counterbalanced sample. Mark missing context after a seek.
+2. Mark ordinary, dramatic, comic or ambiguous. Explain why. Record the first span that makes the outcome inferable, including unique titles or possessives before names. Preserve negation, compounds, speaker labels and sound descriptions. Identify repeated information, sarcasm, multiple speakers and off-screen identity. Do not infer from future reactions.
+3. Mark span as a zero-based half-open UTF-8 byte range into the source cue. Give break_range as inclusive allowable word indices, onset_ms as a two-element lower and upper media-time bound from replay, or null without speech. Record speaker, prior (known, new or unknown), feasible and access. Preserve bilingual order. Translations starting with the answer require abstention. Fluent reviewers must confirm mixed and Telugu cases.
+4. Before predictions, independently decide eligibility from verified exposure and readable timing. Use a blinded separate reader to estimate recognition before the cue, after setup and after answer. No invented probabilities. Record split harms, word retention, onset disagreement, reading comfort, and any reason for abstention.
+5. Run `python research/corpus.py first.jsonl second.jsonl`. Adjudicate disagreements with an independent reviewer or mark ambiguous. Preserve both original files. Require at least 0.70 class kappa and median onset disagreement ≤150 ms on paired measurable examples before scaling. A missing denominator is inconclusive. Include ordinary pauses and unmarked jokes as negative controls.
+
+## Evaluation freeze
+
+Deduplicate by media hash, transcript similarity, series, alternate cut, translation and performer before reserving whole groups. Reject cross-split template reuse. Fit preprocessing only on training. Tune and calibrate on validation. Freeze a versioned test manifest, scoring code, thresholds per language and harm comparison before predictions. After test-driven tuning use a fresh holdout.
+
+E01 takes JSONL with method, id, reveal, eligible, visible_ms, onset_ms, edited, correct and integrity. Use all seven methods named in evaluation.py. A missing display fails integrity. Compute exposure on all reveals, including misses. Report confidence, calibration, class metrics and first informative boundary separately before any promotion. Current probes lack these labels.
+
+E02 pilot-design.csv is a proposed 16-viewer, 12-clip allocation. No participant data. Assign each clip once per participant. Randomise within caption-dependence strata. Record early disclosure, comprehension proportion, comfort, distraction and preference. Report the caption-dependent stratum separately. Plan sample size from pilot variance before E03, using a −5 percentage-point noninferiority margin. evaluation.py interval takes participant, scene, mode, comprehension and caption_dependent, resampling both cluster dimensions. Require the 95% lower bound above −0.05 and verified disclosure reduction, with integrity and access gates. Never infer a promotion from a synthetic test.
+
+## Scoring tools
+
+Run `python research/evaluation.py split research/scenes.jsonl` before designating any test set. The current incomplete manifest is expected to fail readiness. Explicit identifiers can detect shared groups across partitions. Near-duplicate text and scene identity still require human review. The classification command takes reviewed JSONL rows with id, spoken, written, condition, label, prediction, word, predicted_word and optional probabilities by class. Predictions may abstain with null. Report the number calibrated alongside multiclass Brier score and ten-bin expected calibration error. Abstentions count against recall. Missing classes make macro F1 inapplicable. Synthetic unit tests validate the arithmetic only.

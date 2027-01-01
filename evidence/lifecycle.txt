@@ -1,0 +1,10 @@
+Installed versions: 1
+Current: 24899e304dc0584d743e505a4a3afa011cafc7e491554be2707300ce933da2d1
+{"cues":1,"elapsed_us":11596,"marks":1,"version":1,"vtt":false}
+{"cues":1,"elapsed_us":3036,"marks":1,"version":1,"vtt":false}
+Installed versions: 2
+Current: 8b8fc084d2fb89aef342043ca7e7ad7d625544e0a5fa47c17c230ea8b6746450
+Installed versions: 2
+Current: 24899e304dc0584d743e505a4a3afa011cafc7e491554be2707300ce933da2d1
+Installed versions: 0
+PASS clean directory install, same-code repack switch, rollback and removal with user files intact

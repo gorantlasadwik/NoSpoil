@@ -1,0 +1,11 @@
+<frozen runpy>:128: RuntimeWarning: 'ffsubsync.ffsubsync' found in sys.modules after import of package 'ffsubsync', but prior to execution of 'ffsubsync.ffsubsync'; this may result in unpredictable behaviour
+[23:56:46] INFO     extracting speech segments from subtitles  ffsubsync.py:192
+                    file(s) ['research/lab/known.srt']...                      
+           INFO     detected encoding: ASCII             subtitle_parser.py:110
+           INFO     computing alignments...                    ffsubsync.py:234
+           INFO     ...done                                    ffsubsync.py:250
+           INFO     score: 0.000                               ffsubsync.py:255
+           INFO     offset seconds: 0.000                      ffsubsync.py:256
+           INFO     framerate scale factor: 1.000              ffsubsync.py:257
+           INFO     writing output to                          ffsubsync.py:350
+                    research/lab/known.synced.srt                              

@@ -1,0 +1,6 @@
+3.0.24
+initial_ms=405
+add=0 selected=2
+add=0 selected=3
+rate_rc=0 forward=16658 paused_back=12500 restore_rc=0 final=2
+exit=0

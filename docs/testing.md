@@ -1,0 +1,118 @@
+# Verification and rollback · 2027-01-01 IST
+
+Use PowerShell at the repository root. The local development compiler is isolated in temporary storage. On this machine only, use the following before Cargo if it is still present.
+
+```powershell
+$env:RUSTUP_HOME="$env:TEMP\nosp-rustup"
+$env:CARGO_HOME="$env:TEMP\nosp-cargo"
+$env:Path="$env:CARGO_HOME\bin;$env:Path"
+```
+
+Follow README.md for production builds. For local tests use Python 3.13, psutil, numpy, imageio-ffmpeg, Playwright 1.66.1 and installed browsers, Node 22, and the Windows System.Speech desktop voice. Keep lab environments separate. The commands below create synthetic assets under research/lab. No private video is needed.
+
+```powershell
+New-Item -ItemType Directory -Force research/lab,build,evidence
+./research/voices.ps1
+python research/probe.py
+cargo fmt --check
+cargo test --offline --locked
+cargo build --offline --locked --release --example profile
+python tools/native_bench.py
+python tools/check.py
+node tests/adapter.mjs
+python tools/quality_tests.py
+python tools/browser_test.py
+python tools/access.py
+python tools/languages.py
+python tools/playback.py
+python tools/resilience.py
+python tools/extension_test.py
+python tools/extension_test.py msedge
+python tools/extension_test.py chrome
+python tools/firefox_test.py
+python tools/firefox_addon.py
+./tools/vlc.ps1
+./tools/mpv.ps1
+./tools/lifecycle.ps1 -Playback
+```
+
+For this workspace set `$env:PYTHONPATH="$pwd\research\lab\pw"` for Playwright 1.66.1. The system driver 1.48.0 failed on teardown in 159. The headless scripts use temporary profiles. extension_test.py defaults to a locally cached Chromium revision 1248. Firefox uses Selenium and may need geckodriver. No tests use a personal profile. Do not treat a failed extension load as permission to change browser policy.
+
+## Measured Windows baseline
+
+Intel i7-13700H, Windows 11 x64 26300, 16,852,705,280 bytes physical RAM, Acer power plan. No thermal trace or other hardware. Raw samples take precedence over summaries. Local timer data includes other concurrent work. The tests exercise a real decoder in headless browsers. They do not observe display scan-out.
+
+* PF01 five fresh Chrome launches to actionable picker, normal OS cache. See playback.json. Startup of a native installed application on a clean laptop is pending.
+* PF02 CLI in native.json includes five process launches and 30 additional warm-cache processes. profile.json isolates the 30 in-process samples after warmup, including a review pass. p95 uses nearest rank. Baseline text only, 5,000 cues. No inference.
+* PF03 playback.json records a 25 fps 110-second section, 1,100 distinct cues and 10 seeks. Read mediaTime and visible DOM at frame callbacks. Missed cues count against coverage. Physical display, PiP and sleep recovery are unqualified.
+* PF04 compare evidence/tiny.json, cpp.json and faster.json per language. Read research/model-card.md before interpreting costs. PF05 longrun.jsonl samples one-minute chunks across two hours of input, no wall-time or slow-device equivalence. PF06 pre-existing batch cancellation marker, browser batch cancellation, worker loss and simulated full-volume injection. No exhaustive cancellation by phase.
+* Automated checks are local. The workflow in .github/workflows has not run on hosted runners. Avoid sharing raw browser driver logs or absolute paths. Test outputs are not packaged.
+
+## Rust and Blood
+
+Run `cargo vendor --locked --offline research/lab/vendor`, then `./tools/linux.ps1` with Docker and the Rust 1.101-slim image. Mounts are read-only. If a fresh runner lacks the image, pull the digest recorded in STATUS.md. For B01–03 fetch the checked 0.0.28 archive with `python research/blood_fetch.py`. Obtain Debian trixie clang and time packages in a disposable Rust image with apt-get --download-only --no-install-recommends install clang time, saving the .deb files to research/lab/debs. Run `./research/blood/reproduce.ps1` after linux.ps1. For isolated samples substitute run.sh for jobs.sh and write blood.csv. Run `python research/blood/summarize.py`.
+
+The common subtask is strict validation and duration summation over 5,000 SRT time rows. Six malformed probes check rejection. Both programs use generic x86-64, optimisation 3 and one thread. The first five executions are new processes, not guaranteed cold filesystem cache. The next 30 use warm cache, alternating isolated binaries or rotating direct and subprocess methods. GNU time measures peak process KiB. Elapsed wall time includes process overhead. The Rust job uses either no external validator or an additional Rust or Blood subprocess, then review, export, verify and file write. It measures the price of this optional check and its boundary. It does not establish performance of replacing all Rust parsing. No adoption. See jobs.json, jobs.csv, blood.json and blood.csv.
+
+## ASR
+
+The speech scripts are private research only. Use the versions and hash records in research/model-card.md. Install the Python binding in a separate environment. For the current computer `$env:PYTHONPATH="$pwd\research\lab\asr"` locates tinyasr 0.3.0. The checked weights and VAD under research/lab are omitted from releases. Run research/packs.py and research/compare_assets.py only for an explicit network acquisition. For synthetic Telugu install espeakng-loader 0.2.4 in research/lab/wheels. Verify platform and licence before reuse. The local scripts assume Windows x64, PyAV, psutil, numpy and imageio-ffmpeg.
+
+```powershell
+python research/speech.py synth
+python research/speech.py tiny
+python research/speech.py cpp
+python research/speech.py faster
+python research/adverse.py
+python research/speech.py tiny --adverse
+python research/speech.py cpp --adverse
+python research/speech.py faster --adverse
+python research/longrun.py
+python research/live.py --delay-ms 500 --opt-in
+python tools/draft.py research/lab/new.wav build/example.draft.srt --lang en --packs research/lab
+```
+
+## Install, revert and remove
+
+A portable directory can run directly. For a versioned Windows install, read the expected hash from a trusted copy of evidence/packages.txt. Install only a zip produced by your own verified build. The following commands change the current user's app folder. They are not needed for the offline preview.
+
+```powershell
+./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.1-alpha.zip -ExpectedHash <verified-sha256>
+./tools/install.ps1 status
+./tools/install.ps1 rollback
+./tools/install.ps1 remove
+```
+
+Run the launcher under LocalAppData/NoSpoil. Keep projects outside version folders. A new archive installs alongside the last one. Rollback requires two versions. Removal checks managed files and refuses modified versions. The latest trial used two distinct local builds of one alpha version in a fresh subdirectory. No clean OS, signed installer or migration between released versions. For a browser extension close all of its local tabs before removal. The extension has no listeners on websites.
+
+## Additional local checks · 1 January 2027
+
+Use an isolated test folder. These are commands for the source bundle. Set the environment variables in the preceding sections for the corresponding Playwright and speech checks. The old archive for the two-build upgrade exists in the original lab only. On a fresh machine retain the first local archive before building the next. With no PreviousArchive the lifecycle test uses a same-code repack.
+
+```powershell
+$env:PYTHONUTF8='1'
+$env:PYTHONPATH="$pwd\research\lab\pw"
+python tools/owned.py
+python tools/mobile.py
+./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/alpha1.zip
+python tools/jobs.py target/release/nospoil.exe analyse fixtures/witness.srt
+./target/release/nospoil.exe evidence fixtures/witness.srt fixtures/witness.words.json fixture-v1
+python research/evaluation.py split research/scenes.jsonl
+python research/formats.py
+$env:PYTHONPATH="$pwd\research\lab\asr"
+python tools/pack_test.py
+python tools/job_tests.py
+python tools/pack_manager.py install research/lab/managed en --from-folder research/lab
+python tools/pack_manager.py status research/lab/managed en
+python tools/draft.py research/lab/new.wav build/new.draft.srt --lang en --packs research/lab/managed/en-0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239
+python tools/correct.py build/new.draft.srt fixtures/correction.json build/review1.draft.srt
+python tools/pack_manager.py remove research/lab/managed en
+python research/second_pass.py
+python tools/report.py
+python tools/matrix.py
+python tools/source_bundle.py
+```
+
+The correction example requires the precise digest produced by the recorded synthetic English test. Other voices or models need a fresh plan with the current digest and manually reviewed times. The draft and .words.json metadata are private, separate files. They are written sequentially. Check for an orphaned sidecar after interruption. Workers have no implicit download. Keep a trusted copy of each pack outside the managed revision folder. Delete only when jobs have ended. The manager supports one pinned revision. Damaged revisions require a manual inspection before replacement.
+
+The format probe additionally needs defusedxml and PyAV 19.0.2. The second pass needs the matching local faster-whisper model and wheels and an isolated dependency set. On this Windows machine the explicit lab setup command was `python -m pip install --no-cache-dir --no-build-isolation --disable-pip-version-check --no-deps --target research/lab/align3 stable-ts==2.19.1 torchaudio==2.11.0 torch==2.11.0`. It relies on existing supporting Python packages. The older compare_assets.log records an unused cp313t PyAV download. The current acquisition script omits that wheel and includes espeakng-loader. No bindings, weights or audio ship in a build.

@@ -1,0 +1,13 @@
+{
+  "rows": 60,
+  "missing": {
+    "work": 60,
+    "series": 60,
+    "performer": 60,
+    "audio_hash": 60,
+    "template": 60,
+    "translation_group": 60
+  },
+  "cross_partition": {},
+  "ready": false
+}

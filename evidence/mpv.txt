@@ -1,0 +1,20 @@
+mpv v0.41.0-dev-g41f6a6450 Copyright © 2000-2025 mpv/MPlayer/mplayer2 projects
+ built on Dec 21 2025 19:30:47
+libplacebo version: v7.358.0
+FFmpeg version: f853d12
+FFmpeg library versions:
+   libavcodec      62.11.100
+   libavdevice     62.1.100
+   libavfilter     11.4.100
+   libavformat     62.3.100
+   libavutil       60.8.100
+   libswresample   6.1.100
+   libswscale      9.1.100
+[mpv_test] NSCHECK 0 source PASS 1 0.000000
+[mpv_test] NSCHECK 1 activate PASS 2 0.000000
+[mpv_test] NSCHECK 2 answer PASS 2 15.400000
+[mpv_test] NSCHECK 3 backward PASS 2 13.000000
+[mpv_test] NSCHECK 4 restore PASS 1 13.000000
+[mpv_test] NSCHECK 5 repeat PASS 2 13.000000
+[mpv_test] NSCHECK 5 next episode PASS 1 0.000000
+exit=0

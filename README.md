@@ -1,0 +1,52 @@
+# NoSpoil
+
+**Offline subtitle timing · 0.1.0 alpha · Windows x64 test build**
+
+NoSpoil lets an editor split a subtitle at the instant an answer is spoken. Viewers start with Original. Timing suggestions have no authority to change playback. Use media and tracks you have permission to process.
+
+## Try the local application
+
+Open `build/desktop/index.html` in Chrome or Edge, or run `build/desktop/NoSpoil.cmd` for an Edge app window. An extracted desktop archive has these files at its root. It needs no server or Python. A browser with a compatible decoder is required. Work in a private local folder. Browser history, OS recents, downloads and synced folders are managed outside NoSpoil.
+
+1. Open a local video and an SRT or WebVTT track. Confirm the edition, audio language and caption language. Mark forced and accessibility tracks protected. Use only media without a competing embedded caption display.
+2. To edit, choose Editor and acknowledge the future-dialogue warning. Pick a cue and the first word of its second part. Enter the absolute time in seconds or use the playhead. The optional waveform accepts short clips. Check all names, labels, phrasing and the reading-rate result. A numeric mark is your assertion of timing.
+3. Compare A and B, approve or keep the source, and lock accepted choices. Save the project separately before changing files or closing. A project includes edition metadata and editing history. To resume, load the same media, track and edition first.
+4. Return to Viewer. Select Conservative for approved splits or Custom for tighter limits. Press **Alt+O** to restore Original and clear the offset. A slower profile may cause the full track to revert. Positive offset postpones captions. Negative offset exposes them earlier.
+5. Export writes a separate browser download. Verify the proposed name in the editor and keep the source. For fail-if-present writes use the CLI. In VLC choose Subtitle → Add Subtitle File, then Subtitle → Sub Track to return. Seek back to the beginning of the cue after switching. Confirm the text reappears.
+
+The manual companion has its own start and pause controls. Synchronise it yourself. Other players can show their own captions first. This app does not connect to streaming sites. Creators can open their own authorised YouTube caption file and download a revised copy. There is no upload or account access.
+
+## Reproducible Windows commands
+
+Run from the source directory in PowerShell with Rust 1.101.0 stable, target wasm32-unknown-unknown and Python 3.13 for packaging. Cargo uses the checked-in lockfile. The initial fetch and toolchain installation need network access. Skip the first two lines when dependencies are already cached.
+
+```powershell
+rustup target add wasm32-unknown-unknown
+cargo fetch --locked
+cargo test --offline --locked
+cargo build --release --offline --locked
+cargo build --lib --target wasm32-unknown-unknown --release --offline --locked
+python tools/notices.py
+python tools/package.py
+./target/release/nospoil.exe --help
+./target/release/nospoil.exe inspect fixtures/witness.srt
+./target/release/nospoil.exe analyse fixtures/witness.srt
+./target/release/nospoil.exe validate fixtures/witness.srt fixtures/golden.json
+./target/release/nospoil.exe export fixtures/witness.srt fixtures/golden.json build/witness.nospoil.en.srt
+./build/desktop/NoSpoil.cmd
+```
+
+The export command intentionally fails on a second attempt at the same destination. Use a new name. To create your own project use `nospoil project input.srt edit.json cut-a en 1:4:15100000`. This selects cue 1, starts the answer after four whitespace-delimited words, and sets a mark at 15.100 s. Use one token per edit. For a byte-identical copy use `nospoil original input.srt copy.srt`. Times are signed integer microseconds.
+
+For a review example run `nospoil evidence fixtures/witness.srt fixtures/witness.words.json fixture-v1`. In the editor open the witness track, set Edition to `fixture-v1` and load the same JSON under **Word matches and drift**. The sample uses constructed word times. It shows a 15.090–15.110 s onset range under the standard reading profile. No time is entered automatically. Confirm against audio and check the active speed before approving.
+
+`nospoil batch DIR plan` previews outcomes for one directory. Place an approved project at `movie.srt.nospoil.json` to use it with `movie.srt`. Without a matching project the operation copies Original. Run with `run`, then use `resume` for content-identical completed items. Create `.nospoil-cancel` inside DIR to stop between items. Clear that marker before resuming. No recursive scan. Exit codes are 0 success, 1 fatal, 2 partial and 3 cancellation. Errors contain a reason and corrective action. Keep individual exports on volumes supporting hard links. A leftover .part after abrupt process death should be inspected and deleted privately.
+
+## Limits
+
+* SRT and WebVTT use UTF-8 and support BOM, LF and CRLF. Complex tags, settings, overlaps, sound cues, multiline cues and non-ASCII text stay protected. The preview displays markup literally. ASS/SSA supports CLI inspection and original copy only. No TTML, bitmap, embedded track extraction or transcoding.
+* English ASCII manual editing only. No qualified ASR pack or automatic reveal treatment. The local pack panel checks integrity in memory. The shipping CLI returns missing_model. The separate lab transcription workflow requires manual correction. Analysis suggestions are experimental.
+* File identity uses a full subtitle digest. The viewer checks selected media size and three sampled regions on project reopen. It cannot prove edition equivalence. Confirm the cut yourself. No recovery claim for streaming services, live captions or device loss.
+* The packaged extension opens a separate file workspace. Close the tab to stop. It has no host permissions or background process. No browser store submission. Plug-ins are separate experiments.
+
+See [current checks](STATUS.md), [compatibility](docs/compatibility.md), [reproduction](docs/testing.md), [contracts](docs/contracts.md), [research](research/G0-2026-12-31.md) and [security](SECURITY.md) in the source tree. Original code is offered under MIT. See NOTICE.md and sbom.json for Rust dependencies. Research tools and weights are separate.

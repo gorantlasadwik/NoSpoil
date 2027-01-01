@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; media-src blob:; img-src 'self' data:">
+<title>NoSpoil · Local screening room</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="shell"><strong class="brand"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><rect x="1" y="3" width="34" height="26" rx="8" fill="#c0f692"/><path d="M8 12h12m-12 7h5m5 0h10" stroke="#101e1b" stroke-width="3.2" stroke-linecap="round"/></svg>NoSpoil</strong>
+<nav aria-label="Workspace"><button id="view" aria-pressed="true">Viewer</button><button id="edit" aria-pressed="false">Editor</button></nav>
+<span class="local">● &nbsp; Offline</span></div></header>
+<main class="shell">
+<div class="title"><div><div class="eyebrow" id="status" role="status">Ready</div><h1 id="heading">Screening room</h1></div>
+<button id="restore" title="Alt + O">Restore original <kbd>Alt O</kbd></button></div>
+<div class="layout">
+<section aria-label="Playback">
+<div id="stage">
+<div id="cover"><div class="art"></div><div class="start"><button class="primary" id="choose"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 3v18l15-9z" fill="currentColor"/></svg>Open video</button>
+<p>Choose a local file to begin</p></div></div>
+<video id="video" tabindex="0" controls playsinline disablepictureinpicture controlslist="nofullscreen noremoteplayback" hidden></video>
+<div id="captions" aria-live="off"></div>
+</div>
+<div class="transport"><button id="change">Change video</button><input type="file" id="media" accept="video/*,audio/*" hidden>
+<div id="seekControls" role="group" aria-label="Seek by five seconds">
+<button id="earlier" aria-label="Back five seconds" disabled>−5 s</button>
+<span id="time">00:00.000</span>
+<button id="later" aria-label="Forward five seconds" disabled>+5 s</button></div>
+<button id="full">Full screen</button></div>
+<div class="panel">
+<div class="sectionTitle"><h2>Subtitles</h2><button id="subtitle">Open track</button><input type="file" id="track" hidden accept=".srt,.vtt"></div>
+<p id="trackState">Choose or drop an SRT or WebVTT file here.</p>
+<div class="grid">
+<label>Edition<input id="edition" value="Local cut" maxlength="80"></label>
+<label>Audio<select id="spoken"><option value="en">English</option><option value="te">Telugu</option><option value="mixed">Mixed</option><option value="other">Other</option></select></label>
+<label>Captions<select id="written"><option value="en">English</option><option value="te">Telugu</option><option value="mixed">Mixed</option><option value="other">Other</option></select></label>
+</div>
+<label class="check"><input type="checkbox" id="forced">Forced or accessibility track · protect every cue</label>
+</div>
+</section>
+<aside class="panel">
+<h2>Caption timing</h2>
+<div class="modes">
+<label><input type="radio" name="mode" value="original" checked><span>Original<small>Use the source timing.</small></span></label>
+<label><input type="radio" name="mode" value="approved"><span>Conservative<small>Only edits you’ve approved.</small></span></label>
+<label><input type="radio" name="mode" value="custom"><span>Custom<small>Set stricter reading limits.</small></span></label>
+</div>
+<div class="grid" id="limits" hidden><label>Max chars/s<input id="cps" type="number" min="1" max="17" value="17"></label><label>Min seconds<input id="min" type="number" min="1" max="60" step=".1" value="1"></label></div>
+<hr><h2>Appearance</h2>
+<label>Text size <output id="sizeText">28 px</output><input id="size" type="range" min="16" max="64" value="28"></label>
+<label>Background<select id="back"><option value="solid">Black</option><option value="soft">Translucent</option><option value="ink">Midnight</option></select></label>
+<details><summary>Playback &amp; offset</summary>
+<label>Speed<select id="speed"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
+<label>Offset in ms<input type="number" id="offset" value="0" min="-60000" max="60000"></label>
+<button id="companion">Use manual clock</button><p>Separate display only. Other players may show words first.</p>
+</details>
+<details><summary>Local processing</summary><p>No uploads, telemetry or model downloads. No speech pack is qualified. Use an authorised caption file. Markup appears as plain text.</p><button id="diagnostics">Preview diagnostics</button><pre id="report"></pre><button id="reportSave" hidden>Save report</button> <button id="clear">Clear session</button></details>
+<details><summary>Offline speech packs</summary>
+<p>TinyASR · TelegramMessenger · Apache 2.0 · revision 0b8ad96. Integrity trial only. Packs stay in memory until removed or closed.</p>
+<label>Language<select id="packLanguage"><option value="en">English</option><option value="te">Telugu</option></select></label>
+<p id="packInfo" role="status"></p><input id="packFile" type="file" hidden><button id="verifyPack">Check local pack</button> <button id="removePack">Remove</button></details>
+</aside></div>
+<section class="panel" id="desk" hidden>
+<div class="sectionTitle"><h2>Review timeline</h2><div><button id="undo">Undo</button> <button id="redo">Redo</button></div></div>
+<div class="editorGrid"><div><label>Cues<select size="8" id="list"></select></label></div>
+<div id="inspector"><p id="sourceTime"></p><div id="dialogue"></div>
+<div class="grid"><label>Start second part at<select id="word"></select></label>
+<label>Media time in seconds<input id="mark" type="number" step="0.001"></label><button id="now">Use playhead</button></div>
+<button id="scan">Load waveform</button><canvas id="wave" aria-label="Audio waveform. Set the boundary by entering media time above." width="720" height="96" hidden></canvas><div id="segments"></div>
+<p role="status" id="reason"></p>
+<div class="actions"><button id="approve" class="primary">Approve split</button><button id="reject">Keep source</button><button id="lock">Lock</button><button id="compare">Compare A / B</button></div>
+<details><summary>Word matches and drift</summary>
+<p>Use a reviewed timing file for this edition. These checks cannot approve changes.</p>
+<button id="wordFile">Open timing evidence</button><input type="file" id="evidence" accept=".json" hidden>
+<p id="hints" role="status"></p><p id="regions"></p></details>
+</div></div>
+<hr><div class="actions"><button id="save">Save project</button><button id="load">Load project</button><input hidden type="file" id="project" accept=".json"><button id="export" class="primary">Export new track</button></div>
+<p id="filePlan"></p>
+<details><summary>Batch review</summary><p>Check local files. Save current work before changing tracks. The CLI supports unattended copies and resume.</p><input id="many" type="file" multiple accept=".srt,.vtt" hidden><button id="chooseBatch">Check tracks</button> <button id="cancelBatch">Cancel batch</button><p id="batchSummary" role="status"></p><ul id="jobs"></ul></details>
+</section>
+<footer>NoSpoil &nbsp; / &nbsp; Local preview · 0.1 alpha</footer>
+</main>
+<dialog id="warning"><form method="dialog"><h2>Show future dialogue?</h2><p>The editor displays the entire subtitle track. Your playhead stays in place.</p><div class="actions"><button value="cancel" autofocus>Stay in viewer</button><button value="ok" class="primary">Open editor</button></div></form></dialog>
+<script src="worker-source.js"></script><script src="app.js"></script>
+<script src="local.js"></script></body></html>

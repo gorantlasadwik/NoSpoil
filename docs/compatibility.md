@@ -1,0 +1,25 @@
+# Compatibility · local observations · Windows 11 build 26300
+
+No controlled-playback adapter is certified. OS build numbers and installed binaries are captured locally, not distribution promises. Unknown combinations default to level 0. The following trials use owned, synthetic files. Region of service accounts is unknown. No account or streaming content was accessed.
+
+|Surface|Observed|Release boundary|
+|---|---|---|
+|Native Windows GNU, Linux x64 container|Golden output identical. Same physical machine.|CLI local preview only. No second independent reference laptop.|
+|Chrome 159.0.8154.113, Edge 159.0.4402.78|Offline local page, real video seek/play, keyboard restoration and WebAssembly export. See journey.txt and owned.txt.|Local preview. No claim for every codec, PiP, high DPI or screen reader.|
+|Firefox 162.0.2|Original playback, manual split, seek and restore. Temporary Firefox-specific manifest installed and removed. See firefox-final.txt and restricted startup errors in firefox-current.txt.|No extension signoff.|
+|Chromium 156.0.8078.4|Unpacked MV3 local Wasm on Chromium and Edge 159.0.4402.78, extension-last.txt.|Zero site grants. Chrome 159.0.8154.113 rejected the temporary extension URL (ERR_BLOCKED_BY_CLIENT). No Chrome extension claim.|
+|Safari|No macOS test environment.|Off.|
+|VLC 3.0.24 x86|File trial in installed LibVLC with selected tracks, speed, backward seek and rendered PNGs. UTF-8 Telugu filename. Source visible after reseek.|Level 1 evidence limited to software-rendered LibVLC. GUI and plug-in unqualified. Blank mid-cue frame before reseek blocks automatic replacement.|
+|mpv v0.41.0-dev-g41f6a6450|Headless actual script, selection, text, backward seek, speed command, repeated attach and playlist advance, mpv.txt.|File and experimental Lua trial. No graphical or crash qualification.|
+|Kodi, Plex, Jellyfin|Local candidate code and filename tests only.|Off until indexing, remote navigation, episode and removal checks.|
+|MPC-HC, IINA, PotPlayer, TV and mobile|Chrome desktop touch emulation, 64 px text, directional seek, fullscreen and cold reload passed in mobile.txt. No physical device proof.|Off.|
+|YouTube|Local creator file and manual companion only. API and watch site off.|No provider control, grant or upload.|
+|Netflix, JioHotstar India, Prime Video|Independent denials recorded in G0.|No site access. Separate authorised files only.|
+
+## Adapter operation
+
+The desktop and extension do not install host scripts. For an isolated mpv session, place the approved English file at the exact video stem plus .nospoil.en.srt. Run `mpv.exe --no-config --sub-auto=no --script=adapters/mpv/nospoil.lua --sub-file=original.srt movie.mp4`. Send `script-message-to nospoil attach` and `script-message-to nospoil detach` from the mpv console. Close that session to remove all bindings. The script uses no default keys. It records only tracks added during activation and respects changed selections. If needed select the source in the player menu.
+
+The VLC lab extension tracks the selected subtitle through spu-es and attempts a same-position seek after restore. The [matching interface](https://github.com/videolan/vlc/blob/3.0.24/share/lua/README.txt) and installed LibVLC are separate evidence. No proof for a killed Lua extension. Keep it outside automatic installation. Kodi is local-service source only. Library plans require exact edition stems and never overwrite a pre-existing sidecar. No server refresh was attempted.
+
+The local MV3 package can be loaded unpacked into a disposable test browser. It adds a popup link to a separate extension tab. Close that tab and remove the extension through the browser manager. It has no activeTab, host permissions, content scripts, background listeners, downloads API or native bridge. All executable code is packaged. Permissions must be reviewed again before a store release.

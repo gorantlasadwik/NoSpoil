@@ -1,0 +1,12 @@
+Firefox 162.0.2
+Traceback (most recent call last):
+  File "[user]\OneDrive\Desktop\new year\tools\firefox_test.py", line 33, in <module>
+    wait.until(open_local)
+    ~~~~~~~~~~^^^^^^^^^^^^
+  File "[user]\AppData\Local\Programs\Python\Python313\Lib\site-packages\selenium\webdriver\support\wait.py", line 121, in until
+    raise TimeoutException(message, screen, stacktrace)
+selenium.common.exceptions.TimeoutException: Message: 
+
+Firefox 162.0.2
+temporary install True
+temporary removal succeeded

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "digest": "00a37846beefeb9d86564d3931396c7ebaa63752772c3ea7c611622282f449cb",
+  "edition": "fixture-v1",
+  "language": "en",
+  "marks": [
+    {
+      "id": 1,
+      "word": 4,
+      "at": 15100000
+    }
+  ],
+  "profile": {
+    "cps": 17,
+    "minimum_ms": 1000,
+    "rate": 1000
+  },
+  "locks": []
+}

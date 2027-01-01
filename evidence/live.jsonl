@@ -1,0 +1,4 @@
+{"state": "buffering", "requested_delay_ms": 500, "protection": false}
+{"state": "delayed", "latency_ms": 1612, "word_count": 4, "late_ms": 272}
+{"state": "delayed", "latency_ms": 6768, "word_count": 4, "late_ms": 2708}
+{"state": "done", "elapsed_s": 20.15309560019523}
