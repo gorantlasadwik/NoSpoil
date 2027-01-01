@@ -23,7 +23,7 @@ for name,digest in sums.items():
         if 'source' in name:
             for file in files:
                 assert z.read(file)==Path(file).read_bytes(),file
-            assert {'tools/evidence_index.py','docs/EVIDENCE.md','evidence/plex-07.txt','tools/plex_test.py','tools/plex_observer.py','evidence/release-07.json','evidence/endurance-07.json','evidence/continuous-07.jsonl',
+            assert {'evidence/release-08.json','evidence/clock-08.jsonl','evidence/mixed-08.jsonl','evidence/pipe-08.json','evidence/paced-08.jsonl','tools/release08.py','tools/pipe_test.py','tests/context08.mjs','research/paced08.py','research/mixed08.py','tools/evidence_index.py','docs/EVIDENCE.md','evidence/plex-07.txt','tools/plex_test.py','tools/plex_observer.py','evidence/release-07.json','evidence/endurance-07.json','evidence/continuous-07.jsonl',
                     'evidence/slow-07.jsonl','tools/release07.py','tools/endurance_summary.py','evidence/caption-matrix-07.json',
                     'tests/guardrails07.mjs','evidence/indic-validation-07.json','STATUS.md','CHECKLIST.md','tools/indic.py','tools/release_checks.py','evidence/release-06.json','evidence/debian-06.txt','web/languages.js','evidence/indic-final.json','tests/dialogue.mjs','docs/contracts.md','docs/acceptance.md',
                     'evidence/SUMMARY.md','tools/verify_bundle.py','tools/rebuild_test.py',

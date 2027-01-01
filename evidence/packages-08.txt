@@ -1,0 +1,4 @@
+build\NoSpoil-desktop-0.8.0.zip 00363a44bfec9f6d1b3995894021cdcccac4d4105cb329ae19864a0739ea4971
+build\NoSpoil-extension-0.8.0.zip 0306d2b9a9ef9bba4c5a53706c2de6c4501d8b7456079e63aeb824701a9a24e8
+build\NoSpoil-jobs-0.8.0.zip 80dcd46cd1a267db2047f124447220fcecef59f9f51b28de043cc3ec069b4d34
+build\NoSpoil-companion-0.8.0.zip 4dd91ca974bf9f7544b39002b7b74a791cd350fefbf57a48088ab9624c9a5bc3

@@ -59,3 +59,9 @@ The phrase field also received a computed colour contrast check on Chrome at wid
 | G6 | [Keyboard](../evidence/keyboard-07.txt), [five accessibility states](../evidence/axe-07.json), [touch emulation](../evidence/mobile-07.txt), [restricted origins](../evidence/rights_test-07.txt) and [paced ASR](../evidence/endurance-07.json). | No physical mobile, screen-reader study, automatic live intervention, protected-host access or user-study qualification. |
 
 The test server uses the [official Jellyfin container](https://jellyfin.org/docs/general/installation/container/) and the [movie naming guide](https://jellyfin.org/docs/general/server/media/movies/). The Plex test uses a temporary [Plex container](https://github.com/plexinc/pms-docker) without account linking and [external subtitle files](https://support.plex.tv/articles/200471133-adding-local-subtitles-to-your-media/). No test profile or media is included in the archives.
+
+## 0.8.0 checks
+
+Edge 159.0.4402.78 and Chrome 159.0.8154.113 each recorded all 1,100 expected [Edge](../evidence/playback-edge-08.json) and [Chrome](../evidence/playback-loaded-08.json) transitions and recovered after a [controlled clock fault](../evidence/clock-08.jsonl). Longest measured seeks were 72.5 ms and 42.2 ms respectively. The Windows [LibVLC check](../evidence/libvlc-08.txt) observed restoration. [Firefox](../evidence/firefox-08.txt) covers manual split and seek only. [Mobile tests](../evidence/mobile-08.txt) used emulation.
+
+The opt-in [PCM command](offline/README.md#delayed-speech-preview-and-language-review-in-080) was tested on Windows with English weights. It does not attach to a streaming service. Provisional text changes and cannot trigger an edit. The five-minute replays do not establish low-end performance or long-session reliability. Other host observations above retain their original test versions.

@@ -40,3 +40,11 @@ The Debian package is a CLI-only target. The offline container builds from the l
 * A new scan replaces the previous worker. The editor terminates the worker on session changes, ignores stale responses and strips the temporary mark on dismissal. Small jobs up to 128 cues run locally without a worker startup.
 * Preserve fetched subtitle bytes. Attempt a bounded compatible SRT copy only if the normal parser has refused the input. Both paths use the same WebAssembly validator. Ambiguous encodings need a manual choice. Compatibility does not change duration matching or add permission for a source.
 * The continuous draft collector finalizes after 225 seconds when at least a second of near-silence is available. At 285 seconds it can force a boundary to stay within the preview limit. Offset words using cumulative 16 kHz samples, and record forced cuts separately. Do not send late recognition to the player.
+
+## 0.8.0 decisions
+
+Playback compares fresh frame timestamps only. A seek, pause, speed change or emptied player resets the observations. Expired frame data and repeated frame numbers use the media element clock. A first contradictory frame cannot paint an untrusted timestamp. A second valid discrepancy above 250 ms pauses the player and restores Original.
+
+The delayed speech command requires explicit consent and a local PCM pipe. One consumer owns the recognizer. The capture side queues at most twenty 100 ms packets without waiting for inference. Batches consume only available packets and preserve sample order. Overrun errors stop the session. Replaceable hypotheses remain separate from committed draft text and never enter the timing engine. Two decoder threads are used in the measured build.
+
+Mixed mode requires sustained Latin evidence and Telugu words. On short clips where a Telugu-only result leaves an uncovered margin, the optional English pack rechecks it with shifted boundaries. Matching words and compatible times may produce a review draft. Never replace a recognized Telugu span to force a switch.

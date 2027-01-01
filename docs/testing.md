@@ -74,10 +74,10 @@ python tools/draft.py research/lab/new.wav build/example.draft.srt --lang en --p
 
 ## Install, revert and remove
 
-A portable directory can run directly. For a versioned Windows install, read the expected hash from a trusted copy of evidence/packages-07.txt. Install only a zip produced by your own verified build. The following commands change the current user's app folder. They are not needed for the portable edition.
+A portable directory can run directly. For a versioned Windows install, read the expected hash from a trusted copy of evidence/packages-08.txt. Install only a zip produced by your own verified build. The following commands change the current user's app folder. They are not needed for the portable edition.
 
 ```powershell
-./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.7.0.zip -ExpectedHash 6145f2823848bfd01b1be4e71c61cd16c24cc4abb5a81ef18181fca5589824db
+./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.8.0.zip -ExpectedHash 00363a44bfec9f6d1b3995894021cdcccac4d4105cb329ae19864a0739ea4971
 ./tools/install.ps1 status
 ./tools/install.ps1 rollback
 ./tools/install.ps1 remove
@@ -441,3 +441,38 @@ python tools/browser_test.py chrome msedge
 python tools/clock_recovery.py
 Remove-Item Env:NOSPOIL_TEST_PAGE
 ```
+
+## Reproduce 0.8.0
+
+Run the README build first. Use the same test dependencies, generated WAVs, browser profiles, model files, VAD, OpenSLR 66 ranges and 0.7.0 fixture instructions above. Preserve a clean copy for checking evidence. Test commands regenerate observations. The workbench test needs a reference draft at research/lab/new.draft.srt from the earlier fixture run with the same input bytes. The hosted Windows checks install the two native registrations in a disposable VM only. Avoid using production browser profiles.
+
+```powershell
+python tools/evidence_index.py
+python tools/previous_release.py desktop extension companion jobs debian
+./tools/lifecycle.ps1 -PreviousArchive build/previous/NoSpoil-desktop-0.7.0.zip -Playback
+python tools/host_lifecycle.py build/previous
+python tools/debian_test.py build/previous/nospoil-cli_0.7.0_amd64.deb
+python tools/clock_recovery.py
+python tools/playback.py
+$env:NOSPOIL_TEST_BROWSER = 'msedge'
+python tools/playback.py
+Remove-Item Env:NOSPOIL_TEST_BROWSER
+node tests/context08.mjs --baseline
+node tests/context08.mjs
+python tools/indic_test.py
+python tools/workbench_test.py
+python tools/film_test.py
+python tools/streaming_test.py
+python tools/pipe_test.py
+python research/paced08.py build/new-paced.jsonl 5
+python research/mixed08.py > build/new-mixed.jsonl
+python tools/cancel07.py
+python tools/companion_test.py
+python tools/rights_test.py
+python tools/axe_test.py
+python tools/mobile.py
+```
+
+The reference availability check uses the network. Run `python research/link_check08.py --public-references` for status and content-type checks. Use `python tools/companion_test.py --live` for public catalog probes. The pinned Jobs test reads actual model weights from research/lab and exercises a 1× PCM pipe. It checks explicit opt-in, malformed final samples, provisional updates before commits, target word counts, and the absence of output files. The 300-second paced trial uses time since the scheduled end of each packet for intake lag. It measures the age of the newest block in a batch when decoding finishes and time since the estimated end of the last word when commits arrive. These are different clocks. Earlier 120-minute trials cover the previous synchronous decoder only.
+
+A clean, identical build can compare current packages with the published records using `python tools/release08.py`. This command intentionally fails for different package hashes and expects the Debian CLI. Its data reconciliation does not establish language accuracy. The source-bundle test requires the same Windows GNU toolchain as the release.

@@ -1,0 +1,2 @@
+{"browser": "msedge", "version": "159.0.4402.78", "normal": 5, "paused_and_restored": true, "resumed": true, "probe": {"inject": false, "stale": 0, "frames": 119, "altered": 2, "maxGap": 0.024899000000001337}, "status": "APPROVED EDITS", "errors": []}
+{"browser": "chrome", "version": "159.0.8154.113", "normal": 5, "paused_and_restored": true, "resumed": true, "probe": {"inject": false, "stale": 0, "frames": 118, "altered": 2, "maxGap": 0.023735000000000284}, "status": "APPROVED EDITS", "errors": []}

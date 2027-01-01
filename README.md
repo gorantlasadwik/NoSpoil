@@ -2,14 +2,14 @@
 
 **Read the line when it’s spoken.** NoSpoil helps subtitle editors find answers that appear on screen too early, split the cue at the spoken word and export a separate track. Viewers start with the original captions and can return to them with **Alt+O**.
 
-[![Download 0.7.0](https://img.shields.io/badge/download-0.7.0-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.7.0)
+[![Download 0.8.0](https://img.shields.io/badge/download-0.8.0-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.0)
 [![MIT license](https://img.shields.io/badge/license-MIT-42546e)](LICENSE)
 [![Sponsor @gorantlasadwik](https://img.shields.io/badge/Sponsor-%40gorantlasadwik-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/gorantlasadwik)
 [![Engine checks](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml/badge.svg)](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml)
 
 [Install](#install) · [Walkthrough](#walkthrough) · [Automatic lookup](#automatic-lookup) · [Detection results](#detection-results) · [Test evidence](#test-evidence) · [Build](#build) · [All releases](#all-releases)
 
-**0.7.0 is the Windows offline edition.** Edit English subtitles and export a separate track. The editor can flag possible identity answers in 105 languages and highlight phrases you choose in other scripts. Original stays selected until you switch. Speech drafts and flags require review. Automatic timing remains unqualified.
+**0.8.0 is the Windows offline edition.** Edit English subtitles and export a separate track. The editor can flag possible identity answers in 105 languages and highlight phrases you choose in other scripts. Original stays selected until you switch. Speech drafts and flags require review. Automatic timing remains unqualified.
 
 **What changed** · [Telugu speech results](#telugu-and-mixed-speech) · [Subtitle file compatibility](#automatic-lookup) · [Two two-hour runs](evidence/endurance-07.json) · [Real player and library tests](docs/compatibility.md) · [Earlier releases](#all-releases)
 
@@ -30,9 +30,19 @@ The [example track](fixtures/witness.srt) displays an entire sentence at 12.000 
 | --- | --- |
 | ![LibVLC before the split](evidence/vlc-setup-07.png) | ![LibVLC after the split](evidence/vlc-answer-07.png) |
 
-These are frames from the synthetic playback check. [LibVLC log](evidence/libvlc-07.txt) · [Restored frame](evidence/vlc-restored-07.png) · [Public upgrade and rollback](evidence/journey-07.txt)
+These are frames from the synthetic playback check. [LibVLC log](evidence/libvlc-07.txt) · [Restored frame](evidence/vlc-restored-07.png) · [Public upgrade and rollback](evidence/journey-08.txt)
 
-**Edge playback notice.** One additional check showed the full original line at a split. The repeat passed. The cause remains open. See the [observation, repeated tests and controlled clock recovery](docs/testing.md#post-release-playback-check).
+## What changed in 0.8.0
+
+| Area | Tested result |
+| --- | --- |
+| Edge and Chrome | Stale callbacks no longer trigger a premature switch to Original in the [controlled replay](evidence/clock-08.jsonl). Each browser recorded 1,100 transitions with 20 ms p95 and p99 error. [Edge measurements](evidence/playback-edge-08.json) · [Chrome measurements](evidence/playback-loaded-08.json) |
+| Telugu and English | The previous 78 splices went from 179 to 157 word errors on 748 words, or 23.93% to 20.99%. Missing drafts fell from five to one. No false mixed draft appeared in 60 single-language controls. Twenty extra splices had 28 errors in 200 words. [Per-clip results](evidence/mixed-08.jsonl) |
+| Automatic review | Added title handling, role and family expressions, uncertainty checks and Telugu question forms. The [additional 64 cases](tests/context08.mjs) exposed 18 misses and 10 false alerts [before tuning](evidence/context-baseline-08.json). All 289 authored cases now pass. These scores cannot predict performance on new films. |
+| Delayed live preview | A [25-second Jobs test](evidence/pipe-08.json) produced provisional text at 3.27 seconds and the first commit at 6.05 seconds. In the [five-minute preview replay](evidence/paced-08.jsonl), input delay peaked at 15.41 ms and committed text lagged by up to 3.18 seconds. The earlier buffered run had 557.28 ms peak intake delay. See [setup](docs/offline/README.md#delayed-speech-preview-and-language-review-in-080). |
+| Installation | [Windows](evidence/journey-08.txt), [two extensions](evidence/extension-08.txt), [Jobs](evidence/workbench-08.txt) and the [Debian CLI](evidence/debian-08.txt) include upgrade, removal or recovery evidence. [Clean rebuild](evidence/rebuild-08.txt) |
+
+**Limits.** The original Edge incident had no clock trace. The new test reproduces one cause of the symptom. Short speech tests use different CPU settings from the earlier two-hour trials. The preview can revise words and cannot anticipate dialogue. [Test details and unresolved failures](evidence/incidents-08.md) · [Release measurements](evidence/release-08.json)
 
 ## Install
 
@@ -40,20 +50,20 @@ Download one package for the job you need. Windows archives are portable and uns
 
 | Download | Best for | Start here |
 | --- | --- | --- |
-| [Windows x64 desktop](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/NoSpoil-desktop-0.7.0.zip) | Editing local files, playback and CLI export | Extract the folder. Open `index.html` in Chrome or Edge, or run `NoSpoil.cmd`. |
-| [Local extension](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/NoSpoil-extension-0.7.0.zip) | Keeping the editor in Chrome or Edge | Load the extracted folder unpacked. The extension requests no site access. |
-| [Companion](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/NoSpoil-companion-0.7.0.zip) | Permitted video clocks and opt-in subtitle search | Load unpacked, open the toolbar action and follow the [permission guide](docs/companion.md). |
-| [Windows Jobs](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/NoSpoil-jobs-0.7.0.zip) | Batch work and optional local speech drafts | Install Python 3.13 and follow the [Jobs and model instructions](docs/offline/README.md). Weights are separate. |
-| [Debian 13 amd64 CLI](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/nospoil-cli_0.7.0_amd64.deb) | Inspecting and exporting on Linux | Verify first, then run `sudo apt install ./nospoil-cli_0.7.0_amd64.deb`. |
-| [Source and test evidence](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/NoSpoil-source-and-evidence.zip) | Reviewing or rebuilding this version | Extract the archive and follow [Build](#build). |
+| [Windows x64 desktop](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/NoSpoil-desktop-0.8.0.zip) | Editing local files, playback and CLI export | Extract the folder. Open `index.html` in Chrome or Edge, or run `NoSpoil.cmd`. |
+| [Local extension](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/NoSpoil-extension-0.8.0.zip) | Keeping the editor in Chrome or Edge | Load the extracted folder unpacked. The extension requests no site access. |
+| [Companion](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/NoSpoil-companion-0.8.0.zip) | Permitted video clocks and opt-in subtitle search | Load unpacked, open the toolbar action and follow the [permission guide](docs/companion.md). |
+| [Windows Jobs](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/NoSpoil-jobs-0.8.0.zip) | Batch work and optional local speech drafts | Install Python 3.13 and follow the [Jobs and model instructions](docs/offline/README.md). Weights are separate. |
+| [Debian 13 amd64 CLI](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/nospoil-cli_0.8.0_amd64.deb) | Inspecting and exporting on Linux | Verify first, then run `sudo apt install ./nospoil-cli_0.8.0_amd64.deb`. |
+| [Source and test evidence](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/NoSpoil-source-and-evidence.zip) | Reviewing or rebuilding this version | Extract the archive and follow [Build](#build). |
 
-[All 42 files in seven releases](docs/DOWNLOADS.md) were downloaded without sign-in and matched their staged copies byte for byte. [Release CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53120142919) passed on Windows, Ubuntu and macOS. See the [local package record](evidence/packages-07.txt).
+[All 42 files in seven releases](docs/DOWNLOADS.md) were downloaded without sign-in and matched their staged copies byte for byte. The download audit currently covers 0.1 through 0.7. See the [local package record](evidence/packages-08.txt).
 
-**Verify downloads.** Get [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/SHA256SUMS.txt) from the same release. Compare the full hash before you open the file. A matching checksum checks integrity. The archives have no publisher signature.
+**Verify downloads.** Get [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/SHA256SUMS.txt) from the same release. Compare the full hash before you open the file. A matching checksum checks integrity. The archives have no publisher signature.
 
 ```powershell
-Get-FileHash .\NoSpoil-desktop-0.7.0.zip -Algorithm SHA256
-Select-String -Path .\SHA256SUMS.txt -Pattern 'NoSpoil-desktop-0.7.0.zip'
+Get-FileHash .\NoSpoil-desktop-0.8.0.zip -Algorithm SHA256
+Select-String -Path .\SHA256SUMS.txt -Pattern 'NoSpoil-desktop-0.8.0.zip'
 ```
 
 For a browser extension, visit `chrome://extensions` or `edge://extensions`, enable Developer mode, choose **Load unpacked** and select the directory containing `manifest.json`. The two extensions are separate. Install only the one you need.
@@ -66,7 +76,7 @@ For a browser extension, visit `chrome://extensions` or `edge://extensions`, ena
 4. **Compare A / B** and check names, speaker labels, punctuation and reading speed. Choose **Approve split** or **Keep source**. Lock reviewed decisions and save the project.
 5. Switch to **Viewer** and choose **Conservative** to preview approved changes. **Alt+O** restores Original and clears the offset. Export to a new track. Keep the project and original together for later changes.
 
-![NoSpoil 0.7.0 editor showing a Telugu identity answer, an empty timing field and a disabled approval button](evidence/editor-07.png)
+![NoSpoil 0.8.0 editor showing a Telugu identity answer, an empty timing field and a disabled approval button](evidence/editor-08.png)
 
 This [browser test](tools/dialogue_ui.py) opens six original test cues in Telugu, Spanish and Japanese. The Telugu cue is flagged for review. The timestamp field stays empty and the protected cue cannot be approved.
 
@@ -109,11 +119,11 @@ The automatic scan covers identity answers with **105 language-specific rule set
 
 The first [65 examples](tests/challenge07.mjs) exposed 16 misses among 27 intended reveals and 24 false alerts in 38 ordinary replies on [0.6.0](evidence/dialogue-baseline-07.json). Two further rounds each used 40 intended reveals and 40 ordinary answers. The [first run](evidence/transfer-first-07.jsonl) missed 3 and flagged 24 ordinary lines. The [next round](evidence/dialogue-new-07.jsonl) missed 4 and flagged 9 ordinary lines. The rules now check names, roles, uncertainty and the preceding 32 cues. A cross-language repetition check runs in Mixed mode.
 
-All **225 authored cases** are now development regressions. [First retest](evidence/dialogue-revised-07.json) · [Second](evidence/transfer-revised-07.jsonl) · [Third](evidence/dialogue-new-revised-07.jsonl) · [1,968 interface checks](evidence/guardrails-07.json). These tests cannot estimate precision on new films, establish a low real-world false alarm rate or qualify every language. The editor can miss jokes, paraphrases and unfamiliar names.
+The previous **225 authored cases** are now development regressions. [First retest](evidence/dialogue-revised-07.json) · [Second](evidence/transfer-revised-07.jsonl) · [Third](evidence/dialogue-new-revised-07.jsonl) · [1,968 interface checks](evidence/guardrails-07.json). These tests cannot estimate precision on new films, establish a low real-world false alarm rate or qualify every language. The editor can miss jokes, paraphrases and unfamiliar names.
 
 ### Telugu and mixed speech
 
-The optional paired mode retains the start of a TinyASR transcript and uses IndicConformer for compatible Telugu spans. Mixed mode keeps the English pass. A smaller word error rate (WER) means fewer word edits per reference word. A wrong name can spoil a line even when the average WER improves.
+The 0.7.0 figures below are the comparison baseline. For the 0.8.0 mixed results see [the new measurements](evidence/release-08.json). The optional paired mode retains the start of a TinyASR transcript and uses IndicConformer for compatible Telugu spans. Mixed mode keeps the English pass. A smaller word error rate (WER) means fewer word edits per reference word. A wrong name can spoil a line even when the average WER improves.
 
 | Sample | Clips | Single WER | Paired WER | Exact transcripts |
 | --- | ---: | ---: | ---: | ---: |
@@ -129,13 +139,13 @@ The Telugu rows compare TinyASR with the optional paired mode on [OpenSLR 66](ht
 
 Both mixed columns include the English pass. The paired column adds Telugu CTC. The [short-gap retry](evidence/indic-mixed-before-07.json) reduced errors from 81 to 75 out of 260 words, with one remaining abstention. On 30 [additional splices](evidence/mixed-validation-first-gap-07.json), regrouping speech reduced errors from 83 to 72 out of 240 and empty drafts from six to four. Two of 30 Telugu-only controls returned mixed scripts, against zero of 30 English controls. These are synthetic splices and read speech. Natural code-switching and word onset accuracy still need independent review.
 
-[Model card](research/model-card.md) · [Totals](evidence/release-07.json) · [Per-clip Telugu](evidence/indic-validation-07.json) · [48 mixed clips](evidence/indic-mixed-07.json) · [30 more and 60 controls](evidence/mixed-validation-07.json) · [Failures and retries](evidence/incidents-07.md)
+[Model card](research/model-card.md) · [0.8.0 supplement](research/model-card-08.md) · [Totals](evidence/release-07.json) · [Per-clip Telugu](evidence/indic-validation-07.json) · [48 mixed clips](evidence/indic-mixed-07.json) · [30 more and 60 controls](evidence/mixed-validation-07.json) · [Failures and retries](evidence/incidents-07.md)
 
 ## Test evidence
 
-**[0.7.0 application code passed GitHub Actions](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53118623505)** on [Windows](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53118623505/job/164488546628), [Ubuntu](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53118623505/job/164488546226) and [macOS](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53118623505/job/164488546521). The [workflow](.github/workflows/check.yml) lists the checks run for each platform.
+**[0.8.0 application code passed GitHub Actions](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196)** on [Windows](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196/job/164501987997), [Ubuntu](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196/job/164501987655) and [macOS](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196/job/164501988006). The [workflow](.github/workflows/check.yml) lists the checks run for each platform.
 
-All 12 scenarios now have a scoped test route. T08 uses a constrained virtual machine for the slow host. T12 covers the tested packages and player versions. The participant studies and production gates remain open.
+The following scenario and performance tables include earlier releases. The current results are in [the 0.8.0 summary](#what-changed-in-080). All 12 scenarios have a scoped test route. T08 uses a constrained virtual machine for the slow host. T12 covers the tested packages and player versions. The participant studies and production gates remain open.
 
 **[Browse the complete evidence index](docs/EVIDENCE.md)** for individual files, byte counts and SHA-256 digests. The records cover multiple revisions. Logs containing failed trials are retained. Results below describe local tests on the stated hardware and fixtures.
 
@@ -148,11 +158,11 @@ All 12 scenarios now have a scoped test route. T08 uses a constrained virtual ma
 | T05 | Local pass | 16 phrase cases and 12 language examples | [Phrase cases](evidence/phrase-tests.json) · [Language examples](evidence/languages.txt) |
 | T06 | Local pass | Frame boundary, three rates, seek, episode change and native captions | [Boundary](evidence/player-boundary.txt) · [Host recovery](evidence/host-recovery-06.jsonl) |
 | T07 | Local pass | Remove extension, withdraw access and terminate a worker during playback | [Removal](evidence/chrome-removal.txt) · [Companion](evidence/companion.txt) · [Host recovery](evidence/host-recovery-06.jsonl) |
-| T08 | Scoped pass | Two real-time, two-hour runs. No rewrite path and no words on silence or music alone. Stalls still preclude live use. | [Windows](evidence/continuous-07.jsonl) · [Constrained Linux](evidence/slow-07.jsonl) · [Acoustic controls](evidence/acoustic-07.json) |
+| T08 | Scoped pass | Two real-time, two-hour runs. No rewrite path and no words on silence or music alone. These 0.7.0 trials do not qualify the new delayed preview. | [Windows](evidence/continuous-07.jsonl) · [Constrained Linux](evidence/slow-07.jsonl) · [Acoustic controls](evidence/acoustic-07.json) |
 | T09 | Local pass | Malformed input, edition conflict, storage failure, job cancellation and resume | [CLI](evidence/cli-06.txt) · [Jobs](evidence/jobs-sdk.jsonl) |
 | T10 | Local pass | Unapproved service denied, no site injection, manual clock offered | [Signed-out check](evidence/rights-live.txt) · [Blocked origins](evidence/rights-06.txt) |
 | T11 | Local pass | Unique canaries in browser, CLI and diagnostics, cancellation and session clearing | [Privacy](evidence/privacy06.txt) · [Recovery](evidence/recovery.txt) |
-| T12 | Scoped pass | Clean Windows runner, desktop and native helper upgrade, Chrome extension removal, Debian upgrade, revert and purge. Disposable player trials on Linux. | [Installed journey](evidence/journey-07.txt) · [Debian](evidence/debian-07.txt) · [Chrome](evidence/extension-07.txt) · [Windows CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53118623505/job/164488546628) |
+| T12 | Scoped pass | Clean Windows runner, desktop and native helper upgrade, Chrome extension removal, Debian upgrade, revert and purge. Disposable player trials on Linux. | [Installed journey](evidence/journey-08.txt) · [Debian](evidence/debian-07.txt) · [Chrome](evidence/extension-07.txt) · [Windows CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196/job/164501987997) |
 
 ### Performance and failures
 
@@ -173,8 +183,8 @@ All 12 scenarios now have a scoped test route. T08 uses a constrained virtual ma
 | --- | --- | --- |
 | G0 · research | [Decision report](research/G0-2026-12-31.md) and [source register](research/sources.md) | Consented user interviews |
 | G1 · engine | [Architecture](docs/architecture.md), [contracts](docs/contracts.md) and golden export tests | More formats and target systems |
-| G2 · detection | [Model card](research/model-card.md), language controls and [review protocol](research/annotation.md) | Independent annotations on rights-cleared material, fluent review and natural prevalence |
-| G3 · desktop | [Installed playback](evidence/journey-07.txt), [rebuild](evidence/rebuild-07.txt), [keyboard](evidence/keyboard-07.txt) and [accessibility checks](evidence/axe-07.json) | Independent accessibility study, additional hardware and publisher signing |
+| G2 · detection | [Model card](research/model-card.md) · [0.8.0 supplement](research/model-card-08.md), language controls and [review protocol](research/annotation.md) | Independent annotations on rights-cleared material, fluent review and natural prevalence |
+| G3 · desktop | [Installed playback](evidence/journey-08.txt), [rebuild](evidence/rebuild-07.txt), [keyboard](evidence/keyboard-07.txt) and [accessibility checks](evidence/axe-07.json) | Independent accessibility study, additional hardware and publisher signing |
 | G4 · players | [VLC](evidence/vlc-07.txt), [mpv](evidence/mpv-07.txt), [Kodi](evidence/kodi-07.txt), [Jellyfin](evidence/jellyfin-07.txt), [Plex](evidence/plex-07.txt) and [host recovery](evidence/host-recovery-07.jsonl) | These are isolated tests. No unattended replacement. LibVLC may require a reseek. Plex passed with separate title folders, including a [plain scan](evidence/plex-scan-07.txt). |
 | G5 · browser | [Permission trials](evidence/companion-live-07.txt) and [denial tests](evidence/rights_test-07.txt) | Controlled-host grants and keyed provider trials |
 | G6 · validation | [Scope by scenario](docs/acceptance.md) and [preserved failures](evidence/incidents-07.md) | Participant studies, sustained device tests and independent sign-off |
@@ -206,6 +216,7 @@ python tools/quality_tests.py
 node tests/adapter.mjs
 node tests/dialogue.mjs
 node tests/challenge07.mjs
+node tests/context08.mjs
 node tests/eval07.mjs
 node tests/answer07.mjs
 node tests/guardrails07.mjs
@@ -221,7 +232,7 @@ To reproduce the example, choose a new output path. The CLI refuses an existing 
 (Get-FileHash build/example.srt).Hash -eq (Get-FileHash fixtures/expected.srt).Hash
 ```
 
-For the Windows archive check, run `python tools/source_bundle.py`, `python tools/verify_bundle.py` and `python tools/rebuild_test.py` in that order. Exact digests depend on the pinned toolchain and package inputs. The last step uses an empty temporary directory and cached crates. To exercise a relative upgrade path, put both extracted source and built files in the current project and run `./tools/lifecycle.ps1 -PreviousArchive ../NoSpoil-desktop-0.6.0.zip` with the older archive in the parent directory. See [the test guide](docs/testing.md) for browser, playback and speech dependencies.
+For the Windows archive check, run `python tools/source_bundle.py`, `python tools/verify_bundle.py` and `python tools/rebuild_test.py` in that order. Exact digests depend on the pinned toolchain and package inputs. The last step uses an empty temporary directory and cached crates. To exercise a relative upgrade path, put both extracted source and built files in the current project and run `./tools/lifecycle.ps1 -PreviousArchive ../NoSpoil-desktop-0.7.0.zip` with the older archive in the parent directory. See [the test guide](docs/testing.md) for browser, playback and speech dependencies.
 
 ## All releases
 
@@ -229,6 +240,7 @@ Each tag contains the corresponding source snapshot, public evidence and install
 
 | Release | What changed | Checksums |
 | --- | --- | --- |
+| [0.8.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.0) | Stale frame recovery, mixed speech margins, delayed PCM preview and context checks | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/SHA256SUMS.txt) |
 | [0.7.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.7.0) | Language rules, Telugu and mixed draft recovery, subtitle compatibility, sustained speech and fresh host tests | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.7.0/SHA256SUMS.txt) |
 | [0.6.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.6.0) | Automatic multilingual flags, paired Telugu recognition, recovery checks and Debian CLI | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.6.0/SHA256SUMS.txt) |
 | [0.5.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.5.0) | Automatic lookup and selectable speech packs | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.5.0/SHA256SUMS.txt) |

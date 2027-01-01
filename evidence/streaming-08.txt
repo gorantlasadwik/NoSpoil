@@ -1,0 +1,13 @@
+test_adaptive_packet_batch_and_offset (__main__.StreamTest.test_adaptive_packet_batch_and_offset) ... ok
+test_bad_input_and_failure (__main__.StreamTest.test_bad_input_and_failure) ... ok
+test_cancel (__main__.StreamTest.test_cancel) ... ok
+test_decoder_timeout_and_bad_input (__main__.StreamTest.test_decoder_timeout_and_bad_input) ... ok
+test_overload_is_reported_without_blocking_capture (__main__.StreamTest.test_overload_is_reported_without_blocking_capture) ... ok
+test_persistent_noise (__main__.StreamTest.test_persistent_noise) ... ok
+test_preview_never_commits (__main__.StreamTest.test_preview_never_commits) ... ok
+test_quiet_boundary_and_final_sample (__main__.StreamTest.test_quiet_boundary_and_final_sample) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.336s
+
+OK

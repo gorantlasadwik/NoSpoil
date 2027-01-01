@@ -1,4 +1,14 @@
-# NoSpoil 0.7.0
+# NoSpoil 0.8.0
+
+## Tested on 1 January 2027
+
+The [0.8.0 checks](CHECKLIST.md) cover stale-callback recovery in Edge and Chrome, 289 authored review cases, new mixed-speech checks and an opt-in delayed PCM preview. The [application CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196) passed on Windows, Ubuntu and macOS. Install, upgrade, rollback, removal and reproducibility records are in the [evidence index](docs/EVIDENCE.md).
+
+A mixed-language margin retry recovered four of five missing drafts in 78 prior splices. Word errors fell from 179 to 157 out of 748. One case remained unresolved. The five-minute live replay accepted 3,000 blocks with 15.41 ms maximum intake delay, while the last word in a commit could arrive 3.18 seconds late. Both improvements have [important limits](evidence/incidents-08.md).
+
+Automatic detection flags review candidates. Keep Original selected. D01 and D02 still require rights-cleared independent annotations. E01 through E03 require a locked comparison and human studies before promotion. The new PCM route still needs extended low-end testing. Prior user research, language, access, device and service dependencies remain open. See the [reproduction steps](docs/testing.md#reproduce-080).
+
+## 0.7.0 archive
 
 The local Windows edition and Linux CLI retain Original as the default. The [acceptance ledger](CHECKLIST.md) records each test route. The [change history](CHANGELOG.md) and [test evidence](evidence/) include earlier editions.
 
@@ -12,7 +22,7 @@ The [twelve scenario results](CHECKLIST.md) include the two remaining scoped tes
 
 The editor flags possible answers in 105 languages for review. The 225 authored cases pass after tuning. Paired Telugu recognition reduced word errors from 564 to 465 on 412 recordings. Mixed results use artificial splices. The [release measurements](evidence/release-07.json) retain the errors and abstentions. Of 31 publisher files, 30 parsed, including two with an explicit encoding choice. One malformed file was rejected. A shared Plex folder missed tracks. Maximum speech input lag reached 22.91 seconds. See [observed failures](evidence/incidents-07.md).
 
-A post-release Edge playback check displayed the full line once. The unchanged repeat and all six observed runs passed. The [incident and controlled recovery test](docs/testing.md#post-release-playback-check) remain separate. On recurrence, capture frame times, the playback status and pause events.
+A post-release Edge playback check displayed the full line once. The unchanged repeat and all six observed runs passed. The [incident and controlled recovery test](docs/testing.md#post-release-playback-check) remain separate. The later stale callback regression is addressed in 0.8.0.
 
 ## Dependencies and next qualification step
 

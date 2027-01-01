@@ -1,5 +1,12 @@
 # Public acceptance ledger
 
+## 0.8.0 checks · 1 January 2027
+
+* T03 and T05 have [289 authored dialogue cases](evidence/release-08.json), including [64 more development controls](tests/context08.mjs). [Mixed recognition](evidence/mixed-08.jsonl) covers 78 repeated splices, 20 new combinations and 60 single-language controls. Independent labels, fluent assessment and natural mixed-language speech remain outstanding.
+* T06 and T07 cover [fresh and stale clocks](evidence/clock-08.jsonl), [Edge](evidence/playback-edge-08.json) and [Chrome](evidence/playback-loaded-08.json). Each had 1,100 transitions with no missing observations. [VLC restoration](evidence/libvlc-08.txt) also passed.
+* T08 has a [five-minute 0.8.0 replay](evidence/paced-08.jsonl) and a separate [packaged PCM test](evidence/pipe-08.json). The longer synchronous results below are historical. No new two-hour or low-end device qualification is claimed.
+* T09 to T12 include [five cancellation points](evidence/cancel-08.jsonl), [restricted origins](evidence/rights_test-08.txt), [the offline Windows journey](evidence/journey-08.txt), [extension upgrades](evidence/extension-08.txt) and [Debian](evidence/debian-08.txt). No new site privileges. [Limitations](evidence/incidents-08.md).
+
 # NoSpoil 0.7.0 · acceptance as of 1 January 2027
 
 The manual local path works from open through export and restoration. All twelve PRD scenarios now have a passing route within the specified test environments. T08 uses a constrained virtual machine. T12 covers the listed packages and plug-in versions. This count measures scenarios, each of which covers a different amount of work. It cannot establish a product completion percentage.

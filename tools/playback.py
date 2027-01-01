@@ -5,11 +5,13 @@ import time,json,statistics,os
 def stamp(ms):return f'00:{ms//60000:02}:{ms//1000%60:02},{ms%1000:03}'
 f=Path('research/lab/clock.srt')
 f.write_bytes(''.join(f'{i+1}\n{stamp(i*100)} --> {stamp(i*100+100)}\n{i}\n\n' for i in range(1100)).encode())
+channel=os.getenv("NOSPOIL_TEST_BROWSER","chrome")
+assert channel in ("chrome","msedge")
 runs=[]
 with sync_playwright() as p:
     for i in range(5):
         start=time.perf_counter()
-        b=p.chromium.launch(channel="chrome",headless=True,args=['--mute-audio'])
+        b=p.chromium.launch(channel=channel,headless=True,args=['--mute-audio'])
         page=b.new_page(offline=True)
         page.goto(Path('build/desktop/index.html').absolute().as_uri())
         page.click('#choose',trial=True)
@@ -51,8 +53,8 @@ with sync_playwright() as p:
         seeks.append(elapsed)
     times=sorted(abs(x[2]) for x in samples)
     missing=sorted(set(range(1100))-{s[0] for s in samples})
-    report=dict(version=b.version,process_start_to_picker_ms=runs,missed=len(missing),missing_ids=missing,dom_changes=changes,missing_dom_ids=sorted(set(missing)-{r[0] for r in changes}),gaps=gaps,p95_abs_ms=times[int(.95*len(times))],p99_abs_ms=times[int(.99*len(times))],seek_ms=seeks,observations=samples)
-    Path('evidence/playback-loaded-08.json' if os.getenv('NOSPOIL_TIMING_RUN')=='loaded' else 'evidence/playback-08.json').write_text(json.dumps(report,indent=2))
+    report=dict(channel=channel,version=b.version,process_start_to_picker_ms=runs,missed=len(missing),missing_ids=missing,dom_changes=changes,missing_dom_ids=sorted(set(missing)-{r[0] for r in changes}),gaps=gaps,p95_abs_ms=times[int(.95*len(times))],p99_abs_ms=times[int(.99*len(times))],seek_ms=seeks,observations=samples)
+    Path('evidence/playback-edge-08.json' if channel=='msedge' else 'evidence/playback-loaded-08.json' if os.getenv('NOSPOIL_TIMING_RUN')=='loaded' else 'evidence/playback-08.json').write_text(json.dumps(report,indent=2))
     print({k:v for k,v in report.items() if k not in ('observations','dom_changes')})
     b.close()
     assert not missing and len(samples)==1100 and times[int(.95*len(times))]<=80 and times[int(.99*len(times))]<=150 and all(t is not None and t<=250 for t in seeks)

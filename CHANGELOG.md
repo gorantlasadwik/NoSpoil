@@ -1,5 +1,12 @@
 # Changes
 
+## 0.8.0 · 2027-01-01
+
+* Ignore stale and duplicate video callbacks while preserving the two-sample clock disagreement fallback.
+* Improve Telugu and English identity review. Recover a missing English margin only after agreeing decodes. Reject isolated weak script switches.
+* Add a bounded PCM input queue with opt-in delayed output, provisional revisions and visible processing and caption delays.
+* Keep automatic timing disabled. See [the test record](evidence/incidents-08.md).
+
 ## 0.7.0 · 2027-01-01
 
 * Added 44 additional language rules, literal local rules, original-text highlights, stronger checks for ordinary dialogue and prior disclosures, and cancellable background scans for long tracks.

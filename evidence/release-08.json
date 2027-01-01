@@ -1,0 +1,175 @@
+{
+  "version": "0.8.0",
+  "automatic_timing_qualified": false,
+  "independent_review": false,
+  "packages": {
+    "NoSpoil-desktop-0.8.0.zip": "00363a44bfec9f6d1b3995894021cdcccac4d4105cb329ae19864a0739ea4971",
+    "NoSpoil-extension-0.8.0.zip": "0306d2b9a9ef9bba4c5a53706c2de6c4501d8b7456079e63aeb824701a9a24e8",
+    "NoSpoil-companion-0.8.0.zip": "4dd91ca974bf9f7544b39002b7b74a791cd350fefbf57a48088ab9624c9a5bc3",
+    "NoSpoil-jobs-0.8.0.zip": "80dcd46cd1a267db2047f124447220fcecef59f9f51b28de043cc3ec069b4d34",
+    "nospoil-cli_0.8.0_amd64.deb": "ab37041783957d70143a7507009495f93367acd139bc99fb9dbe67b70b3baac6"
+  },
+  "mixed": {
+    "additional": {
+      "cases": 30,
+      "previous": {
+        "word_errors": 72,
+        "words": 240,
+        "empty": 4,
+        "exact": 6,
+        "char_errors": 249,
+        "chars": 1284,
+        "wer": 0.3
+      },
+      "current": {
+        "word_errors": 59,
+        "words": 240,
+        "empty": 1,
+        "exact": 7,
+        "char_errors": 133,
+        "chars": 1284,
+        "wer": 0.24583333333333332
+      }
+    },
+    "switch": {
+      "cases": 24,
+      "previous": {
+        "word_errors": 32,
+        "words": 248,
+        "empty": 0,
+        "exact": 7,
+        "char_errors": 25,
+        "chars": 1272,
+        "wer": 0.12903225806451613
+      },
+      "current": {
+        "word_errors": 32,
+        "words": 248,
+        "empty": 0,
+        "exact": 7,
+        "char_errors": 25,
+        "chars": 1272,
+        "wer": 0.12903225806451613
+      }
+    },
+    "transfer": {
+      "cases": 24,
+      "previous": {
+        "word_errors": 75,
+        "words": 260,
+        "empty": 1,
+        "exact": 4,
+        "char_errors": 268,
+        "chars": 1373,
+        "wer": 0.28846153846153844
+      },
+      "current": {
+        "word_errors": 66,
+        "words": 260,
+        "empty": 0,
+        "exact": 5,
+        "char_errors": 210,
+        "chars": 1373,
+        "wer": 0.25384615384615383
+      }
+    },
+    "extra": {
+      "cases": 20,
+      "current": {
+        "word_errors": 28,
+        "words": 200,
+        "empty": 0,
+        "exact": 7,
+        "char_errors": 41,
+        "chars": 1027,
+        "wer": 0.14
+      }
+    },
+    "te_only": {
+      "cases": 30,
+      "mixed_drafts": 0
+    },
+    "en_only": {
+      "cases": 30,
+      "mixed_drafts": 0
+    }
+  },
+  "authored_cases": 289,
+  "loaded": {
+    "version": "159.0.8154.113",
+    "missed": 0,
+    "p95_abs_ms": 20,
+    "p99_abs_ms": 20,
+    "seek_ms": [
+      35.799999713897705,
+      42.09999990463257,
+      19.799999713897705,
+      19.5,
+      31,
+      42.200000286102295,
+      31,
+      9.099999904632568,
+      31.300000190734863,
+      20.59999990463257
+    ]
+  },
+  "edge": {
+    "version": "159.0.4402.78",
+    "missed": 0,
+    "p95_abs_ms": 20,
+    "p99_abs_ms": 20,
+    "seek_ms": [
+      54,
+      72.5,
+      35.40000009536743,
+      29.299999713897705,
+      70.69999980926514,
+      70.5,
+      51.89999961853027,
+      15,
+      52.5,
+      30.199999809265137
+    ]
+  },
+  "pipe": {
+    "package": "80dcd46cd1a267db2047f124447220fcecef59f9f51b28de043cc3ec069b4d34",
+    "blocks": 250,
+    "first_preview_s": 3.270405000075698,
+    "first_commit_s": 6.045283299870789,
+    "previews": 23,
+    "commits": 5,
+    "target_words": 4,
+    "peak_reported_delay_ms": 3126,
+    "no_opt_in_refused": true,
+    "truncated_sample_refused": true
+  },
+  "paced-initial-08": {
+    "max_intake_s": 0.5572792002931237,
+    "p99_intake_s": 0.0008641998283565044,
+    "peak_queue": 10,
+    "peak_decoder_s": 1.0334411999210715,
+    "max_wait_s": 0.9338690000586212,
+    "max_age_s": 1.0338472998701036,
+    "rtf": 0.07464680734556169,
+    "blocks": 3000,
+    "rotations": 1,
+    "automatic": false,
+    "elapsed": 300.3467984003946,
+    "max_commit_delay_s": 3.185253500007093
+  },
+  "paced-08": {
+    "max_intake_s": 0.015404699835926294,
+    "p99_intake_s": 0.000709999818354845,
+    "peak_queue": 13,
+    "peak_decoder_s": 1.3777656997554004,
+    "max_wait_s": 1.2787099000997841,
+    "max_age_s": 1.3786769001744688,
+    "rtf": 0.07416860965856661,
+    "blocks": 3000,
+    "rotations": 1,
+    "automatic": false,
+    "elapsed": 300.2540861996822,
+    "max_commit_delay_s": 3.1808377785608286,
+    "preview_updates": 39
+  }
+}
