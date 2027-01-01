@@ -46,18 +46,35 @@ def transcribe(args):
     with args.media.open('rb') as f,av.open(f,options={'protocol_whitelist':'pipe'}) as c:
         if not c.duration or c.duration>180*av.time_base:raise ValueError('duration_limit')
     recognition=None
+    indic_path=getattr(args,'indic_packs',None)
+    if indic_path and args.lang not in ('te','mixed'):raise ValueError('language_unconfirmed')
     if key not in m.languages:raise ValueError('language_unconfirmed')
     if key=='te':
         from multilingual import choose,script
         tokens,recognition=choose(args.media,m,args.lang)
+        if indic_path and args.lang=='te':
+            import indic
+            from multilingual import decode
+            tokens,count=indic.refine(indic.load(indic_path),decode(args.media),tokens)
+            recognition.update(indic_revision=indic.REV,indic_regions=count,timing='unverified_ctc_peaks')
         if args.lang=='mixed':
             from multilingual import refine_english,decode
             second=optional_english(getattr(args,'english_packs',None) or args.packs)
             if second:
                 tokens,count=refine_english(decode(args.media),tokens,second)
                 recognition.update(english_pack=PACKS['en'][1],english_regions=count)
+            if indic_path:
+                import indic
+                if second is None:raise ValueError('missing_model')
+                updated=indic.bilingual(indic.load(indic_path),decode(args.media),tokens)
+                recognition.update(indic_revision=indic.REV,indic_regions=int(updated!=tokens),timing='unverified_ctc_peaks')
+                tokens=updated
     else:
         tokens=m.transcribe(args.media,language=args.lang).words
+        if key=='en' and not tokens:
+            from multilingual import decode,retry_short_stream,script
+            tokens=retry_short_stream(m,decode(args.media))
+            if tokens:recognition=dict(method='two_stream_offsets',review_required=True)
     if key not in ('te','en'):
         from multilingual import script
         recognition=dict(method='whole',review_required=True,language_selected=key)
@@ -70,7 +87,7 @@ def transcribe(args):
             groups.append((start,end,part));part=''
         if not part:start=a
         part+=(' ' if part and not w.join else '')+w.text
-        words.append(dict(token=w.text,start=a,end=b,uncertainty=None,confidence=None,provider='tinyasr-0.3.0'))
+        words.append(dict(token=w.text,start=a,end=b,uncertainty=None,confidence=None,provider='tinyasr+indic-ctc' if indic_path and recognition['indic_regions'] else 'tinyasr-0.3.0'))
         if recognition:words[-1]['script']=script(w.text)
         end=b
     groups.append((start,end,part))
@@ -86,6 +103,7 @@ if __name__=='__main__':
     parser.add_argument('--lang',choices=sorted(LANGUAGES),required=True)
     parser.add_argument('--packs',type=Path,required=True)
     parser.add_argument('--english-packs',type=Path)
+    parser.add_argument('--indic-packs',type=Path,help='Telugu or mixed, optional second decoder for draft review')
     args=parser.parse_args()
     try:transcribe(args)
     except Exception as e:

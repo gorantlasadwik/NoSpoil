@@ -4,6 +4,32 @@ from pathlib import Path
 sys.path[:0]=['research','adapters','tools']
 import evaluation,library,draft,correct,corpus
 class Speech(unittest.TestCase):
+ def test_second_decoder_boundaries(self):
+    import indic
+    from multilingual import Token
+    word=lambda text,a,b:Token(text,a,b,False)
+    first=[word('నా',.1,.35),word('పుస్తకంలో',.4,1)]
+    other=[word('నా',.1,.35),word('పుస్తకం',.4,.78),word('లో',.8,1)]
+    self.assertEqual(indic.stable(first,other),first)
+    self.assertIs(indic.merge(first,[word('name',.5,.7)]),first)
+    self.assertIs(indic.merge(first,[word('పేరు',.5,.5)]),first)
+    self.assertEqual(indic.merge(first,[]),first)
+ def test_unconfirmed_ctc(self):
+    from types import SimpleNamespace
+    import indic
+    make=lambda times:SimpleNamespace(tokens=[' ఒక','టి',' ','రెండు'],timestamps=times,text='ఒకటి రెండు')
+    self.assertFalse(indic.group(make([.3,.5]),1))
+    self.assertFalse(indic.group(make([.3,.5,.6,float('nan')]),1))
+    self.assertEqual([w.text for w in indic.group(make([.3,.5,.6,.7]),1)],['ఒకటి','రెండు'])
+ def test_pinned_ctc_install(self):
+    import pack_manager as pm
+    with tempfile.TemporaryDirectory() as d:
+        p=Path(d)
+        self.assertFalse(pm.inspect(p,'te-ctc')['installed'])
+        with self.assertRaisesRegex(ValueError,'missing_model'):pm.install(p,'te-ctc',p)
+        self.assertEqual(pm.remove(p,'te-ctc'),'absent')
+        self.assertNotEqual(pm.destination(p,'te'),pm.destination(p,'te-ctc'))
+
  def test_phrases(self):
     from phrase_tests import exercise
     self.assertEqual(len(exercise()),16)
@@ -124,7 +150,7 @@ class Adapters(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'invalid_pack'):draft.pack(p,'en')
  def test_bundle(self):
     for name in ['extension','desktop']:
-        with zipfile.ZipFile(f'build/NoSpoil-{name}-0.5.0.zip') as z:
+        with zipfile.ZipFile(f'build/NoSpoil-{name}-0.6.0.zip') as z:
             self.assertIsNone(z.testzip())
             self.assertTrue({'index.html','NOTICE.md','sbom.json','LICENSE','local.js'}.issubset(z.namelist()))
             self.assertFalse(any(s.endswith(('.wav','.mp4','.gz','.pyd','.part','.srt')) for s in z.namelist()))

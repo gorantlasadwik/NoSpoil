@@ -38,7 +38,7 @@ def recognize(model,pcm,mode):
             if str(exc)!='fragmented_audio':raise
     return words,'whole'
 
-def generate(media,dest,packs,mode):
+def generate(media,dest,packs,mode,indic_packs=None):
     if version('tinyasr')!='0.3.0':raise ValueError('runtime_revision')
     import av,tinyasr
     from tinyasr import _audio
@@ -55,7 +55,11 @@ def generate(media,dest,packs,mode):
     key='te' if mode=='mixed' else mode
     model=tinyasr.Model(pack(packs,key),vad=pack(packs,'vad'),offline=True,threads=1)
     if key not in model.languages:raise ValueError('language_unconfirmed')
+    import indic
+    if indic_packs and mode not in ('te','mixed'):raise ValueError('language_unconfirmed')
+    ctc=indic.load(indic_packs) if indic_packs else None
     second=optional_english(packs) if mode=='mixed' else None
+    if mode=='mixed' and ctc and second is None:raise ValueError('missing_model')
     tokens=[];groups=[];regions=[];seen=set();end=0
     for offset,pcm,uncertain in blocks(_audio.chunks(media)):
         if offset+len(pcm)>=360000*RATE:raise ValueError('duration_limit')
@@ -65,6 +69,15 @@ def generate(media,dest,packs,mode):
             import numpy as np
             heard,count=refine_english(np.clip(pcm*32768,-32768,32767).astype('<i2'),heard,second)
             if count:method+='_dual'
+        if ctc and heard:
+            import numpy as np
+            samples=np.clip(pcm*32768,-32768,32767).astype('<i2')
+            if mode=='mixed':
+                updated=indic.bilingual(ctc,samples,heard)
+                count=int(updated!=heard)
+                heard=updated
+            else:heard,count=indic.refine(ctc,samples,heard)
+            if count:method+='_indic'
         seen.update(scripts(heard))
         regions.append(dict(start=round(offset*1e6/RATE),end=round((offset+len(pcm))*1e6/RATE),
             words=len(heard),method=method,review_cut=uncertain))
@@ -78,7 +91,7 @@ def generate(media,dest,packs,mode):
                 groups.append((begin,end,line));line=''
             if not line:begin=a
             line+=(' ' if line and not w.join else '')+w.text
-            tokens.append(dict(token=w.text,start=a,end=b,script=script(w.text),provider='tinyasr-0.3.0',confidence=None,uncertainty=None))
+            tokens.append(dict(token=w.text,start=a,end=b,script=script(w.text),provider='tinyasr+indic-ctc' if method.endswith('_indic') else 'tinyasr-0.3.0',confidence=None,uncertainty=None))
             end=b
             if len(tokens)>200000:raise ValueError('word_limit')
         if line:groups.append((begin,end,line))
@@ -90,6 +103,7 @@ def generate(media,dest,packs,mode):
     if len(data.encode())>8388608:raise ValueError('track_limit')
     meta=dict(version=1,draft=True,language=mode,pack=PACKS[key][1],corrections=[],review_required=True,
               original_digest=hashlib.sha256(data.encode()).hexdigest(),words=tokens,regions=regions)
+    if ctc:meta["indic_revision"]=indic.REV
     if second:meta['english_pack']=PACKS['en'][1]
     commit(side,json.dumps(meta,ensure_ascii=False,separators=(',',':')))
     commit(dest,data)
@@ -98,8 +112,9 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('media',type=Path);p.add_argument('output',type=Path)
     p.add_argument('--lang',required=True,choices=sorted(LANGUAGES));p.add_argument('--packs',type=Path,required=True)
+    p.add_argument('--indic-packs',type=Path,help='Optional Telugu or mixed CTC second pass')
     a=p.parse_args()
-    try:print(json.dumps(generate(a.media,a.output,a.packs,a.lang)))
+    try:print(json.dumps(generate(a.media,a.output,a.packs,a.lang,a.indic_packs)))
     except Exception as exc:
         known={'clock_offset','runtime_revision','select_one_audio_track','use_local_file','changed_media','fresh_draft_required',
                'unsafe_text','timing_conflict','missing_model','invalid_pack','language_unconfirmed','word_limit','track_limit','duration_limit'}

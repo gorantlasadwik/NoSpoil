@@ -94,7 +94,7 @@ raw=read('selective.json')['models']['augmented']['summary']
 assert before['n']==after['n']==33 and len(read('phrase-tests.json'))==16
 assert draft['quiet']['drafts']==0
 output+=f"""
-## Offline edition 0.5.0
+## Baseline through 0.5.0
 
 The table below preserves the single-pack baseline. The optional second pack and short-gap retry in dual-short.json yielded 34/248 word errors and 7 exact transcripts on the first 24, then 81/260 errors and 4 exact on the second 24 including 2 refusals. These constructed examples remain unqualified. See pack-languages.txt for 73 model routes and 10 checked language memberships, script-ui.txt for editor controls and companion-grant.txt for five public sources.
 
@@ -105,9 +105,41 @@ The table below preserves the single-pack baseline. The optional second pack and
 |24 constructed switches, 120 or 800 ms gap|{base['both_scripts']} both scripts, {base['wer']:.2%} WER|{two['both_scripts']} both scripts, {two['wer']:.2%} WER|
 |24 extra switches, 0–240 ms gap|{mix['direct_both']} both scripts, {mix['direct_wer']:.2%} WER|{mix['both']} both scripts, {mix['wer']:.2%} WER|
 
-Testing used 71 [OpenSLR 66](https://www.openslr.org/66/) read-speech clips from two Telugu speakers. {draft['native']['drafts']} drafts and {draft['native']['exact']} exact transcripts, WER {draft['native']['wer']:.2%}. Mixed examples use spliced synthetic English. On shorter gaps {mix['refusals']} refusals counted as deletions. A second-script start was within 150 ms of the splice in {mix['within150']} cases. The two original synthetic speech files still produced no usable draft. The 16 phrase tests exercise constructed metadata. They cannot establish semantic equivalence.
+Testing used 71 [OpenSLR 66](https://www.openslr.org/66/) read-speech clips from three distinct speaker identifiers. {draft['native']['drafts']} drafts and {draft['native']['exact']} exact transcripts, WER {draft['native']['wer']:.2%}. Mixed examples use spliced synthetic English. On shorter gaps {mix['refusals']} refusals counted as deletions. A second-script start was within 150 ms of the splice in {mix['within150']} cases. The two original synthetic speech files still produced no usable draft. The 16 phrase tests exercise constructed metadata. They cannot establish semantic equivalence.
 
 Synthetic augmentation left {raw['first24_nonordinary']+raw['next21_nonordinary']} of 45 false predictions in the compact classifier. It remains off. Both Chrome and Edge withheld an already disclosed answer in short-context mode after an eight-cue check. The two-cue CLI experiment measures raw decisions. All estimates require review. See selective.json, detection-ui.txt, draft-check.json, phrase-tests.json, switch-transfer.json and research/model-card.md.
+"""
+if (e/'release-06.json').exists():
+    updated=read('release-06.json')
+    output+="""
+## 0.6.0 · optional speech review
+
+The two paths use identical clips per row. The first two Telugu sets contributed to development. The third set used different speaker IDs after the spacing rules were fixed. Mixed examples combine native Telugu and synthetic English. Refusals count as deletions.
+
+|Speech set|Clips|Baseline word error|Paired word error|Exact before → after|
+|---|---:|---:|---:|---:|
+"""
+    for name,row in updated['speech'].items():
+        old,new=row['before'],row['after']
+        output+=f"|{name}|{new['items']}|{old['WER']:.2f}%|{new['WER']:.2f}%|{old['exact']} → {new['exact']}|\n"
+    output+="""
+Word error and exact sentences can move in opposite directions. The three native groups total 697 words from 133 clips. Overall character error fell from 9.96% to 3.25%. These are read-speech trials. Script checks cannot validate meaning or translated reveal placement. See indic-final.json, indic-mixed.json and research/model-card.md.
+
+### Single-core streaming checks
+
+Each probe processes two hours of audio faster than real time, including long stretches of silence. One laptop, one logical CPU per process. The higher latency during scheduling contention still blocks a live claim.
+
+|Probe|Wall time (s)|Peak (MB)|Change after minute 15 (MB)|Worst push (ms)|Unexpected nonspeech words|
+|---|---:|---:|---:|---:|---:|
+"""
+    for label,row in zip(['Read, quiet, noisy and rapid','Sparse whisper and music'],updated['single_cpu']):
+        output+=f"|{label}|{row['wall_seconds']}|{row['peak_MB']}|{row['rss_growth_MB']}|{row['worst_push_ms']}|{row['unmatched_non_speech_words']}|\n"
+    output+="""
+The first replay detected all 168 expected question openings, and the second detected 40 rapid openings and 10 repetitions of the same whispered word. Maximum measured first-opening deviation was 120 ms. These totals measure word occurrences, not sentence accuracy. The short-file retry recovered the whispered example. Speech mixed with music still had one word error. See acoustic-06.json, release-06.json, constrained-06.jsonl and whisper-stress-06.jsonl.
+
+### Review and playback
+
+61 hand-written identity rules passed constructed pairs with prior-disclosure controls. Both Chrome and Edge suppressed 45 English negatives. These fixtures are known to the developer. No human precision estimate is available. The first multi-suite run timed out on opening the Edge editor and the concurrent playback probe exceeded its 180 s process timeout. The Edge retry passed with the same settings. See incidents-06.md, dialogue-ui.txt, privacy06.txt, rights-live.txt, debian-06.txt and docs/acceptance.md.
 """
 (e/'SUMMARY.md').write_text(output,encoding='utf8')
 print(output[:1550])

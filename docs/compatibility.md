@@ -37,3 +37,9 @@ The separate Companion package takes an active-tab grant and optional permission
 ## 0.5.0 verification
 
 Chromium 156 and Edge 159 passed local-first lookup and intercepted outage, malformed data and short-track tests. Chromium 156 processed real caption files from five public sources, with file origins pregranted in a separate test profile for NASA, Blender and Archive. No authenticated online provider, commercial player or browser prompt certification. Chrome and Edge passed the script editor checks. The offline extension retains zero site grants. See companion*.txt, script-ui.txt, extension-last.txt, host-recovery-05.jsonl and pack-languages.txt in evidence.
+
+## 0.6.0 verification
+
+Windows 11 x64 build 26300 and Debian 13 x64 CLI in a container on the same laptop. Windows 0.5.0 project import, export through LibVLC and rollback, Linux CLI package upgrade and purge, Chrome 159 and Edge 159 exact boundary, Chromium 156 and Edge 159 Companion revocation, and Firefox 162 local installation checks are recorded in docs/acceptance.md. Firefox has no verified active-tab Companion workflow. An actual signed-out YouTube terms page produced no attachment. Hosted creator workflows and partner playback remain unqualified.
+
+The phrase field also received a computed colour contrast check on Chrome at widths 320, 860 and 1280. Text and field background measured 11.2 to 1. This supplements the automated scan. No claim about screen-reader or physical device usability follows from these checks.

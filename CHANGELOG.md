@@ -1,5 +1,12 @@
 # Changes
  
+## 0.6.0 · 2027-01-01
+
+* Scan dialogue on editor entry. Flag identity answers in 61 languages and allow first-mention review across scripts. Clear the phrase list on session and track changes.
+* Added opt-in paired Telugu and mixed recognition, short English stream fallback, separately managed Telugu CTC pack and integrity checks.
+* Abort outstanding catalogue requests on session changes. Discard stale clock readings and recover from failed timing workers.
+* Added a native Debian 13 CLI package, permission and cancellation checks, a public unapproved service test, 133 paired Telugu cases and two 120-minute single-core probes. See docs/acceptance.md and evidence/incidents-06.md.
+
 ## 0.5.0 · 2027-01-01
 
 * Added local-first automatic caption retrieval per attachment and manual Auto-fetch, with five public sources and two manual keyed options.

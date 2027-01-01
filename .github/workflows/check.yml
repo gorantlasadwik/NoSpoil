@@ -32,6 +32,7 @@ jobs:
       - run: python tools/sources_test.py
       - run: node --check research/annotate.js
       - run: node tests/adapter.mjs
+      - run: node tests/dialogue.mjs
       - run: python research/challenge.py
       - run: python research/precision.py
       - run: python tools/notices.py

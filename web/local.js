@@ -103,7 +103,7 @@ async function batchRead(file){
  }catch{return {error:"encoding review"}}
 }
 $("diagnostics").onclick=()=>{
- const data=JSON.stringify({version:1,engine:"0.5.0",cues:track?.cues.length||0,approved:project?.marks.length||0,local:true,automatic:false},null,2);
+ const data=JSON.stringify({version:1,engine:"0.6.0",cues:track?.cues.length||0,approved:project?.marks.length||0,local:true,automatic:false},null,2);
  $("report").textContent=data;
  $("reportSave").hidden=false;$("reportSave").onclick=()=>download("nospoil-report.json",data)
 };
@@ -233,6 +233,9 @@ $("detect").onclick=async()=>{
  resetDetection();
  const note=$("scanNote");
  if(!track||!editing){note.textContent="Open a track first.";return}
+ if(protectedTrack()&&!$("forced").checked&&!editionMismatch()){
+  scanDialogue(true);note.textContent="Protected timing · Dialogue flags are available for review only.";return
+ }
  if(protectedTrack()||editionMismatch()||!$("edition").value.trim()){
   note.textContent="Check the edition and language. Protected tracks stay unchanged.";return
  }
@@ -285,4 +288,40 @@ $("skipHint").onclick=()=>{
 };
 $("saveScan").onclick=()=>{
  if(findings&&editing)download("nospoil-detection.json",JSON.stringify({version:2,review_only:true,prior_cues:Number($("contextDepth").value),veto_depth:8,audio:$("listen").checked,findings}))
+};
+
+let dialogueFlags=[];
+function clearDialogue(discard=false){
+ dialogueFlags=[];
+ if(discard)$("watchTerms").value="";
+ $("nextDialogue").disabled=$("ignoreDialogue").disabled=true;
+ $("dialogueStatus").textContent="";
+}
+function showDialogue(){
+ if(!editing||!track)return;
+ const flag=dialogueFlags.find(x=>x.cue===cue()?.id);
+ $("nextDialogue").disabled=!dialogueFlags.length;
+ $("ignoreDialogue").disabled=!flag;
+ const extra=flag?" · Cue "+flag.cue+" · "+flag.reason.replaceAll("_"," "):"";
+ $("dialogueStatus").textContent=$("forced").checked?"Protected track · Dialogue scan off":
+   dialogueFlags.length+" review flag"+(dialogueFlags.length===1?"":"s")+extra+" · Timing unchanged";
+}
+function scanDialogue(jump){
+ clearDialogue();
+ if(!editing||!track)return;
+ if(!$("forced").checked)dialogueFlags=dialogueReview.detect(track.cues,$("watchTerms").value,$("written").value);
+ if(jump&&dialogueFlags.length){list.value=String(dialogueFlags[0].cue);selectCue()}
+ else showDialogue()
+}
+$("reviewLanguages").onclick=()=>scanDialogue(true);
+$("watchTerms").oninput=()=>{clearDialogue();$("dialogueStatus").textContent="Scan dialogue to check these terms."};
+$("nextDialogue").onclick=()=>{
+ if(!editing||!dialogueFlags.length)return;
+ list.value=String((dialogueFlags.find(x=>x.cue>Number(list.value))||dialogueFlags[0]).cue);
+ selectCue()
+};
+$("ignoreDialogue").onclick=()=>{
+ if(!editing||!cue())return;
+ dialogueFlags=dialogueFlags.filter(x=>x.cue!==cue().id);
+ showDialogue()
 };

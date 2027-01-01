@@ -1,5 +1,5 @@
 viewer {'version': '4.10.3', 'checks': 37, 'manual': [{'id': 'color-contrast', 'targets': [['.start > p']]}], 'violations': []}
 warning {'version': '4.10.3', 'checks': 12, 'manual': [], 'violations': []}
 editor {'version': '4.10.3', 'checks': 37, 'manual': [{'id': 'color-contrast', 'targets': [['.start > p']]}], 'violations': []}
-expanded {'version': '4.10.3', 'checks': 39, 'manual': [{'id': 'color-contrast', 'targets': [['.start > p']]}], 'violations': []}
-narrow {'version': '4.10.3', 'checks': 39, 'manual': [{'id': 'color-contrast', 'targets': [['.start > p']]}], 'violations': []}
+expanded {'version': '4.10.3', 'checks': 40, 'manual': [{'id': 'color-contrast', 'targets': [['.start > p'], ['#watchTerms']]}], 'violations': []}
+narrow {'version': '4.10.3', 'checks': 40, 'manual': [{'id': 'color-contrast', 'targets': [['.start > p'], ['#watchTerms']]}], 'violations': []}

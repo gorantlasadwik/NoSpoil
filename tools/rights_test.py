@@ -8,7 +8,7 @@ with sync_playwright() as pw:
     with tempfile.TemporaryDirectory() as td:
         root=Path(td)
         addon=root/'addon'
-        with zipfile.ZipFile('build/NoSpoil-companion-0.5.0.zip') as z:z.extractall(addon)
+        with zipfile.ZipFile('build/NoSpoil-companion-0.6.0.zip') as z:z.extractall(addon)
         path=addon/'manifest.json'
         config=json.loads(path.read_bytes())
         assert 'host_permissions' not in config

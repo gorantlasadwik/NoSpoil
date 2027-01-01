@@ -1,0 +1,3 @@
+PASS 61 rule sets, 26 turn pairs in six contexts, 11 negative controls, 6 term checks
+PASS each of 61 language rules exercised, synthetic positives and earlier-disclosure checks
+PASS structural fallback, prior disclosure and unchanged repeat

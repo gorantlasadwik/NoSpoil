@@ -1,21 +1,21 @@
-# NoSpoil 0.5.0 · acceptance as of 1 January 2027
+# NoSpoil 0.6.0 · acceptance as of 1 January 2027
 
-The manual local path works from open through export and restoration. Six of twelve PRD scenarios have passing local fixture coverage. Six have partial coverage. This count measures scenarios, each of which covers a different amount of work. It cannot establish a product completion percentage. The [requirement ledger](../CHECKLIST.md) includes research references and ongoing verification duties.
+The manual local path works from open through export and restoration. Ten of twelve PRD scenarios now have a passing local route. T08 and T12 still have incomplete target coverage. This count measures scenarios, each of which covers a different amount of work. It cannot establish a product completion percentage. The [requirement ledger](../CHECKLIST.md) includes research references and ongoing verification duties.
 
 |Scenario|Evidence in the source bundle|Remaining limits|
 |---|---|---|
-|T01 · local pass|rust-05.txt, linux.txt and journey.txt show a single boundary at 15.100 s with the expected bytes.|Constructed witness example.|
-|T02 · local pass|rust-05.txt covers late and missing onset, strict export and reading limits.|User must establish onset.|
-|T03 · local pass|rust-05.txt, precision-revised.json, detection-context.json, detection-score.json and detection-ui.txt cover the paired context and known-answer control.|No independent held-out estimate. The compact classifier failed negative controls.|
-|T04 · local pass|rust-05.txt, resilience-latest.log and journey.txt cover labels, overlapping and protected tracks.|Human accessibility review pending.|
+|T01 · local pass|rust-06.txt, linux.txt and journey.txt show a single boundary at 15.100 s with the expected bytes.|Constructed witness example.|
+|T02 · local pass|rust-06.txt covers late and missing onset, strict export and reading limits.|User must establish onset.|
+|T03 · local pass|rust-06.txt, precision-revised.json, detection-context.json, detection-score.json and detection-ui.txt cover the paired context and known-answer control.|No independent held-out estimate. The compact classifier failed negative controls.|
+|T04 · local pass|rust-06.txt, resilience-latest.log and journey.txt cover labels, overlapping and protected tracks.|Human accessibility review pending.|
 |T05 · local pass|phrase-tests.json covers 16 phrase cases. languages.txt preserves 12 examples, including Telugu, mixed speech and reordering.|Conservative refusal. No multilingual editing qualification.|
-|T06 · partial|player-boundary.txt, mpv.txt, owned.txt, playback.json and host-recovery-05.jsonl cover seek, speed, track, pause and episode changes across different hosts.|Desktop passed the exact boundary and episode switch. Earlier concurrent misses and incomplete installed-host matrix remain.|
-|T07 · partial|chrome-removal.txt and resilience-latest.log verify native cue and control survival on uninstall and local worker loss.|LibVLC requires a reseek. No qualified controlled host.|
-|T08 · partial|longrun.jsonl, live-adaptive-new.jsonl, draft-check.json, dual-short.json and speech trials cover repeated synthetic audio and adverse conditions.|Long run accelerated on one machine. Real whispers, music and slow hardware unresolved.|
-|T09 · local pass|cli-05.txt, library.txt, rust-05.txt and jobs-sdk.jsonl cover malformed files, edition conflicts, injected storage failure, interruption and retry.|No real full-volume claim.|
-|T10 · partial|sdk.txt, extension-last.txt and rights-05.txt cover the offline extension and twelve intercepted restricted-origin refusals by the Companion in two browsers.|No authorised provider or account trial.|
-|T11 · partial|cli-05.txt, recovery.txt, revisions.txt and resilience-latest.log cover redaction, deletion and no observed page requests.|OS-wide traffic and platform crash reporting unaudited.|
-|T12 · partial|journey.txt covers installation, an older project, upgrade, rollback and removal. workbench.txt tests the extracted jobs package.|Fresh folder on a provisioned PC. Clean target OS and installed host lifecycle pending.|
+|T06 · local pass|player-boundary.txt and companion.txt. In Chrome or Chromium and Edge, checked 15.099 and 15.100 s while paused, three rates, rewind, native deference and changed episode. Also see host-recovery-06.jsonl and mpv.txt.|Desktop and ordinary authorized video only. PF03 contention and the full host matrix are separate outstanding issues.|
+|T07 · local pass|chrome-removal.txt, companion.txt, resilience-latest.log and host-recovery-06.jsonl. Removed a temporary extension during playback, withdrew Companion authorization mid-cue, killed a local worker and restarted mpv and LibVLC.|Ordinary HTML video and desktop fallback. LibVLC requires a reseek. No controlled-host certification.|
+|T08 · partial|acoustic-06.json, constrained-06.jsonl, whisper-stress-06.jsonl and release-06.json. Silence, instrumental audio, a real whispered word, competing speech and music, rapid turns, long streams. No automatic edits.|One logical CPU on a provisioned laptop, accelerated replay. A distinct slow machine and sustained real-time testing are outstanding. Speech under music had a word error.|
+|T09 · local pass|cli-06.txt, library.txt, rust-06.txt and jobs-sdk.jsonl cover malformed files, edition conflicts, injected storage failure, interruption and retry.|No real full-volume claim.|
+|T10 · local pass|rights-live.txt, rights-06.txt, companion.txt. A public signed-out YouTube terms page returned HTTP 200. No site code or provider attempt. Manual clock offered. Intercepted six blocked origins in each browser with explicit test grants.|This tests denial on an unapproved service. No logged-in account, protected content or partner approval.|
+|T11 · local pass|privacy06.txt, recovery.txt, jobs-sdk.jsonl. Unique file and dialogue canaries, local CLI cancellation, no orphan stages, preview and saved diagnostics, browser request and WebSocket observation and session clearing.|Application-level check in offline browser profiles. Edge internal requests classified separately and checked for leaks. No machine-wide crash or traffic audit.|
+|T12 · partial|journey.txt, debian-06.txt, chrome-removal.txt, firefox-final.txt. Windows clean folder plus isolated Debian 13 dpkg root. Upgrade from 0.5.0, validate, export, rollback, remove, verify retained project. Temporary extension removals tested.|Debian CLI tested in an ephemeral container. A fresh Windows OS and full installed-host plug-in lifecycle remain outstanding.|
 
 ## Release boundaries
 
@@ -25,4 +25,4 @@ The first outstanding research dependency is a consented user sample. E01 requir
 
 ## Addendum for subtitle availability
 
-The optional [companion](companion.md) and [source decisions](../research/subtitle-sources.md) extend the independent playback route. Five public sources have live file evidence. Two keyed providers have incomplete evidence. The jobs CLI also wrote a sparse 91-minute local SRT with valid time order. This does not change T10 or the G5 and G6 partner gates. No universal catalog, accurate automatic timing or unbounded downloads are claimed.
+The optional [companion](companion.md) and [source decisions](../research/subtitle-sources.md) extend the independent playback route. Five public sources have live file evidence. Two keyed providers have incomplete evidence. The jobs CLI also wrote a sparse 91-minute local SRT with valid time order. This does not change provider approval or the G5 and G6 partner gates. No universal catalog, accurate automatic timing or unbounded downloads are claimed.

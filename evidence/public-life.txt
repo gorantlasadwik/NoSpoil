@@ -1,0 +1,12 @@
+Installed versions: 1
+Current: 6f33af4ddfcb67ac63e08067d2e28e5461223dcd4041ceaeb68fb2e622877269
+{"cues":1,"elapsed_us":11632,"marks":1,"version":1,"vtt":false}
+Installed versions: 2
+Current: 8d78712abf95a778803507691f7e516655732350e537401c54116688b0fab722
+{"cues":1,"elapsed_us":969,"marks":1,"version":1,"vtt":false}
+{"cues":1,"elapsed_us":3445,"marks":1,"version":1,"vtt":false}
+Installed versions: 2
+Current: 6f33af4ddfcb67ac63e08067d2e28e5461223dcd4041ceaeb68fb2e622877269
+{"cues":1,"elapsed_us":1355,"marks":1,"version":1,"vtt":false}
+Installed versions: 0
+PASS clean directory install, 6f33af4ddfcb67ac63e08067d2e28e5461223dcd4041ceaeb68fb2e622877269 to 8d78712abf95a778803507691f7e516655732350e537401c54116688b0fab722, rollback and removal with user files intact

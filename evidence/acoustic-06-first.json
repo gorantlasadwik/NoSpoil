@@ -1,0 +1,67 @@
+[
+ {
+  "kind": "silence",
+  "status": "weak_alignment",
+  "spoken_words": 0,
+  "duration_s": 5.0,
+  "elapsed_s": 2.7845137999393046,
+  "words": 0,
+  "word_errors": 0,
+  "chars": 0,
+  "char_errors": 0,
+  "empty": true,
+  "exact": true
+ },
+ {
+  "kind": "instrumental",
+  "status": "weak_alignment",
+  "spoken_words": 0,
+  "duration_s": 20.0,
+  "elapsed_s": 0.7391510000452399,
+  "words": 0,
+  "word_errors": 0,
+  "chars": 0,
+  "char_errors": 0,
+  "empty": true,
+  "exact": true
+ },
+ {
+  "kind": "whisper",
+  "status": "weak_alignment",
+  "spoken_words": 0,
+  "duration_s": 3.5658125,
+  "elapsed_s": 0.8459204998798668,
+  "words": 1,
+  "word_errors": 1,
+  "chars": 10,
+  "char_errors": 10,
+  "empty": true,
+  "exact": false
+ },
+ {
+  "kind": "rapid",
+  "status": "draft_only",
+  "spoken_words": 32,
+  "duration_s": 20.0,
+  "elapsed_s": 1.5399576001800597,
+  "words": 32,
+  "word_errors": 0,
+  "chars": 116,
+  "char_errors": 0,
+  "empty": false,
+  "exact": true
+ },
+ {
+  "kind": "speech_music",
+  "status": "draft_only",
+  "spoken_words": 7,
+  "duration_s": 20.0,
+  "elapsed_s": 1.0431459001265466,
+  "words": 8,
+  "word_errors": 1,
+  "chars": 29,
+  "char_errors": 3,
+  "empty": false,
+  "exact": false
+ }
+]

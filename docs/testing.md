@@ -77,7 +77,7 @@ python tools/draft.py research/lab/new.wav build/example.draft.srt --lang en --p
 A portable directory can run directly. For a versioned Windows install, read the expected hash from a trusted copy of evidence/packages.txt. Install only a zip produced by your own verified build. The following commands change the current user's app folder. They are not needed for the portable edition.
 
 ```powershell
-./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.5.0.zip -ExpectedHash <verified-sha256>
+./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.6.0.zip -ExpectedHash <verified-sha256>
 ./tools/install.ps1 status
 ./tools/install.ps1 rollback
 ./tools/install.ps1 remove
@@ -288,3 +288,61 @@ python tools/verify_bundle.py
 ```
 
 The companion outage test intercepts requests on the fictional owned player. Live catalogue calls use only public titles. Grant mode moves optional origins into a temporary test manifest. The second profile substitutes the owned test origin. Upgrade testing requires the archived 0.4.0 desktop ZIP. For mixed research use the previously described Telugu and synthetic speech fixtures with both pinned packs.
+
+## 0.6.0 · local qualification checks
+
+Use the Windows commands in README.md first, then the following at the repository root. Keep the earlier fixtures and isolated environments described above. The CLI package needs the offline Rust image and vendored dependencies from the Linux instructions. Place the previous Windows ZIP and its verified source-and-evidence ZIP under research/lab/pre06. Use Python 3.13 and local test-only environments for TinyASR 0.3.0, PyAV, NumPy, psutil, imageio-ffmpeg, Playwright and sherpa-onnx plus sherpa-onnx-core 2.0.4. Native Telugu evaluation requires the two archives and line indexes recorded by research/slr66.py. See research/indic_release.py for additional byte ranges and integrity checks. Only --live, rights_live.py, the optional weight fetch and missing research corpora use the internet.
+
+```powershell
+cargo test --offline --locked
+cargo build --offline --locked --release
+cargo build --offline --locked --release --lib --target wasm32-unknown-unknown
+python tools/notices.py
+python tools/package.py
+./build/desktop/NoSpoil.cmd
+./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre06/NoSpoil-desktop-0.5.0.zip
+./tools/linux.ps1
+python tools/debian_test.py
+node tests/dialogue.mjs
+node tests/adapter.mjs
+python tools/script_ui_test.py
+python tools/dialogue_ui.py
+python tools/detection_ui_test.py
+python tools/privacy06.py
+python tools/rights_test.py
+python tools/rights_live.py
+python tools/companion_test.py
+python tools/companion_test.py msedge
+python tools/player_boundary.py
+python tools/host_recovery.py
+python tools/resilience.py
+python tools/quality_tests.py
+python tools/job_tests.py
+python tools/workbench_test.py
+python tools/pack_manager.py fetch research/lab/managed te-ctc
+python tools/indic_test.py
+python research/indic_eval.py
+python research/indic_eval.py 16000
+python research/indic_prefix.py
+python research/hybrid06.py
+python research/indic_spacing.py
+python research/boundaries06.py
+python research/indic_release.py
+python research/indic_mixed06.py
+python research/acoustic06.py
+python research/constrained.py
+python research/stress06.py
+python tools/load_trial.py
+python tools/release_checks.py
+python tools/matrix.py
+python tools/report.py
+python tools/source_bundle.py
+python tools/rebuild_test.py
+python tools/verify_bundle.py
+```
+
+Use the verified model.int8.onnx and tokens.txt under research/lab/indic06 for the research scripts. For a new setup copy both from the revision-specific directory created by fetch. The private comparison cache produced by indic_spacing.py contains recognized speech. Keep it in research/lab, excluded from distribution. The first and second groups contributed to rule development. The third group was evaluated after the boundary rules were fixed. No participant evidence is inferred. The measured real-time factors include both decoding paths, data loading and comparison in the same process. The first constrained run changed the test process priority back to normal after eight minutes of audio due to starvation. Replay applies that change at the next session boundary. Deployment worker priority stays unchanged.
+
+The two 120-minute speech probes replay at CPU speed on separate logical processors. Inputs in constrained.py include 20 seconds of test signal per minute. The sparse stress06.py probe alternates short tests of whispers, music, silence and rapid speech with silence-only minutes. Their low average processing times include silence. Report worst push time independently. Do not extrapolate to uninterrupted film dialogue, physical presentation or another device. Use the observed traces in evidence, including earlier failed trials. The commands that write standard output can be captured with Tee-Object under the filenames listed in docs/acceptance.md. release_checks.py reads those recorded files.
+
+The signed-out rights check loads only a public service information page. It observes extension attempts and denies any injection or helper attempt, with no login. The offline origin checks give a temporary test extension host grants so that a lack of access cannot mask a missing site refusal. These do not establish creator permissions.

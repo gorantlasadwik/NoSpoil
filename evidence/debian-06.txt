@@ -1,0 +1,6 @@
+PASS Debian CLI package 0.5.0 415716 d0ada318c5c395eaa9e42eeafd9cf396db506ed8ac6afef42f54a7abdc348d0c
+PASS Debian CLI package 0.6.0 415472 210182dd2af28c4624f58011d9f6888b751aa058cd70627a772db4fa49c86062
+Debian 'dpkg' package management program version 1.22.22 (amd64).
+/tmp/root/home/viewer/title.json: OK
+PASS clean dpkg root, project created by 0.5.0, 0.6.0 export, rollback, purge, project intact
+

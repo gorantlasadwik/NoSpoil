@@ -42,8 +42,8 @@ class Workbench:
         self.language=tk.StringVar(value='en')
         line=ttk.Frame(speech)
         line.pack(anchor='w',pady=6)
-        self.codes=['en','te','mixed']+sorted(set(packs.LANGUAGES)-{'en','te','mixed'},key=packs.LANGUAGES.get)
-        self.choice=ttk.Combobox(line,state='readonly',width=34,values=[packs.LANGUAGES[c]+' · '+c for c in self.codes])
+        self.codes=['en','te','mixed','te-review','mixed-review']+sorted(set(packs.LANGUAGES)-{'en','te','mixed'},key=packs.LANGUAGES.get)
+        self.choice=ttk.Combobox(line,state='readonly',width=34,values=[{'te-review':'Telugu + IndicConformer','mixed-review':'Mixed + IndicConformer'}.get(c,packs.LANGUAGES.get(c))+' · '+c for c in self.codes])
         self.choice.pack(side='left',padx=6)
         self.choice.bind('<<ComboboxSelected>>',self.change_language)
         self.details=ttk.Label(speech,wraplength=480)
@@ -70,6 +70,9 @@ class Workbench:
         self.choice.current(self.codes.index(self.language.get()))
         mode=self.language.get()
         lang='te' if mode=='mixed' else mode
+        if mode in ('te-review','mixed-review'):
+            self.details.configure(text=f'AI4Bharat Telugu CTC · {packs.indic.REV[:12]} · MIT export · 137,566,683 bytes\nManage the second pack here. Add Telugu and, for mixed, English. Requires sherpa-onnx 2.0.4.')
+            return
         name,_=packs.PACKS[lang]
         size=packs.CATALOG['files'][name][0]
         self.details.configure(text=f'TelegramMessenger/TinyASR · {packs.REVISION[:12]} · Apache 2.0 weights\n{name} · {size:,} bytes + 1,936,861 bytes for VAD')
@@ -114,6 +117,7 @@ class Workbench:
     def manage(self,operation,src=None):
         mode=self.language.get()
         lang='te' if mode=='mixed' else mode
+        if mode in ('te-review','mixed-review'):lang='te-ctc'
         def work():
             if operation=='install':packs.install(self.root,lang,src)
             if operation=='remove':return lang+' · '+packs.remove(self.root,lang)
@@ -122,10 +126,10 @@ class Workbench:
         self.dispatch(work,False)
 
     def install(self):
-        src=filedialog.askdirectory(title='Choose a folder containing verified weights and vad.gz')
+        src=filedialog.askdirectory(title='Choose a folder containing model.int8.onnx and tokens.txt' if self.language.get() in ('te-review','mixed-review') else 'Choose a folder containing verified weights and vad.gz')
         if src:self.manage('install',Path(src))
     def remove(self):
-        if messagebox.askyesno('Remove this local pack?','Remove the managed pack and VAD. Telugu and mixed speech share one pack.'):
+        if messagebox.askyesno('Remove this local pack?','Remove the IndicConformer second pack only.' if self.language.get() in ('te-review','mixed-review') else 'Remove the managed pack and VAD. Telugu and mixed speech share one pack.'):
             self.manage('remove')
     def verify(self):self.manage('verify')
 
@@ -143,9 +147,16 @@ class Workbench:
     def draft(self,media,out):
         mode=self.language.get()
         lang='te' if mode=='mixed' else mode
+        extra=None
+        if mode in ('te-review','mixed-review'):
+            lang='te'
+            mode='mixed' if mode=='mixed-review' else 'te'
+            extra=packs.destination(self.root,'te-ctc')
         def work():
+            if extra and mode=='mixed' and not packs.inspect(self.root,'en')['installed']:return 'Install English for the mixed second pass'
+            if extra and not packs.inspect(self.root,'te-ctc')['installed']:return 'Install the Telugu IndicConformer pack first'
             if not packs.inspect(self.root,lang)['installed']:return 'Install a verified local pack first'
-            result=self.engine.run('transcribe',media,out,english_packs=packs.destination(self.root,'en') if mode=='mixed' else None,packs=packs.destination(self.root,lang),language=mode,cancel=self.stop,progress=self.report)
+            result=self.engine.run('transcribe',media,out,indic_packs=extra,english_packs=packs.destination(self.root,'en') if mode=='mixed' else None,packs=packs.destination(self.root,lang),language=mode,cancel=self.stop,progress=self.report)
             if result.exit_code:return (result.error or 'Worker failed')+' · check the pack, runtime and draft destination'
             return 'Draft ready · open it in the editor and check each cue'
         self.dispatch(work)

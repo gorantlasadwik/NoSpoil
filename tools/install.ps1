@@ -1,12 +1,12 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
  [ValidateSet('install','rollback','remove','status')] [string]$Action='status',
  [string]$Root=(Join-Path $env:LOCALAPPDATA 'NoSpoil'),
- [string]$Archive=(Join-Path $PSScriptRoot '..\build\NoSpoil-desktop-0.5.0.zip'),
+ [string]$Archive=(Join-Path $PSScriptRoot '..\build\NoSpoil-desktop-0.6.0.zip'),
  [string]$ExpectedHash
 )
 $ErrorActionPreference='Stop'
-$rootPath=[IO.Path]::GetFullPath($Root)
+$rootPath=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Root)
 $statePath=Join-Path $rootPath 'versions.json'
 $launcher=Join-Path $rootPath 'NoSpoil.cmd'
 function Assert-PlainPath([string]$Path){
@@ -47,6 +47,7 @@ foreach($v in $versions){
  }
 }
 if($Action -eq 'install'){
+ $Archive=(Get-Item -LiteralPath $Archive -ErrorAction Stop).FullName
  $id=(Get-FileHash -LiteralPath $Archive).Hash.ToLowerInvariant()
  if($id -ne $ExpectedHash){throw 'Supply the verified SHA256 via -ExpectedHash'}
  $dest=Join-Path $rootPath $id

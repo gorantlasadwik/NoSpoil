@@ -20,10 +20,16 @@ function launch(){
    const cb=pending.get(id);
    if(cb){pending.delete(id);cb(result)}
  };
- worker.onerror=()=>{for(const cb of pending.values())cb({error:"worker_unavailable"});pending.clear();original();status("Timing unavailable · reopen the app")};
+ const current=worker;
+ worker.onerror=worker.onmessageerror=()=>{
+  if(current!==worker)return;
+  current.terminate();for(const cb of pending.values())cb({error:"worker_unavailable"});
+  pending.clear();original();worker=null;status("Timing interrupted · Original restored. Retry when ready.")
+ };
 }
 launch();
 function engine(request){
+ if(!worker)launch();
  if(pending.size>=4)return Promise.resolve({error:"Busy · try again"});
  return new Promise(resolve=>{
    const id=++serial;
@@ -118,10 +124,10 @@ async function refresh(){
 function blank(){
  $("checkpoint").checked=false;updateCheckpointStatus();
  resetCorrections();
- resetDetection();clearEvidence();hints=[];projectRequest++;transportId++;
+ clearDialogue(true);resetDetection();clearEvidence();hints=[];projectRequest++;transportId++;
  generation++;reviewId++;editionAtApproval=null;track=null;project=null;source="";history=[];redo=[];
  $("trackState").textContent="Choose or drop an SRT or WebVTT file here.";
- original();renderList();
+ original();renderList();if(editing)scanDialogue(false);
 }
 function picker(button,input,fn){
  $(button).onclick=()=>$(input).click();
@@ -186,23 +192,23 @@ async function openTrack(file){
  containsTelugu=/[\u0C00-\u0C7F]/u.test(raw);
  track=r.track;hints=r.hints;source=raw;project=r.project;name=file.name.replace(/\.(srt|vtt)$/i,"");
  $("trackState").textContent=(track.vtt?"WebVTT":"SRT")+" · "+track.cues.length+" cues · Original"+(containsTelugu?" · Telugu detected · timing protected":"");
- original();renderList();
+ original();renderList();if(editing)scanDialogue(false);
 }
 picker("subtitle","track",openTrack);
 document.ondragover=e=>e.preventDefault();
 document.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)openTrack(f).catch(()=>status("Check encoding · UTF-8 required"))};
 $("restore").onclick=original;
 document.addEventListener("keydown",e=>{if(e.altKey&&e.code==="KeyO"){e.preventDefault();original()}});
-for(const el of document.querySelectorAll("[name=mode], #cps, #min, #forced, #spoken, #written"))el.onchange=()=>{resetDetection();refresh();review();updateScriptReview()};
+for(const el of document.querySelectorAll("[name=mode], #cps, #min, #forced, #spoken, #written"))el.onchange=()=>{resetDetection();refresh();review();updateScriptReview();if(editing)scanDialogue(false)};
 $("edition").oninput=()=>{resetDetection();clearEvidence();if(project&&project.marks.length){original();status("Confirm edition before export")}review()};
 $("size").oninput=()=>{$("sizeText").value=$("size").value+" px";$("captions").style.setProperty("--cap",$("sizeText").value.replace(" ",""))};
 $("back").onchange=()=>$("captions").className=$("back").value;
-$("clear").onclick=()=>{if(video.src)URL.revokeObjectURL(video.src);worker.terminate();forgetTiming();location.reload()};
+$("clear").onclick=()=>{if(video.src)URL.revokeObjectURL(video.src);worker?.terminate();forgetTiming();location.reload()};
 function switchMode(on){
- if(!on){projectRequest++;resetDetection();clearEvidence();$("mark").value="";$("wave").hidden=true;hideDraft()}
+ if(!on){clearDialogue(true);projectRequest++;resetDetection();clearEvidence();$("mark").value="";$("wave").hidden=true;hideDraft()}
  editing=on;$("desk").hidden=!on;$("view").setAttribute("aria-pressed",!on);
  $("edit").setAttribute("aria-pressed",on);$("heading").textContent=on?"Timing editor":"Screening room";
- renderList();showWave();if(!on){batchToken++;batch=[];$("jobs").replaceChildren();$("batchSummary").textContent=""}if(on){$("desk").scrollIntoView({block:"nearest"});list.focus()}else{$("view").focus();if(until!==null){video.pause();until=null}refresh()}
+ renderList();if(on)scanDialogue(false);showWave();if(!on){batchToken++;batch=[];$("jobs").replaceChildren();$("batchSummary").textContent=""}if(on){$("desk").scrollIntoView({block:"nearest"});list.focus()}else{$("view").focus();if(until!==null){video.pause();until=null}refresh()}
 }
 $("view").onclick=()=>switchMode(false);
 $("edit").onclick=()=>{if(!editing){$("warning").returnValue="";$("warning").showModal()}};
@@ -225,7 +231,7 @@ function updateScriptReview(){
 }
 function selectCue(){
  const c=cue();if(!c)return;
- showDraft(c);showSuggestion();
+ showDraft(c);showSuggestion();showDialogue();
  $("dialogue").textContent=c.text;
  updateScriptReview();
  $("sourceTime").textContent=seconds(c.start)+" – "+seconds(c.end)+" s · Manual timing";

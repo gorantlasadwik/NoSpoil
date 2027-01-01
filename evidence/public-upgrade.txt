@@ -1,0 +1,24 @@
+Installed versions: 1
+Current: 18b55787fce0cc0cd356ee473272420b8b295befc7d0982fd5953645be60e604
+{"cues":1,"elapsed_us":3439,"marks":1,"version":1,"vtt":false}
+Installed versions: 2
+Current: 8d78712abf95a778803507691f7e516655732350e537401c54116688b0fab722
+{"cues":1,"elapsed_us":1105,"marks":1,"version":1,"vtt":false}
+{"cues":1,"elapsed_us":4213,"marks":1,"version":1,"vtt":false}
+PASS wrong-edition refusal, timing range, no automatic approval, cleared review
+PASS chrome 159.0.8154.113 playback, locks, history, import/export, compare A/B, ordinary pause, label, Original, narrow viewport, native golden
+chrome 159.0.8154.113 errors [] [] web requests []
+PASS wrong-edition refusal, timing range, no automatic approval, cleared review
+PASS msedge 159.0.4402.78 playback, locks, history, import/export, compare A/B, ordinary pause, label, Original, narrow viewport, native golden
+msedge 159.0.4402.78 errors [] [] web requests []
+initial_ms=404
+add=0 selected=2
+add=0 selected=3
+pixels original=1006 setup=698 answer=287 paused=1006 match_paused=True position=12500 elapsed_ms=173 match_resumed=True
+rate_rc=0 forward=16654 paused_back=12500 restore_rc=0 final=2
+PASS original digest unchanged through viewer, edit, export and LibVLC switch
+Installed versions: 2
+Current: 18b55787fce0cc0cd356ee473272420b8b295befc7d0982fd5953645be60e604
+{"cues":1,"elapsed_us":879,"marks":1,"version":1,"vtt":false}
+Installed versions: 0
+PASS clean directory install, 18b55787fce0cc0cd356ee473272420b8b295befc7d0982fd5953645be60e604 to 8d78712abf95a778803507691f7e516655732350e537401c54116688b0fab722, rollback and removal with user files intact

@@ -1,0 +1,67 @@
+   Compiling nospoil v0.6.0 ([workspace])
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.78s
+     Running unittests src\lib.rs (target\debug\build\nospoil/c9613ada819903ee\out\nospoil-c9613ada819903ee.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\debug\build\nospoil/69ea8465acb02fe2\out\nospoil-69ea8465acb02fe2.exe)
+
+running 2 tests
+test storage_failure_after_partial_write ... ok
+
+running 1 test
+test abrupt_termination_during_write ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\core.rs (target\debug\build\nospoil/05fc823591737556\out\core-05fc823591737556.exe)
+
+running 8 tests
+test t09_input ... ok
+test t06_seek ... ok
+test t02_late_missing_speed ... ok
+test vtt_round_trip ... ok
+test t01_exact ... ok
+test t05_script ... ok
+test preview_preserves_only_failing_cue ... ok
+test t04_access ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\detect.rs (target\debug\build\nospoil/77ddc02b884e5b21\out\detect-77ddc02b884e5b21.exe)
+
+running 4 tests
+test past_only_and_protected_history ... ok
+test corroboration_requires_matching_words_and_order ... ok
+test dialogue_roles_and_agreement ... ok
+test pause_review_abstains_on_conflicts ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\legacy.rs (target\debug\build\nospoil/3e6fc392e304a307\out\legacy-3e6fc392e304a307.exe)
+
+running 2 tests
+test styles_and_layers ... ok
+test forced_and_reordered ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\review.rs (target\debug\build\nospoil/bdfe066abc7e0ce2\out\review-bdfe066abc7e0ce2.exe)
+
+running 4 tests
+test cut_gap_and_reanchor ... ok
+test alignment_bounds ... ok
+test t03_same_line ... ok
+test review_evidence_not_authority ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests nospoil
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+

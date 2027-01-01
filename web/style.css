@@ -50,3 +50,8 @@ hr,details{border:0;border-top:1px solid var(--rule);margin:22px 0}details{paddi
 #suggestions{border-top:1px solid var(--rule);margin-top:12px;padding-top:12px}
 #whyHint{font-variant-numeric:tabular-nums}
 #tryHint:enabled{color:var(--lime);border-color:#779469}
+
+#finder details label{display:block}
+#watchTerms{display:block;width:100%;max-width:100%;font:inherit;line-height:1.45;resize:vertical;padding:.55rem;border-radius:.4rem;box-sizing:border-box}
+#dialogueStatus{margin:.45rem 0}
+#finder details{margin-bottom:.9rem}

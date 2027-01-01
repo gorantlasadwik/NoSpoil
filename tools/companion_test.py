@@ -8,7 +8,7 @@ def exercise(p,grant):
  with tempfile.TemporaryDirectory() as temp:
     root=Path(temp)
     folder=root/'addon'
-    with zipfile.ZipFile('build/NoSpoil-companion-0.5.0.zip') as z:z.extractall(folder)
+    with zipfile.ZipFile('build/NoSpoil-companion-0.6.0.zip') as z:z.extractall(folder)
     manifest=folder/'manifest.json'
     m=json.loads(manifest.read_bytes())
     assert not m.get('host_permissions') and not m.get('content_scripts')
@@ -134,6 +134,25 @@ def exercise(p,grant):
         expect(L('#log')).to_contain_text('No catalog query')
         assert not requests
         page.uncheck('#auto')
+        if '--live' not in sys.argv:
+            video.evaluate("original.mode='showing'")
+            expect(L('#show')).to_be_disabled()
+            page.uncheck('#authorized')
+            expect(L('#notice')).to_contain_text('withdrawn')
+            expect(L('#save')).to_be_disabled()
+            assert video.evaluate("v.controls&&original.mode==='showing'&&original.activeCues.length===1&&v.paused")
+            video.evaluate("original.mode='hidden'")
+            page.check('#authorized');page.click('#connect')
+            expect(L('#query')).to_have_value('Private episode')
+            page.set_input_files('#file','fixtures/expected.srt')
+            expect(L('#info')).to_contain_text('2 cues')
+            page.click('#show')
+            for rate in [0.75,1.25,2]:
+                for when,line in [(15.1,'my sister.'),(15.099,'The only witness was'),(17.2,''),(13,'The only witness was')]:
+                    video.evaluate('([r,s])=>{v.pause();v.playbackRate=r;v.currentTime=s}',[rate,when])
+                    expect(L('#time')).to_have_text(f'{when:.3f} s')
+                    expect(L('#caption')).to_have_text(line)
+            print('PASS revoked authorization mid-cue, native survives, reconnect, exact boundaries and backward seek at three speeds')
         video.evaluate("document.title='Next episode'")
         expect(L('#query')).to_have_value('')
         expect(L('#caption')).to_be_empty()

@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id), say=(id,text)=>$(id).textContent=text;
 const fileGrants={archive:['https://*.archive.org/*'],nasa:['https://images-assets.nasa.gov/*'],blender:['https://durian.blender.org/*','https://download.blender.org/*']};
 const tabId=Number(new URLSearchParams(location.search).get("tab"));
+let network=new AbortController(),probeTime=0;
 let generation=0,selection=0,loadId=0,clock=0,base=null,linked=false,visible=false,native=false,raw="",vtt=false,cues=[],prefix=[],duration=0;
 const restricted=/(\.|^)(netflix\.com|hotstar\.com|jiohotstar\.com|primevideo\.com|amazon\.[a-z.]+|youtube\.com|youtube-nocookie\.com|youtu\.be|disneyplus\.com|jiocinema\.com)$/i;
 function paint(){
@@ -90,24 +91,32 @@ function sample(op,id,language,origin){
 }
 let documentId="",connection="",originAtAttach="";
 async function probe(op){
+ const expected=connection;
  const target=documentId?{tabId,documentIds:[documentId]}:{tabId};
  const [record]=await chrome.scripting.executeScript({target,func:sample,args:[op,connection,$("language").value,originAtAttach]});
  if(op==="stop")return;
- if(!record?.result||!record.documentId)throw Error("Clock unavailable or episode changed.");
+ if(expected!==connection||!record?.result||!record.documentId)throw Error("Clock unavailable or episode changed.");
  if(op==="attach")documentId=record.documentId;
  return record.result
 }
+// Never paint a stale sample if polling is suspended or an old document replies late.
 function apply(r){
+ probeTime=performance.now();
  if(duration&&Math.abs(duration-r.duration)>1)throw Error("Edition changed.");
  duration=r.duration;clock=r.time;native=r.showing||r.seeking;$("show").disabled=!raw||native;
  say("state",r.seeking?"Seeking":r.paused?"Paused":"Following tab");
  say("notice",r.showing?"Player captions visible. Companion paused.":"Player stays in control. Alt+O hides captions.");
  paint()
 }
+setInterval(()=>{
+ if(linked&&performance.now()-probeTime>2000)detach("Clock stopped responding. Original player unchanged.")
+},500);
 async function poll(id){
  if(generation!==id||!linked)return;
  try{
+  const started=performance.now();
   const r=await probe("clock");if(generation!==id)return;
+  if(performance.now()-started>2000)throw Error("Old sample");
   apply(r);setTimeout(()=>poll(id),100)
  }catch{if(generation===id)detach("Connection ended. Check the edition and reconnect.")}
 }
@@ -153,12 +162,12 @@ async function loadText(promise,guard=null,onlineMatch=false){
  finally{clearTimeout(timeout);worker?.terminate()}
 }
 $("native").onclick=async()=>{
- const id=generation;
+ const id=generation,token=selection;
  try{
-  const r=await probe("track");if(id!==generation)return;
+  const r=await probe("track");if(id!==generation||token!==selection)return;
   if(!r.entries){say("info","No single readable track in this language. Search below or use a file.");return}
   resetResults();loadText(r.entries.map(([a,b,t],i)=>(i+1)+"\n"+stamp(a)+" --> "+stamp(b)+"\n"+t+"\n\n").join(""))
- }catch{if(id===generation)detach("Track unavailable. Use the manual clock.")}
+ }catch{if(id===generation&&token===selection)detach("Track unavailable. Use the manual clock.")}
 };
 $("file").onchange=()=>{
  const file=$("file").files[0];if(!file)return;resetResults();
@@ -172,8 +181,11 @@ $("save").onclick=()=>{
 };
 
 
+function invalidate(){
+ network.abort();network=new AbortController();return ++selection
+}
 function resetResults(){
- selection++;$("results").replaceChildren();$("search").disabled=false;
+ invalidate();$("results").replaceChildren();$("search").disabled=false;
  say("log","Choose a source and confirm the title. Free search checks multiple public catalogs.")
 }
 for(const name of ["query","language","source","rights"])$(name).oninput=resetResults;
@@ -182,7 +194,7 @@ $("auto").onchange=()=>{resetResults();if(linked&&$("auto").checked)automatic()}
 $("find").onclick=()=>{if(!$("rights").checked||!$("query").value.trim()){say("log","Enter a title and confirm sharing first.");return}automatic(true)};
 async function publicText(url,archive=false){
  const res=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer",redirect:archive?"follow":"error",cache:"no-store",
-  headers:archive?{}:{"Api-User-Agent":"NoSpoil/0.5.0 (local subtitle companion)"},signal:AbortSignal.timeout(15000)});
+  headers:archive?{}:{"Api-User-Agent":"NoSpoil/0.6.0 (local subtitle companion)"},signal:AbortSignal.any([network.signal,AbortSignal.timeout(15000)])});
  if(!res.ok)throw Error("Source unavailable. Check limits or select a different source.");
  const reader=res.body.getReader(),decoder=new TextDecoder("utf-8",{fatal:true});let size=0,text="";
  while(true){
@@ -326,7 +338,7 @@ function nativeText(entries){
 }
 async function automatic(manual=false){
  clearTrack();
- const token=++selection;
+ const token=invalidate();
  if(linked){
   try{
    const r=await probe("track");if(token!==selection)return;
@@ -343,7 +355,7 @@ async function lookup(id,source=$("source").value,auto=false){
   say("log","Enter a title and confirm sharing first.");return
  }
  if(auto&&source!=="free"&&!publicSources.includes(source)){say("log","Use Search to confirm a keyed lookup.");return}
- const token=++selection;
+ const token=invalidate();
  const msg={operation:id?"read":"search",id,language:$("language").value,title:$("query").value.trim(),source,rights:true};
  $("search").disabled=true;$("results").replaceChildren();say("log",id?"Checking track…":"Searching…");
  try{

@@ -1,330 +1,330 @@
 {
   "binary_bytes": 817664,
-  "exe_sha256": "ff94b36dc20bcacab459e84efa259ad7233aa62474933c8117a3515955bf5016",
+  "exe_sha256": "35b6be4b4d55a4b74a4c1affdbc71c6cc2c1d48eee3991bc68dcd1374ec0f98e",
   "fixture_sha256": "dd5db9760b34a8348973cc5ce8c5693e6596304cc56e2e849575f894225b03bd",
   "host": "Windows-11-10.0.26300-SP0",
   "command": "python tools/check.py",
-  "precancel_ms": 15.409099869430065,
-  "median_ms": 19.2145,
-  "p95_ms": 24.388,
-  "variance_ms2": 14.133966171264365,
+  "precancel_ms": 25.907100178301334,
+  "median_ms": 40.5935,
+  "p95_ms": 45.657,
+  "variance_ms2": 15.751955389655173,
   "launches": [
     {
-      "io_us": 32347,
-      "parse_us": 11352,
-      "schedule_us": 694,
-      "serialize_us": 1074,
-      "total_us": 53638,
-      "wall_ms": 90.91989975422621,
+      "io_us": 40708,
+      "parse_us": 18478,
+      "schedule_us": 1789,
+      "serialize_us": 1962,
+      "total_us": 84438,
+      "wall_ms": 122.01730022206903,
       "rss_sampled": 11046912
     },
     {
-      "io_us": 784,
-      "parse_us": 8932,
-      "schedule_us": 511,
-      "serialize_us": 763,
-      "total_us": 19819,
-      "wall_ms": 37.80600009486079,
-      "rss_sampled": 11071488
+      "io_us": 1055,
+      "parse_us": 14910,
+      "schedule_us": 704,
+      "serialize_us": 1296,
+      "total_us": 37651,
+      "wall_ms": 67.28169973939657,
+      "rss_sampled": 11067392
     },
     {
-      "io_us": 729,
-      "parse_us": 8265,
-      "schedule_us": 538,
-      "serialize_us": 865,
-      "total_us": 18510,
-      "wall_ms": 35.498099867254496,
-      "rss_sampled": 10833920
+      "io_us": 1354,
+      "parse_us": 15840,
+      "schedule_us": 1087,
+      "serialize_us": 1013,
+      "total_us": 36624,
+      "wall_ms": 66.95650005713105,
+      "rss_sampled": 11051008
     },
     {
-      "io_us": 548,
-      "parse_us": 6691,
-      "schedule_us": 421,
-      "serialize_us": 673,
-      "total_us": 15107,
-      "wall_ms": 31.87989955767989,
-      "rss_sampled": 10899456
+      "io_us": 1142,
+      "parse_us": 17046,
+      "schedule_us": 930,
+      "serialize_us": 1386,
+      "total_us": 38150,
+      "wall_ms": 69.8246001265943,
+      "rss_sampled": 11051008
     },
     {
-      "io_us": 627,
-      "parse_us": 8820,
-      "schedule_us": 432,
-      "serialize_us": 665,
-      "total_us": 18362,
-      "wall_ms": 36.591900046914816,
-      "rss_sampled": 10899456
+      "io_us": 1734,
+      "parse_us": 22270,
+      "schedule_us": 1019,
+      "serialize_us": 1538,
+      "total_us": 48595,
+      "wall_ms": 78.1016000546515,
+      "rss_sampled": 11059200
     }
   ],
   "warm_cache": [
     {
-      "io_us": 701,
-      "parse_us": 6856,
-      "schedule_us": 409,
-      "serialize_us": 634,
-      "total_us": 16944,
-      "wall_ms": 33.859699964523315,
-      "rss_sampled": 11067392
-    },
-    {
-      "io_us": 886,
-      "parse_us": 10035,
-      "schedule_us": 790,
-      "serialize_us": 1077,
-      "total_us": 21300,
-      "wall_ms": 39.19880045577884,
-      "rss_sampled": 10887168
-    },
-    {
-      "io_us": 526,
-      "parse_us": 6886,
-      "schedule_us": 450,
-      "serialize_us": 615,
-      "total_us": 15753,
-      "wall_ms": 32.589500304311514,
-      "rss_sampled": 11067392
-    },
-    {
-      "io_us": 721,
-      "parse_us": 9926,
-      "schedule_us": 729,
-      "serialize_us": 1117,
-      "total_us": 24388,
-      "wall_ms": 43.34470024332404,
+      "io_us": 935,
+      "parse_us": 18856,
+      "schedule_us": 1443,
+      "serialize_us": 1949,
+      "total_us": 42413,
+      "wall_ms": 72.65990041196346,
       "rss_sampled": 11063296
     },
     {
-      "io_us": 737,
-      "parse_us": 9032,
-      "schedule_us": 430,
-      "serialize_us": 713,
-      "total_us": 17914,
-      "wall_ms": 36.81409964337945,
-      "rss_sampled": 10899456
-    },
-    {
-      "io_us": 521,
-      "parse_us": 6351,
-      "schedule_us": 442,
-      "serialize_us": 717,
-      "total_us": 15893,
-      "wall_ms": 32.015500124543905,
-      "rss_sampled": 10838016
-    },
-    {
-      "io_us": 706,
-      "parse_us": 11035,
-      "schedule_us": 480,
-      "serialize_us": 948,
-      "total_us": 22865,
-      "wall_ms": 41.52419976890087,
-      "rss_sampled": 11059200
-    },
-    {
-      "io_us": 765,
-      "parse_us": 14710,
-      "schedule_us": 903,
-      "serialize_us": 1240,
-      "total_us": 33367,
-      "wall_ms": 50.51880003884435,
-      "rss_sampled": 11071488
-    },
-    {
-      "io_us": 845,
-      "parse_us": 9218,
-      "schedule_us": 618,
-      "serialize_us": 909,
-      "total_us": 21116,
-      "wall_ms": 38.59500028192997,
-      "rss_sampled": 11075584
-    },
-    {
-      "io_us": 501,
-      "parse_us": 6542,
-      "schedule_us": 377,
-      "serialize_us": 625,
-      "total_us": 17958,
-      "wall_ms": 34.51330028474331,
-      "rss_sampled": 10899456
-    },
-    {
-      "io_us": 783,
-      "parse_us": 8835,
-      "schedule_us": 476,
-      "serialize_us": 821,
-      "total_us": 17680,
-      "wall_ms": 35.54790001362562,
-      "rss_sampled": 11055104
-    },
-    {
-      "io_us": 459,
-      "parse_us": 6129,
-      "schedule_us": 481,
-      "serialize_us": 726,
-      "total_us": 16156,
-      "wall_ms": 32.631299924105406,
+      "io_us": 1116,
+      "parse_us": 16053,
+      "schedule_us": 1086,
+      "serialize_us": 1388,
+      "total_us": 36732,
+      "wall_ms": 66.57799985259771,
       "rss_sampled": 11067392
     },
     {
-      "io_us": 615,
-      "parse_us": 6816,
-      "schedule_us": 408,
-      "serialize_us": 636,
-      "total_us": 15747,
-      "wall_ms": 33.03789999336004,
+      "io_us": 1413,
+      "parse_us": 17424,
+      "schedule_us": 1505,
+      "serialize_us": 1397,
+      "total_us": 39835,
+      "wall_ms": 70.22610027343035,
+      "rss_sampled": 11055104
+    },
+    {
+      "io_us": 873,
+      "parse_us": 16668,
+      "schedule_us": 1212,
+      "serialize_us": 1649,
+      "total_us": 38873,
+      "wall_ms": 69.67870006337762,
+      "rss_sampled": 11075584
+    },
+    {
+      "io_us": 932,
+      "parse_us": 17455,
+      "schedule_us": 1325,
+      "serialize_us": 1657,
+      "total_us": 41141,
+      "wall_ms": 69.89580020308495,
       "rss_sampled": 11071488
     },
     {
-      "io_us": 586,
-      "parse_us": 7633,
-      "schedule_us": 570,
-      "serialize_us": 824,
-      "total_us": 17763,
-      "wall_ms": 35.23499984294176,
+      "io_us": 1267,
+      "parse_us": 18838,
+      "schedule_us": 1502,
+      "serialize_us": 2240,
+      "total_us": 45657,
+      "wall_ms": 76.1766997165978,
+      "rss_sampled": 11055104
+    },
+    {
+      "io_us": 1684,
+      "parse_us": 19358,
+      "schedule_us": 1532,
+      "serialize_us": 1718,
+      "total_us": 42764,
+      "wall_ms": 81.77229994907975,
+      "rss_sampled": 11055104
+    },
+    {
+      "io_us": 1399,
+      "parse_us": 19696,
+      "schedule_us": 1818,
+      "serialize_us": 1735,
+      "total_us": 47464,
+      "wall_ms": 78.6873996257782,
+      "rss_sampled": 11067392
+    },
+    {
+      "io_us": 1091,
+      "parse_us": 16229,
+      "schedule_us": 1215,
+      "serialize_us": 3758,
+      "total_us": 42404,
+      "wall_ms": 73.30669974908233,
+      "rss_sampled": 11051008
+    },
+    {
+      "io_us": 1018,
+      "parse_us": 16749,
+      "schedule_us": 1322,
+      "serialize_us": 1736,
+      "total_us": 40105,
+      "wall_ms": 71.63430005311966,
+      "rss_sampled": 11067392
+    },
+    {
+      "io_us": 1184,
+      "parse_us": 12524,
+      "schedule_us": 945,
+      "serialize_us": 1188,
+      "total_us": 29505,
+      "wall_ms": 56.0029000043869,
       "rss_sampled": 10899456
     },
     {
-      "io_us": 793,
-      "parse_us": 11992,
-      "schedule_us": 541,
-      "serialize_us": 791,
-      "total_us": 23073,
-      "wall_ms": 46.861699782311916,
-      "rss_sampled": 10887168
-    },
-    {
-      "io_us": 567,
-      "parse_us": 8517,
-      "schedule_us": 561,
-      "serialize_us": 845,
-      "total_us": 19051,
-      "wall_ms": 40.050100069493055,
-      "rss_sampled": 10895360
-    },
-    {
-      "io_us": 654,
-      "parse_us": 9892,
-      "schedule_us": 629,
-      "serialize_us": 911,
-      "total_us": 21835,
-      "wall_ms": 41.12289985641837,
-      "rss_sampled": 11059200
-    },
-    {
-      "io_us": 801,
-      "parse_us": 10258,
-      "schedule_us": 589,
-      "serialize_us": 784,
-      "total_us": 22024,
-      "wall_ms": 44.42650033161044,
+      "io_us": 1194,
+      "parse_us": 18899,
+      "schedule_us": 1449,
+      "serialize_us": 1860,
+      "total_us": 41116,
+      "wall_ms": 71.90470024943352,
       "rss_sampled": 11042816
     },
     {
-      "io_us": 580,
-      "parse_us": 7069,
-      "schedule_us": 461,
-      "serialize_us": 679,
-      "total_us": 15571,
-      "wall_ms": 35.11660033836961,
-      "rss_sampled": 11055104
-    },
-    {
-      "io_us": 636,
-      "parse_us": 8226,
-      "schedule_us": 522,
-      "serialize_us": 785,
-      "total_us": 17960,
-      "wall_ms": 33.96960021927953,
-      "rss_sampled": 10829824
-    },
-    {
-      "io_us": 614,
-      "parse_us": 7740,
-      "schedule_us": 561,
-      "serialize_us": 809,
-      "total_us": 21747,
-      "wall_ms": 40.51190009340644,
-      "rss_sampled": 10891264
-    },
-    {
-      "io_us": 732,
-      "parse_us": 10169,
-      "schedule_us": 468,
-      "serialize_us": 873,
-      "total_us": 21377,
-      "wall_ms": 42.646999936550856,
-      "rss_sampled": 10903552
-    },
-    {
-      "io_us": 650,
-      "parse_us": 8975,
-      "schedule_us": 551,
-      "serialize_us": 967,
-      "total_us": 19454,
-      "wall_ms": 39.32250011712313,
-      "rss_sampled": 10768384
-    },
-    {
-      "io_us": 581,
-      "parse_us": 8125,
-      "schedule_us": 530,
-      "serialize_us": 734,
-      "total_us": 20356,
-      "wall_ms": 41.27159994095564,
+      "io_us": 1039,
+      "parse_us": 15832,
+      "schedule_us": 939,
+      "serialize_us": 1275,
+      "total_us": 34425,
+      "wall_ms": 58.97819995880127,
       "rss_sampled": 11059200
     },
     {
-      "io_us": 642,
-      "parse_us": 10136,
-      "schedule_us": 674,
-      "serialize_us": 948,
-      "total_us": 23746,
-      "wall_ms": 43.306199833750725,
-      "rss_sampled": 11055104
-    },
-    {
-      "io_us": 838,
-      "parse_us": 8926,
-      "schedule_us": 528,
-      "serialize_us": 764,
-      "total_us": 19378,
-      "wall_ms": 39.76349998265505,
-      "rss_sampled": 11075584
-    },
-    {
-      "io_us": 566,
-      "parse_us": 7508,
-      "schedule_us": 487,
-      "serialize_us": 721,
-      "total_us": 16851,
-      "wall_ms": 32.67990006133914,
-      "rss_sampled": 11071488
-    },
-    {
-      "io_us": 562,
-      "parse_us": 6709,
-      "schedule_us": 436,
-      "serialize_us": 666,
-      "total_us": 15333,
-      "wall_ms": 31.943900045007467,
-      "rss_sampled": 10891264
-    },
-    {
-      "io_us": 589,
-      "parse_us": 8034,
-      "schedule_us": 522,
-      "serialize_us": 868,
-      "total_us": 18256,
-      "wall_ms": 37.35460015013814,
+      "io_us": 1559,
+      "parse_us": 19709,
+      "schedule_us": 1567,
+      "serialize_us": 2033,
+      "total_us": 44590,
+      "wall_ms": 74.3616996333003,
       "rss_sampled": 11063296
     },
     {
-      "io_us": 846,
-      "parse_us": 10653,
-      "schedule_us": 556,
-      "serialize_us": 1180,
-      "total_us": 23143,
-      "wall_ms": 41.76529962569475,
-      "rss_sampled": 10895360
+      "io_us": 1400,
+      "parse_us": 18942,
+      "schedule_us": 955,
+      "serialize_us": 1877,
+      "total_us": 41400,
+      "wall_ms": 71.71829976141453,
+      "rss_sampled": 11034624
+    },
+    {
+      "io_us": 1028,
+      "parse_us": 14351,
+      "schedule_us": 1550,
+      "serialize_us": 2160,
+      "total_us": 37581,
+      "wall_ms": 61.27690011635423,
+      "rss_sampled": 11067392
+    },
+    {
+      "io_us": 1241,
+      "parse_us": 17798,
+      "schedule_us": 907,
+      "serialize_us": 1306,
+      "total_us": 35545,
+      "wall_ms": 65.93669997528195,
+      "rss_sampled": 10899456
+    },
+    {
+      "io_us": 1161,
+      "parse_us": 16428,
+      "schedule_us": 928,
+      "serialize_us": 1515,
+      "total_us": 38387,
+      "wall_ms": 64.30200021713972,
+      "rss_sampled": 11075584
+    },
+    {
+      "io_us": 1123,
+      "parse_us": 16766,
+      "schedule_us": 983,
+      "serialize_us": 1407,
+      "total_us": 37645,
+      "wall_ms": 68.61229985952377,
+      "rss_sampled": 11071488
+    },
+    {
+      "io_us": 1325,
+      "parse_us": 17372,
+      "schedule_us": 951,
+      "serialize_us": 1302,
+      "total_us": 36125,
+      "wall_ms": 64.17129980400205,
+      "rss_sampled": 11055104
+    },
+    {
+      "io_us": 1167,
+      "parse_us": 17352,
+      "schedule_us": 1277,
+      "serialize_us": 1934,
+      "total_us": 42513,
+      "wall_ms": 72.26190017536283,
+      "rss_sampled": 11051008
+    },
+    {
+      "io_us": 872,
+      "parse_us": 15464,
+      "schedule_us": 1083,
+      "serialize_us": 1409,
+      "total_us": 37139,
+      "wall_ms": 69.99999983236194,
+      "rss_sampled": 11059200
+    },
+    {
+      "io_us": 1228,
+      "parse_us": 17362,
+      "schedule_us": 1122,
+      "serialize_us": 1719,
+      "total_us": 41122,
+      "wall_ms": 74.19639965519309,
+      "rss_sampled": 11071488
+    },
+    {
+      "io_us": 1152,
+      "parse_us": 18077,
+      "schedule_us": 997,
+      "serialize_us": 1274,
+      "total_us": 41082,
+      "wall_ms": 70.02360001206398,
+      "rss_sampled": 11067392
+    },
+    {
+      "io_us": 951,
+      "parse_us": 17096,
+      "schedule_us": 788,
+      "serialize_us": 1069,
+      "total_us": 38434,
+      "wall_ms": 67.53100035712123,
+      "rss_sampled": 11067392
+    },
+    {
+      "io_us": 1377,
+      "parse_us": 17559,
+      "schedule_us": 1266,
+      "serialize_us": 1835,
+      "total_us": 40021,
+      "wall_ms": 68.17820016294718,
+      "rss_sampled": 11051008
+    },
+    {
+      "io_us": 862,
+      "parse_us": 11950,
+      "schedule_us": 1125,
+      "serialize_us": 1563,
+      "total_us": 31087,
+      "wall_ms": 56.99020018801093,
+      "rss_sampled": 11071488
+    },
+    {
+      "io_us": 1103,
+      "parse_us": 19067,
+      "schedule_us": 1144,
+      "serialize_us": 1573,
+      "total_us": 42748,
+      "wall_ms": 70.30389970168471,
+      "rss_sampled": 11059200
+    },
+    {
+      "io_us": 1944,
+      "parse_us": 20076,
+      "schedule_us": 1090,
+      "serialize_us": 1475,
+      "total_us": 43478,
+      "wall_ms": 74.81579994782805,
+      "rss_sampled": 11030528
+    },
+    {
+      "io_us": 1529,
+      "parse_us": 19271,
+      "schedule_us": 1429,
+      "serialize_us": 1800,
+      "total_us": 42258,
+      "wall_ms": 70.29159972444177,
+      "rss_sampled": 11071488
     }
   ]
 }

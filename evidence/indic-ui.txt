@@ -1,0 +1,4 @@
+PASS extracted Tk, dependency refusal, two real packs, review-only draft and integrity
+PASS long-file worker accepts Telugu, refuses unsupported combination, native parse
+PASS mixed dual language regions, verified English and CTC, unsupported language refused
+PASS separate removal, failed install leaves the primary usable

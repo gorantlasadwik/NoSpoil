@@ -5,7 +5,13 @@ root=Path('build')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 sums={name:digest for digest,name in (line.split() for line in (root/'SHA256SUMS.txt').read_text().splitlines())}
 assert set(sums)=={'NoSpoil-source-and-evidence.zip',*(
-    f'NoSpoil-{kind}-0.5.0.zip' for kind in ('desktop','extension','jobs','companion'))}
+    f'NoSpoil-{kind}-0.6.0.zip' for kind in ('desktop','extension','jobs','companion'))}
+deb=root/'nospoil-cli_0.6.0_amd64.deb'
+if deb.exists():
+    expected,filename=deb.with_suffix('.sha256').read_text().split()
+    assert filename==deb.name and expected==sha(deb)
+    assert expected in Path('evidence/debian-06.txt').read_text()
+    print('PASS',deb.name,expected)
 for name,digest in sums.items():
     path=root/name
     assert sha(path)==digest
@@ -17,7 +23,7 @@ for name,digest in sums.items():
         if 'source' in name:
             for file in files:
                 assert z.read(file)==Path(file).read_bytes(),file
-            assert {'STATUS.md','CHECKLIST.md','docs/contracts.md','docs/acceptance.md',
+            assert {'STATUS.md','CHECKLIST.md','tools/indic.py','tools/release_checks.py','evidence/release-06.json','evidence/debian-06.txt','web/languages.js','evidence/indic-final.json','tests/dialogue.mjs','docs/contracts.md','docs/acceptance.md',
                     'evidence/SUMMARY.md','tools/verify_bundle.py','tools/rebuild_test.py',
                     'tools/workbench.py','tools/package.py','research/run30.py',
                     'research/second_pass.py','research/transfer.py','tools/multilingual.py','tools/phrase_tests.py',
@@ -33,11 +39,11 @@ for name,digest in sums.items():
                 src=Path('docs/companion.md') if f=='companion.md' else Path('web/companion')/f
                 assert z.read(f)==(src if src.is_file() else root/'extension'/f).read_bytes()
         elif '-jobs-' in name:
-            for f in ['docs/companion.md','tools/speech-packs.json','tools/film_draft.py','tools/register_helper.py','tools/subtitle_sources.py','tools/workbench.py','tools/detect.py','tools/jobs.py','tools/pack_manager.py','tools/draft.py','tools/multilingual.py',
+            for f in ['docs/companion.md','tools/indic.py','tools/speech-packs.json','tools/film_draft.py','tools/register_helper.py','tools/subtitle_sources.py','tools/workbench.py','tools/detect.py','tools/jobs.py','tools/pack_manager.py','tools/draft.py','tools/multilingual.py',
                       'tools/correct.py','target/release/nospoil.exe','README.md','LICENSE',
                       'docs/NOTICE.md','docs/sbom.json','research/model-card.md']:
-                assert z.read(Path(f).name)==Path(f).read_bytes()
-            assert len(files)==18 and digest in Path('evidence/public-packages.txt').read_text()
+                assert z.read(Path(f).name)==Path('docs/offline/README.md' if f=='README.md' else f).read_bytes()
+            assert len(files)==19 and digest in Path('evidence/public-packages.txt').read_text()
         else:
             assets={'languages.js','app.js','local.js','index.html','landscape.svg','style.css'}
             extras={'nospoil.exe','NoSpoil.cmd'} if 'desktop' in name else {'manifest.json','popup.html','engine.js'}
@@ -45,7 +51,7 @@ for name,digest in sums.items():
             for file in assets:
                 assert z.read(file)==(Path('web')/file).read_bytes()
             for file in ('README.md','LICENSE','docs/NOTICE.md','docs/sbom.json'):
-                assert z.read(Path(file).name)==Path(file).read_bytes()
+                assert z.read(Path(file).name)==Path('docs/offline/README.md' if file=='README.md' else file).read_bytes()
             encoded=base64.b64encode(Path('target/wasm32-unknown-unknown/release/nospoil.wasm').read_bytes())
             if 'desktop' in name:
                 assert z.read('nospoil.exe')==Path('target/release/nospoil.exe').read_bytes()

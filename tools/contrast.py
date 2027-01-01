@@ -35,6 +35,25 @@ with sync_playwright() as p:
             ratio=(luminance(fg)+.05)/(max(map(luminance,pixels.get_flattened_data()))+.05)
             ratios.append(ratio)
             print(width,round(ratio,2))
+    page.set_input_files('#track','fixtures/witness.srt')
+    page.click('#edit');page.click('button[value=ok]')
+    page.get_by_text('Flag specific names or phrases',exact=True).click()
+    field=page.locator('#watchTerms')
+    field.fill('పేరు\nΕλένη\nأختي')
+    for width in (320,860,1280):
+        page.set_viewport_size(dict(width=width,height=900))
+        fg,bg,inside=field.evaluate(r'''el=>{
+            const s=getComputedStyle(el),r=el.getBoundingClientRect()
+            return [s.color,s.backgroundColor,r.left>=0 && r.right<=innerWidth]
+        }''')
+        import re
+        def lum(css):
+            assert css.startswith('rgb('),css
+            return luminance(list(map(int,re.findall(r'\d+',css))))
+        x,y=sorted([lum(fg),lum(bg)])
+        ratio=(y+.05)/(x+.05)
+        print('phrase field',width,round(ratio,2),inside)
+        assert ratio>=4.5 and inside
     b.close()
     assert min(ratios)>=4.5
     print('PASS entire text rectangle across 12 widths, minimum ratio',round(min(ratios),2))

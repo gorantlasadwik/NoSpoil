@@ -216,3 +216,27 @@ def refine_english(x,words,english):
         else:updated.extend(part)
     if any(a.end>b.start for a,b in zip(updated,updated[1:])):return words,0
     return updated,changed
+
+def retry_short_stream(model,x):
+    """One short silent-file fallback, requiring stable content across two stream offsets."""
+    if len(x)>30*16000 or len(x)<3200 or not x.any():return []
+    results=[]
+    import tinyasr
+    for pad in (0,1):
+        pcm=bytes(pad*32000)+x.tobytes()+bytes(64000)
+        words=[]
+        def collect(events):
+            for event in events:
+                if isinstance(event,tinyasr.Commit):
+                    for token in event.words:
+                        words.append(Token(token.text,token.start-pad,token.end-pad,token.join))
+        with model.stream(language='en') as stream:
+            for i in range(0,len(pcm),3200):collect(stream.push(pcm[i:i+3200]))
+            collect(stream.finish())
+        if not words or scripts(words)!={'latin'}:return []
+        if any(not 0<=w.start<w.end<=len(x)/16000 for w in words):return []
+        if any(a.end>b.start for a,b in zip(words,words[1:])):return []
+        results.append(words)
+    a,b=results
+    if len(a)!=len(b) or any(x.text!=y.text or x.join!=y.join or abs(x.start-y.start)>.16 or abs(x.end-y.end)>.2 for x,y in zip(a,b)):return []
+    return a

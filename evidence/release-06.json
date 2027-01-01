@@ -1,0 +1,239 @@
+{
+  "version": "0.6.0",
+  "scope": "Local, no human or platform qualification",
+  "speech": {
+    "original": {
+      "before": {
+        "items": 71,
+        "words": 370,
+        "errors": 121,
+        "exact": 29,
+        "WER": 32.7,
+        "CER": 12.15,
+        "empty": 0
+      },
+      "after": {
+        "items": 71,
+        "words": 370,
+        "errors": 78,
+        "exact": 36,
+        "WER": 21.08,
+        "CER": 2.87,
+        "empty": 0
+      }
+    },
+    "additional": {
+      "before": {
+        "items": 31,
+        "words": 173,
+        "errors": 38,
+        "exact": 9,
+        "WER": 21.97,
+        "CER": 6.71,
+        "empty": 0
+      },
+      "after": {
+        "items": 31,
+        "words": 173,
+        "errors": 36,
+        "exact": 11,
+        "WER": 20.81,
+        "CER": 3.11,
+        "empty": 0
+      }
+    },
+    "third": {
+      "before": {
+        "items": 31,
+        "words": 154,
+        "errors": 49,
+        "exact": 12,
+        "WER": 31.82,
+        "CER": 8.38,
+        "empty": 0
+      },
+      "after": {
+        "items": 31,
+        "words": 154,
+        "errors": 40,
+        "exact": 11,
+        "WER": 25.97,
+        "CER": 4.29,
+        "empty": 0
+      }
+    },
+    "overall": {
+      "before": {
+        "items": 133,
+        "words": 697,
+        "errors": 208,
+        "exact": 50,
+        "WER": 29.84,
+        "CER": 9.96,
+        "empty": 0
+      },
+      "after": {
+        "items": 133,
+        "words": 697,
+        "errors": 154,
+        "exact": 58,
+        "WER": 22.09,
+        "CER": 3.25,
+        "empty": 0
+      }
+    },
+    "switch": {
+      "before": {
+        "items": 24,
+        "words": 248,
+        "errors": 34,
+        "exact": 7,
+        "WER": 13.71,
+        "CER": 3.14,
+        "empty": 0
+      },
+      "after": {
+        "items": 24,
+        "words": 248,
+        "errors": 32,
+        "exact": 8,
+        "WER": 12.9,
+        "CER": 1.89,
+        "empty": 0
+      }
+    },
+    "transfer": {
+      "before": {
+        "items": 24,
+        "words": 260,
+        "errors": 81,
+        "exact": 4,
+        "WER": 31.15,
+        "CER": 23.6,
+        "empty": 2
+      },
+      "after": {
+        "items": 24,
+        "words": 260,
+        "errors": 80,
+        "exact": 4,
+        "WER": 30.77,
+        "CER": 23.38,
+        "empty": 2
+      }
+    }
+  },
+  "single_cpu": [
+    {
+      "audio_seconds": 7200,
+      "wall_seconds": 1746.77,
+      "rss_growth_MB": -2.28,
+      "peak_MB": 148.28,
+      "worst_push_ms": 14056.72,
+      "observed": {
+        "new": 24,
+        "noise": 24,
+        "quiet": 24,
+        "rapid": 96,
+        "silence": 0
+      },
+      "expected": {
+        "new": 24,
+        "noise": 24,
+        "quiet": 24,
+        "rapid": 96,
+        "silence": 0
+      },
+      "max_opening_deviation_ms": 120.0,
+      "unmatched_non_speech_words": 0
+    },
+    {
+      "audio_seconds": 7200,
+      "wall_seconds": 509.94,
+      "rss_growth_MB": -47.27,
+      "peak_MB": 151.26,
+      "worst_push_ms": 1588.27,
+      "observed": {
+        "music": 0,
+        "rapid": 40,
+        "silence": 0,
+        "whisper": 10
+      },
+      "expected": {
+        "music": 0,
+        "rapid": 40,
+        "silence": 0,
+        "whisper": 10
+      },
+      "max_opening_deviation_ms": 120.0,
+      "unmatched_non_speech_words": 0
+    }
+  ],
+  "adverse": [
+    {
+      "kind": "silence",
+      "status": "weak_alignment",
+      "spoken_words": 0,
+      "duration_s": 5.0,
+      "elapsed_s": 0.9696132000535727,
+      "words": 0,
+      "word_errors": 0,
+      "chars": 0,
+      "char_errors": 0,
+      "empty": true,
+      "exact": true
+    },
+    {
+      "kind": "instrumental",
+      "status": "weak_alignment",
+      "spoken_words": 0,
+      "duration_s": 20.0,
+      "elapsed_s": 2.6059568002820015,
+      "words": 0,
+      "word_errors": 0,
+      "chars": 0,
+      "char_errors": 0,
+      "empty": true,
+      "exact": true
+    },
+    {
+      "kind": "whisper",
+      "status": "draft_only",
+      "spoken_words": 1,
+      "duration_s": 3.5658125,
+      "elapsed_s": 4.48817910021171,
+      "words": 1,
+      "word_errors": 0,
+      "chars": 10,
+      "char_errors": 0,
+      "empty": false,
+      "exact": true
+    },
+    {
+      "kind": "rapid",
+      "status": "draft_only",
+      "spoken_words": 32,
+      "duration_s": 20.0,
+      "elapsed_s": 1.909694000147283,
+      "words": 32,
+      "word_errors": 0,
+      "chars": 116,
+      "char_errors": 0,
+      "empty": false,
+      "exact": true
+    },
+    {
+      "kind": "speech_music",
+      "status": "draft_only",
+      "spoken_words": 7,
+      "duration_s": 20.0,
+      "elapsed_s": 1.1658466001972556,
+      "words": 8,
+      "word_errors": 1,
+      "chars": 29,
+      "char_errors": 3,
+      "empty": false,
+      "exact": false
+    }
+  ]
+}
