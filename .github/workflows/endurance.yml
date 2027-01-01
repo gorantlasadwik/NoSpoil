@@ -29,7 +29,7 @@ jobs:
         run: |
           mkdir -p result
           lscpu | grep -E 'Model name|CPU\(s\)' | tee result/host.txt
-          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 1g --memory-swap 1g --cpus 0.25 -v "$PWD/result:/result" nospoil-replay sh -ec 'cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max > /result/quota.txt; python -B research/paced07.py /result/slow-07.jsonl'
+          docker run --rm --user "$(id -u):$(id -g)" --tmpfs /tmp:size=64m -e HOME=/tmp --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 1g --memory-swap 1g --cpus 0.25 -v "$PWD/result:/result" nospoil-replay sh -ec 'cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max > /result/quota.txt; python -B research/paced07.py /result/slow-07.jsonl'
           test "$(wc -l <result/slow-07.jsonl)" -eq 121
       - uses: actions/upload-artifact@v4
         if: always()
