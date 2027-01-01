@@ -103,7 +103,7 @@ async function batchRead(file){
  }catch{return {error:"encoding review"}}
 }
 $("diagnostics").onclick=()=>{
- const data=JSON.stringify({version:1,engine:"0.2.0-preview.1",cues:track?.cues.length||0,approved:project?.marks.length||0,local:true,automatic:false},null,2);
+ const data=JSON.stringify({version:1,engine:"0.4.0",cues:track?.cues.length||0,approved:project?.marks.length||0,local:true,automatic:false},null,2);
  $("report").textContent=data;
  $("reportSave").hidden=false;$("reportSave").onclick=()=>download("nospoil-report.json",data)
 };
@@ -252,6 +252,18 @@ $("detect").onclick=async()=>{
   const result=await engine({source,export:false,context:Number($("contextDepth").value),limits:profile(),audio});
   if(id!==scanSerial)return;
   if(!result.review_only||result.findings?.length!==track.cues.length){note.textContent="Scan unavailable · keep source";return}
+  // Two-cue mode narrows eligibility. A longer history can veto a stale reveal.
+  if($("contextDepth").value==="2"){
+   const check=await engine({source,export:false,context:8,limits:profile()});
+   if(id!==scanSerial)return;
+   if(!check.review_only||check.findings?.length!==track.cues.length){note.textContent="History check failed · keep source";return}
+   for(const [i,row] of result.findings.entries()){
+    if(row.review.word!=null&&row.review.word!==check.findings[i].review.word){
+     row.review={...check.findings[i].review,word:null,reason:"longer_context_conflict",uncertain:true};
+     row.estimated_us=null;row.timing="keep_source"
+    }
+   }
+  }
   findings=result.findings;$("suggestions").hidden=false;
   const first=eligibleRows()[0];
   if(first){list.value=String(first.cue);selectCue()}else showSuggestion()
@@ -272,5 +284,5 @@ $("skipHint").onclick=()=>{
  dismissed.add(cue().id);selectCue();nextSuggestion()
 };
 $("saveScan").onclick=()=>{
- if(findings&&editing)download("nospoil-detection.json",JSON.stringify({version:2,review_only:true,prior_cues:Number($("contextDepth").value),audio:$("listen").checked,findings}))
+ if(findings&&editing)download("nospoil-detection.json",JSON.stringify({version:2,review_only:true,prior_cues:Number($("contextDepth").value),veto_depth:8,audio:$("listen").checked,findings}))
 };

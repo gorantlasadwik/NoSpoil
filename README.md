@@ -1,6 +1,6 @@
 # NoSpoil
 
-**Offline subtitle timing · 0.3.0-dev.1 · Windows x64 test build**
+**Offline subtitle timing · 0.4.0 · Windows x64 offline edition**
 
 NoSpoil lets an editor split a subtitle at the instant an answer is spoken. Viewers start with Original. Timing suggestions have no authority to change playback. Use media and tracks you have permission to process.
 
@@ -18,7 +18,7 @@ The manual companion has its own start and pause controls. Synchronise it yourse
 
 ## Automatic detection in the editor
 
-Select **Find possible reveals** after opening the editor. The detector scans an English track for answers to earlier questions. It checks eight earlier cues by default. Select two to compare shorter context. The optional **Check pauses in this clip** setting uses locally decoded audio up to 180 seconds and 32 MiB. A pause is an estimate. It may come from a different speaker, effect or word. Text alone never supplies a time.
+Select **Find possible reveals** after opening the editor. The detector scans an English track for answers to earlier questions. It checks eight earlier cues by default. Two-cue mode narrows the search and checks eight cues before showing a proposal. The raw CLI can still report a previously disclosed answer with a shorter window. The scanner skips many descriptive replies, so it can also miss real answers. The optional **Check pauses in this clip** setting uses locally decoded audio up to 180 seconds and 32 MiB. A pause is an estimate. It may come from a different speaker, effect or word. Text alone never supplies a time.
 
 Use **Next suggestion**, **Try suggested split** and **Compare A / B** to check a proposal. Only **Approve split** changes the project. Dismiss hides a suggestion until the next scan. Lock a cue to keep its current decision across scans. Changing files, edition, speed or language clears the scan. Viewer mode clears the queue and starts with the original track on a fresh load. The optional detection report contains cue numbers, timing and rule decisions without dialogue. It is still private viewing information.
 
@@ -37,6 +37,14 @@ Opt in to a timing copy in the editor to recover after a reload. Reopen the matc
 ## Optional Windows jobs helper
 
 Extract the jobs ZIP to its own folder and run `python workbench.py` there with Python 3.13 and Tk. Folder export supports planning, running, cancellation and resume. Repeated track bytes are reported against the first matching item. Each edition keeps its own project. Windows closes temporary CLI outputs on termination. Check the destination before resuming any interrupted job.
+
+Choose **English**, **Telugu** or **Telugu + English**. The latter two use one shared Telugu pack. Removing that pack affects both modes. A mixed draft needs both scripts. If the first pass misses one, the worker retries speech regions in memory and converts times back to the source clock. If either script is still missing, it leaves the file alone. Script presence alone cannot establish the words are right. In the editor, Telugu script anywhere in a track protects it against English timing suggestions and splits. Draft text correction is still available.
+
+From the extracted jobs directory with a local model and VAD in weights, run
+
+```powershell
+python draft.py clip.wav clip.draft.srt --lang mixed --packs ./weights
+```
 
 Speech is an experiment. It requires a separate TinyASR 0.3.0 environment with PyAV 19.0.2 and NumPy, plus local weights and VAD matching the model card. These are excluded from the ZIP. Install or remove a verified local copy under `%LOCALAPPDATA%\NoSpoil\models` from Draft captions. Use trusted files of at most 180 seconds and 256 MiB. Review each generated `.draft.srt` in the editor. Undo mistakes before saving a correction plan. To keep the revision record, place the original words JSON beside the draft and run `python correct.py sample.draft.srt plan.json revised.draft.srt` with a new destination. Check both outputs after interruption. Corrections invalidate prior word timing.
 

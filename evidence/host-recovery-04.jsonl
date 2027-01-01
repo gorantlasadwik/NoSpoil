@@ -1,0 +1,5 @@
+{"host": "mpv", "killed_with_selected": 2, "restart_source_without_script": 1, "caption_checked": true}
+{"host": "LibVLC", "terminated_after_attach": ["initial_ms=404", "add=0 selected=3", "add=0 selected=4"]}
+{"host": "LibVLC", "restart": 1, "two_audio_streams": true, "output": ["initial_ms=653", "add=0 selected=3", "add=0 selected=4", "pixels original=1006 setup=698 answer=287 paused=1006 match_paused=True position=12500 elapsed_ms=105 match_resumed=True", "rate_rc=0 forward=16654 paused_back=12500 restore_rc=0 final=3"], "rc": 0}
+{"host": "LibVLC", "restart": 2, "two_audio_streams": true, "output": ["initial_ms=403", "add=0 selected=3", "add=0 selected=4", "pixels original=1006 setup=698 answer=287 paused=1006 match_paused=True position=12500 elapsed_ms=103 match_resumed=True", "rate_rc=0 forward=16653 paused_back=12500 restore_rc=0 final=3"], "rc": 0}
+{"sha256": ["66e35fceee0644c827c76f54f32e5f02219cfbde8e15206a7c693350fbab0933", "4e00ce143ab87f8bd25c2c2f72e023ba130d5f580ec6fe0300f8e6aadb013291", "8bf26f71e33d85a71b2dfbff0ed0935f3d6e765797fb5ba02c1627849abb97fd"], "unchanged": true}

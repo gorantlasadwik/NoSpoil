@@ -1,0 +1,418 @@
+[
+  {
+    "case": 0,
+    "audio": "constructed",
+    "mode": "mixed",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "listen_and_compare",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 7,
+          "script": "latin",
+          "language": "und"
+        }
+      ],
+      "spoken": [
+        5,
+        7
+      ],
+      "written": [
+        5,
+        7
+      ],
+      "listen_us": [
+        1250000,
+        1750000
+      ]
+    }
+  },
+  {
+    "case": 1,
+    "audio": "constructed",
+    "mode": "mixed",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "keep_source",
+      "reason": "prior_disclosure",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 7,
+          "script": "latin",
+          "language": "und"
+        }
+      ]
+    }
+  },
+  {
+    "case": 2,
+    "audio": "constructed",
+    "mode": "mixed",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "keep_source",
+      "reason": "incomplete_phrase",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 7,
+          "script": "latin",
+          "language": "und"
+        }
+      ]
+    }
+  },
+  {
+    "case": 3,
+    "audio": "constructed",
+    "mode": "mixed",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "keep_source",
+      "reason": "incomplete_translation",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 7,
+          "script": "latin",
+          "language": "und"
+        }
+      ]
+    }
+  },
+  {
+    "case": 4,
+    "audio": "constructed",
+    "mode": "te",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "listen_and_compare",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 4,
+          "script": "te",
+          "language": "te"
+        }
+      ],
+      "spoken": [
+        1,
+        4
+      ],
+      "written": [
+        1,
+        4
+      ],
+      "listen_us": [
+        250000,
+        1000000
+      ]
+    }
+  },
+  {
+    "case": 5,
+    "audio": "constructed",
+    "mode": "te",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "keep_source",
+      "reason": "incomplete_phrase",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 4,
+          "script": "te",
+          "language": "te"
+        }
+      ]
+    }
+  },
+  {
+    "case": 6,
+    "audio": "constructed",
+    "mode": "mixed",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "listen_and_compare",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 1,
+          "script": "te",
+          "language": "te"
+        },
+        {
+          "first": 1,
+          "stop": 3,
+          "script": "latin",
+          "language": "und"
+        },
+        {
+          "first": 3,
+          "stop": 4,
+          "script": "te",
+          "language": "te"
+        }
+      ],
+      "spoken": [
+        1,
+        4
+      ],
+      "written": [
+        1,
+        4
+      ],
+      "listen_us": [
+        250000,
+        1000000
+      ]
+    }
+  },
+  {
+    "case": 7,
+    "audio": "constructed",
+    "mode": "mixed",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "keep_source",
+      "reason": "missing_or_repeated_phrase",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 1,
+          "script": "te",
+          "language": "te"
+        },
+        {
+          "first": 1,
+          "stop": 3,
+          "script": "latin",
+          "language": "und"
+        },
+        {
+          "first": 3,
+          "stop": 4,
+          "script": "te",
+          "language": "te"
+        }
+      ]
+    }
+  },
+  {
+    "case": 8,
+    "audio": "constructed",
+    "mode": "te",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "listen_and_compare",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 3,
+          "script": "te",
+          "language": "te"
+        }
+      ],
+      "spoken": [
+        1,
+        2
+      ],
+      "written": [
+        1,
+        2
+      ],
+      "listen_us": [
+        250000,
+        500000
+      ]
+    }
+  },
+  {
+    "case": 9,
+    "audio": "constructed",
+    "mode": "te",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "keep_source",
+      "reason": "missing_or_repeated_phrase",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 3,
+          "script": "te",
+          "language": "te"
+        }
+      ]
+    }
+  },
+  {
+    "case": 10,
+    "audio": "constructed",
+    "mode": "te",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "listen_and_compare",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 3,
+          "script": "te",
+          "language": "te"
+        }
+      ],
+      "spoken": [
+        2,
+        3
+      ],
+      "written": [
+        2,
+        3
+      ],
+      "listen_us": [
+        500000,
+        750000
+      ]
+    }
+  },
+  {
+    "case": 11,
+    "audio": "constructed",
+    "mode": "te",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "keep_source",
+      "reason": "missing_or_repeated_phrase",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 3,
+          "script": "te",
+          "language": "te"
+        }
+      ]
+    }
+  },
+  {
+    "case": 12,
+    "audio": "constructed",
+    "mode": "te",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "keep_source",
+      "reason": "answer_first",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 4,
+          "script": "te",
+          "language": "te"
+        }
+      ]
+    }
+  },
+  {
+    "case": 13,
+    "audio": "constructed",
+    "mode": "te",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "keep_source",
+      "reason": "unverified_mapping",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 4,
+          "script": "te",
+          "language": "te"
+        }
+      ]
+    }
+  },
+  {
+    "case": 14,
+    "audio": "constructed",
+    "mode": "te",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "listen_and_compare",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 4,
+          "script": "te",
+          "language": "te"
+        }
+      ],
+      "spoken": [
+        2,
+        4
+      ],
+      "written": [
+        3,
+        5
+      ],
+      "listen_us": [
+        500000,
+        1000000
+      ]
+    }
+  },
+  {
+    "case": 15,
+    "audio": "constructed",
+    "mode": "mixed",
+    "result": {
+      "version": 1,
+      "automatic": false,
+      "review_required": true,
+      "decision": "keep_source",
+      "reason": "missing_or_repeated_phrase",
+      "runs": [
+        {
+          "first": 0,
+          "stop": 1,
+          "script": "te",
+          "language": "te"
+        },
+        {
+          "first": 1,
+          "stop": 3,
+          "script": "latin",
+          "language": "und"
+        }
+      ]
+    }
+  }
+]

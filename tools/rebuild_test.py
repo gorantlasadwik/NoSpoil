@@ -30,10 +30,17 @@ with TemporaryDirectory() as temp:
     check(sys.executable,'tools/package.py')
     check(sys.executable,'tools/quality_tests.py')
     check('node','tests/adapter.mjs')
+    check(sys.executable,'research/precision.py')
+    check(sys.executable,'research/challenge.py')
+    check(sys.executable,'tools/kodi_check.py')
+    check(sys.executable,'tools/sources_test.py')
+    kodi=Path('build/adapters/service.subtitles.nospoil-0.1.0.zip')
+    assert kodi.read_bytes()==(root/kodi).read_bytes()
+    print('PASS byte-identical local Kodi test package',flush=True)
     check(str(root/'target/release/nospoil.exe'),'export','fixtures/witness.srt','fixtures/golden.json','build/out.srt')
     assert (root/'build/out.srt').read_bytes()==Path('fixtures/expected.srt').read_bytes()
     print('PASS isolated golden byte comparison')
-    for p in sorted(Path('build').glob('NoSpoil-*-0.3.0-dev.1.zip')):
+    for p in sorted(Path('build').glob('NoSpoil-*-0.4.0.zip')):
         with ZipFile(p) as installed,ZipFile(root/p) as rebuilt:
             assert 'private-test.txt' not in rebuilt.namelist()
             assert installed.namelist()==rebuilt.namelist()

@@ -1,0 +1,4 @@
+PASS 156.0.8078.4 release manifest, no grant · local playback boundary, hide, no external requests
+PASS 156.0.8078.4 isolated owned-origin grant, title, live clock, rate, seek, native deference, readable cue, episode reset
+PASS 159.0.4402.78 release manifest, no grant · local playback boundary, hide, no external requests
+PASS 159.0.4402.78 isolated owned-origin grant, title, live clock, rate, seek, native deference, readable cue, episode reset

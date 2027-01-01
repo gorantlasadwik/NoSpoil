@@ -10,7 +10,8 @@ const seconds=us=>(us/1e6).toFixed(3);
 const mode=()=>document.querySelector("input[name=mode]:checked").value;
 const cue=()=>track?.cues[Number(list.value)-1];
 const time=()=>manual?position+(running?(performance.now()-origin)/1000:0):video.currentTime;
-const protectedTrack=()=>$("forced").checked||$("written").value!=="en"||$("spoken").value!=="en";
+let containsTelugu=false;
+const protectedTrack=()=>containsTelugu||$("forced").checked||$("written").value!=="en"||$("spoken").value!=="en";
 function launch(){
  const url=typeof workerCode==="string"?URL.createObjectURL(new Blob([workerCode],{type:"text/javascript"})):"engine.js";
  worker=new Worker(url);
@@ -182,8 +183,9 @@ async function openTrack(file){
  if(g!==generation)return;
  if(r.error){status("Track unavailable · "+r.error);return}
  blank();
+ containsTelugu=/[\u0C00-\u0C7F]/u.test(raw);
  track=r.track;hints=r.hints;source=raw;project=r.project;name=file.name.replace(/\.(srt|vtt)$/i,"");
- $("trackState").textContent=(track.vtt?"WebVTT":"SRT")+" · "+track.cues.length+" cues · Original";
+ $("trackState").textContent=(track.vtt?"WebVTT":"SRT")+" · "+track.cues.length+" cues · Original"+(containsTelugu?" · Telugu detected · timing protected":"");
  original();renderList();
 }
 picker("subtitle","track",openTrack);

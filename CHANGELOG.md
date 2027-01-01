@@ -1,5 +1,9 @@
 # Changes
 
+## 0.4.0 · Windows offline edition · 2027-01-01
+
+Filters unrelated replies, checks the longer context before short-window editor suggestions and retries English count errors inside available gaps. Adds Telugu and mixed draft routing, word script tags, protected source tracks, phrase review and reproducible speech trials. Includes the separate connected subtitle companion, live public catalog trials, a long-recording draft CLI and a Kodi resolver experiment. Upgrade and rollback from 0.3.0-dev.1 tested locally. Original stays selected. No qualified automatic editing or provider integration.
+
 ## 0.3.0-dev.1 · local only · 2027-01-01
 
 Adds automatic English reveal discovery, optional pause estimates, a review queue and dialogue-free decision reports. Optional offline speech confirmation can reject mismatched words and retry missing counts within the current cue. Adds native track deference, clock recovery, owner-provided look-ahead scheduling and paced live trials. The default stays Original. No provider integration or model is promoted.

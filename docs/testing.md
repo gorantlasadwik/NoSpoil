@@ -8,7 +8,7 @@ $env:CARGO_HOME="$env:TEMP\nosp-cargo"
 $env:Path="$env:CARGO_HOME\bin;$env:Path"
 ```
 
-Follow README.md for local preview builds. For local tests use Python 3.13, psutil, numpy, imageio-ffmpeg, Playwright 1.66.1 and installed browsers, Node 22, and the Windows System.Speech desktop voice. Keep lab environments separate. The commands below create synthetic assets under research/lab. No private video is needed.
+Follow README.md for offline builds. For local tests use Python 3.13, psutil, numpy, imageio-ffmpeg, Playwright 1.66.1 and installed browsers, Node 22, and the Windows System.Speech desktop voice. Keep lab environments separate. The commands below create synthetic assets under research/lab. No private video is needed.
 
 ```powershell
 New-Item -ItemType Directory -Force research/lab,build,evidence
@@ -74,16 +74,16 @@ python tools/draft.py research/lab/new.wav build/example.draft.srt --lang en --p
 
 ## Install, revert and remove
 
-A portable directory can run directly. For a versioned Windows install, read the expected hash from a trusted copy of evidence/packages.txt. Install only a zip produced by your own verified build. The following commands change the current user's app folder. They are not needed for the offline preview.
+A portable directory can run directly. For a versioned Windows install, read the expected hash from a trusted copy of evidence/packages.txt. Install only a zip produced by your own verified build. The following commands change the current user's app folder. They are not needed for the portable edition.
 
 ```powershell
-./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.3.0-dev.1.zip -ExpectedHash <verified-sha256>
+./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.4.0.zip -ExpectedHash <verified-sha256>
 ./tools/install.ps1 status
 ./tools/install.ps1 rollback
 ./tools/install.ps1 remove
 ```
 
-Run the launcher under LocalAppData/NoSpoil. Keep projects outside version folders. A new archive installs alongside the last one. Rollback requires two versions. Removal checks managed files and refuses modified versions. The latest trial upgraded the 0.2 preview to 0.3.0-dev.1 in a fresh subdirectory, reused the old project and rolled back. No clean OS, signed installer or migration between public releases. For a browser extension close all of its local tabs before removal. The extension has no listeners on websites.
+Run the launcher under LocalAppData/NoSpoil. Keep projects outside version folders. A new archive installs alongside the last one. Rollback requires two versions. Removal checks managed files and refuses modified versions. The latest trial upgraded 0.3.0-dev.1 to 0.4.0 in a fresh subdirectory, reused the old project and rolled back. No clean OS, signed installer or migration between public releases. For a browser extension close all of its local tabs before removal. The extension has no listeners on websites.
 
 ## Additional local checks · 1 January 2027
 
@@ -94,7 +94,7 @@ $env:PYTHONUTF8='1'
 $env:PYTHONPATH="$pwd\research\lab\pw"
 python tools/owned.py
 python tools/mobile.py
-./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre03/NoSpoil-desktop-0.2.0-preview.1.zip
+./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre04/NoSpoil-desktop-0.3.0-dev.1.zip
 python tools/jobs.py target/release/nospoil.exe analyse fixtures/witness.srt
 ./target/release/nospoil.exe evidence fixtures/witness.srt fixtures/witness.words.json fixture-v1
 python research/evaluation.py split research/scenes.jsonl
@@ -117,9 +117,9 @@ The correction example requires the precise digest produced by the recorded synt
 
 The format probe additionally needs defusedxml and PyAV 19.0.2. The second pass needs the matching local faster-whisper model and wheels and an isolated dependency set. On this Windows machine the explicit lab setup command was `python -m pip install --no-cache-dir --no-build-isolation --disable-pip-version-check --no-deps --target research/lab/align3 stable-ts==2.19.1 torchaudio==2.11.0 torch==2.11.0`. It relies on existing supporting Python packages. The older compare_assets.log records an unused cp313t PyAV download. The current acquisition script omits that wheel and includes espeakng-loader. No bindings, weights or audio ship in a build.
 
-## Additional preview verification
+## Additional verification
 
-The packaged Tk test uses a withdrawn window in the same environment as the installed research binding. Use the source folder as current directory. The private lab contains the prior build, downloaded runtime, test models, media and player binaries. These local paths are conveniences on the measured computer. A fresh checkout must provision them first. The previous archive digest starts with 97d83af5. Without it the ordinary lifecycle command tests repackaging only.
+The packaged Tk test uses a withdrawn window in the same environment as the installed research binding. Use the source folder as current directory. The private lab contains the prior build, downloaded runtime, test models, media and player binaries. These local paths are conveniences on the measured computer. A fresh checkout must provision them first. The previous archive digest starts with c49913f7. Without it the ordinary lifecycle command tests repackaging only.
 
 ```powershell
 $env:PYTHONUTF8='1'
@@ -140,7 +140,7 @@ python tools/mobile.py
 python tools/axe_test.py
 python tools/contrast.py
 python tools/load_trial.py
-./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre03/NoSpoil-desktop-0.2.0-preview.1.zip
+./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre04/NoSpoil-desktop-0.3.0-dev.1.zip
 python tools/host_recovery.py
 python tools/matrix.py
 python tools/report.py
@@ -185,3 +185,69 @@ Run source_bundle.py and verify_bundle.py after evidence writers finish. The sou
 
 **Interpreting the results**  
 The first context challenge is archived as detection-context-first.json. The shorter context intentionally lacks a disclosure four lines back. The revised rules were tuned with these examples. The separate speech check initially offered eight matches. Adding the gap rule raised this to nine. Re-decoding count mismatches offered eleven. All runs preserved the 150 ms onset tolerance. The UI uses decoded audio levels alone. The optional jobs tool can require speech confirmation. Neither route auto-approves a proposal.
+
+## 0.4.0 recognition and false-positive checks
+
+Use the prepared Windows environment above. The local jobs helper can also run from source with `python tools/workbench.py` after setting the speech PYTHONPATH. The folder containing the verified .gz weights in this workspace is research/lab. Select that folder in Install local pack. The Telugu and mixed controls share the same installed copy. See [model card and phrase review example](../research/model-card.md) for the pinned revisions and review commands.
+
+For private reproduction, use [OpenSLR 66](https://www.openslr.org/66/), Google 2018 and 2019, CC BY-SA 4.0. The native trial uses only complete entries verified against the supplied indexes. These commands fetch the source indexes and two bounded prefixes when absent. Keep the files in the excluded lab.
+
+```powershell
+New-Item -ItemType Directory -Force research/lab/slr66 | Out-Null
+foreach ($group in 'female','male') {
+  if (!(Test-Path "research/lab/slr66/$group.tsv")) {
+    curl.exe --fail --location "https://www.openslr.org/resources/66/line_index_$group.tsv" -o "research/lab/slr66/$group.tsv"
+  }
+  if (!(Test-Path "research/lab/slr66/$group.prefix")) {
+    curl.exe --fail --location --range 0-8388607 --max-filesize 8500000 "https://www.openslr.org/resources/66/te_in_$group.zip" -o "research/lab/slr66/$group.prefix"
+  }
+}
+$env:PYTHONUTF8='1'
+$env:PYTHONPATH="$pwd\research\lab\asr"
+python research/slr66.py
+python research/switch_eval.py
+python research/route_eval.py
+python research/draft_check.py
+python research/switch_transfer.py
+python research/voice_transfer.py
+python research/precision.py
+python research/challenge.py
+python research/selective.py
+python research/corroborate.py --retry
+python tools/phrase_tests.py
+python tools/workbench_test.py
+python tools/kodi_check.py
+python tools/quality_tests.py
+```
+
+Run the earlier review30 synthesis step first on a fresh machine. For the 0.3 baseline, run `python research/precision.py --baseline` with the archived 0.3 engine in an isolated checkout. Do not replace the baseline in this tree. The 16 phrase controls use constructed token timings. A matched phrase supplies a listening range only. Both Telugu and mixed corrections invalidate word times.
+
+The optional Kodi experiment is at `build/adapters/service.subtitles.nospoil-0.1.0.zip`. The check extracts its real Python resolver, verifies the manifest and exercises local files without pretending to run Kodi. Keep the service disabled in production. The archive digest is in evidence/kodi.txt. The unsigned package can be rebuilt from source using the command above.
+
+Load testing uses one background speech process. The Windows jobs SDK requests below-normal priority on transcription and batch processing so interactive playback can run first. The test uses the same process flags. The DOM mutation observer records secondary observations. The pass criteria still require 1,100 sampled cues, p95 at most 80 ms, p99 at most 150 ms and each seek at most 250 ms. Neither a DOM change nor a video callback proves physical display time.
+
+## Optional subtitle companion checks
+
+See [setup, run commands and removal](companion.md) and [catalog evidence](../research/subtitle-sources.md). The tests below use generated or open-project fixtures. Public queries are confined to the commands with --live. The final command uses a pre-granted Archive origin in a disposable unpacked copy to test the download. It does not change the release manifest. No user profile, paid plan, login or private title is needed. The owned test video uses an intercepted reserved test origin and actual HTML media and captions.
+
+```powershell
+$env:PYTHONUTF8='1'
+python tools/sources_test.py
+python tools/sources_test.py --live
+$env:PYTHONPATH="$pwd\research\lab\asr"
+python tools/film_test.py
+$env:PYTHONPATH="$pwd\research\lab\pw"
+python tools/companion_test.py
+python tools/companion_test.py msedge
+python tools/companion_test.py --live
+python tools/companion_test.py --live --archive-grant
+```
+
+For release integrity run the following after the build commands and once evidence writers finish. The previous archive must be present to reproduce the real upgrade test. Do not use the source builder to replace a trusted checksum before validating an existing handoff.
+
+```powershell
+python tools/verify_bundle.py
+python tools/rebuild_test.py
+```
+
+The private 91-minute generated file contains four occurrences of a short synthetic recording separated by digital silence. This checks the clock, region boundaries, output collision and parsing. It does not represent a commercial movie or a 91-minute continuous dialogue evaluation. See evidence/film.txt. A pre-existing test snapshot may have fewer evidence entries than a later snapshot containing its build log.

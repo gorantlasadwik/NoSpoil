@@ -27,7 +27,7 @@ Windows 11 x64 build 26300 on one i7-13700H machine. All release thresholds rema
 
 ## Coverage
 
-The latest run above is one headless sample. The earliest summary in playback-initial.log recorded zero misses. A separate run during sustained CPU work missed nine transitions between media times 93.80 and 94.84 seconds (playback-concurrent.json). Its p95 and p99 were both 40 ms among observed transitions. Frame callbacks and the DOM cannot distinguish skipped output from gaps in observation. The first instrumented run in playback-review.json captured 1,100 transitions and a 1,499.8 ms wall-time gap during the first 40 ms of media. On a later one-thread speech run, {load['audio_s']} s of audio were processed in {load['elapsed_s']} s. The player missed {loaded['missed']} of 1,100, p95 {loaded['p95_abs_ms']} ms, p99 {loaded['p99_abs_ms']} ms and slowest seek {max(loaded['seek_ms']):.1f} ms. See playback-loaded.json and load-trial.json. The earlier nine misses remain unexplained. No physical display qualification.
+The latest run above is one headless sample. The earliest summary in playback-initial.log recorded zero misses. A separate run during sustained CPU work missed nine transitions between media times 93.80 and 94.84 seconds (playback-concurrent.json). Its p95 and p99 were both 40 ms among observed transitions. Frame callbacks and the DOM cannot distinguish skipped output from gaps in observation. The first instrumented run in playback-review.json captured 1,100 transitions and a 1,499.8 ms wall-time gap during the first 40 ms of media. On a later one-thread speech run, {load['audio_s']} s of audio were processed in {load['elapsed_s']} s. The player missed {loaded['missed']} of 1,100, p95 {loaded['p95_abs_ms']} ms, p99 {loaded['p99_abs_ms']} ms and slowest seek {max(loaded['seek_ms']):.1f} ms. See playback-loaded.json and load-trial.json. A separate normal-priority 0.4.0 run missed one cue over a 211 ms callback gap. See playback-loaded-04-normal.json. The latest retry gives background jobs below-normal priority. The previous misses remain unresolved. No physical display qualification.
 
 See jobs-sdk.jsonl for the bounded progress queue trial. That run cancelled a batch in progress and resumed all 100 items. No guarantee for termination during the disk commit.
 
@@ -85,5 +85,27 @@ for case in ('new','noise','quiet','silence'):
     assert record['state']=='done'
     output+=f"|{case}|{record['words']}|{record['exact']}|{record['max_latency_ms'] or 'n/a'}|{record['rtf_without_pacing']}|\n"
 output+="The 500 ms delay is a minimum buffer after the final word. An endpoint must also be observed. These short playback simulations do not qualify a live product.\n"
+before,after=[read('precision-'+tag+'.json')['summary'] for tag in ['baseline','revised']]
+draft=read('draft-check.json')['summary']
+mix=read('switch-transfer.json')['summary']
+base=read('switch-te.json')['summary']
+two=read('switch-two-pass.json')['summary']
+raw=read('selective.json')['models']['augmented']['summary']
+assert before['n']==after['n']==33 and len(read('phrase-tests.json'))==16
+assert draft['quiet']['drafts']==0
+output+=f"""
+## Offline edition 0.4.0
+
+|Check|Initial|Revised|
+|---|---|---|
+|Unrelated responses, 21 new controls|{before['false_alerts']} alerts|{after['false_alerts']} alerts|
+|Boundary index on 12 positive controls|{before['correct_word']} correct|{after['correct_word']} correct|
+|24 constructed switches, 120 or 800 ms gap|{base['both_scripts']} both scripts, {base['wer']:.2%} WER|{two['both_scripts']} both scripts, {two['wer']:.2%} WER|
+|24 extra switches, 0–240 ms gap|{mix['direct_both']} both scripts, {mix['direct_wer']:.2%} WER|{mix['both']} both scripts, {mix['wer']:.2%} WER|
+
+Testing used 71 [OpenSLR 66](https://www.openslr.org/66/) read-speech clips from two Telugu speakers. {draft['native']['drafts']} drafts and {draft['native']['exact']} exact transcripts, WER {draft['native']['wer']:.2%}. Mixed examples use spliced synthetic English. On shorter gaps {mix['refusals']} refusals counted as deletions. A second-script start was within 150 ms of the splice in {mix['within150']} cases. The two original synthetic speech files still produced no usable draft. The 16 phrase tests exercise constructed metadata. They cannot establish semantic equivalence.
+
+Synthetic augmentation left {raw['first24_nonordinary']+raw['next21_nonordinary']} of 45 false predictions in the compact classifier. It remains off. Both Chrome and Edge withheld an already disclosed answer in short-context mode after an eight-cue check. The two-cue CLI experiment measures raw decisions. All estimates require review. See selective.json, detection-ui.txt, draft-check.json, phrase-tests.json, switch-transfer.json and research/model-card.md.
+"""
 (e/'SUMMARY.md').write_text(output,encoding='utf8')
 print(output[:1550])

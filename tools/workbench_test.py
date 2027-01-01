@@ -1,7 +1,7 @@
 """Use actual Tk widgets, actual worker and private temporary folders off screen."""
 from pathlib import Path
 import sys,tkinter as tk,time,tempfile,shutil
-import zipfile
+import zipfile,json,subprocess
 def exercise(ui):
     def wait(label):
         deadline=time.monotonic()+45
@@ -23,6 +23,31 @@ def exercise(ui):
     wait('collision')
     ui.manage('remove')
     wait('removed')
+    ui.language.set('mixed')
+    ui.refresh()
+    ui.manage('install',Path('research/lab'));wait('verified locally')
+    for mode,source in [('mixed',Path('research/lab/switch/1.wav')),('te',next(Path('research/lab/slr66').glob('tef_*.wav')))]:
+        ui.language.set(mode)
+        ui.refresh()
+        out=ui.root.parent/(mode+'.draft.srt')
+        ui.draft(source,out);wait('Draft ready')
+        meta=json.loads(out.with_suffix('.words.json').read_bytes())
+        assert meta['language']==mode and meta['recognition']['review_required']
+        scripts={w['script'] for w in meta['words']}
+        assert 'te' in scripts and (mode=='te' or 'latin' in scripts)
+        plan=ui.root.parent/'review.json'
+        plan.write_text(json.dumps(dict(version=1,digest=meta['original_digest'],prior='',spoken_phrase='Unused fictional name',caption='A fictional name',written_phrase='fictional name')))
+        response=json.loads(subprocess.check_output([sys.executable,folder/'multilingual.py',out,plan]))
+        assert response['reason']=='missing_or_repeated_phrase' and not response['automatic'] and response['runs']
+        plan.write_text('{}')
+        failed=subprocess.run([sys.executable,folder/'multilingual.py',out,plan],capture_output=True)
+        assert failed.returncode==1 and json.loads(failed.stderr)['decision']=='keep_source'
+        print('PASS',mode,'phrase refusal and stale plan')
+        print('PASS',mode,meta['recognition']['method'],'script and review metadata',flush=True)
+    ui.language.set('mixed')
+    ui.draft(Path('research/lab/silence.wav'),ui.root.parent/'quiet.draft.srt');wait('language_unconfirmed')
+    assert not list(ui.root.parent.glob('quiet.*'))
+    ui.manage('remove');wait('removed')
     tracks=ui.root.parent/'tracks'
     tracks.mkdir()
     for name in ['one','two']:
@@ -39,7 +64,7 @@ def exercise(ui):
     print('PASS repeated source with separate decisions and content-checked resume')
 with tempfile.TemporaryDirectory() as d:
     folder=Path(d)/'jobs'
-    with zipfile.ZipFile('build/NoSpoil-jobs-0.3.0-dev.1.zip') as bundle:
+    with zipfile.ZipFile('build/NoSpoil-jobs-0.4.0.zip') as bundle:
         bundle.extractall(folder)
     sys.path.insert(0,str(folder))
     from workbench import Workbench

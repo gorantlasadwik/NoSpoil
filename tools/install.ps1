@@ -2,7 +2,7 @@
 param(
  [ValidateSet('install','rollback','remove','status')] [string]$Action='status',
  [string]$Root=(Join-Path $env:LOCALAPPDATA 'NoSpoil'),
- [string]$Archive=(Join-Path $PSScriptRoot '..\build\NoSpoil-desktop-0.3.0-dev.1.zip'),
+ [string]$Archive=(Join-Path $PSScriptRoot '..\build\NoSpoil-desktop-0.4.0.zip'),
  [string]$ExpectedHash
 )
 $ErrorActionPreference='Stop'

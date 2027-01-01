@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "NoSpoil Companion",
+  "version": "0.4.0",
+  "description": "Follow an authorized HTML player or a manual clock. Find subtitles only when you ask.",
+  "action": {
+    "default_title": "Open subtitle companion"
+  },
+  "background": {
+    "service_worker": "open.js"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "optional_host_permissions": ["https://*.archive.org/*"],
+  "optional_permissions": [
+    "nativeMessaging"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src https://commons.wikimedia.org https://archive.org https://*.archive.org https://api.thesubtitledb.org https://files.thesubtitledb.org"
+  }
+}

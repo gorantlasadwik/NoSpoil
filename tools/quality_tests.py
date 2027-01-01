@@ -3,6 +3,29 @@ import sys,unittest,collections,tempfile,json,hashlib,subprocess,zipfile
 from pathlib import Path
 sys.path[:0]=['research','adapters','tools']
 import evaluation,library,draft,correct,corpus
+class Speech(unittest.TestCase):
+ def test_phrases(self):
+    from phrase_tests import exercise
+    self.assertEqual(len(exercise()),16)
+ def test_scripts(self):
+    from multilingual import script
+    self.assertEqual([script(w) for w in ['నాకు','film','నేనుYou','1!']],['te','latin','mixed','other'])
+ def test_shared_pack(self):
+    with tempfile.TemporaryDirectory() as d:
+        p=Path(d)
+        src=p/'mixed.draft.srt'
+        src.write_bytes('1\n00:00:00,000 --> 00:00:01,000\nఇది one.\n\n'.encode())
+        sha=correct.digest(src.read_bytes())
+        plan=p/'review.json'
+        plan.write_text(json.dumps(dict(version=1,digest=sha,changes={'1':dict(text='ఇది two.')})))
+        out=p/'revised.draft.srt'
+        def run(lang):
+            meta=dict(version=1,draft=True,language='mixed',pack=draft.PACKS[lang][1],original_digest=sha,words=[],corrections=[])
+            src.with_suffix('.words.json').write_text(json.dumps(meta))
+            return correct.revise(src,plan,out)
+        with self.assertRaisesRegex(ValueError,'stale_draft'):run('en')
+        self.assertEqual(run('te')['revision'],1)
+        self.assertIn('ఇది two.',out.read_text('utf8'))
 class Correction(unittest.TestCase):
  def test_revision(self):
     with tempfile.TemporaryDirectory() as d:
@@ -101,7 +124,7 @@ class Adapters(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'invalid_pack'):draft.pack(p,'en')
  def test_bundle(self):
     for name in ['extension','desktop']:
-        with zipfile.ZipFile(f'build/NoSpoil-{name}-0.3.0-dev.1.zip') as z:
+        with zipfile.ZipFile(f'build/NoSpoil-{name}-0.4.0.zip') as z:
             self.assertIsNone(z.testzip())
             self.assertTrue({'index.html','NOTICE.md','sbom.json','LICENSE','local.js'}.issubset(z.namelist()))
             self.assertFalse(any(s.endswith(('.wav','.mp4','.gz','.pyd','.part','.srt')) for s in z.namelist()))

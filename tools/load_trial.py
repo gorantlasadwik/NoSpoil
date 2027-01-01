@@ -2,6 +2,7 @@
 from pathlib import Path
 from subprocess import Popen,PIPE,run
 import os,sys,time,json,tempfile
+from jobs import worker_flags
 if len(sys.argv)>1:
     sys.path.insert(0,'research')
     from speech import lab,ff,verify,subprocess
@@ -20,7 +21,7 @@ if len(sys.argv)>1:
 else:
     with tempfile.TemporaryDirectory() as temp:
         stop=Path(temp)/'stop'
-        child=Popen([sys.executable,__file__,stop],stdout=PIPE,text=True)
+        child=Popen([sys.executable,__file__,stop],stdout=PIPE,text=True,creationflags=worker_flags('transcribe'))
         try:
             assert child.stdout.readline().strip()=='ready'
             p=run([sys.executable,'tools/playback.py'],timeout=180,capture_output=True,text=True,env={**os.environ,'NOSPOIL_TIMING_RUN':'loaded'})
@@ -31,6 +32,7 @@ else:
         report=json.loads(child.stdout.readline())
         report['player_exit']=p.returncode
         report['speech_threads']=1
+        report['worker_flags']=worker_flags('transcribe')
         Path('evidence/load-trial.json').write_text(json.dumps(report,indent=2))
         print(report,p.stdout,p.stderr[-500:])
         raise SystemExit(p.returncode)

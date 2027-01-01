@@ -42,6 +42,11 @@ fn dialogue_roles_and_agreement() {
         ("Who did it?", "ALEX: It was the chef.", None),
         ("Who was the singer?", "It was my sister.", Some(2)),
         ("Who did it?", "It was.", None),
+        ("Who was driving?", "It was the middle of winter.", None),
+        ("What is the key?", "The weather is fine.", None),
+        ("Why did he leave?", "It was late.", None),
+        ("Who took it?", "It was the night guard.", Some(2)),
+        ("Where did they stay?", "We stayed by the river.", Some(2)),
     ] {
         let t = lines(&[prompt, reply]);
         assert_eq!(contextual(&t.cues, 1, 8).word, want, "{reply}");

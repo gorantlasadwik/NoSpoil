@@ -1,0 +1,177 @@
+"""Offline Indic draft helpers. Recognised words are provisional and never authorize edits."""
+from dataclasses import dataclass
+import unicodedata
+@dataclass(frozen=True)
+class Token:
+    text:str
+    start:float
+    end:float
+    join:bool
+
+def script(text):
+    te=any('\u0c00'<=c<='\u0c7f' for c in text)
+    latin=any('LATIN' in unicodedata.name(c,'') for c in text)
+    return 'mixed' if te and latin else 'te' if te else 'latin' if latin else 'other'
+
+def decode(path):
+    import av
+    import numpy as np
+    resampler=av.AudioResampler(format='s16',layout='mono',rate=16000)
+    buf=bytearray()
+    with path.open('rb') as source,av.open(source,options={'protocol_whitelist':'pipe'}) as container:
+        if len(container.streams.audio)!=1:raise ValueError('select_one_audio_track')
+        if not container.duration or container.duration>180*av.time_base:raise ValueError('duration_limit')
+        origin=(container.start_time or 0)/av.time_base
+        for f in container.decode(audio=0):
+            if f.is_corrupt:raise ValueError('timing_conflict')
+            if f.pts is not None:
+                t=float(f.pts*f.time_base)-origin
+                if abs(t-len(buf)/32000)>.08:raise ValueError('timing_conflict')
+            for out in resampler.resample(f):
+                buf.extend(memoryview(out.planes[0])[:out.samples*2])
+                if len(buf)>180*32000:raise ValueError('duration_limit')
+        for out in resampler.resample(None):buf.extend(memoryview(out.planes[0])[:out.samples*2])
+    if len(buf)>180*32000:raise ValueError('duration_limit')
+    return np.frombuffer(buf,dtype='<i2')
+
+def windows(x):
+    """Find sustained pauses without a transcript or known switch points."""
+    import numpy as np
+    if len(x)<4800:return []
+    levels=x[:len(x)//160*160].reshape(-1,160).astype('f').std(axis=1)
+    floor,peak=np.percentile(levels,[10,98])
+    if peak<8:return []
+    cut=max(5,min(floor*1.35+peak*.012,peak*.09))
+    active=np.flatnonzero(levels>cut)
+    if not len(active):return []
+    points=[0]
+    for i in np.flatnonzero(np.diff(active)>=12):
+        a,b=active[i],active[i+1]
+        middle=int((a+b+1)//2)*160
+        if a*160-points[-1]>=9600 and (active[-1]-b)*160>=9600:
+            points.append(middle)
+    points.append(len(x))
+    if len(points)>121:raise ValueError('fragmented_audio')
+    return list(zip(points,points[1:]))
+
+def isolate(model,x,lang='te'):
+    import numpy as np
+    # TinyASR 0.3.0 file decoder accepts an iterator of mono float32 PCM.
+    # Preserve the same interface in memory so cancellation cannot leave audio behind.
+    languages,detector=model._languages(lang)
+    result=[]
+    gaps=[]
+    for a,b in windows(x):
+        block=(x[a:b].astype('<f4')/32768.).tobytes()+bytes(32000)
+        chunks=(block[i:i+64000] for i in range(0,len(block),64000))
+        words=[Token(*w) for code,items in model._native.transcribe(chunks,languages,detector) for w in items]
+        if not words:
+            gaps.append([a*1000000//16000,b*1000000//16000])
+        for w in words:
+            start=max(a/16000,a/16000+w.start)
+            end=min(b/16000,a/16000+w.end)
+            if round(start*1000)>=round(end*1000):
+                gaps.append([a*1000000//16000,b*1000000//16000])
+                continue
+            result.append(Token(w.text,start,end,w.join and w is not words[0]))
+    return result,gaps
+def scripts(words):
+    return {s for w in words for s in (['te','latin'] if script(w.text)=='mixed' else [script(w.text)]) if s!='other'}
+def choose(path,model,mode):
+    """Compare full recognition with an independent pass over speech regions."""
+    x=decode(path)
+    initial=model.transcribe(path,language='te').words
+    expected={'te','latin'} if mode=='mixed' else {'te'}
+    first=scripts(initial)
+    attempts=1
+    chosen=initial
+    method='whole'
+    warnings=[]
+    if not expected<=first:
+        parts,gaps=isolate(model,x)
+        attempts+=1
+        if not gaps and expected<=scripts(parts):
+            chosen=parts
+            method='isolated'
+        else:
+            warnings.append('script_missing')
+    if not expected<=scripts(chosen):raise ValueError('language_unconfirmed')
+    return chosen,dict(method=method,passes=attempts,review_required=True,warnings=warnings)
+
+
+def span_review(meta,plan):
+    """Compare declared, complete phrases to uncorrected draft words. No timing authority."""
+    from draft import PACKS
+    if (meta.get('version')!=1 or meta.get('draft') is not True or meta.get('language') not in ('te','mixed') or
+        meta.get('pack')!=PACKS['te'][1] or meta.get('corrections')!=[] or
+        meta.get('word_times_current') is False or plan.get('version')!=1):
+        raise ValueError('stale_draft')
+    words=meta['words']
+    if not 0<len(words)<=3000:raise ValueError('word_limit')
+    end=0
+    runs=[]
+    for i,w in enumerate(words):
+        if not (type(w['start']) is type(w['end']) is int and end<=w['start']<w['end']<=180000000):
+            raise ValueError('timing_conflict')
+        end=w['end']
+        s=script(w['token'])
+        if not runs or runs[-1]['script']!=s:
+            runs.append(dict(first=i,stop=i+1,script=s,language='te' if s=='te' else 'und'))
+        else:runs[-1]['stop']=i+1
+    # Normalize canonical forms and sentence punctuation only. Preserve internal
+    # abbreviation marks, Telugu vowel signs, accents, inflection and word order.
+    def norm(text):
+        return unicodedata.normalize('NFC',text).casefold().strip(' \t.,?!…“”"‘’।')
+    def tokens(text):
+        if not isinstance(text,str) or len(text)>4096:raise ValueError('invalid_phrase')
+        return [norm(t) for t in text.split()]
+    def locate(source,phrase):
+        if not phrase or not all(phrase):raise ValueError('invalid_phrase')
+        hits=[i for i in range(len(source)-len(phrase)+1) if source[i:i+len(phrase)]==phrase]
+        return hits[0] if len(hits)==1 else None
+    def decline(why):
+        return dict(version=1,automatic=False,review_required=True,decision='keep_source',reason=why,runs=runs)
+    heard=[norm(w['token']) for w in words]
+    phrase=tokens(plan['spoken_phrase'])
+    start=locate(heard,phrase)
+    if start is None:return decline('missing_or_repeated_phrase')
+    stop=start+len(phrase)
+    if any(b['start']-a['end']>900000 for a,b in zip(words[start:stop],words[start+1:stop])):
+        return decline('discontinuous_phrase')
+    if start and heard[start-1] in ('dr','mr','mrs','ms','sri','శ్రీ','mana','మన','not','never'):
+        return decline('incomplete_phrase')
+    if stop<len(words) and heard[stop] in ('గారు','garu'):return decline('incomplete_phrase')
+    target=tokens(plan['caption'])
+    answer=tokens(plan['written_phrase'])
+    index=locate(target,answer)
+    if index is None:return decline('missing_or_repeated_translation')
+    if index==0:return decline('answer_first')
+    if target[index-1] in ('dr','mr','mrs','ms','sri','శ్రీ','mana','మన','not','never'):
+        return decline('incomplete_translation')
+    if index+len(answer)<len(target) and target[index+len(answer)] in ('గారు','garu'):
+        return decline('incomplete_translation')
+    prior=tokens(plan['prior'])
+    if any(prior[i:i+len(answer)]==answer for i in range(len(prior))):
+        return decline('prior_disclosure')
+    if phrase!=answer and plan.get('bilingual_mapping_reviewed') is not True:
+        return decline('unverified_mapping')
+    return dict(version=1,automatic=False,review_required=True,decision='listen_and_compare',runs=runs,
+                spoken=[start,stop],written=[index,index+len(answer)],listen_us=[words[start]['start'],words[stop-1]['end']])
+
+if __name__=='__main__':
+    from pathlib import Path
+    from correct import read,digest
+    import json,argparse,sys
+    p=argparse.ArgumentParser(description='Local draft phrase review. Never writes or approves edits.')
+    p.add_argument('draft',type=Path)
+    p.add_argument('plan',type=Path)
+    args=p.parse_args()
+    try:
+        meta=json.loads(read(args.draft.with_suffix('.words.json')))
+        plan=json.loads(read(args.plan))
+        if meta['original_digest']!=digest(read(args.draft)) or plan['digest']!=meta['original_digest']:
+            raise ValueError('stale_draft')
+        print(json.dumps(span_review(meta,plan)))
+    except (TypeError,KeyError,AttributeError,OSError,ValueError,RecursionError):
+        print(json.dumps(dict(error='invalid_or_stale_input',automatic=False,decision='keep_source')),file=sys.stderr)
+        sys.exit(1)

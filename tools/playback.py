@@ -19,9 +19,14 @@ with sync_playwright() as p:
     expect(page.locator('#status')).to_have_text('Ready')
     page.set_input_files('#track',str(f))
     expect(page.locator('#trackState')).to_contain_text('1100 cues')
-    samples,gaps=page.evaluate("""async()=>{
+    samples,gaps,changes=page.evaluate("""async()=>{
         const v=document.querySelector("video"),box=document.getElementById("captions");
         let samples=[],prev=-1,gaps=[],last=null;
+        const changes=[];
+        const observer=new MutationObserver(()=>{
+          if(box.textContent!=="")changes.push([Number(box.textContent),v.currentTime])
+        });
+        observer.observe(box,{childList:true,characterData:true,subtree:true});
         await v.play();
         return new Promise(resolve=>{
           function frame(now,m){
@@ -34,7 +39,7 @@ with sync_playwright() as p:
             if(text!=="" && Number(text)!==prev){
               prev=Number(text);samples.push([prev,m.mediaTime,Math.round(m.mediaTime*1000-prev*100)]);
             }
-            if(m.mediaTime>=110){v.pause();resolve([samples,gaps])}
+            if(m.mediaTime>=110){v.pause();observer.disconnect();resolve([samples,gaps,changes])}
             else v.requestVideoFrameCallback(frame)
           }
           v.requestVideoFrameCallback(frame)
@@ -46,8 +51,8 @@ with sync_playwright() as p:
         seeks.append(elapsed)
     times=sorted(abs(x[2]) for x in samples)
     missing=sorted(set(range(1100))-{s[0] for s in samples})
-    report=dict(version=b.version,process_start_to_picker_ms=runs,missed=len(missing),missing_ids=missing,gaps=gaps,p95_abs_ms=times[int(.95*len(times))],p99_abs_ms=times[int(.99*len(times))],seek_ms=seeks,observations=samples)
+    report=dict(version=b.version,process_start_to_picker_ms=runs,missed=len(missing),missing_ids=missing,dom_changes=changes,missing_dom_ids=sorted(set(missing)-{r[0] for r in changes}),gaps=gaps,p95_abs_ms=times[int(.95*len(times))],p99_abs_ms=times[int(.99*len(times))],seek_ms=seeks,observations=samples)
     Path('evidence/playback-loaded.json' if os.getenv('NOSPOIL_TIMING_RUN')=='loaded' else 'evidence/playback.json').write_text(json.dumps(report,indent=2))
-    print({k:v for k,v in report.items() if k!='observations'})
+    print({k:v for k,v in report.items() if k not in ('observations','dom_changes')})
     b.close()
     assert not missing and len(samples)==1100 and times[int(.95*len(times))]<=80 and times[int(.99*len(times))]<=150 and all(t is not None and t<=250 for t in seeks)

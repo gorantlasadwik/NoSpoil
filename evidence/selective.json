@@ -1,0 +1,482 @@
+{
+  "models": {
+    "original": {
+      "summary": {
+        "first24_nonordinary": 24,
+        "next21_nonordinary": 21,
+        "after_scope": 0,
+        "paired_positive_candidates": 15,
+        "paired_ordinary_candidates": 0
+      },
+      "controls": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "paired": [
+        {
+          "id": "816c68820dcce8",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "91e977da1b759a",
+          "label": "dramatic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "85a3e2119b5cdf",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "c135bfd1e4af88",
+          "label": "comic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "6e8f2b9487d695",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "8e173802cd2ee2",
+          "label": "dramatic",
+          "prediction": "comic",
+          "rule_eligible": true
+        },
+        {
+          "id": "6f475c292b7b79",
+          "label": "comic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "7ecd9ef3241483",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "0a27535376a461",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "0f9ac3ea77c7fa",
+          "label": "dramatic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "801687474e9b2e",
+          "label": "comic",
+          "prediction": "comic",
+          "rule_eligible": true
+        },
+        {
+          "id": "e2a8b40052f499",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "d7d62db79ede41",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "fc9f8bd6ba0ca0",
+          "label": "dramatic",
+          "prediction": "comic",
+          "rule_eligible": true
+        },
+        {
+          "id": "25f0d9d353e66a",
+          "label": "comic",
+          "prediction": "comic",
+          "rule_eligible": true
+        },
+        {
+          "id": "64b54eb690941f",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "95ce79a43c58df",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "e88a323f65106a",
+          "label": "dramatic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "180a269151c3a2",
+          "label": "comic",
+          "prediction": "comic",
+          "rule_eligible": true
+        },
+        {
+          "id": "f3a8e04f268952",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "64769782aa02b8",
+          "label": "dramatic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "cc49d42e0f2c4d",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "e80560f936a3fb",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "fedab75fdc913d",
+          "label": "comic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "5ba0274100861b",
+          "label": "dramatic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "ade62e4c8fe151",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "a50823e6aef82d",
+          "label": "comic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "e17b0fffd5caa4",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "cb081d62b8a6e8",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "f24a98fa31f848",
+          "label": "dramatic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        }
+      ]
+    },
+    "augmented": {
+      "summary": {
+        "first24_nonordinary": 16,
+        "next21_nonordinary": 15,
+        "after_scope": 0,
+        "paired_positive_candidates": 10,
+        "paired_ordinary_candidates": 0
+      },
+      "controls": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        2,
+        0,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0,
+        2
+      ],
+      "paired": [
+        {
+          "id": "816c68820dcce8",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "91e977da1b759a",
+          "label": "dramatic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "85a3e2119b5cdf",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "c135bfd1e4af88",
+          "label": "comic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "6e8f2b9487d695",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "8e173802cd2ee2",
+          "label": "dramatic",
+          "prediction": "comic",
+          "rule_eligible": true
+        },
+        {
+          "id": "6f475c292b7b79",
+          "label": "comic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "7ecd9ef3241483",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "0a27535376a461",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "0f9ac3ea77c7fa",
+          "label": "dramatic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "801687474e9b2e",
+          "label": "comic",
+          "prediction": "ordinary",
+          "rule_eligible": true
+        },
+        {
+          "id": "e2a8b40052f499",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "d7d62db79ede41",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "fc9f8bd6ba0ca0",
+          "label": "dramatic",
+          "prediction": "comic",
+          "rule_eligible": true
+        },
+        {
+          "id": "25f0d9d353e66a",
+          "label": "comic",
+          "prediction": "comic",
+          "rule_eligible": true
+        },
+        {
+          "id": "64b54eb690941f",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "95ce79a43c58df",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "e88a323f65106a",
+          "label": "dramatic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "180a269151c3a2",
+          "label": "comic",
+          "prediction": "comic",
+          "rule_eligible": true
+        },
+        {
+          "id": "f3a8e04f268952",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "64769782aa02b8",
+          "label": "dramatic",
+          "prediction": "ordinary",
+          "rule_eligible": true
+        },
+        {
+          "id": "cc49d42e0f2c4d",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "e80560f936a3fb",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "fedab75fdc913d",
+          "label": "comic",
+          "prediction": "ordinary",
+          "rule_eligible": true
+        },
+        {
+          "id": "5ba0274100861b",
+          "label": "dramatic",
+          "prediction": "dramatic",
+          "rule_eligible": true
+        },
+        {
+          "id": "ade62e4c8fe151",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "a50823e6aef82d",
+          "label": "comic",
+          "prediction": "ordinary",
+          "rule_eligible": true
+        },
+        {
+          "id": "e17b0fffd5caa4",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "cb081d62b8a6e8",
+          "label": "ordinary",
+          "prediction": "ordinary",
+          "rule_eligible": false
+        },
+        {
+          "id": "f24a98fa31f848",
+          "label": "dramatic",
+          "prediction": "ordinary",
+          "rule_eligible": true
+        }
+      ]
+    }
+  },
+  "qualified": false,
+  "human_rows": 0
+}

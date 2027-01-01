@@ -12,6 +12,12 @@ class JobResult:
     error:str|None=None
     action:str|None=None
 
+def worker_flags(operation):
+    flags=getattr(subprocess,'CREATE_NO_WINDOW',0)
+    if operation in ('transcribe','batch'):
+        flags|=getattr(subprocess,'BELOW_NORMAL_PRIORITY_CLASS',0)
+    return flags
+
 class LocalEngine:
     def __init__(self,executable,*,draft_python=None):
         self.exe=Path(executable).resolve(strict=True)
@@ -33,7 +39,7 @@ class LocalEngine:
         if cancel.is_set():return JobResult(3,0,'cancelled','Resume from verified files')
         argv=[self.exe,operation,*args]
         if operation=='transcribe' and self.python:
-            if not packs or language not in ('en','te') or len(args)!=2:
+            if not packs or language not in ('en','te','mixed') or len(args)!=2:
                 return JobResult(1,0,'bad_input','Choose local weights, language and a new draft')
             argv=[self.python,Path(__file__).with_name('draft.py').resolve(),*args,'--packs',packs,'--lang',language]
         step={'transcribe':'transcribing','analyse':'analysing','evidence':'analysing',
@@ -42,7 +48,7 @@ class LocalEngine:
         if cancel.is_set():return JobResult(3,0,'cancelled','Check completed files')
         try:
             proc=subprocess.Popen(list(map(str,argv)),stdout=subprocess.PIPE,stderr=subprocess.PIPE,
-                                  stdin=subprocess.DEVNULL,shell=False,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                                  stdin=subprocess.DEVNULL,shell=False,creationflags=worker_flags(operation))
         except OSError:
             return JobResult(1,0,'worker_unavailable','Check the local installation')
         events=queue.Queue(64)

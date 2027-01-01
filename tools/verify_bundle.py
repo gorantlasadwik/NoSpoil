@@ -5,7 +5,7 @@ root=Path('build')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 sums={name:digest for digest,name in (line.split() for line in (root/'SHA256SUMS.txt').read_text().splitlines())}
 assert set(sums)=={'NoSpoil-source-and-evidence.zip',*(
-    f'NoSpoil-{kind}-0.3.0-dev.1.zip' for kind in ('desktop','extension','jobs'))}
+    f'NoSpoil-{kind}-0.4.0.zip' for kind in ('desktop','extension','jobs','companion'))}
 for name,digest in sums.items():
     path=root/name
     assert sha(path)==digest
@@ -20,13 +20,24 @@ for name,digest in sums.items():
             assert {'STATUS.md','CHECKLIST.md','docs/contracts.md','docs/acceptance.md',
                     'evidence/SUMMARY.md','tools/verify_bundle.py','tools/rebuild_test.py',
                     'tools/workbench.py','tools/package.py','research/run30.py',
-                    'research/second_pass.py','research/transfer.py'}<=set(files)
+                    'research/second_pass.py','research/transfer.py','tools/multilingual.py','tools/phrase_tests.py',
+                    'evidence/switch-transfer.json','evidence/draft-check.json','evidence/selective.json',
+                    'evidence/precision-revised.json','tools/kodi_check.py'}<=set(files)
+        elif '-companion-' in name:
+            manifest=json.loads(z.read('manifest.json'))
+            assert manifest['permissions']==['activeTab','scripting'] and manifest['optional_permissions']==['nativeMessaging']
+            assert manifest['optional_host_permissions']==['https://*.archive.org/*']
+            assert not set(manifest)&{'host_permissions','content_scripts','externally_connectable'}
+            assert len(files)==17 and digest in Path('evidence/public-packages.txt').read_text()
+            for f in files:
+                src=Path('docs/companion.md') if f=='companion.md' else Path('web/companion')/f
+                assert z.read(f)==(src if src.is_file() else root/'extension'/f).read_bytes()
         elif '-jobs-' in name:
-            for f in ['tools/workbench.py','tools/detect.py','tools/jobs.py','tools/pack_manager.py','tools/draft.py',
+            for f in ['docs/companion.md','tools/film_draft.py','tools/register_helper.py','tools/subtitle_sources.py','tools/workbench.py','tools/detect.py','tools/jobs.py','tools/pack_manager.py','tools/draft.py','tools/multilingual.py',
                       'tools/correct.py','target/release/nospoil.exe','README.md','LICENSE',
                       'docs/NOTICE.md','docs/sbom.json','research/model-card.md']:
                 assert z.read(Path(f).name)==Path(f).read_bytes()
-            assert len(files)==12 and digest in Path('evidence/public-packages.txt').read_text()
+            assert len(files)==17 and digest in Path('evidence/public-packages.txt').read_text()
         else:
             assets={'app.js','local.js','index.html','landscape.svg','style.css'}
             extras={'nospoil.exe','NoSpoil.cmd'} if 'desktop' in name else {'manifest.json','popup.html','engine.js'}

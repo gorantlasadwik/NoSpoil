@@ -25,18 +25,18 @@ for kind in ('desktop','extension'):
     else:
         (dst/'worker-source.js').write_text('// Worker is bundled as engine.js')
         (dst/'engine.js').write_text(worker)
-        (dst/'manifest.json').write_text(json.dumps(dict(manifest_version=3,name='NoSpoil Local',version='0.3.0.1',description='Open a private caption workspace. No access to the current website.',action=dict(default_popup='popup.html'),content_security_policy=dict(extension_pages="script-src 'self' 'wasm-unsafe-eval'; object-src 'none'")),indent=2))
+        (dst/'manifest.json').write_text(json.dumps(dict(manifest_version=3,name='NoSpoil Local',version='0.4.0',description='Open a private caption workspace. No access to the current website.',action=dict(default_popup='popup.html'),content_security_policy=dict(extension_pages="script-src 'self' 'wasm-unsafe-eval'; object-src 'none'")),indent=2))
         (dst/'popup.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>NoSpoil</title><link rel="stylesheet" href="style.css"><body><section class="panel"><h2>NoSpoil</h2><p>Site integration unavailable. No page access requested.</p><a target="_blank" rel="noopener" href="index.html">Open local files</a></section></body></html>')
     for x in docs:shutil.copyfile(x,dst/Path(x).name)
-    path=root/f'NoSpoil-{kind}-0.3.0-dev.1.zip'
+    path=root/f'NoSpoil-{kind}-0.4.0.zip'
     with zipfile.ZipFile(path,'w',compression=zipfile.ZIP_DEFLATED) as z:
         for name in sorted(contents,key=str.lower):
             z.writestr(zipfile.ZipInfo(name),(dst/name).read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
     print(path,hashlib.sha256(path.read_bytes()).hexdigest())
 
 if sys.platform=='win32':
-    path=root/'NoSpoil-jobs-0.3.0-dev.1.zip'
-    files=['tools/workbench.py','tools/detect.py','tools/jobs.py','tools/pack_manager.py','tools/draft.py',
+    path=root/'NoSpoil-jobs-0.4.0.zip'
+    files=['docs/companion.md','tools/film_draft.py','tools/register_helper.py','tools/subtitle_sources.py','tools/workbench.py','tools/detect.py','tools/jobs.py','tools/pack_manager.py','tools/draft.py','tools/multilingual.py',
            'tools/correct.py','target/release/nospoil.exe','README.md','LICENSE',
            'docs/NOTICE.md','docs/sbom.json','research/model-card.md']
     with zipfile.ZipFile(path,'w') as z:
@@ -44,3 +44,20 @@ if sys.platform=='win32':
             z.writestr(zipfile.ZipInfo(f.name),f.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
     print(path,hashlib.sha256(path.read_bytes()).hexdigest())
 
+
+
+# Separate opt-in extension. The zero-permission offline extension is unchanged.
+connected=root/'companion'
+connected.mkdir(exist_ok=True,parents=True)
+addon=['manifest.json','open.js','companion.html','companion.css','companion.js']
+shared=['index.html','style.css','landscape.svg','app.js','local.js','engine.js','worker-source.js','LICENSE','README.md','NOTICE.md','sbom.json']
+archive=root/'NoSpoil-companion-0.4.0.zip'
+with zipfile.ZipFile(archive,'w') as z:
+    z.writestr(zipfile.ZipInfo('companion.md'),Path('docs/companion.md').read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
+    for name in sorted(addon+shared):
+        src=(Path('web/companion') if name in addon else root/'extension')/name
+        dst=connected/name
+        if connected.is_symlink() or dst.is_symlink():raise RuntimeError('Use a plain build folder')
+        shutil.copyfile(src,dst)
+        z.writestr(zipfile.ZipInfo(name),dst.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
+print(archive,hashlib.sha256(archive.read_bytes()).hexdigest())

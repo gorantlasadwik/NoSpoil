@@ -58,6 +58,26 @@ with sync_playwright() as p:
             page.click('#skipHint')
             expect(page.locator('#scanNote')).to_contain_text('0 suggestions')
             page.check('#listen')
+    bilingual='1\n00:00:00,000 --> 00:00:02,000\nWho was it?\n\n2\n00:00:02,000 --> 00:00:07,000\nIt was the captain.\n\n3\n00:00:08,000 --> 00:00:10,000\nతెలుగు\n'
+    page.set_input_files('#track',dict(name='sample.draft.srt',mimeType='text/plain',buffer=bilingual.encode()))
+    expect(page.locator('#trackState')).to_contain_text('Telugu detected')
+    page.click('#detect')
+    expect(page.locator('#scanNote')).to_contain_text('Protected')
+    page.set_input_files('#track',lab/(key+'.srt'))
+    expect(page.locator('#trackState')).to_contain_text('2 cues')
+    page.click('#detect')
+    expect(page.locator('#suggestions')).to_be_visible()
+    print('PASS',channel,'mixed track timing protected and English reset')
+    page.uncheck('#listen')
+    page.select_option('#contextDepth','2')
+    for prior,count in [('The courier did it.',0),('I have no idea.',1)]:
+        lines=[prior,'Wait a moment.','Tell me again.','Who set the trap?','It was the courier.']
+        text=''.join(f'{i+1}\n00:00:{i*5:02},000 --> 00:00:{(i+1)*5:02},000\n{line}\n\n' for i,line in enumerate(lines))
+        page.set_input_files('#track',dict(name='history.srt',mimeType='text/plain',buffer=text.encode()))
+        expect(page.locator('#trackState')).to_contain_text('5 cues')
+        page.click('#detect')
+        expect(page.locator('#scanNote')).to_contain_text(str(count)+' suggestions')
+    print('PASS',channel,'earlier disclosure veto in two-cue mode')
     page.click('#view')
     assert page.locator('#list option').count()==0 and page.locator('#whyHint').text_content()==''
     assert not errors and not requests,(errors,requests)

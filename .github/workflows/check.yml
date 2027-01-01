@@ -28,12 +28,16 @@ jobs:
       - run: cargo build --locked --offline --release --lib --target wasm32-unknown-unknown
       - run: node --check web/app.js
       - run: node --check web/local.js
+      - run: node --check web/companion/companion.js
+      - run: python tools/sources_test.py
       - run: node --check research/annotate.js
       - run: node tests/adapter.mjs
       - run: python research/challenge.py
+      - run: python research/precision.py
       - run: python tools/notices.py
       - run: python tools/package.py
       - run: python tools/quality_tests.py
+      - run: python tools/kodi_check.py
       - if: runner.os == 'Windows'
         shell: pwsh
         run: ./tools/lifecycle.ps1

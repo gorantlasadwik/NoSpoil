@@ -71,17 +71,18 @@ def run(context,strip=False):
     report['parameters_range']=[min(params),max(params)]
     report['correct_pairs']=sum(all(z['prediction']==z['label'] for z in out if z['group']==g) for g in {r['group'] for r in out})
     return out,report
-data=dict(experimental=True,training='author intent only',human_examples=0,qualified=False,folds=15,models={})
-for model in ('line','context','context_plain'):
-    rows,report=run(model!='line',model=='context_plain')
-    (base/f'encoder-{model}.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))
-    data['models'][model]=report
-    print(model,report)
-# Stress the learned scores with unrelated replies to real question forms.
-from challenge import controls
-_,_,forward,vocab=fit(sorted(queue),None,True,135)
-a,b=[np.stack([encode(r[i],vocab) for r in controls]) for i in [0,1]]
-raw=forward(a,b)[0]
-data['unrelated_replies']=dict(total=len(raw),nonordinary=int((raw.argmax(axis=1)!=0).sum()))
-print(data['unrelated_replies'])
-(base/'encoder.json').write_text(json.dumps(data,indent=2))
+if __name__=='__main__':
+    data=dict(experimental=True,training='author intent only',human_examples=0,qualified=False,folds=15,models={})
+    for model in ('line','context','context_plain'):
+        rows,report=run(model!='line',model=='context_plain')
+        (base/f'encoder-{model}.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))
+        data['models'][model]=report
+        print(model,report)
+    # Stress the learned scores with unrelated replies to real question forms.
+    from challenge import controls
+    _,_,forward,vocab=fit(sorted(queue),None,True,135)
+    a,b=[np.stack([encode(r[i],vocab) for r in controls]) for i in [0,1]]
+    raw=forward(a,b)[0]
+    data['unrelated_replies']=dict(total=len(raw),nonordinary=int((raw.argmax(axis=1)!=0).sum()))
+    print(data['unrelated_replies'])
+    (base/'encoder.json').write_text(json.dumps(data,indent=2))

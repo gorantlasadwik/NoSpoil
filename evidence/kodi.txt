@@ -1,0 +1,2 @@
+PASS local resolver, XML, archive, UTF-8 paths, identical-size edition swap, invalid sidecars, stale selection
+service.subtitles.nospoil-0.1.0.zip 5fce71a1f85bcf111d38c9e1ae8d28973e1e322d64bd549d8944b8677a5a5480 Kodi runtime untested

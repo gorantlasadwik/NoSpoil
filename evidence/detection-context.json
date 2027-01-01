@@ -176,7 +176,7 @@
         "id": "control-2",
         "expected": null,
         "actual": null,
-        "reason": "unclear_identity"
+        "reason": "non_answer"
       },
       {
         "id": "control-3",
@@ -206,7 +206,7 @@
         "id": "control-7",
         "expected": null,
         "actual": null,
-        "reason": "unclear_identity"
+        "reason": "non_answer"
       },
       {
         "id": "control-8",
@@ -218,7 +218,7 @@
         "id": "control-9",
         "expected": null,
         "actual": null,
-        "reason": "missing_object"
+        "reason": "unrelated_subject"
       },
       {
         "id": "control-10",
@@ -278,25 +278,25 @@
         "id": "control-19",
         "expected": null,
         "actual": null,
-        "reason": "earlier_clue"
+        "reason": "unrelated_subject"
       },
       {
         "id": "control-20",
         "expected": null,
         "actual": null,
-        "reason": "unclear_identity"
+        "reason": "non_answer"
       },
       {
         "id": "control-21",
         "expected": null,
         "actual": null,
-        "reason": "missing_object"
+        "reason": "unrelated_subject"
       },
       {
         "id": "control-22",
         "expected": null,
         "actual": null,
-        "reason": "unclear_identity"
+        "reason": "descriptive_response"
       },
       {
         "id": "control-23",
@@ -470,7 +470,7 @@
         "id": "control-2",
         "expected": null,
         "actual": null,
-        "reason": "unclear_identity"
+        "reason": "non_answer"
       },
       {
         "id": "control-3",
@@ -500,7 +500,7 @@
         "id": "control-7",
         "expected": null,
         "actual": null,
-        "reason": "unclear_identity"
+        "reason": "non_answer"
       },
       {
         "id": "control-8",
@@ -512,7 +512,7 @@
         "id": "control-9",
         "expected": null,
         "actual": null,
-        "reason": "missing_object"
+        "reason": "unrelated_subject"
       },
       {
         "id": "control-10",
@@ -572,25 +572,25 @@
         "id": "control-19",
         "expected": null,
         "actual": null,
-        "reason": "earlier_clue"
+        "reason": "unrelated_subject"
       },
       {
         "id": "control-20",
         "expected": null,
         "actual": null,
-        "reason": "unclear_identity"
+        "reason": "non_answer"
       },
       {
         "id": "control-21",
         "expected": null,
         "actual": null,
-        "reason": "missing_object"
+        "reason": "unrelated_subject"
       },
       {
         "id": "control-22",
         "expected": null,
         "actual": null,
-        "reason": "unclear_identity"
+        "reason": "descriptive_response"
       },
       {
         "id": "control-23",

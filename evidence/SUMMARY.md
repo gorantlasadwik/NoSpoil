@@ -5,15 +5,15 @@ Windows 11 x64 build 26300 on one i7-13700H machine. All release thresholds rema
 |Budget|Observation|Scope|
 |---|---|---|
 |PF01|1607, 1024, 1035, 1045, 1036 ms|Five headless launches with ordinary OS cache|
-|PF02|51.301 ms p95|30 in-process warm runs, 5,000 cues with lexical review and reparse|
+|PF02|35.633 ms p95|30 in-process warm runs, 5,000 cues with lexical review and reparse|
 |PF03|20 ms p95, 20 ms p99, 0 missed of 1,100, slowest seek 63.7 ms|DOM and video frame callback, 10 seeks. No screen scan-out measurement|
 |PF04|See per-input measurements below|Synthetic, no qualification|
 |PF05|Peak 144.62 MB, RSS change -18.29 MB|100 ms blocks, 120 one-minute sessions with a single reused recognizer, not an uninterrupted two-hour hypothesis|
-|PF06|17.47 ms|Pre-cancelled batch through exit, no worst-case bound|
+|PF06|10.45 ms|Pre-cancelled batch through exit, no worst-case bound|
 
 ## Coverage
 
-The latest run above is one headless sample. The earliest summary in playback-initial.log recorded zero misses. A separate run during sustained CPU work missed nine transitions between media times 93.80 and 94.84 seconds (playback-concurrent.json). Its p95 and p99 were both 40 ms among observed transitions. Frame callbacks and the DOM cannot distinguish skipped output from gaps in observation. The first instrumented run in playback-review.json captured 1,100 transitions and a 1,499.8 ms wall-time gap during the first 40 ms of media. On a later one-thread speech run, 760 s of audio were processed in 124.8692613998428 s. The player missed 0 of 1,100, p95 20 ms, p99 20 ms and slowest seek 75.2 ms. See playback-loaded.json and load-trial.json. The earlier nine misses remain unexplained. No physical display qualification.
+The latest run above is one headless sample. The earliest summary in playback-initial.log recorded zero misses. A separate run during sustained CPU work missed nine transitions between media times 93.80 and 94.84 seconds (playback-concurrent.json). Its p95 and p99 were both 40 ms among observed transitions. Frame callbacks and the DOM cannot distinguish skipped output from gaps in observation. The first instrumented run in playback-review.json captured 1,100 transitions and a 1,499.8 ms wall-time gap during the first 40 ms of media. On a later one-thread speech run, 840 s of audio were processed in 121.64445120003074 s. The player missed 0 of 1,100, p95 20 ms, p99 20 ms and slowest seek 52.9 ms. See playback-loaded.json and load-trial.json. A separate normal-priority 0.4.0 run missed one cue over a 211 ms callback gap. See playback-loaded-04-normal.json. The latest retry gives background jobs below-normal priority. The previous misses remain unresolved. No physical display qualification.
 
 See jobs-sdk.jsonl for the bounded progress queue trial. That run cancelled a batch in progress and resumed all 100 items. No guarantee for termination during the disk commit.
 
@@ -65,7 +65,7 @@ These cases test automatic identification followed by a separate simulated edito
 |Text plus isolated pause|15 exports on 15 scripted reveals, 0 ordinary changes out of 15|
 |Exposure if those proposals were approved|47040 to 50 ms, median absolute trigger error 10 ms|
 |Earlier disclosure challenge, 48 cases|12 false alerts using two preceding cues, 0 using eight|
-|Additional TinyASR sequence and timestamp requirement|11 offers on matched files, 0 on 30 swapped files|
+|Additional TinyASR sequence and timestamp requirement|12 offers on matched files, 0 on 30 swapped files|
 
 The detector estimates a possible split. A pause can be unrelated to the answer. Speech verification is available only in the optional command. All 30 swapped files include the 15 ordinary controls. See detection-predictions.jsonl, detection-context-first.json, detection-context.json and speech-retry.jsonl.
 
@@ -82,3 +82,16 @@ The separate compact classifier diagnostic scored 0.222 macro F1 for line only, 
 |quiet|8|True|2215|0.1673|
 |silence|0|True|n/a|0.0557|
 The 500 ms delay is a minimum buffer after the final word. An endpoint must also be observed. These short playback simulations do not qualify a live product.
+
+## Offline edition 0.4.0
+
+|Check|Initial|Revised|
+|---|---|---|
+|Unrelated responses, 21 new controls|19 alerts|0 alerts|
+|Boundary index on 12 positive controls|11 correct|12 correct|
+|24 constructed switches, 120 or 800 ms gap|13 both scripts, 41.13% WER|24 both scripts, 24.19% WER|
+|24 extra switches, 0–240 ms gap|7 both scripts, 54.62% WER|20 both scripts, 39.23% WER|
+
+Testing used 71 [OpenSLR 66](https://www.openslr.org/66/) read-speech clips from two Telugu speakers. 71 drafts and 29 exact transcripts, WER 32.70%. Mixed examples use spliced synthetic English. On shorter gaps 4 refusals counted as deletions. A second-script start was within 150 ms of the splice in 6 cases. The two original synthetic speech files still produced no usable draft. The 16 phrase tests exercise constructed metadata. They cannot establish semantic equivalence.
+
+Synthetic augmentation left 31 of 45 false predictions in the compact classifier. It remains off. Both Chrome and Edge withheld an already disclosed answer in short-context mode after an eight-cue check. The two-cue CLI experiment measures raw decisions. All estimates require review. See selective.json, detection-ui.txt, draft-check.json, phrase-tests.json, switch-transfer.json and research/model-card.md.

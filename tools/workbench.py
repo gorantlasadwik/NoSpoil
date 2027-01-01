@@ -38,11 +38,11 @@ class Workbench:
                 button.pack(side='left',padx=(0,8))
                 self.actions.append(button)
         speech=tab('Draft captions')
-        note(speech,'Prefer an existing transcript. TinyASR drafts may contain errors. Acoustic timing is unqualified, especially on noise and mixed speech.')
+        note(speech,'Prefer an existing transcript. TinyASR drafts may contain errors. Telugu and mixed drafts share an experimental pack. Check both languages and all timings.')
         self.language=tk.StringVar(value='en')
         line=ttk.Frame(speech)
         line.pack(anchor='w',pady=6)
-        for name,key in [('English','en'),('Telugu · experimental','te')]:
+        for name,key in [('English','en'),('Telugu','te'),('Telugu + English','mixed')]:
             ttk.Radiobutton(line,text=name,value=key,variable=self.language,command=self.refresh).pack(side='left',padx=6)
         self.details=ttk.Label(speech,wraplength=480)
         self.details.pack(anchor='w')
@@ -62,7 +62,8 @@ class Workbench:
         self.win.after(25,self.poll)
 
     def refresh(self):
-        lang=self.language.get()
+        mode=self.language.get()
+        lang='te' if mode=='mixed' else mode
         name,_=packs.PACKS[lang]
         size={'en':33400935,'te':38749394}[lang]
         self.details.configure(text=f'TelegramMessenger/TinyASR · {packs.REVISION[:12]} · Apache 2.0 weights\n{name} · {size:,} bytes + 1,936,861 bytes for VAD')
@@ -105,7 +106,8 @@ class Workbench:
         self.win.after(25,self.poll)
 
     def manage(self,operation,src=None):
-        lang=self.language.get()
+        mode=self.language.get()
+        lang='te' if mode=='mixed' else mode
         def work():
             if operation=='install':packs.install(self.root,lang,src)
             if operation=='remove':return lang+' · '+packs.remove(self.root,lang)
@@ -117,7 +119,7 @@ class Workbench:
         src=filedialog.askdirectory(title='Choose a folder containing verified weights and vad.gz')
         if src:self.manage('install',Path(src))
     def remove(self):
-        if messagebox.askyesno('Remove this local pack?','Only the managed copy of the selected language and its VAD will be removed.'):
+        if messagebox.askyesno('Remove this local pack?','Remove the managed pack and VAD. Telugu and mixed speech share one pack.'):
             self.manage('remove')
     def verify(self):self.manage('verify')
 
@@ -133,10 +135,11 @@ class Workbench:
         out=filedialog.asksaveasfilename(title='Save a new file ending in .draft.srt',initialfile=Path(media).stem+'.draft.srt',defaultextension='.draft.srt')
         if out:self.draft(Path(media),Path(out))
     def draft(self,media,out):
-        lang=self.language.get()
+        mode=self.language.get()
+        lang='te' if mode=='mixed' else mode
         def work():
             if not packs.inspect(self.root,lang)['installed']:return 'Install a verified local pack first'
-            result=self.engine.run('transcribe',media,out,packs=packs.destination(self.root,lang),language=lang,cancel=self.stop,progress=self.report)
+            result=self.engine.run('transcribe',media,out,packs=packs.destination(self.root,lang),language=mode,cancel=self.stop,progress=self.report)
             if result.exit_code:return (result.error or 'Worker failed')+' · check the pack, runtime and draft destination'
             return 'Draft ready · open it in the editor and check each cue'
         self.dispatch(work)

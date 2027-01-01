@@ -116,6 +116,7 @@ fn locate(tokens: &[String], q: &[String]) -> Option<usize> {
                     | "beneath"
                     | "near"
                     | "outside"
+                    | "by"
                     | "beside"
                     | "between"
             )
@@ -151,6 +152,150 @@ fn locate(tokens: &[String], q: &[String]) -> Option<usize> {
             })
         {
             return Some(i + 1);
+        }
+    }
+    None
+}
+// A plausible syntactic boundary is insufficient when the answer describes
+// weather, time, a feeling or the conversation itself. Abstain rather than
+// guessing identity from the presence of a determiner.
+fn response_scope(q: &[String], setup: &[String], answer: &[String]) -> Option<&'static str> {
+    let kind = q.first()?.as_str();
+    let first = answer.first()?.as_str();
+    let last = answer.last()?.as_str();
+    let predicate = setup.last()?.as_str();
+    let copula = matches!(predicate, "was" | "were" | "is" | "are");
+    let subject = &setup[..setup.len() - 1];
+    let demonstrative =
+        matches!(subject,[s] if matches!(s.as_str(),"it"|"that"|"this"|"these"|"those"));
+    if matches!(kind, "whose" | "how") || (kind == "why" && first != "because") {
+        return Some("unsupported_question_form");
+    }
+    if !copula || !matches!(kind, "what" | "which" | "who") {
+        return None;
+    }
+    let conversational = matches!(
+        first,
+        "too"
+            | "very"
+            | "pretty"
+            | "so"
+            | "almost"
+            | "really"
+            | "hard"
+            | "difficult"
+            | "easy"
+            | "impossible"
+            | "unclear"
+            | "unknown"
+            | "uncertain"
+            | "complicated"
+            | "fun"
+            | "fine"
+            | "lovely"
+            | "good"
+            | "bad"
+            | "great"
+            | "interesting"
+            | "different"
+            | "late"
+            | "early"
+            | "probably"
+            | "none"
+            | "nothing"
+            | "something"
+            | "anyone"
+            | "someone"
+    );
+    let generic = matches!(
+        last,
+        "morning"
+            | "evening"
+            | "time"
+            | "day"
+            | "days"
+            | "week"
+            | "month"
+            | "year"
+            | "birthday"
+            | "turn"
+            | "thing"
+            | "idea"
+            | "problem"
+            | "mistake"
+            | "weather"
+            | "night"
+            | "winter"
+            | "summer"
+            | "spring"
+            | "autumn"
+            | "question"
+            | "point"
+            | "story"
+            | "matter"
+            | "fault"
+            | "issue"
+            | "situation"
+            | "case"
+            | "truth"
+            | "way"
+            | "reason"
+            | "feeling"
+            | "number"
+            | "noise"
+    );
+    if conversational || (kind == "who" && generic) {
+        return Some("non_answer");
+    }
+    if answer.iter().skip(1).any(|w| {
+        matches!(
+            w.as_str(),
+            "time" | "ever" | "ago" | "wrong" | "chance" | "moment"
+        )
+    }) {
+        return Some("descriptive_response");
+    }
+    if kind == "who" {
+        let role = subject.iter().any(|s| {
+            s.ends_with("er")
+                || s.ends_with("or")
+                || s.ends_with("ist")
+                || s.ends_with("ant")
+                || matches!(
+                    s.as_str(),
+                    "he" | "she"
+                        | "they"
+                        | "voice"
+                        | "witness"
+                        | "suspect"
+                        | "culprit"
+                        | "thief"
+                        | "guest"
+                        | "friend"
+                        | "person"
+                        | "victim"
+                        | "man"
+                        | "woman"
+                        | "owner"
+                        | "judge"
+                        | "boss"
+                        | "chief"
+                        | "host"
+                        | "driver"
+                        | "stranger"
+                        | "contact"
+                )
+        });
+        if !demonstrative && !role && !subject.iter().any(|w| content(w) && q.contains(w)) {
+            return Some("unrelated_subject");
+        }
+    } else {
+        let locative = matches!(subject,[s] if matches!(s.as_str(),"inside"|"outside"|"there"|"here"|"within"));
+        if !demonstrative && !locative && !subject.iter().any(|w| content(w) && q.contains(w)) {
+            return Some("unrelated_subject");
+        }
+        if demonstrative && generic && !q.iter().any(|w| w == last) {
+            return Some("descriptive_response");
         }
     }
     None
@@ -272,6 +417,9 @@ pub fn contextual(cues: &[Cue], i: usize, history: usize) -> Hint {
     }
     // A copula alone does not establish that this is a reply. Location and
     // object questions require a matching complement, not an unrelated state.
+    if let Some(reason) = response_scope(&q, &tokens[..at], answer) {
+        decline!(reason)
+    }
     let predicate = tokens[at - 1].as_str();
     let copula = matches!(predicate, "was" | "were" | "is" | "are");
     if q[0] == "where"
@@ -286,6 +434,7 @@ pub fn contextual(cues: &[Cue], i: usize, history: usize) -> Hint {
                 | "near"
                 | "behind"
                 | "outside"
+                | "by"
                 | "beside"
                 | "between"
         )

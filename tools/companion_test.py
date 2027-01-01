@@ -1,0 +1,128 @@
+"""Real extension documents. Isolated grant for owned player only, no user profile or external site scripting."""
+from playwright.sync_api import sync_playwright,expect
+from pathlib import Path
+import tempfile,os,sys,zipfile,hashlib,json
+browser=Path(os.environ['LOCALAPPDATA'])/'ms-playwright/chromium-1248/chrome-win64/chrome.exe'
+if 'msedge' in sys.argv:browser=Path(r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')
+def exercise(p,grant):
+ with tempfile.TemporaryDirectory() as temp:
+    root=Path(temp)
+    folder=root/'addon'
+    with zipfile.ZipFile('build/NoSpoil-companion-0.4.0.zip') as z:z.extractall(folder)
+    manifest=folder/'manifest.json'
+    m=json.loads(manifest.read_bytes())
+    assert not m.get('host_permissions') and not m.get('content_scripts')
+    if '--archive-grant' in sys.argv:
+        m['host_permissions']=m.pop('optional_host_permissions')
+        manifest.write_text(json.dumps(m))
+    if grant:
+        m['host_permissions']=['https://owned.example.invalid/*']
+        manifest.write_text(json.dumps(m))
+    ctx=p.chromium.launch_persistent_context(root/'profile',executable_path=browser,headless=True,
+       args=[f'--disable-extensions-except={folder}',f'--load-extension={folder}','--disable-background-networking','--mute-audio'])
+    try:
+        video=ctx.pages[0]
+        video.route('https://owned.example.invalid/**',lambda r:r.fulfill(content_type='text/html',body='<title>Private episode</title><input type=file><video muted controls></video>'))
+        video.goto('https://owned.example.invalid/watch')
+        video.set_input_files('input','research/lab/demo.mp4')
+        video.evaluate("""async()=>{
+            window.v=document.querySelector('video');
+            v.src=URL.createObjectURL(document.querySelector('input').files[0]);
+            await new Promise(r=>v.onloadedmetadata=r);
+            v.currentTime=13;await new Promise(r=>v.onseeked=r)
+        }""")
+        page=ctx.new_page()
+        page.set_default_timeout(8000)
+        errors=[];requests=[]
+        if '--live' in sys.argv:
+            page.on('requestfailed',lambda req:print('request failed',req.failure,flush=True))
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.on('request',lambda r:requests.append(r.url) if r.url.startswith('http') else None)
+        key=hashlib.sha256(str(folder).encode('utf-16le')).hexdigest()[:32]
+        base='chrome-extension://'+''.join(chr(97+int(c,16)) for c in key)+'/companion.html'
+        page.goto(base)
+        tid=page.evaluate("async()=> (await chrome.tabs.query({})).find(t=>!t.active).id")
+        page.goto(base+'?tab='+str(tid))
+        L=page.locator
+        page.click('#connect');expect(L('#notice')).to_contain_text('Confirm')
+        page.check('#authorized');page.click('#connect')
+        if not grant:
+            expect(L('#notice')).to_contain_text('manual title')
+            page.fill('#start','13')
+            page.set_input_files('#file','fixtures/expected.srt')
+            expect(L('#info')).to_contain_text('2 cues')
+            expect(L('#caption')).to_be_empty()
+            page.click('#show');expect(L('#caption')).to_contain_text('witness')
+            page.fill('#start','15.1');expect(L('#caption')).to_contain_text('sister')
+            page.keyboard.press('Alt+o');expect(L('#caption')).to_be_empty()
+            page.select_option('#source','commons');page.fill('#query','Big Buck Bunny');page.click('#search')
+            expect(L('#log')).to_contain_text('confirm sharing')
+            assert not requests and not errors,(requests,errors)
+            print('PASS',ctx.browser.version,'isolated Archive permission' if '--archive-grant' in sys.argv else 'release manifest, no grant', '· local playback boundary, hide, no external requests',flush=True)
+            page.click('summary')
+            if '--archive-grant' not in sys.argv:
+                page.click('#revoke')
+                expect(L('#notice')).to_contain_text('Optional permissions cleared')
+                page.fill('#query','Big Buck Bunny')
+            if '--live' in sys.argv:
+                page.check('#rights');page.click('#search')
+                expect(L('#log')).not_to_have_text('Searching…',timeout=24000)
+                print('lookup',L('#log').text_content(),flush=True)
+                page.locator('#results button').first.click()
+                expect(L('#info')).to_contain_text('cues',timeout=24000)
+                expect(L('#log')).to_contain_text('Loaded',timeout=24000)
+                with page.expect_download() as e:page.click('#save')
+                assert b'-->' in e.value.path().read_bytes()
+                assert requests and all(r.startswith('https://commons.wikimedia.org/w/api.php?') and 'Private' not in r for r in requests)
+                print('PASS live Commons search, title review, Wasm parse and original SRT download',flush=True)
+                page.select_option('#source','free')
+                page.fill('#query','Sintel')
+                page.click('#search')
+                expect(L('#log')).not_to_have_text('Searching…',timeout=22000)
+                print('multi',L('#log').text_content(),flush=True)
+                L('#results .row').filter(has_text='tsdb · Sintel').first.locator('button').click()
+                expect(L('#log')).to_contain_text('Loaded',timeout=18000)
+                print('PASS live three-source search and The Subtitle DB SRT through Wasm',flush=True)
+                page.select_option('#source','archive')
+                page.fill('#query','Inane Debates')
+                page.click('#search')
+                expect(L('#log')).not_to_have_text('Searching…',timeout=24000)
+                print('archive lookup',L('#log').text_content(),flush=True)
+                if '--archive-grant' not in sys.argv:
+                    expect(page.locator('#results button').first).to_be_visible()
+                    print('PASS live archive result, download requires explicit browser permission',flush=True)
+                    return
+                page.locator('#results button').first.click()
+                expect(L('#log')).not_to_have_text('Checking track…',timeout=35000)
+                print('archive download',L('#log').text_content(),flush=True)
+                expect(L('#log')).to_contain_text('Loaded')
+                expect(L('#info')).to_contain_text('16 cues')
+                print('PASS live Archive CC metadata, edition selection and SRT parse',flush=True)
+            return
+        expect(L('#query')).to_have_value('Private episode')
+        expect(L('#time')).to_have_text('13.000 s')
+        page.click('#native');expect(L('#info')).to_contain_text('No single')
+        page.set_input_files('#file','fixtures/expected.srt')
+        expect(L('#info')).to_contain_text('2 cues')
+        page.click('#show')
+        expect(L('#caption')).to_contain_text('witness')
+        video.evaluate('v.playbackRate=2;v.play()')
+        expect(L('#caption')).to_contain_text('sister')
+        video.evaluate('v.pause();v.currentTime=13')
+        expect(L('#caption')).to_contain_text('witness')
+        video.evaluate("""window.original=v.addTextTrack('subtitles','Original','en');
+          original.addCue(new VTTCue(12,17,'Owned fixture'));original.mode='showing'""")
+        expect(L('#caption')).to_be_empty()
+        page.click('#native');expect(L('#info')).to_contain_text('1 cues')
+        assert video.evaluate("original.mode")=='showing'
+        video.evaluate("original.mode='hidden'")
+        expect(L('#show')).to_be_enabled()
+        page.click('#show');expect(L('#caption')).to_contain_text('Owned fixture')
+        video.evaluate("document.title='Next episode'")
+        expect(L('#query')).to_have_value('')
+        expect(L('#caption')).to_be_empty()
+        assert not requests and not errors,(requests,errors)
+        print('PASS',ctx.browser.version,'isolated owned-origin grant, title, live clock, rate, seek, native deference, readable cue, episode reset',flush=True)
+    finally:ctx.close()
+with sync_playwright() as p:
+ for granted in [False,True]:exercise(p,granted)

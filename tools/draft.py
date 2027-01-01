@@ -29,36 +29,44 @@ def transcribe(args):
     dest=args.output
     words_path=dest.with_suffix('.words.json')
     if not dest.name.endswith('.draft.srt') or dest.exists() or words_path.exists():raise ValueError('collision_or_draft_suffix')
-    m=Model(pack(args.packs,args.lang),vad=pack(args.packs,'vad'),offline=True,threads=1)
+    key='te' if args.lang=='mixed' else args.lang
+    m=Model(pack(args.packs,key),vad=pack(args.packs,'vad'),offline=True,threads=1)
     import av
     with args.media.open('rb') as f,av.open(f,options={'protocol_whitelist':'pipe'}) as c:
         if not c.duration or c.duration>180*av.time_base:raise ValueError('duration_limit')
-    result=m.transcribe(args.media,language=args.lang)
-    if not result.words:raise ValueError('weak_alignment')
+    recognition=None
+    if key=='te':
+        from multilingual import choose,script
+        tokens,recognition=choose(args.media,m,args.lang)
+    else:
+        tokens=m.transcribe(args.media,language=args.lang).words
+    if not tokens:raise ValueError('weak_alignment')
     words=[];groups=[];part='';start=end=0
-    for w in result.words:
+    for w in tokens:
         a,b=round(w.start*1e6),round(w.end*1e6)
-        if a<end or b<=a or any(c in w.text for c in '\n\r<>'):raise ValueError('timing_conflict')
+        if a<end or b<=a or timecode(a)==timecode(b) or b>180000000 or any(c in w.text for c in '\n\r<>'):raise ValueError('timing_conflict')
         if part and (a-end>900000 or len(part)+len(w.text)>40 or part.endswith(('.','?','!'))):
             groups.append((start,end,part));part=''
         if not part:start=a
         part+=(' ' if part and not w.join else '')+w.text
         words.append(dict(token=w.text,start=a,end=b,uncertainty=None,confidence=None,provider='tinyasr-0.3.0'))
+        if recognition:words[-1]['script']=script(w.text)
         end=b
     groups.append((start,end,part))
     data=''.join(f'{i}\n{timecode(a)} --> {timecode(b)}\n{line}\n\n' for i,(a,b,line) in enumerate(groups,1))
-    meta=dict(version=1,draft=True,language=args.lang,pack=PACKS[args.lang][1],original_digest=hashlib.sha256(data.encode()).hexdigest(),words=words,corrections=[])
+    meta=dict(version=1,draft=True,language=args.lang,pack=PACKS[key][1],original_digest=hashlib.sha256(data.encode()).hexdigest(),words=words,corrections=[])
+    if recognition:meta['recognition']=recognition
     commit(words_path,json.dumps(meta,ensure_ascii=False,indent=2))
     commit(dest,data)
     print(json.dumps(dict(state='draft',cues=len(groups),words=len(words))))
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('media',type=Path);parser.add_argument('output',type=Path)
-    parser.add_argument('--lang',choices=['en','te'],required=True)
+    parser.add_argument('--lang',choices=['en','te','mixed'],required=True)
     parser.add_argument('--packs',type=Path,required=True)
     args=parser.parse_args()
     try:transcribe(args)
     except Exception as e:
-        why=str(e) if isinstance(e,ValueError) and str(e) in ('missing_model','invalid_pack','weak_alignment','input_limit','duration_limit','collision_or_draft_suffix','runtime_revision','timing_conflict') else 'worker_failure'
+        why=str(e) if isinstance(e,ValueError) and str(e) in ('missing_model','invalid_pack','weak_alignment','input_limit','duration_limit','collision_or_draft_suffix','runtime_revision','timing_conflict','select_one_audio_track','language_unconfirmed','fragmented_audio') else 'worker_failure'
         print(json.dumps(dict(error=why,action='Keep Original or select a verified local transcript.')),file=sys.stderr)
         sys.exit(1)

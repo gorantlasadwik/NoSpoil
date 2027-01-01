@@ -77,16 +77,29 @@ def detect(track,media=None,window=8,model=None,*,retry=False):
         ids={r['cue'] for r in rows if r['timing']=='speech_count_mismatch'}
         if 0<len(ids)<=32:
             inspect=subprocess.run([engine,'inspect',track],capture_output=True,timeout=15,check=True)
-            pieces=[c for c in map(json.loads,inspect.stdout.splitlines()) if c.get('cue') in ids]
-            features['transcript']=segment_words(media,model,pieces)
-            if original!=hashlib.sha256(media.read_bytes()).digest():raise ValueError('stale_audio')
-            response=subprocess.run(args,input=json.dumps(features).encode(),capture_output=True,timeout=30)
-            if response.returncode==0:
+            cues=[c for c in map(json.loads,inspect.stdout.splitlines()) if 'cue' in c]
+            # Allow decoder warm-up in the preceding gap only. Never sample
+            # another cue, relax the word match or move a reported onset.
+            for lead in (0,150000):
+                pieces=[]
+                previous=0
+                for cue in cues:
+                    if cue['cue'] in ids:
+                        start=max(previous,cue['start']-lead)
+                        if start<=cue['start'] and (not lead or start<cue['start']):
+                            pieces.append(dict(cue,start=start))
+                    previous=max(previous,cue['end'])
+                if not pieces:break
+                features['transcript']=segment_words(media,model,pieces)
+                if original!=hashlib.sha256(media.read_bytes()).digest():raise ValueError('stale_audio')
+                response=subprocess.run(args,input=json.dumps(features).encode(),capture_output=True,timeout=30)
+                if response.returncode:break
                 extra=list(map(json.loads,response.stdout.splitlines()))
                 for i,row in enumerate(extra):
                     if row['cue'] in ids and row['estimated_us'] is not None:
-                        row['timing']='isolated_speech_and_pause_review'
+                        row['timing']='gap_speech_and_pause_review' if lead else 'isolated_speech_and_pause_review'
                         rows[i]=row
+                        ids.remove(row['cue'])
     return rows
 
 if __name__=='__main__':

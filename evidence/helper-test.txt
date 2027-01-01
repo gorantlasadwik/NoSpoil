@@ -1,0 +1,3 @@
+PASS SubSource no-key refusal, in-memory SRT and ambiguous archive rejection
+PASS declined unconfirmed, unexpected URL and operation, framed responses
+PASS single-ID native manifest plan and isolated subprocess missing-key refusal
