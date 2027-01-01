@@ -1,9 +1,10 @@
-"""T08. Single continuous, paced stream. No recording, caption or project writes.
+"""T08. Continuous paced replay, bounded native recordings. No recording, caption or project writes.
 Run at repository root with the test lab prepared as for stress06.py.
 """
 from acoustic06 import bed, whisper, lab, pack, decode, np, tinyasr
 import sys, os, time, json, hashlib, psutil, platform, importlib.metadata
 from pathlib import Path
+from streaming import DraftStream
 
 def run(minutes, out):
     proc = psutil.Process()
@@ -24,7 +25,7 @@ def run(minutes, out):
     clock = time.monotonic
     init = clock()
     engine = tinyasr.Model(pack(lab,'en'),vad=pack(lab,'vad'),offline=True,threads=1)
-    with out.open('x',encoding='utf8') as log, engine.stream(language='en') as stream:
+    with out.open('x',encoding='utf8') as log, DraftStream(engine,'en') as stream:
         def write(**data):
             print(json.dumps(data,allow_nan=False),file=log,flush=True)
         write(platform=platform.platform(),cpu=cpu,logical=psutil.cpu_count(),threads=1,
@@ -60,12 +61,12 @@ def run(minutes, out):
                 last=w.start
                 if w.text.casefold().strip('.,!?')==trigger and trigger:hits.append(round(w.start-m*60,3))
             info=proc.memory_info()
-            write(minute=m+1,kind=name,expected=expected,hits=hits,words=len(committed),
+            write(rotations=stream.rotations,forced=stream.forced,minute=m+1,kind=name,expected=expected,hits=hits,words=len(committed),
                   missed=max(0,expected-len(hits)),backwards=back,
                   drift_ms=round(1000*(hits[0]-2-onset)) if hits and onset!=None else None,
                   rss=info.rss,peak=getattr(info,'peak_wset',info.rss),wall_s=round(clock()-start,3),
                   rtf=(busy+flush)/60,slowest_s=peak,late_s=late,flush_s=flush)
-            if (m+1)%15==0:print(m+1,'minutes',flush=True)
+            if (m+1)%10==0:print(m+1,'minutes',flush=True)
 
 if __name__=='__main__':
     run(120,Path(sys.argv[1]))
