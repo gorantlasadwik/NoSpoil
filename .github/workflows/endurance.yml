@@ -19,7 +19,7 @@ jobs:
           docker build --tag nospoil-replay -f - . <<'EOF'
           FROM python:3.13-slim
           RUN apt-get update && apt-get install -y --no-install-recommends espeak-ng
-          RUN python -m pip install --only-binary=:all: tinyasr==0.3.0 psutil==7.2.2 numpy==2.3.4 av==16.0.1
+          RUN python -m pip install --only-binary=:all: tinyasr==0.3.0 psutil==7.2.2 numpy==2.4.4 av==19.0.2
           WORKDIR /test
           COPY tools/ tools/
           COPY research/ research/
