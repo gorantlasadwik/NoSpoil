@@ -25,7 +25,7 @@ jobs:
           COPY research/ research/
           RUN python research/prepare_slow.py
           EOF
-      - name: Pace 72000 audio blocks with quiet-boundary rollover on a quarter of a CPU with 1 GiB RAM
+      - name: Pace 72000 audio blocks with timestamped draft words and quiet-boundary rollover on a quarter of a CPU with 1 GiB RAM
         run: |
           mkdir -p result
           lscpu | grep -E 'Model name|CPU\(s\)' | tee result/host.txt

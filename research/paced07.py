@@ -37,10 +37,7 @@ def run(minutes, out):
             name,pcm,trigger,expected,onset=sources[m%len(sources)]
             committed=[]
             peak=late=busy=back=0
-            def collect(events):
-                for e in events:
-                    if isinstance(e,tinyasr.Commit):
-                        committed.extend(e.words)
+            collect=committed.extend
             for j in range(600):
                 due=start+m*60+(j+1)*0.1
                 time.sleep(max(0,due-clock()))
@@ -60,6 +57,8 @@ def run(minutes, out):
                 if w.start < last:back+=1
                 last=w.start
                 if w.text.casefold().strip('.,!?')==trigger and trigger:hits.append(round(w.start-m*60,3))
+            if m==0 and not committed:
+                raise RuntimeError("No committed words in the initial voiced minute")
             info=proc.memory_info()
             write(rotations=stream.rotations,forced=stream.forced,minute=m+1,kind=name,expected=expected,hits=hits,words=len(committed),
                   missed=max(0,expected-len(hits)),backwards=back,
