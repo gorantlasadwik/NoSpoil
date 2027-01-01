@@ -33,11 +33,11 @@ for browser, vendor in [('chrome',r'Google\Chrome'),('edge',r'Microsoft\Edge')]:
                 try:
                     change('install')
                     manifest=Path(registered())
-                    assert manifest.parent==folder
+                    assert manifest.parent.samefile(folder)
                     settings=json.loads(manifest.read_bytes())
                     assert settings['allowed_origins']==[origin] and settings['type']=='stdio'
                     cmd=Path(settings['path'])
-                    assert cmd.is_file() and cmd.parent==folder
+                    assert cmd.is_file() and cmd.parent.samefile(folder)
                     # A malformed request without consent must return locally and terminate.
                     msg=struct.pack('<I',2)+b'{}'
                     result=subprocess.run([str(cmd)],input=msg,capture_output=True,timeout=10,check=True)
