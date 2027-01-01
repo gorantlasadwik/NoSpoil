@@ -1,0 +1,42 @@
+.nosp-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: var(--nosp-control-size, 44px);
+  height: var(--nosp-control-size, 44px);
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+.nosp-toggle svg {
+  display: block;
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+.nosp-toggle:hover { background: #fff2; }
+.nosp-toggle:focus-visible { outline: 2px solid #ffdb93; outline-offset: -2px; }
+.nosp-toggle[aria-pressed=true] { color: #92efcd; background: #163a34; }
+.nosp-toggle:disabled { opacity: .55; cursor: default; }
+.nosp-captions:not([hidden]) {
+  position: absolute;
+  inset: auto 5% var(--nosp-bottom, 20%);
+  margin: auto;
+  padding: .15em .45em;
+  width: fit-content;
+  max-width: 90%;
+  background: #060a0ef2;
+  color: white;
+  pointer-events: none;
+  font: 600 var(--nosp-font-size, clamp(18px, 2.2vw, 38px))/1.35 system-ui, sans-serif;
+  text-align: center;
+  unicode-bidi: plaintext;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

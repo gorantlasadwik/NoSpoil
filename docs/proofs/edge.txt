@@ -1,0 +1,6 @@
+PASS compatible copy, unchanged original bytes, doubled lines, explicit encoding, BOM, 4 invalid refusals
+PASS 159.0.4402.78 release manifest, no grant · local playback boundary, hide, no external requests
+PASS revoked authorization mid-cue, native survives, reconnect, exact boundaries and backward seek at three speeds
+PASS 159.0.4402.78 isolated owned-origin grant, title, live clock, rate, seek, native deference, readable cue, episode reset
+PASS intercepted automatic lookup on attach, 503, damaged and truncated files, mismatches, hidden result, consent reset
+PASS open shadow DOM, ambiguous idle players refused, sole playing same-origin frame, detach on removal, manual 2x

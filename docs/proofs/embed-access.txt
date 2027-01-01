@@ -1,0 +1,13 @@
+Embed 8101d56cafb5419afee7c21651fed63f2ca920c7290ec37188ba3170baf308d6
+PASS chrome isolated automatic scan, English and Telugu, WASM context, confirmation, cancel, Escape
+axe chrome 320 {'checks': 35, 'violations': []}
+axe chrome 768 {'checks': 35, 'violations': []}
+axe chrome 1366 {'checks': 35, 'violations': []}
+PASS chrome keyboard disclosure, focus return and outer-document axe 320/768/1366
+PASS chrome 159.0.8154.113 controlled API, separation, playback, seek, pause, offset, hide, narrow viewport, stale clock, spoof refusal, identity loss, invalid file, stop
+PASS msedge isolated automatic scan, English and Telugu, WASM context, confirmation, cancel, Escape
+axe msedge 320 {'checks': 35, 'violations': []}
+axe msedge 768 {'checks': 35, 'violations': []}
+axe msedge 1366 {'checks': 35, 'violations': []}
+PASS msedge keyboard disclosure, focus return and outer-document axe 320/768/1366
+PASS msedge 159.0.4402.78 controlled API, separation, playback, seek, pause, offset, hide, narrow viewport, stale clock, spoof refusal, identity loss, invalid file, stop

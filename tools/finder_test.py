@@ -11,6 +11,8 @@ def run(p,exe,kind):
         root=Path(d)
         folder=root/'app'
         archive=Path(f'build/NoSpoil-{kind}-0.8.1.zip')
+        if '--local' in sys.argv:
+            archive=Path(f'build/NoSpoil-{kind}-local.zip')
         with zipfile.ZipFile(archive) as z:z.extractall(folder)
         args=['--disable-background-networking','--mute-audio']
         url=(folder/'index.html').as_uri()
@@ -64,11 +66,39 @@ def run(p,exe,kind):
             assert not errors,errors
             count=len(net)
             page.click('#findOnline')
+            # The new frame can expose empty form defaults before its keyboard listener is ready.
+            expect(f.locator('#sendTrack')).to_be_visible()
             expect(f.locator('#query')).to_have_value('')
             expect(f.locator('#rights')).not_to_be_checked()
             f.locator('#query').press('Escape')
             expect(page.locator('#catalog')).not_to_be_visible()
             assert len(net)==count
+            if '--local' in sys.argv and '--live' not in sys.argv:
+                # Exercise each installed build after dismissing a catalog.
+                # Run the combined local detector without any network.
+                ctx.set_offline(True)
+                page.click('#edit')
+                page.click('#warning button[value=ok]')
+                page.select_option('#written','en')
+                body=('1\n00:00:01,000 --> 00:00:03,000\nWhat did she find inside the vault?\n\n'
+                      '2\n00:00:03,000 --> 00:00:06,000\nShe found a second passport.\n\n'
+                      '3\n00:00:06,000 --> 00:00:09,000\nపాస్‌వర్డ్ ఏంటి?\n\n'
+                      '4\n00:00:09,000 --> 00:00:11,000\nనీలి తామర.\n\n'
+                      '5\n00:00:11,000 --> 00:00:13,000\nఆ evidence ఎక్కడ దాచారు?\n\n'
+                      '6\n00:00:13,000 --> 00:00:15,000\nవంతెన కింద.\n\n'
+                      '7\n00:00:15,000 --> 00:00:17,000\nWhere is the missing key?\n\n'
+                      '8\n00:00:17,000 --> 00:00:19,000\nUnder the bridge.\n').encode()
+                page.set_input_files('#track',dict(name='review.srt',mimeType='text/plain',buffer=body))
+                expect(page.locator('#trackState')).to_contain_text('8 cues')
+                expect(page.locator('#dialogueStatus')).to_contain_text('3 review flags')
+                for phrase in ['a second passport.','నీలి తామర.','వంతెన కింద.']:
+                    page.click('#nextDialogue')
+                    expect(page.locator('#dialogue mark')).to_have_text(phrase)
+                page.click('#view')
+                assert 'passport' not in page.locator('body').inner_text()
+                assert page.evaluate("mode()==='original'&&project.marks.length===0")
+                assert len(net)==count and not errors
+                print('PASS',kind,'offline English and Telugu highlights and no automatic edits',flush=True)
             print('PASS',kind,ctx.browser.version,'live' if '--live' in sys.argv else 'intercepted',
                   'no query before consent, automatic fetch, import, clear, no video name sent',
                   hashlib.sha256(archive.read_bytes()).hexdigest(),flush=True)

@@ -1,0 +1,22 @@
+Installed versions: 1
+Current: 815be654943f19299a84ed2cf54b667a13cde20191cbe8575e819f46c480a666
+Installed versions: 2
+Current: 32d6e397409a5c902851d2d559163cb4ed8e989c7d5b39a93b3def675c4b1fa4
+PASS wrong-edition refusal, timing range, no automatic approval, cleared review
+PASS chrome 159.0.8154.113 playback, locks, history, import/export, compare A/B, ordinary pause, label, Original, narrow viewport, native golden
+chrome 159.0.8154.113 errors [] [] web requests []
+PASS wrong-edition refusal, timing range, no automatic approval, cleared review
+PASS msedge 159.0.4402.78 playback, locks, history, import/export, compare A/B, ordinary pause, label, Original, narrow viewport, native golden
+msedge 159.0.4402.78 errors [] [] web requests []
+PASS identical offline SRT 8bf26f71e33d85a71b2dfbff0ed0935f3d6e765797fb5ba02c1627849abb97fd
+3.0.24
+initial_ms=406
+add=0 selected=2
+add=0 selected=3
+resume_position=13408 delivered_frames=17 pixels=1006 later_position=13958 later_matches=True
+pixels original=1006 setup=698 answer=287 paused=1006 match_paused=True position=12500 elapsed_ms=148 match_resumed=True
+rate_rc=0 forward=16656 paused_back=12500 restore_rc=0 final=2
+Installed versions: 2
+Current: 815be654943f19299a84ed2cf54b667a13cde20191cbe8575e819f46c480a666
+Installed versions: 0
+PASS isolated install, upgrade, offline editor export, VLC seek, restoration, rollback and removal

@@ -11,8 +11,14 @@
   },
   "permissions": [
     "activeTab",
-    "scripting"
+    "scripting",
+    "contextMenus"
   ],
+  "commands": {
+    "_execute_action": {
+      "description": "Open NoSpoil for the active tab"
+    }
+  },
   "optional_host_permissions": [
     "https://*.archive.org/*",
     "https://images-assets.nasa.gov/*",

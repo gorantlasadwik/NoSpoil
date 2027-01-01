@@ -9,6 +9,7 @@ class VlcProbe {
  [DllImport(dll,CallingConvention=CallingConvention.Cdecl)] static extern void libvlc_video_set_format(IntPtr p,string chroma,uint w,uint h,uint pitch);
  static IntPtr buffer=Marshal.AllocHGlobal(640*360*4);
  static Lock get=delegate(IntPtr o,IntPtr planes){Marshal.WriteIntPtr(planes,buffer);return IntPtr.Zero;};
+ static int frameId;
  static byte[] last=new byte[640*360*4];
  static byte[] Snapshot(){
     lock(last){return (byte[])last.Clone();}
@@ -24,7 +25,7 @@ class VlcProbe {
       if(a[i]!=b[i] || a[i+1]!=b[i+1] || a[i+2]!=b[i+2])return false;
     return true;
  }
- static Display display=delegate(IntPtr o,IntPtr pic){lock(last){Marshal.Copy(buffer,last,0,last.Length);}};
+ static Display display=delegate(IntPtr o,IntPtr pic){lock(last){Marshal.Copy(buffer,last,0,last.Length);Interlocked.Increment(ref frameId);}};
  static void Frame(string name){
     lock(last){
       using(var bitmap=new System.Drawing.Bitmap(640,360,System.Drawing.Imaging.PixelFormat.Format32bppRgb)){
@@ -93,9 +94,26 @@ class VlcProbe {
       long elapsed=timer.ElapsedMilliseconds;
       byte[] paused=Snapshot();Frame("vlc-paused-restore");
       long restoredTime=libvlc_media_player_get_time(p);
-      libvlc_media_player_set_pause(p,0);Thread.Sleep(550);Frame("vlc-restored");int current=libvlc_video_get_spu(p);
-      Console.WriteLine("pixels original={0} setup={1} answer={2} paused={3} match_paused={4} position={5} elapsed_ms={6} match_resumed={7}",CountLight(reference),CountLight(setup),CountLight(answer),CountLight(paused),Same(reference,paused),restoredTime,elapsed,Same(reference,Snapshot()));
-      if(CountLight(answer)<20||CountLight(setup)<20||CountLight(reference)<20||Same(setup,reference)||Same(answer,setup)||Same(answer,reference)||!Same(reference,Snapshot())||!Same(reference,paused)||Math.Abs(restoredTime-back)>40)return 8;
+      // Compare the same resumed image that we report. The former probe
+      // captured separate frames for the log and the assertion.
+      int startFrame=Interlocked.CompareExchange(ref frameId,0,0);
+      libvlc_media_player_set_pause(p,0);
+      // LibVLC 3 can discard the active subtitle on leaving paused preroll.
+      // Reassert the saved position once, only during this user resume.
+      // Both the paused and two advancing frames still have to match.
+      libvlc_media_player_set_time(p,back);
+      Thread.Sleep(550);
+      byte[] resumed=Snapshot();
+      long atResume=libvlc_media_player_get_time(p);
+      int delivered=Interlocked.CompareExchange(ref frameId,0,0)-startFrame;
+      Frame("vlc-restored");
+      Thread.Sleep(350);
+      byte[] later=Snapshot();
+      int current=libvlc_video_get_spu(p);
+      long laterTime=libvlc_media_player_get_time(p);
+      Console.WriteLine("resume_position={0} delivered_frames={1} pixels={2} later_position={3} later_matches={4}",atResume,delivered,CountLight(resumed),laterTime,Same(reference,later));
+      Console.WriteLine("pixels original={0} setup={1} answer={2} paused={3} match_paused={4} position={5} elapsed_ms={6} match_resumed={7}",CountLight(reference),CountLight(setup),CountLight(answer),CountLight(paused),Same(reference,paused),restoredTime,elapsed,Same(reference,resumed));
+      if(CountLight(answer)<20||CountLight(setup)<20||CountLight(reference)<20||Same(setup,reference)||Same(answer,setup)||Same(answer,reference)||!Same(reference,resumed)||!Same(reference,later)||delivered<1||laterTime<=restoredTime||!Same(reference,paused)||Math.Abs(restoredTime-back)>40)return 8;
       Console.WriteLine("rate_rc={0} forward={1} paused_back={2} restore_rc={3} final={4}",rate,forward,back,restore,current);
       return original>=0 && original!=changed && changed>=0 && current==original && restore==0 && rate==0 && forward>=15100 && back<forward && back>=12000?0:1;
     }finally{libvlc_media_player_stop(p);libvlc_media_player_release(p);libvlc_media_release(m);libvlc_release(v);}

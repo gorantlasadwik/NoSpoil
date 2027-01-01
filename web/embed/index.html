@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoSpoil · YouTube companion</title>
+<link rel="stylesheet" href="style.css"><script src="languages.js" defer></script><script src="viewer.js" defer></script>
+</head><body data-player="ORIGIN_PLACEHOLDER">
+<main>
+<header><h1>NoSpoil</h1><span>YouTube companion</span></header>
+<form id="start">
+<h2>Follow an authorized embed</h2>
+<p>Use an embeddable video and a subtitle file you have permission to use. Opening the player connects to YouTube. Your subtitle file stays in this browser.</p>
+<label for="url">YouTube video link or ID</label>
+<div class="row"><input required id="url" type="text" maxlength="500" autocomplete="off" spellcheck="false"><button>Open player</button></div>
+<p id="message" role="alert"></p>
+</form>
+<section id="session" hidden aria-label="Subtitle companion">
+<div id="screen"></div>
+<div class="row strip"><button type="button" aria-expanded="true" aria-controls="choices" id="options">NoSpoil settings</button><span id="clock" role="status">Connecting…</span><button id="stop">Stop &amp; clear</button></div>
+<div id="caption" dir="auto"></div>
+<div id="choices">
+<label for="file">Local SRT or WebVTT in UTF-8</label>
+<input id="file" type="file" accept=".srt,.vtt">
+<p id="ready" role="status">Choose the file for this edition.</p>
+<div class="row"><button id="toggle" aria-pressed="false" disabled>Show captions</button>
+<button id="earlier" disabled aria-label="Show captions half a second earlier">−0.5 s</button>
+<output id="offset">0.0 s</output>
+<button id="later" disabled aria-label="Show captions half a second later">+0.5 s</button></div>
+<section aria-label="Dialogue check">
+<p id="analysis" role="status"></p>
+<button id="review" disabled>Review suggestions</button>
+<div id="confirm" hidden>
+<p id="warning">Review shows future dialogue and may reveal plot details. Continue?</p>
+<button id="cancel" aria-describedby="warning">Cancel</button> <button id="reveal">Show future lines</button>
+</div>
+<div id="suggestions" hidden>
+<p id="description" role="status"></p>
+<p dir="auto" id="example"></p>
+<button id="next">Next suggestion</button> <button id="done">Close review</button>
+</div>
+</section>
+<p>Captions appear below the video. YouTube captions may appear first. Ads or a different cut can affect sync. Alt+O hides this track when this page has focus.</p>
+</div></section>
+<footer>Original timing · Local file only</footer></main></body></html>

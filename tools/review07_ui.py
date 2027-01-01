@@ -1,7 +1,7 @@
 """Exercise real packed desktop workers, disposal and literal local rules."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
-import time, json
+import time, json, sys
 def stamp(sec):
     return f'{sec//3600:02d}:{sec%3600//60:02d}:{sec%60:02d},000'
 def fixture(lines):
@@ -16,9 +16,39 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.on('request',lambda req:errors.append(req.url) if req.url.startswith(('http','ws')) else None)
         p.set_default_timeout(15000)
-        p.goto(Path('build/desktop/index.html').resolve().as_uri())
+        p.goto(Path('build/desktop-local/index.html' if '--local' in sys.argv else 'build/desktop/index.html').resolve().as_uri())
         L=p.locator
         p.click('#edit');p.click('button[value=ok]')
+        if '--local' in sys.argv:
+            p.select_option('#written','en')
+            p.set_input_files('#track',fixture(['What did she find inside the vault?', 'She found a second passport.',
+                                                 'What was the secret code?', 'It was Violet.']))
+            expect(L('#dialogueStatus')).to_contain_text('2 review flags')
+            p.click('#nextDialogue')
+            expect(L('#dialogue mark')).to_have_text('a second passport.')
+            p.click('#nextDialogue')
+            expect(L('#dialogue mark')).to_have_text('Violet.')
+            assert p.evaluate('project.marks.length===0')
+            print('PASS offline packaged WASM and language worker agree on object and code highlights',flush=True)
+            p.select_option('#written','mixed')
+            for line, answer in [
+                ('కిల్లర్ మా sister.', 'మా sister.'),
+                ('कातिल मेरा भाई है।','मेरा भाई है।'),
+                ('犯人は私の兄です。','私の兄です。'),
+                ('القاتل هو أخي.', 'أخي.'),
+                ('ಕೊಲೆಗಾರ ನನ್ನ ತಂಗಿ.', 'ನನ್ನ ತಂಗಿ.'),
+                ('La asesina es mi hermana.', 'mi hermana.'),
+                ('கொலையாளி என் அண்ணன்.', 'என் அண்ணன்.'),
+            ]:
+                p.set_input_files('#track',fixture(['Who is the killer?',line,line]))
+                expect(L('#dialogueStatus')).to_contain_text('1 review flag')
+                p.click('#nextDialogue')
+                expect(L('#dialogue mark')).to_have_text(answer)
+                assert p.evaluate('project.marks.length===0')
+            print('PASS seven native and mixed-script paired highlights and repeat suppression',flush=True)
+            p.set_input_files('#track',fixture(['The murderer was maa akka.','The killer was not Maya.']))
+            expect(L('#dialogueStatus')).to_contain_text('1 review flag')
+            expect(L('#dialogue mark')).to_have_text('maa akka.')
         p.select_option('#written','other')
         p.set_input_files('#track',fixture(['Zora ven?','Rin Lira.','Zora?','Rin av Nilo.']))
         expect(L('#trackState')).to_contain_text('4 cues')
@@ -48,12 +78,20 @@ with sync_playwright() as pw:
         assert p.text_content('#dialogue mark')==p.text_content('#dialogue')
         expect(L('#dialogueStatus')).to_contain_text('en → te')
         assert not p.input_value('#mark')
-        assert p.evaluate("""()=>{
+        assert p.evaluate("""async()=>{
+            const original=window.Worker,workers=[];
+            window.Worker=class extends original{
+              constructor(...args){super(...args);workers.push(this)}
+            };
             scanDialogue(false);
+            await Promise.resolve();
+            window.Worker=original;
             const old=activeScan;
             if(!old)return false;
+            const stale=workers[0]||old.worker;
+            if(!stale?.onmessage)return false;
             document.querySelector('#forced').click();
-            old.worker.onmessage({data:[{cue:1,reason:'stale'}]});
+            stale.onmessage({data:[{cue:1,reason:'stale'}]});
             return activeScan===null&&dialogueFlags.length===0
         }""")
         expect(L('#nextDialogue')).to_be_disabled()

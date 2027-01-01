@@ -3,12 +3,13 @@ import tempfile,zipfile,os,sys,json,hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 sites=['www.youtube.com','www.netflix.com','www.primevideo.com','www.hotstar.com','www.jiohotstar.com','www.amazon.in']
+if '--local' in sys.argv:sites.extend(['www.aha.video','www.zee5.com'])
 with sync_playwright() as pw:
  for exe in [Path(os.environ['LOCALAPPDATA'])/'ms-playwright/chromium-1248/chrome-win64/chrome.exe',Path(r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')]:
     with tempfile.TemporaryDirectory() as td:
         root=Path(td)
         addon=root/'addon'
-        with zipfile.ZipFile('build/NoSpoil-companion-0.8.1.zip') as z:z.extractall(addon)
+        with zipfile.ZipFile('build/NoSpoil-companion-local.zip' if '--local' in sys.argv else 'build/NoSpoil-companion-0.8.1.zip') as z:z.extractall(addon)
         path=addon/'manifest.json'
         config=json.loads(path.read_bytes())
         assert 'host_permissions' not in config

@@ -290,16 +290,16 @@ $("saveScan").onclick=()=>{
  if(findings&&editing)download("nospoil-detection.json",JSON.stringify({version:2,review_only:true,prior_cues:Number($("contextDepth").value),veto_depth:8,audio:$("listen").checked,findings}))
 };
 
-let dialogueFlags=[], activeScan=null;
+let dialogueFlags=[], activeScan=null, incomingReview=null;
 const ruleInputs=["ruleQuestion","ruleAnswer","ruleExclude"];
 function stopDialogueScan(){
  if(!activeScan)return;
- clearTimeout(activeScan.timer);
- activeScan.worker.terminate();
+ activeScan.cancel();
  activeScan=null
 }
 function clearDialogue(discard=false){
  stopDialogueScan();
+ if(discard)incomingReview=null;
  dialogueFlags=[];
  const mark=$("dialogue").querySelector("mark");
  if(mark)mark.replaceWith(mark.textContent);
@@ -340,29 +340,48 @@ function scanDialogue(jump){
   if(jump&&flags.length){list.value=String(flags[0].cue);selectCue()}
   else showDialogue()
  };
- if(track.cues.length<=128){complete(dialogueReview.detect(...args));return}
+ if(incomingReview){
+  const entry=incomingReview;incomingReview=null;
+  if(entry.track===track&&entry.language===$("written").value&&!args[1]&&!question&&!answer&&!exclude){
+   complete(entry.flags);return
+  }
+ }
+ if(track.cues.length<=128&&!dialogueReview.needsContext(args)){complete(dialogueReview.detect(...args));return}
  // Isolate long jobs. Terminate on editor exit or track change to discard private text.
  const fail=()=>{
   stopDialogueScan();
   $("dialogueStatus").textContent="Dialogue scan interrupted. Timing unchanged. Select Scan dialogue to retry."
  };
- try{
-  const url=typeof dialogueWorkerCode==="string"?URL.createObjectURL(new Blob([dialogueWorkerCode],{type:"text/javascript"})):"languages.js";
-  let worker;
-  try{worker=new Worker(url)}finally{if(url.startsWith("blob:"))URL.revokeObjectURL(url)}
-  const job={worker,timer:setTimeout(fail,15000)};
-  activeScan=job;
-  $("dialogueStatus").textContent="Scanning dialogue…";
-  worker.onmessage=({data})=>{
-   if(activeScan!==job)return;
-   if(!Array.isArray(data)){fail();return}
-   stopDialogueScan();complete(data)
-  };
-  worker.onerror=worker.onmessageerror=()=>{if(activeScan===job)fail()};
-  worker.postMessage(args)
- }catch{fail()}
+ $("dialogueStatus").textContent="Scanning dialogue…";
+ const job=activeScan=dialogueReview.scan(args,source,flags=>{
+  if(activeScan!==job)return;
+  stopDialogueScan();complete(flags)
+ },()=>{if(activeScan===job)fail()});
 }
 $("reviewLanguages").onclick=()=>scanDialogue(true);
+// Receive one explicit Companion handoff in a fresh extension tab only.
+if(location.protocol==="chrome-extension:"&&/^#review-[0-9a-f-]{36}$/u.test(location.hash)){
+ const channel=new BroadcastChannel(location.hash.slice(1));
+ window.history.replaceState(null,"",location.pathname);
+ const end=()=>{channel.close();clearTimeout(timeout)};
+ const timeout=setTimeout(()=>{end();status("Review expired. Open it again from Companion.")},15000);
+ addEventListener("pagehide",end,{once:true});
+ channel.onmessage=async({data})=>{
+  end();
+  if(generation||track||editing||typeof data?.text!=="string"||!data.text||data.text.length>8388608)return;
+  try{
+   if([...$("written").options].some(o=>o.value===data.language))$("written").value=data.language;
+   const pendingImport=openTrack(new File([data.text],data.vtt?"review.vtt":"review.srt"));
+   const id=generation+1; // A successful import clears the old project via blank().
+   await pendingImport;
+   if(id!==generation||!track||source!==data.text||editing)return;
+   if(Array.isArray(data.flags)&&data.flags.every(f=>f?.review_only===true&&track.cues[f.cue-1]?.id===f.cue))
+    incomingReview={track,language:data.language,flags:data.flags};
+   $("edit").click()
+  }catch{status("Review unavailable. Import a saved copy.")}
+ };
+ channel.postMessage("ready")
+}
 for(const id of ["watchTerms",...ruleInputs])$(id).oninput=()=>{
  clearDialogue();$("dialogueStatus").textContent="Select Scan dialogue to check the updated phrases."
 };

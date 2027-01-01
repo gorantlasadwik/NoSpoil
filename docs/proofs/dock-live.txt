@@ -1,0 +1,30 @@
+PASS chromium 156.0.8078.4 42 service labels, 10 localized episode cases, generic labels and URL/email refusals
+PASS replacement Settings buttons in 22 localized and decorated labels
+PASS owner slot in closed toolbar, adjacent original Settings, offset, mismatch, occupied, remount and revoke
+PASS owner-declared settings, separate open shadow toolbar, secondary header ignored, fullscreen, original gear works
+PASS settings neighbor, trusted toggle, seek clock untouched, toolbar replacement, metadata change, episode URL
+PASS ambiguity abstention, quoted description, year in movie name retained, no description shared
+PASS intercepted title only www.youtube.com no typing or player attachment, clear on tab change
+PASS intercepted title only www.hotstar.com no typing or player attachment, clear on tab change
+PASS intercepted title only www.netflix.com no typing or player attachment, clear on tab change
+PASS intercepted title only www.primevideo.com no typing or player attachment, clear on tab change
+PASS intercepted title only www.aha.video no typing or player attachment, clear on tab change
+PASS intercepted title only www.zee5.com no typing or player attachment, clear on tab change
+Floating controls True Tab changed. Select the new title before searching.
+PASS real catalog, no typing, Wasm parse Automatically loaded · tsdb · Sintel · 2010 · tt1727587 ·  32 cues · ends at 629.8 s. Confirm edition before showing.
+PASS local candidate cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+PASS edge 159.0.4402.78 42 service labels, 10 localized episode cases, generic labels and URL/email refusals
+PASS replacement Settings buttons in 22 localized and decorated labels
+PASS owner slot in closed toolbar, adjacent original Settings, offset, mismatch, occupied, remount and revoke
+PASS owner-declared settings, separate open shadow toolbar, secondary header ignored, fullscreen, original gear works
+PASS settings neighbor, trusted toggle, seek clock untouched, toolbar replacement, metadata change, episode URL
+PASS ambiguity abstention, quoted description, year in movie name retained, no description shared
+PASS intercepted title only www.youtube.com no typing or player attachment, clear on tab change
+PASS intercepted title only www.hotstar.com no typing or player attachment, clear on tab change
+PASS intercepted title only www.netflix.com no typing or player attachment, clear on tab change
+PASS intercepted title only www.primevideo.com no typing or player attachment, clear on tab change
+PASS intercepted title only www.aha.video no typing or player attachment, clear on tab change
+PASS intercepted title only www.zee5.com no typing or player attachment, clear on tab change
+Floating controls True Tab changed. Select the new title before searching.
+PASS real catalog, no typing, Wasm parse Automatically loaded · tsdb · Sintel · 2010 · tt1727587 ·  32 cues · ends at 629.8 s. Confirm edition before showing.
+PASS local candidate cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca

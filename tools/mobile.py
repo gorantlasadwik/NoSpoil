@@ -1,16 +1,21 @@
 """Mobile viewport and remote-style keys in a desktop browser. No hardware claim."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
-import time
+import time, sys, hashlib
 def check_until(page,expression):
     deadline=time.monotonic()+5
     while not page.evaluate(expression):
         if time.monotonic()>deadline:raise AssertionError(expression)
         page.wait_for_timeout(25)
 with sync_playwright() as p:
-    b=p.chromium.launch(channel='chrome',headless=True,args=['--mute-audio'])
-    page=b.new_page(offline=True,is_mobile=True,has_touch=True,device_scale_factor=3,viewport={'width':390,'height':844})
-    page.goto(Path('build/desktop/index.html').absolute().as_uri())
+  for channel in (('chrome','msedge') if '--local' in sys.argv else ('chrome',)):
+    b=p.chromium.launch(channel=channel,headless=True,args=['--mute-audio'])
+    context=b.new_context(offline=True,is_mobile=True,has_touch=True,device_scale_factor=3,viewport={'width':390,'height':844})
+    page=context.new_page()
+    root=Path("build/desktop-local" if '--local' in sys.argv else "build/desktop")
+    if '--local' in sys.argv:
+        print(channel,hashlib.sha256(Path('build/NoSpoil-desktop-local.zip').read_bytes()).hexdigest(),flush=True)
+    page.goto((root/'index.html').absolute().as_uri())
     page.set_input_files('#media','research/lab/demo.mp4')
     page.set_input_files('#track','research/lab/demo.srt')
     expect(page.locator('#trackState')).to_contain_text('4 cues')
@@ -48,6 +53,26 @@ with sync_playwright() as p:
     page.evaluate('document.querySelector("video").play()')
     expect(page.locator('#captions')).to_have_text('my sister.')
     page.evaluate('document.querySelector("video").pause()')
+    if '--local' in sys.argv:
+        # Browser lifecycle and memory-pressure notifications, no OS sleep or physical device.
+        cdp=page.context.new_cdp_session(page)
+        other=page.context.new_page()
+        other.bring_to_front()
+        cdp.send('Page.setWebLifecycleState',dict(state='frozen'))
+        try:
+            cdp.send('Memory.simulatePressureNotification',dict(level='critical'))
+            page.wait_for_timeout(500)
+        finally:
+            cdp.send('Page.setWebLifecycleState',dict(state='active'))
+        page.bring_to_front()
+        other.close()
+        page.evaluate('video.currentTime=13')
+        check_until(page,'!video.seeking && Math.abs(video.currentTime-13)<.05')
+        expect(page.locator('#captions')).to_have_text('The only witness was')
+        assert page.evaluate('video.paused && mode()==="approved"')
+        page.evaluate('video.currentTime=15.4')
+        expect(page.locator('#captions')).to_have_text('my sister.')
+        print('PASS',channel,'frozen page, critical browser memory-pressure notification, resume and bidirectional seek',flush=True)
     page.tap('#restore')
     expect(page.locator('#captions')).to_contain_text('witness was my sister')
     print('PASS',b.version,'touch emulation, 390 portrait, 844 landscape, fullscreen, directional and touch seek, play, 64px and Original')
@@ -55,5 +80,5 @@ with sync_playwright() as p:
     expect(page.locator('#choose')).to_be_visible()
     expect(page.locator('[value=original]')).to_be_checked()
     assert 'sister' not in page.locator('body').text_content()
-    print('PASS cold page reload clears session and defaults to Original. No physical device or memory pressure simulated.')
-    page.close();b.close()
+    print('PASS cold page reload clears session and defaults to Original. Desktop browser only. No physical device or actual RAM exhaustion.')
+    context.close();b.close()

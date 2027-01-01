@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>NoSpoil · Viewer pilot</title>
+<style>
+*{box-sizing:border-box}body{background:#0b171e;color:#eaf3f4;font:17px/1.55 system-ui;margin:auto;padding:20px;max-width:600px}
+strong,h1{color:#92efcd}h1{font-size:1.45em}button,input,select{background:#152d37;color:inherit;border:1px solid #84a6ae;border-radius:6px;font:inherit;min-height:46px;padding:8px;max-width:100%}
+label{display:block;margin:16px 0}select,input[type=number]{display:block;width:100%;margin-top:5px}
+input[type=checkbox]{min-height:auto;width:22px;height:22px;vertical-align:middle}button{cursor:pointer;margin:4px 0;font-weight:600}
+button[type=submit],#save{background:#92efcd;color:#0b171e}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffc16d;outline-offset:3px}
+#withdraw{margin-top:18px;background:transparent}#progress{color:#ffda99}p{margin:.6em 0}
+</style>
+<main>
+<strong>NoSpoil · Viewer pilot</strong>
+<h1 tabindex="-1" id="heading">Before the first clip</h1>
+<p role="status" id="progress">No responses recorded.</p>
+<form id="begin" autocomplete="off">
+<p>Use this form only after the facilitator explains the study, data use, retention and how to withdraw. You may stop at any time. This form keeps your answers in memory until you save or clear them. It makes no network requests.</p>
+<label>Assigned session number<input id="session" type="number" min="1" max="16" required></label>
+<label>Do you depend on captions to follow dialogue?
+<select id="dependent" required><option value="">Choose an answer</option><option value="1">Yes</option><option value="0">No</option></select></label>
+<label><input id="consent" type="checkbox" required> I agree to take part and allow my responses to be used for this study.</label>
+<button type="submit">Begin</button>
+</form>
+<form id="trial" hidden autocomplete="off">
+<p>Watch the assigned clip once. Give your answer to the facilitator and let them record comprehension using the agreed scoring key.</p>
+<label>Facilitator score
+<select id="comprehension" required><option value="">Choose a result</option><option value="1">Correct</option><option value="0">Incorrect</option></select></label>
+<label>Did a caption give away an answer before you heard it or saw it happen?
+<select id="early" required><option value="">Choose an answer</option><option value="1">Yes</option><option value="0">No</option></select></label>
+<label>How comfortable was reading the captions?<select id="comfort" required></select></label>
+<label>How distracting was the caption timing?<select id="distraction" required></select></label>
+<label>How much would you like to use this timing again?<select id="preference" required></select></label>
+<button type="submit">Record response</button>
+</form>
+<section id="finish" hidden>
+<p>The export contains the assigned session number, consent, caption dependence and ratings. Keep the file outside the repository. Clearing this form does not delete exported files.</p>
+<button id="save">Save responses</button>
+</section>
+<button id="withdraw">Stop and clear all responses</button>
+</main>
+<script src="viewer-study.js"></script>
+</html>

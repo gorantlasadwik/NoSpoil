@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self'; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>NoSpoil · Local player</title>
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="player.css">
+<main>
+ <header><h1>NoSpoil</h1><span>Local player</span></header>
+ <section id="player" aria-label="Video player">
+  <video id="video" playsinline preload="metadata"></video>
+  <div id="empty">Choose a video to begin</div>
+  <div id="preferences" hidden>
+   <label>Caption size <select id="size"><option value="20">20 px</option><option value="28" selected>28 px</option><option value="40">40 px</option><option value="56">56 px</option></select></label>
+   <label>Volume <input id="volume" type="range" min="0" max="1" step=".05" value="1"></label>
+  </div>
+  <div id="controls">
+   <input id="seek" type="range" min="0" max="1" step=".01" value="0" aria-label="Seek in seconds" disabled>
+   <div class="bar">
+    <button id="play" disabled aria-label="Play" title="Play">
+     <svg viewBox="0 0 24 24"><path id="playPath" d="M7 4v16l13-8Z"/></svg>
+    </button>
+    <output id="time" aria-live="off">0:00</output><span class="grow"></span>
+    <button id="gear" aria-label="Settings" title="Settings" aria-controls="preferences" aria-expanded="false">
+     <svg viewBox="0 0 24 24"><path d="M10 3h4l.6 2.2 2 .9 2.1-1.1 2.5 3.5-1.6 1.8v3.4l1.6 1.8-2.5 3.5-2.1-1.1-2 .9L14 21h-4l-.6-2.2-2-.9L5.3 19l-2.5-3.5 1.6-1.8v-3.4L2.8 8.5 5.3 5l2.1 1.1 2-.9Z"/><circle cx="12" cy="12" r="3.1"/></svg>
+    </button>
+    <button id="full" aria-label="Toggle fullscreen" title="Fullscreen">
+     <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+    </button>
+   </div>
+  </div>
+ </section>
+ <div class="files">
+  <label>Video<input type="file" id="media" accept="video/*"></label>
+  <label>Reviewed subtitles<input type="file" id="file" accept=".srt,.vtt" disabled></label>
+ </div>
+ <label class="confirm"><input type="checkbox" id="approve" disabled> I checked the subtitle edition and timing for this video</label>
+ <footer><span id="status" role="status">Video and captions stay on this device.</span><button id="clear">Clear</button></footer>
+ <p>After confirmation, use the subtitle button beside Settings. Escape turns captions off when that button has focus. Automatic checks can miss reveals and never change timing here.</p>
+</main>
+<script src="worker-source.js"></script><script src="languages.js"></script><script src="owner.js"></script><script src="player.js"></script>
+</html>

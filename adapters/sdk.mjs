@@ -4,7 +4,9 @@ export const policies=Object.freeze({
   netflix:"No approved interface. Site interaction is disabled.",
   jiohotstar:"India playback permissions are unresolved. Site interaction is disabled.",
   primevideo:"No approved territorial caption API. Site interaction is disabled.",
-  youtube:"Creator files only. No caption download, publication or player overlay."
+  youtube:"No watch-page scripts or player overlay. Authorised creator files and independent viewer only.",
+  aha:"No approved player connection. Use the independent companion.",
+  zee5:"No approved player connection. Use the independent companion."
 })
 export function capabilities(host){
   const own=host==="owned-html"
@@ -148,4 +150,130 @@ export function lookAhead(host) {
     return found?{...found}:null
   }
   return Object.freeze({reset,suspend,observe,offer,active})
+}
+
+// Owner entry point. The player supplies its own nodes and reviewed schedule.
+// There is no site discovery, service script or ambient access to other tabs.
+export function mountSettings({host,player,video,settings,track,mediaId,allowed}){
+  if(!capabilities(host).level)throw Error("permission_denied")
+  if(!(player instanceof HTMLElement)||!(video instanceof HTMLVideoElement)||
+     !(settings instanceof HTMLButtonElement)||!player.isConnected||
+     !player.contains(video)||!player.contains(settings)||player.querySelectorAll("video").length!==1||
+     !settings.parentElement||settings.closest('a,[inert],[hidden]')||settings.disabled||
+     player.ownerDocument!==document||typeof allowed!=="function"||typeof mediaId!=="function")
+    throw Error("unsupported_feature")
+  const source=video.currentSrc,id=track?.mediaId,rate=video.playbackRate
+  if(!source||video.readyState<1||typeof id!=="string"||!id||
+     track.reviewed!==true||track.rate!==rate||!Number.isFinite(rate)||rate<=0||
+     !Array.isArray(track.spans)||!track.spans.length)throw Error("bad_input")
+  function current(){
+    try{
+      return allowed()===true&&mediaId()===id&&video.currentSrc===source&&
+        player.isConnected&&player.contains(video)&&player.contains(settings)&&video.playbackRate===rate
+    }catch{return false}
+  }
+  if(!current())throw Error("permission_denied")
+
+  const button=document.createElement("button"),output=document.createElement("div")
+  button.type="button"
+  button.className="nosp-toggle"
+  button.setAttribute("aria-label","NoSpoil subtitles")
+  button.setAttribute("aria-pressed","false")
+  const icon=document.createElementNS("http://www.w3.org/2000/svg","svg")
+  icon.setAttribute("viewBox","0 0 24 24")
+  icon.setAttribute("aria-hidden","true")
+  const path=document.createElementNS(icon.namespaceURI,"path")
+  path.setAttribute("d","M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM7 9h10M7 13h4m3 0h3M7 16h6")
+  icon.append(path)
+  button.append(icon)
+  output.className="nosp-captions"
+  output.dir="auto"
+  output.hidden=true
+  const controller=new AbortController(),opts={signal:controller.signal}
+  const client=session(host,lines=>{
+    const next=lines.join("\n")
+    if(output.textContent!==next)output.textContent=next
+    output.hidden=!next
+  })
+  let token=client.attach(id,track.spans),enabled=false,frame=null
+  const native=()=>Array.from(video.textTracks).some(t=>t.mode==="showing"&&["captions","subtitles"].includes(t.kind))
+  function cancel(){
+    if(frame!==null)video.cancelVideoFrameCallback(frame)
+    frame=null
+  }
+  function off(){
+    cancel()
+    enabled=false
+    token=client.seek()
+    button.setAttribute("aria-pressed","false")
+  }
+  function destroy(){
+    if(controller.signal.aborted)return
+    controller.abort()
+    watch.disconnect()
+    cancel()
+    enabled=false
+    client.detach()
+    button.remove()
+    output.remove()
+    if(activePlayers.get(video)===destroy)activePlayers.delete(video)
+  }
+  function validate(){
+    if(controller.signal.aborted)return false
+    if(!current()||button.nextElementSibling!==settings||output.parentElement!==player){
+      destroy()
+      return false
+    }
+    const blocked=native()||document.hidden||document.pictureInPictureElement===video||
+      !!(document.fullscreenElement&&!document.fullscreenElement.contains(player))
+    if(blocked&&enabled)off()
+    button.disabled=blocked
+    button.title=native()?"Turn off player captions to use NoSpoil":"NoSpoil subtitles"
+    return !blocked
+  }
+  function paint(seconds=video.currentTime,skew=0){
+    if(!validate()||!enabled||video.seeking)return
+    if(!client.observe(token,Math.round(seconds*1e6),skew))destroy()
+  }
+  function next(){
+    if(frame!==null||!video.requestVideoFrameCallback||!enabled||video.paused||video.seeking)return
+    const pending=token
+    frame=video.requestVideoFrameCallback((_,meta)=>{
+      frame=null
+      if(pending===token&&!video.paused)paint(meta.mediaTime,Math.round((video.currentTime-meta.mediaTime)*1e6))
+      next()
+    })
+  }
+  function refresh(){paint();next()}
+  function listen(target,event,handler){target.addEventListener(event,handler,opts)}
+  listen(button,"click",event=>{
+    if(!event.isTrusted||!validate())return
+    event.stopPropagation()
+    if(enabled){off();return}
+    enabled=true
+    button.setAttribute("aria-pressed","true")
+    refresh()
+  })
+  listen(button,"keydown",event=>{
+    if(["Enter"," ","Escape"].includes(event.key))event.stopPropagation()
+    if(event.key==="Escape")off()
+  })
+  listen(video,"seeking",()=>{cancel();token=client.seek()})
+  for(const event of ["play","seeked","pause"])listen(video,event,refresh)
+  if(!video.requestVideoFrameCallback)listen(video,"timeupdate",refresh)
+  for(const event of ["change","addtrack","removetrack"])listen(video.textTracks,event,validate)
+  for(const event of ["visibilitychange","fullscreenchange"])listen(document,event,validate)
+  for(const event of ["enterpictureinpicture","leavepictureinpicture"])listen(video,event,validate)
+  for(const event of ["loadstart","emptied","error","ended","ratechange"])listen(video,event,destroy)
+  listen(window,"pagehide",destroy)
+  const watch=new MutationObserver(validate)
+  activePlayers.get(video)?.()
+  activePlayers.set(video,destroy)
+  settings.before(button)
+  player.append(output)
+  watch.observe(player,{childList:true,subtree:true})
+  validate()
+  return Object.freeze({destroy,refresh,off,capabilities:Object.freeze({...client.caps,
+    basis:"owner-approved reviewed schedule",source:"validated spans",fullscreen:"player container only",
+    events:["seek","pause","ended","time","error","rate change detaches"]})})
 }

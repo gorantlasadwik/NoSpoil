@@ -1,0 +1,26 @@
+chromium 156.0.8078.4 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+native item chromium YouTube
+PASS chromium YouTube native context menu opened title-only controller, no automatic sharing
+native item chromium JioHotstar
+PASS chromium JioHotstar native context menu opened title-only controller, no automatic sharing
+native item chromium Netflix
+PASS chromium Netflix native context menu opened title-only controller, no automatic sharing
+native item chromium Prime Video
+PASS chromium Prime Video native context menu opened title-only controller, no automatic sharing
+native item chromium aha
+PASS chromium aha native context menu opened title-only controller, no automatic sharing
+native item chromium ZEE5
+PASS chromium ZEE5 native context menu opened title-only controller, no automatic sharing
+edge 159.0.4402.78 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+native item edge YouTube
+PASS edge YouTube native context menu opened title-only controller, no automatic sharing
+native item edge JioHotstar
+PASS edge JioHotstar native context menu opened title-only controller, no automatic sharing
+native item edge Netflix
+PASS edge Netflix native context menu opened title-only controller, no automatic sharing
+native item edge Prime Video
+PASS edge Prime Video native context menu opened title-only controller, no automatic sharing
+native item edge aha
+PASS edge aha native context menu opened title-only controller, no automatic sharing
+native item edge ZEE5
+PASS edge ZEE5 native context menu opened title-only controller, no automatic sharing

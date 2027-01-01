@@ -1,0 +1,18 @@
+chromium 156.0.8078.4 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+review cue IDs [2, 4, 5]
+PASS local automatic scan, private viewer, handoff warning, cancel, highlight, no timing or byte changes, prior knowledge and negation
+paired context checks [{'cue': 2, 'reason': 'hidden_evidence', 'from': 10, 'language': 'en', 'review_only': True, 'context': 1}, {'cue': 4, 'reason': 'concealed_location', 'from': 11, 'language': 'en', 'review_only': True}, {'cue': 6, 'reason': 'riddle_answer', 'from': 7, 'language': 'en', 'review_only': True, 'context': 5}, {'cue': 8, 'reason': 'revealed_motive', 'from': 10, 'language': 'en', 'review_only': True, 'context': 7}, {'cue': 12, 'reason': 'secret_phrase', 'from': 0, 'language': 'en', 'review_only': True}]
+PASS secret phrases, concealed location, riddle, motive, object and longer-context veto
+PASS five fresh English argument cases, Telugu noun boundary and earlier mention veto
+PASS final role highlights, prior cross-language kinship and capitalized status veto
+PASS multilingual admissions, 42-cue gap, source spans, no viewer leakage
+PASS failed detector preserves original, clears state, zero network
+edge 159.0.4402.78 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+review cue IDs [2, 4, 5]
+PASS local automatic scan, private viewer, handoff warning, cancel, highlight, no timing or byte changes, prior knowledge and negation
+paired context checks [{'cue': 2, 'reason': 'hidden_evidence', 'from': 10, 'language': 'en', 'review_only': True, 'context': 1}, {'cue': 4, 'reason': 'concealed_location', 'from': 11, 'language': 'en', 'review_only': True}, {'cue': 6, 'reason': 'riddle_answer', 'from': 7, 'language': 'en', 'review_only': True, 'context': 5}, {'cue': 8, 'reason': 'revealed_motive', 'from': 10, 'language': 'en', 'review_only': True, 'context': 7}, {'cue': 12, 'reason': 'secret_phrase', 'from': 0, 'language': 'en', 'review_only': True}]
+PASS secret phrases, concealed location, riddle, motive, object and longer-context veto
+PASS five fresh English argument cases, Telugu noun boundary and earlier mention veto
+PASS final role highlights, prior cross-language kinship and capitalized status veto
+PASS multilingual admissions, 42-cue gap, source spans, no viewer leakage
+PASS failed detector preserves original, clears state, zero network

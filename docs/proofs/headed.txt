@@ -1,0 +1,14 @@
+chromium 156.0.8078.4 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+PASS cross-script season references, episode-only transition during transfer, delayed SRT ignored
+PASS OS confirms minimized Companion window
+controller and floating visibility, seconds ['visible', 'visible', 0.516] ['visible', 'visible', 1.76]
+PASS floating view clock advanced independently
+PASS OS restored Companion window
+PASS video element fullscreen, dock removed and restored on exit
+edge 159.0.4402.78 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+PASS cross-script season references, episode-only transition during transfer, delayed SRT ignored
+PASS OS confirms minimized Companion window
+controller and floating visibility, seconds ['visible', 'visible', 0.436] ['visible', 'visible', 1.681]
+PASS floating view clock advanced independently
+PASS OS restored Companion window
+PASS video element fullscreen, dock removed and restored on exit

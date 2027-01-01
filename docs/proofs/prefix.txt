@@ -1,0 +1,3 @@
+PASS prior 5 group folds, 30 before/after records, suffix invariance {'hits': 0, 'false_alerts': 0, 'abstaining_folds': 5, 'brier_proxy': 0.16212, 'stress_hits_of_12': 0, 'stress_false_alerts_of_24': 0}
+PASS length 5 group folds, 30 before/after records, suffix invariance {'hits': 12, 'false_alerts': 0, 'abstaining_folds': 0, 'brier_proxy': 0.07522, 'stress_hits_of_12': 11, 'stress_false_alerts_of_24': 18}
+PASS prefix 5 group folds, 30 before/after records, suffix invariance {'hits': 12, 'false_alerts': 0, 'abstaining_folds': 0, 'brier_proxy': 0.04983, 'stress_hits_of_12': 4, 'stress_false_alerts_of_24': 10}

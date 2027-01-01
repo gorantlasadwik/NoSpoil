@@ -1,5 +1,11 @@
 # NoSpoil
 
+**Development branch after 0.8.2** · [Resume here](STATUS.md) · [Extension audit](research/extension-audit.md) · [Player SDK](docs/player-owner.md) · [Test records](docs/proofs/)
+
+The owned HTML player has a native button beside Settings. YouTube, JioHotstar, Netflix, Prime Video, aha and ZEE5 use independent controls. No direct player integration is verified on these services. Multilingual detection generates review suggestions. Automatic edits remain off.
+
+[![Owner player in Chromium](docs/proofs/chromium-native-player.png)](docs/player-owner.md)
+
 **Read the line when it’s spoken.** NoSpoil helps subtitle editors find answers that appear on screen too early, split the cue at the spoken word and export a separate track. Viewers start with the original captions and can return to them with **Alt+O**.
 
 [![Download 0.8.2](https://img.shields.io/badge/download-0.8.2-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.2)

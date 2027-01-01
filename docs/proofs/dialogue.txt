@@ -1,0 +1,42 @@
+{"positive":50,"ordinary":283,"missed":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49],"falseAlerts":[250,251,252,253,254,255,256,257]}
+{"positive":24,"ordinary":147,"missed":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"falseAlerts":[120,121,126,127,128,129,130]}
+{"positive":20,"ordinary":43,"misses":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19],"alerts":[38,41]}
+{"baseline":true,"report":{"hi":{"hits":0,"total":6,"controlAlerts":0},"ta":{"hits":0,"total":2,"controlAlerts":0},"kn":{"hits":0,"total":2,"controlAlerts":0},"ml":{"hits":0,"total":2,"controlAlerts":0},"bn":{"hits":0,"total":2,"controlAlerts":0},"te":{"hits":2,"total":4,"controlAlerts":3},"mixed":{"hits":1,"total":10,"controlAlerts":0},"fr":{"hits":0,"total":2,"controlAlerts":0},"es":{"hits":0,"total":2,"controlAlerts":0},"it":{"hits":0,"total":2,"controlAlerts":0},"de":{"hits":0,"total":2,"controlAlerts":0},"pt":{"hits":0,"total":2,"controlAlerts":0},"ru":{"hits":0,"total":2,"controlAlerts":0},"ar":{"hits":0,"total":2,"controlAlerts":0},"zh":{"hits":0,"total":2,"controlAlerts":0},"ja":{"hits":0,"total":2,"controlAlerts":0},"ko":{"hits":0,"total":2,"controlAlerts":0},"en":{"hits":3,"total":6,"controlAlerts":1}},"positive":64,"ordinary":212,"missed":[[0,1],[0,2],[1,1],[1,2],[2,1],[2,2],[3,1],[3,2],[4,1],[4,2],[5,1],[5,2],[6,1],[6,2],[7,2],[8,2],[9,1],[9,2],[10,1],[10,2],[11,1],[11,2],[12,1],[12,2],[13,2],[14,1],[14,2],[15,1],[15,2],[16,1],[16,2],[17,1],[17,2],[18,1],[18,2],[19,1],[19,2],[20,1],[20,2],[21,1],[21,2],[22,1],[22,2],[23,1],[23,2],[24,2],[25,2],[26,2],["role",0],["role",1],["role",2],["role",3],["role",4],["role",5],["role",7],["role",9]],"falseAlerts":[[7,2],[8,2],[8,2],[24,2],["negative",0],["negative",1],["negative",2],["negative",3],["negative",4],["negative",5],["negative",6],["negative",7],["negative",8],["negative",18],["negative",33],["negative",35],["negative",36],["negative",37],["negative",38],["negative",39],["negative",40]]}
+{"positive":34,"ordinary":76,"missed":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33],"falseAlerts":[]}
+{"baseline":true,"positive":20,"ordinary":52,"missed":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19],"falseAlerts":[]}
+action_answers.mjs
+{"positive":20,"ordinary":43,"misses":[],"alerts":[]}
+adapter.mjs
+PASS simulated permission, generation, duplicate attach, discontinuity, double detach and ordering
+PASS owned stream horizon, margin, bounds, overlaps, suspension, stale epochs and seek
+answer07.mjs
+{"group":"te","positive":10,"ordinary":10,"misses":[],"falseAlerts":[]}
+{"group":"mixed","positive":10,"ordinary":10,"misses":[],"falseAlerts":[]}
+{"group":"en","positive":6,"ordinary":6,"misses":[],"falseAlerts":[]}
+{"group":"other","positive":14,"ordinary":14,"misses":[],"falseAlerts":[]}
+challenge07.mjs
+{"baseline":false,"positives":27,"ordinary":38,"misses":[],"falseAlerts":[]}
+clues.mjs
+{"positive":34,"ordinary":76,"missed":[],"falseAlerts":[]}
+confession.mjs
+{"positive":50,"ordinary":283,"missed":[],"falseAlerts":[]}
+context08.mjs
+{"positive":28,"ordinary":36,"missed":[],"falseAlerts":[]}
+declarations.mjs
+{"baseline":false,"positive":20,"ordinary":52,"missed":[],"falseAlerts":[]}
+dialogue.mjs
+PASS 105 rule sets, 26 turn pairs in six contexts, 11 negative controls, 6 term checks
+PASS each of 105 language rules exercised, synthetic positives and earlier-disclosure checks
+PASS structural fallback, prior disclosure and unchanged repeat
+eval07.mjs
+{"group":"te","positive":10,"ordinary":10,"misses":[],"falseAlerts":[]}
+{"group":"mixed","positive":10,"ordinary":10,"misses":[],"falseAlerts":[]}
+{"group":"other","positive":20,"ordinary":20,"misses":[],"falseAlerts":[]}
+family.mjs
+{"baseline":false,"report":{"hi":{"hits":6,"total":6,"controlAlerts":0},"ta":{"hits":2,"total":2,"controlAlerts":0},"kn":{"hits":2,"total":2,"controlAlerts":0},"ml":{"hits":2,"total":2,"controlAlerts":0},"bn":{"hits":2,"total":2,"controlAlerts":0},"te":{"hits":4,"total":4,"controlAlerts":0},"mixed":{"hits":10,"total":10,"controlAlerts":0},"fr":{"hits":2,"total":2,"controlAlerts":0},"es":{"hits":2,"total":2,"controlAlerts":0},"it":{"hits":2,"total":2,"controlAlerts":0},"de":{"hits":2,"total":2,"controlAlerts":0},"pt":{"hits":2,"total":2,"controlAlerts":0},"ru":{"hits":2,"total":2,"controlAlerts":0},"ar":{"hits":2,"total":2,"controlAlerts":0},"zh":{"hits":2,"total":2,"controlAlerts":0},"ja":{"hits":2,"total":2,"controlAlerts":0},"ko":{"hits":2,"total":2,"controlAlerts":0},"en":{"hits":6,"total":6,"controlAlerts":0}},"positive":64,"ordinary":212,"missed":[],"falseAlerts":[]}
+guardrails07.mjs
+{"builtInRules":105,"speechRoutes":73,"selectorTags":192,"interfaceCases":1968,"priorOverlap":true,"expiry":true,"futureDialogueIgnored":true,"contentFreeReview":true,"semanticQualification":false}
+import_safety.mjs
+PASS safe SRT gap recovery, strict timing, ambiguity, Unicode and sync bounds
+reverse.mjs
+{"positive":24,"ordinary":147,"missed":[],"falseAlerts":[]}

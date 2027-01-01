@@ -1,0 +1,14 @@
+chromium 156.0.8078.4 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+PASS cross-script season references, episode-only transition during transfer, delayed SRT ignored
+Headless minimize left controller visible. Simulating hidden controller and stopped parent animation frames.
+controller and floating visibility, seconds ['visible', 'visible', 0.39] ['visible', 'visible', 1.601]
+PASS floating view clock advanced independently
+live lookup 26 cues · ends at 659.8 s. Confirm edition before showing.
+PASS real public SRT on synthetic video, show, seek, playback, pause, rewind, popup close
+edge 159.0.4402.78 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+PASS cross-script season references, episode-only transition during transfer, delayed SRT ignored
+Headless minimize left controller visible. Simulating hidden controller and stopped parent animation frames.
+controller and floating visibility, seconds ['visible', 'visible', 0.381] ['visible', 'visible', 1.615]
+PASS floating view clock advanced independently
+live lookup 26 cues · ends at 659.8 s. Confirm edition before showing.
+PASS real public SRT on synthetic video, show, seek, playback, pause, rewind, popup close

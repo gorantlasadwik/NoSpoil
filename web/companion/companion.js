@@ -4,7 +4,7 @@ const fileGrants={archive:['https://*.archive.org/*'],nasa:['https://images-asse
 const tabId=Number(new URLSearchParams(location.search).get("tab"));
 let network=new AbortController(),probeTime=0;
 let generation=0,selection=0,loadId=0,clock=0,base=null,linked=false,visible=false,native=false,raw="",adjusted="",vtt=false,cues=[],prefix=[],duration=0;
-const restricted=/(\.|^)(netflix\.com|hotstar\.com|jiohotstar\.com|primevideo\.com|amazon\.[a-z.]+|youtube\.com|youtube-nocookie\.com|youtu\.be|disneyplus\.com|jiocinema\.com)$/i;
+const restricted=/(\.|^)(netflix\.com|hotstar\.com|jiohotstar\.com|primevideo\.com|amazon\.[a-z.]+|youtube\.com|youtube-nocookie\.com|youtu\.be|disneyplus\.com|jiocinema\.com|aha\.video|zee5\.com)$/i;
 const finder=new URLSearchParams(location.search).has("finder");
 const broker=finder&&location.hostname==="127.0.0.1"&&document.documentElement.dataset.catalog;
 const canGrant=Boolean(globalThis.chrome?.runtime?.getManifest?.().optional_host_permissions);
@@ -28,18 +28,110 @@ if(finder){
  });
  addEventListener("pagehide",()=>network.abort())
 }
+
+// Pure title parser. Keep provider boilerplate, URLs and account data out of searches.
+function movieTitle(value){
+ if(typeof value!=="string"||value.length>300)return "";
+ if(/ - YouTube$/iu.test(value))value=value.replace(/^\(\d+\)\s*/u,"").replace(/ - YouTube$/iu,"").split(/\s+\|\s+/u)[0];
+ if(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069@\\/<>{}=]|https?:|www\./iu.test(value))return "";
+ let title=value.normalize("NFC").replace(/\s+/gu," ").trim();
+ const service="(?:Amazon Prime Video|Amazon MX Player|The Roku Channel|Disney\\+ Hotstar|Lionsgate Play|Prime Video|ManoramaMAX|Crunchyroll|Dailymotion|Jio Hotstar|JioHotstar|discovery\\+|Paramount\\+|Apple TV\\+|MX Player|JioCinema|aha Video|Pluto TV|Apple TV|Sony LIV|YouTube|Hotstar|Netflix|SonyLIV|Sun NXT|hoichoi|ETV Win|HBO Max|Peacock|Disney\\+|Twitch|SunNXT|ETVWin|Vimeo|Zee 5|ZEE5|Hulu|Tubi|MUBI|Plex|aha|Max)";
+ title=title.replace(new RegExp("^"+service+"\\s*[:|–—-]\\s*","i"),"")
+            .replace(new RegExp("\\s*(?:[|–—]|\\s-)\\s*"+service+"(?: india)?$","i"),"")
+            .replace(/^watch\s+(?=.+\s+(?:full movie|online|on demand)\b)/i,"")
+            .replace(/\s+(?:full movie|online|on demand)(?: in hd)?$/i,"").trim();
+ title=title.replace(/^watch\s+(.+?)\s+(?:full movie|online|on demand)(?:\s+on\s+.{1,30})?$/iu,"$1")
+            .replace(/\s+(?:full movie|online)(?: in hd)?$/i,"").trim();
+ // Normalize only season/episode markers, leaving the actual series title intact.
+ const digits=n=>n.replace(/[०-९౦-౯০-৯٠-٩۰-۹０-９]/gu,c=>String("०१२३४५६७८९౦౧౨౩౪౫౬౭౮౯০১২৩৪৫৬৭৮৯٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹０１２３４５６７８９".indexOf(c)%10));
+ title=title.replace(/(?:season|సీజన్|सीज़न|सीजन|সিজন|temporada|saison|staffel|الموسم|시즌)\s*([0-9०-९౦-౯০-৯٠-٩۰-۹０-９]{1,3})\s*[,.:|–—-]?\s*(?:episode|ఎపిసోడ్|एपिसोड|পর্ব|episodio|episódio|épisode|folge|الحلقة|에피소드)\s*([0-9०-९౦-౯০-৯٠-٩۰-۹０-９]{1,4})(?!\p{N})/iu,
+      (_,s,e)=>"S"+digits(s)+"E"+digits(e))
+    .replace(/第\s*([0-9０-９]{1,3})\s*季\s*第\s*([0-9０-９]{1,4})\s*[集話]/u,(_,s,e)=>" S"+digits(s)+"E"+digits(e));
+ const ep=title.match(/^(.*?)(?:\s*[-–—:|,]\s*|\s+)(?:S(?:eason)?\s*(\d{1,3})\s*[,.:|–—-]?\s*E(?:p(?:isode)?)?\.?\s*(\d{1,4})|(\d{1,3})x(\d{1,4}))\b.*$/iu);
+ if(ep){
+  const series=movieTitle(ep[1]);
+  if(!series||/ S\d+E\d+$/i.test(series))return "";
+  title=series+" S"+String(Number(ep[2]||ep[4])).padStart(2,"0")+"E"+String(Number(ep[3]||ep[5])).padStart(2,"0");
+ }else{
+  title=title.replace(/\s*[(\[]((?:19|20)\d\d)[)\]]$/u," $1").trim();
+  if(/\b(?:season|episode|ep\.?)\s*[:#-]?\s*\d+|\bS\d{1,3}\b/i.test(title))return "";
+ }
+ if(!title||title.length>140||!/[a-z\p{L}\p{N}]/iu.test(title)||
+    new RegExp("^(?:"+service+"(?: india)?|home|watch|watch now|browse|video(?: player)?|player|search|movies|login|sign in|profile|my account|untitled|loading[.…]*|my list|tv shows|live tv|library|settings|choose a profile)$","i").test(title)||
+    /\b(?:sign in|log in|password|checkout|my profile|my account|forgot password)\b|[a-f0-9]{24,}/iu.test(title))return "";
+ return title
+}
+
+let intervalStart=0,intervalEnd=0;
+// Only explicit release years are search qualifiers. Keep numbers that
+// belong to the name itself (for example, "Blade Runner 2049").
+let qualifiedTitle="";
+function useDetectedTitle(label){
+ const title=movieTitle(label);
+ qualifiedTitle=title&&/[([](?:19|20)\d\d[)\]]/u.test(label)&&/\s(?:19|20)\d\d$/u.test(title)?title:"";
+ $("query").value=title
+}
 function paint(){
  const t=Math.round(clock*1e6)-Math.max(-60000,Math.min(60000,Number($("offset").value)||0))*1000;
  say("time",clock.toFixed(3)+" s");
  let a=0,b=prefix.length;
  while(a<b){const k=(a+b)>>1;if(prefix[k]<=t)a=k+1;else b=k}
  const lines=[];
- if(visible&&!native)for(let i=a;i<cues.length&&cues[i].start<=t;i++)if(cues[i].end>t)lines.push(cues[i].text);
- say("caption",lines.join("\n"));
+ intervalStart=0;intervalEnd=Infinity;
+ if(visible&&!native)for(let i=a;i<cues.length&&cues[i].start<=t;i++)if(cues[i].end>t){
+  lines.push(cues[i].text);
+  intervalStart=Math.max(intervalStart,cues[i].start);intervalEnd=Math.min(intervalEnd,cues[i].end)
+ }
+ say("caption",lines.join("\n"));syncPanel();
 }
 function hide(){visible=false;say("show","Show captions");paint()}
+let dialogueJob=null,reviewChannel=null,reviewTimeout,reviewFlags=null;
+function cancelReview(){
+ dialogueJob?.cancel();dialogueJob=null;
+ clearTimeout(reviewTimeout);reviewChannel?.close();reviewChannel=null;reviewFlags=null;
+ $("screening").hidden=true;say("scanState","")
+}
+addEventListener("pagehide",cancelReview);
+function checkDialogue(source){
+ if(finder||!raw||!cues.length)return;
+ $("screening").hidden=false;
+ say("scanState","Checking for possible reveals on this device…");
+ const done=data=>{
+  dialogueJob?.cancel();dialogueJob=null;
+  reviewFlags=Array.isArray(data)&&data.every(f=>f?.review_only===true&&Number.isInteger(f.cue))?data:null;
+  say("scanState",reviewFlags?"Local check complete. Detection can miss reveals.":"Check interrupted. Open the editor to retry.")
+ };
+ const job=dialogueJob=dialogueReview.scan([cues,"",$("language").value],source,
+  data=>{if(dialogueJob===job)done(data)},()=>{if(dialogueJob===job)done(null)});
+}
+// One transfer between extension documents. The address contains only a
+// random rendezvous ID, never a title, caption, time, file path or finding.
+$("inspectTrack").onclick=()=>{
+ if(finder||!raw||location.protocol!=="chrome-extension:")return;
+ const key="review-"+crypto.randomUUID();
+ clearTimeout(reviewTimeout);reviewChannel?.close();
+ const channel=reviewChannel=new BroadcastChannel(key),job=loadId;
+ const finish=()=>{
+  channel.close();
+  if(channel===reviewChannel){clearTimeout(reviewTimeout);reviewChannel=null}
+ };
+ channel.onmessage=({data})=>{
+  if(channel!==reviewChannel||job!==loadId||!raw||data!=="ready")return;
+  try{
+   const text=adjusted||decodeTrack(raw,"").text;
+   channel.postMessage({text,vtt,language:$("language").value,flags:reviewFlags})
+  }finally{finish()}
+ };
+ reviewTimeout=setTimeout(finish,15000);
+ chrome.tabs.create({url:chrome.runtime.getURL("index.html#"+key)}).catch(()=>{
+  if(reviewChannel===channel)say("scanState","Could not open editor. Save a copy and open it manually.");
+  finish()
+ })
+};
 function clearTrack(){
- loadId++;hide();raw="";adjusted="";$("saveCopy").hidden=true;cues=[];prefix=[];$("show").disabled=$("sendTrack").disabled=$("save").disabled=true;
+ if(floating&&!floating.closed)floating.document.getElementById("backTime")?.click();
+ cancelReview();
+ loadId++;raw="";hide();adjusted="";$("saveCopy").hidden=true;cues=[];prefix=[];$("show").disabled=$("sendTrack").disabled=$("save").disabled=true;
  say("info","No track loaded.");$("file").value=""
 }
 function manualNow(){return base.at+(performance.now()-base.since)*base.rate/1000}
@@ -48,7 +140,7 @@ $("manualRate").onchange=()=>{
  if(base!=null)base={at:manualNow(),since:performance.now(),rate:manualRate()}
 };
 function setClock(){
- if(base!=null){clock=manualNow();paint()}
+ if(base!=null&&(!document.hidden||!floating||floating.closed)){clock=manualNow();paint()}
  requestAnimationFrame(setClock)
 }
 setClock();
@@ -58,6 +150,10 @@ function release(){
 }
 addEventListener("pagehide",release);
 function detach(reason){
+ floatEpoch++;
+ $("quick").disabled=false;
+ tabSelection=null;qualifiedTitle="";$("inlineBar").checked=false;
+ if(floating&&!floating.closed)floating.close();floating=null;
  release();
  generation++;$("fallback").value="";linked=false;native=false;base=null;$("manualRate").disabled=false;$("manualRate").value="1";duration=clock=0;
  clearTrack();$("native").disabled=true;
@@ -93,9 +189,276 @@ $("play").onclick=()=>{
 $("start").oninput=()=>{if(base==null&&!linked){clock=Math.max(0,Math.min(864000,Number($("start").value)||0));paint()}};
 // Executed in the isolated world on one explicitly authorized top frame.
 // No player state changes. The isolated state is dropped when the document changes.
-function sample(op,id,language,origin){
+function sample(op,id,language,origin,display){
+ // Only called inside an explicitly authorized ordinary player document.
+ // No inline scripts are evaluated. Only a bounded list of public fields is inspected.
+ function movieFields(doc,video){
+  const values=[],signatures=[];
+  const remember=(node,read)=>{
+   const before=read(node);
+   signatures.push(()=>node.isConnected&&read(node)===before);
+   return before
+  };
+  const linkedItems=new Map();
+  const resolve=ref=>linkedItems.get(ref?.["@id"])||ref;
+  const collect=item=>{
+   if(!item||typeof item!=="object")return;
+   const kind=[item["@type"]].flat().map(x=>String(x).split("/").pop());
+   const name=typeof item.name==="string"?item.name:"";
+   if(kind.includes("TVEpisode")||kind.includes("Episode")){
+    const parent=resolve(item.partOfSeason);
+    const series=resolve(item.partOfSeries)?.name||resolve(parent?.partOfSeries)?.name;
+    const season=parent?.seasonNumber??item.seasonNumber;
+    const episode=item.episodeNumber;
+    values.push({kind:0,title:typeof series==="string"&&/^\d{1,3}$/.test(season)&&/^\d{1,4}$/.test(episode)?series+" S"+season+"E"+episode:""});
+   }else if(kind.includes("Movie")||kind.includes("VideoObject")){
+    const year=kind.includes("Movie")&&typeof item.datePublished==="string"&&item.datePublished.match(/^(?:19|20)\d\d\b/)?.[0];
+    if(name)values.push({kind:kind.includes("Movie")?1:2,title:name+(year&&!name.includes(year)?" ("+year+")":"")})
+   }
+  };
+  const scripts=doc.querySelectorAll('script[type="application/ld+json"]');
+  let budget=196608;
+  const items=[];
+  for(const script of Array.from(scripts).slice(0,8)){
+   const text=script.textContent;
+   if(text.length>budget)continue;
+   budget-=text.length;
+   remember(script,n=>n.textContent);
+   try{
+    const obj=JSON.parse(text);
+    for(const item of (Array.isArray(obj)?obj:[obj]).slice(0,24)){
+     items.push(item,item?.mainEntity);
+     if(Array.isArray(item?.["@graph"]))items.push(...item["@graph"].slice(0,40))
+    }
+   }catch{/* Broken structured data. */}
+  }
+  for(const item of items){
+   const key=item?.["@id"];
+   if(typeof key==="string"&&key&&key.length<=500&&item["@type"])linkedItems.set(key,item)
+  }
+  for(const item of items)collect(item);
+  const read=sel=>{
+   const node=doc.querySelector(sel);
+   if(!node)signatures.push(()=>!doc.querySelector(sel));
+   return node?remember(node,n=>n.content||"").slice(0,301):""
+  };
+  const title=read('meta[property="og:title"]')||read('meta[name="twitter:title"]');
+  const series=read('meta[property="video:series"]'),season=read('meta[property="video:season"]'),episode=read('meta[property="video:episode"]');
+  if(episode||season){
+   const show=series||title;
+   values.push({kind:0,title:show&&/^\d{1,3}$/.test(season)&&/^\d{1,4}$/.test(episode)?show+" S"+season+"E"+episode:""})
+  }
+  if(title)values.push({kind:3,title});
+  const videoTitle=remember(video,n=>n.getAttribute("title"));
+  if(videoTitle)values.push({kind:4,title:videoTitle});
+  const desc=read('meta[property="og:description"]')||read('meta[name="description"]');
+  const label=desc.match(/^(?:watch|title:|movie:)\s*[“"]([^"”]{1,120})["”](?:\s|$|[.,])/i);
+  if(label)values.push({kind:5,title:label[1]});
+  if(!values.length&&doc.defaultView?.navigator.mediaSession){
+   const session=doc.defaultView.navigator.mediaSession;
+   const label=session.metadata?.title;
+   if(label){
+    values.push({kind:6,title:label});
+    signatures.push(()=>session.metadata?.title===label)
+   }
+  }
+  const now=()=>doc.querySelectorAll('script[type="application/ld+json"]').length===scripts.length&&signatures.every(fn=>fn());
+  const candidates=values.sort((a,b)=>a.kind-b.kind);
+  const preferred=candidates.filter(x=>x.kind===candidates[0]?.kind);
+  return {now,titles:preferred.length>10?[""]:preferred.map(x=>x.title.length<=300?x.title:""),kind:candidates[0]?.kind}
+ }
+
+ function playerControls(s,data){
+  const {video:v,doc}=s,win=doc.defaultView;
+  if(!data){s.dispose?.();return null}
+  if(!s.host){
+   const host=doc.createElement("div");
+   const shadow=host.attachShadow({mode:"closed"});
+   const bar=doc.createElement("div"),line=doc.createElement("div");
+   const css=(el,rules)=>{el.style.cssText=rules};
+   const safe="all:initial;box-sizing:border-box;direction:ltr;font:600 14px/1.3 system-ui,sans-serif;color:white;";
+   css(host,safe+"position:fixed;z-index:2147483646;pointer-events:none;overflow:hidden;");
+   css(bar,safe+"display:flex;align-items:center;position:absolute;top:10px;right:10px;gap:2px;pointer-events:auto;padding:4px;border-radius:12px;background:#0b151ef2;box-shadow:0 2px 12px #0005;");
+   css(line,safe+"position:absolute;inset:auto 5% 19%;unicode-bidi:plaintext;white-space:pre-line;overflow-wrap:anywhere;text-align:center;max-height:52%;overflow:hidden;font-size:clamp(16px,2.3vw,36px);text-shadow:0 2px 4px #000;pointer-events:none;");
+   const text=doc.createElement("span");
+   css(text,"background:#060a0ee6;box-decoration-break:clone;padding:0 .25em;line-height:1.45");
+   line.append(text);shadow.append(line,bar);
+   // Anchor before the player's existing Settings control. Never replace it.
+   const dock=doc.createElement("span"),slot=dock.attachShadow({mode:"closed"});
+   const opener=doc.createElement("button");
+   opener.type="button";opener.title="NoSpoil subtitles";
+   opener.setAttribute("aria-label","NoSpoil subtitles");
+   opener.setAttribute("aria-expanded","false");
+   css(dock,safe+"display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;pointer-events:auto;vertical-align:middle;");
+   css(opener,safe+"width:100%;height:100%;border-radius:50%;display:grid;place-items:center;cursor:pointer;outline-offset:-3px;background:rgba(0,0,0,.22)");
+   const svg=doc.createElementNS("http://www.w3.org/2000/svg","svg");
+   svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width","25");svg.setAttribute("height","25");
+   svg.setAttribute("aria-hidden","true");
+   const path=doc.createElementNS(svg.namespaceURI,"path");
+   path.setAttribute("d","M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM7 9h10M7 13h4m3 0h3M7 16h6");
+   path.setAttribute("stroke","currentColor");path.setAttribute("stroke-width","1.9");
+   path.setAttribute("stroke-linecap","round");path.setAttribute("fill","none");
+   svg.append(path);opener.append(svg);slot.append(opener);
+   let open=false,anchor=null,ownerSlot=false,checkAt=0;
+   function expand(yes){
+    open=yes;opener.setAttribute("aria-expanded",String(open));
+    bar.style.display=open?"flex":"none";
+    if(open)toggle.focus();else opener.focus()
+   }
+   bar.style.display="none";
+   opener.onclick=e=>{if(e.isTrusted){e.stopPropagation();expand(!open)}};
+   opener.onfocus=opener.onmouseenter=()=>opener.style.outline="2px solid #91edcb";
+   opener.onblur=opener.onmouseleave=()=>opener.style.outline="";
+   // Do not pass keyboard commands intended for the menu through to a player.
+   for(const root of [slot,shadow])root.addEventListener("keydown",e=>{
+    if(["Enter"," ","Escape","ArrowLeft","ArrowRight"].includes(e.key))e.stopPropagation();
+    if(e.key==="Escape")expand(false)
+   });
+   // An authorized owner can reserve an empty, size-stable light DOM
+   // container next to Settings, including a named slot projected into a
+   // closed component. Never query the closed tree or replace host nodes.
+   function reserved(node){
+    return !!v.id&&node.matches("span[data-nosp-slot-for],div[data-nosp-slot-for]")&&
+     node.getAttribute("data-nosp-slot-for")===v.id&&
+     node.ownerDocument===doc&&!node.closest('button,a,input,[role="button"],[contenteditable],[inert],[hidden],[aria-hidden=true],[aria-disabled=true]')&&
+     node.childNodes.length<=1&&(!node.firstChild||node.firstChild===dock)
+   }
+   function settings(area){
+    const parent=node=>node.parentElement||node.getRootNode()?.host;
+    let group=v.parentElement||v.getRootNode();
+    let alternative=null;
+    for(let depth=0;group&&group!==doc.body&&group!==doc&&depth<6;depth++,group=parent(group)){
+     if(group.querySelectorAll("video").length>1)return null;
+     // A toolbar can live inside its own open web component, separate from
+     // the video. Keep the search inside this player and bound the work.
+     const roots=[group],buttons=[],slots=[];
+     let budget=1600;
+     for(const root of roots){
+      if(Array.from(root.querySelectorAll("video")).some(item=>item!==v))return null;
+      const walker=doc.createTreeWalker(root,NodeFilter.SHOW_ELEMENT);
+      let node;
+      while((node=walker.nextNode())&&--budget>0){
+       if(node.shadowRoot&&roots.length<24)roots.push(node.shadowRoot);
+       const holder=reserved(node);
+       if(!holder&&!node.matches('button,[role="button"],media-menu-button,media-settings-menu-button,media-fullscreen-button'))continue;
+       if(node.disabled||node.closest('[inert],[aria-hidden=true],[aria-disabled=true],[hidden]'))continue;
+       const b=node.getBoundingClientRect();
+       if(b.width<20||b.height<20||b.top<area.top+area.height*.5||b.bottom>area.bottom+6||
+          b.left<area.left-2||b.right>area.right+3||win.getComputedStyle(node).visibility!=="visible")continue;
+       if(holder){
+        if(b.width>=32&&b.height>=32&&b.width<=72&&b.height<=72)slots.push(node)
+       }else buttons.push(node)
+      }
+      if(budget<=0)break
+     }
+     if(slots.length)return slots.length===1?slots[0]:null;
+     const candidates=buttons.filter(b=>{
+      const label=b.getAttribute("aria-label")||b.getAttribute("aria-labelledby")?.split(/\s+/).slice(0,4)
+       .map(id=>b.getRootNode().getElementById(id)?.textContent).join(" ").trim()||b.title||
+       (b.textContent.length<50?b.textContent:"");
+      // Some players append current quality, shortcuts or both to the gear label.
+      const gear=label.normalize("NFC").replace(/[\u200c\u200d\u200e\u200f]/gu,"").trim()
+       .replace(/\s*(?:\([a-z]\)|\[[a-z]\])$/iu,"")
+       .replace(/(?:\s*[,·:–-]\s*|\s+)(?:HD|SD|UHD|4K|8K|(?:360|480|720|1080|1440|2160)p(?:60)?)(?:\s+HD)?$/iu,"").trim();
+      return /^(?:more |player |video |playback )?(?:settings|options|सेटिंग्स|సెట్టింగులు|సెట్టింగ్స్|సెట్టింగ్లు|அமைப்புகள்|ಸೆಟ್ಟಿಂಗ್ಗಳು|ക്രമീകരണങ്ങൾ|সেটিংস|configuración|paramètres|einstellungen|設定|设置|설정|impostazioni|configurações|instellingen|ayarlar|الإعدادات|настройки|การตั้งค่า|ustawienia|pengaturan|cài đặt|सेटिंग|सेटिङहरू|تنظیمات|הגדרות|налаштування|ρυθμίσεις|inställningar|indstillinger|innstillinger|asetukset|nastavení|beállítások|tetapan|設置|ajustes)$/iu.test(gear)||
+       b.matches('media-settings-menu-button,[data-plyr="settings"],.vjs-settings-button,.shaka-settings-menu-button,.shaka-overflow-menu-button,[data-nosp-settings]')
+     });
+     if(candidates.length===1)return candidates[0];
+     if(candidates.length>1)return null;
+     const fallback=buttons.find(b=>b.matches('.vjs-control-bar > .vjs-picture-in-picture-control'))||
+       buttons.find(b=>b.matches('media-control-bar > media-fullscreen-button,.vjs-control-bar > .vjs-fullscreen-control,.plyr__controls > [data-plyr="fullscreen"],.shaka-controls-button-panel > .shaka-fullscreen-button'));
+     if(fallback)alternative=fallback
+    }
+    return alternative
+   }
+   function position(area,full){
+    if((anchor&&!anchor.isConnected)||win.performance.now()>=checkAt){
+     anchor=settings(area);ownerSlot=!!anchor&&reserved(anchor);checkAt=win.performance.now()+800
+    }
+    const holder=ownerSlot&&anchor&&reserved(anchor);
+    if(ownerSlot&&!holder){anchor=null;ownerSlot=false;checkAt=0}
+    const box=anchor?.getBoundingClientRect();
+    let owner=anchor;
+    while(full&&owner&&!full.contains(owner))owner=owner.getRootNode()?.host;
+    const use=area.width>=265&&area.height>=145&&box&&box.width>=20&&box.height>=20&&box.left>=area.left-2&&box.right<=area.right+3&&
+     box.top>=area.top+area.height*.5&&box.bottom<=area.bottom+6&&(!full||owner)&&
+     (!holder||box.width>=32&&box.height>=32&&box.width<=72&&box.height<=72);
+    const side=use?Math.min(52,holder?box.width:52,Math.max(32,box.height)):40;
+    Object.assign(dock.style,{width:side+"px",height:side+"px",position:use?"relative":"absolute",right:use?"auto":"14px",bottom:use?"auto":"56px",alignSelf:"center"});
+    if(use&&holder){
+     if(dock.parentNode!==anchor)anchor.append(dock)
+    }else if(use){
+     // Never put the extension inside a menu trigger. Vidstack binds its
+     // tooltip and keyboard interactions to the first child of that wrapper.
+     const sibling=anchor.closest("media-menu")||anchor.closest("media-tooltip")||anchor;
+     if(dock.nextSibling!==sibling)sibling.before(dock)
+    }else if(dock.parentNode!==shadow)shadow.append(dock);
+    const edge=dock.getBoundingClientRect();
+    bar.style.right=Math.max(6,Math.min(area.width-255,area.right-edge.right))+"px";
+    bar.style.top="auto";bar.style.bottom=Math.max(54,area.bottom-edge.top+7)+"px";
+   }
+   let action="";
+   const button=(label,name,command)=>{
+    const el=doc.createElement("button");
+    el.type="button";el.textContent=label;el.title=name;el.setAttribute("aria-label",name);
+    css(el,safe+"background:transparent;border-radius:8px;min-width:38px;height:38px;padding:0 7px;cursor:pointer;outline-offset:-2px");
+    const focus=()=>el.style.outline="2px solid #94f6d0",blur=()=>el.style.outline="";
+    el.onfocus=el.onmouseenter=focus;el.onblur=el.onmouseleave=blur;
+    el.onclick=e=>{if(e.isTrusted){e.stopPropagation();action=command}};
+    bar.append(el);return el
+   };
+   const toggle=button("NoSpoil CC","Show NoSpoil captions","toggle");
+   const minus=button("−0.5","Show captions half a second earlier","earlier");
+   const plus=button("+0.5","Show captions half a second later","later");
+   button("×","Close NoSpoil controls","close");
+   const clear=()=>{text.textContent=""};
+   const cancel=e=>{if(e.isTrusted&&e.key==="Escape"&&open){e.stopPropagation();expand(false)}
+    if(e.isTrusted&&e.altKey&&e.key.toLowerCase()==="o"){clear();action="hide"}};
+   const stale=()=>{
+    const tracks=Array.from(v.textTracks);
+    return v.seeking||v.mediaKeys||v.ended||tracks.some(t=>["subtitles","captions"].includes(t.kind)&&t.mode==="showing")
+   };
+   const stop=()=>{
+    win.clearTimeout(s.timer);dock.remove();host.remove();clear();
+    win.removeEventListener("keydown",cancel,true);
+    for(const event of ["seeking","emptied","ended","encrypted"])v.removeEventListener(event,clear);
+    v.textTracks.removeEventListener("change",clear);
+    s.host=s.dispose=s.update=null
+   };
+   s.host=host;s.dispose=stop;
+   win.addEventListener("keydown",cancel,true);
+   for(const event of ["seeking","emptied","ended","encrypted"])v.addEventListener(event,clear);
+   v.textTracks.addEventListener("change",clear);
+   s.update=info=>{
+    win.clearTimeout(s.timer);s.timer=win.setTimeout(stop,1200);
+    const frame=v.getBoundingClientRect(),full=doc.fullscreenElement;
+    const target=full&&full!==v&&full.contains(v)?full:doc.documentElement;
+    // In fullscreen the toolbar can span the wrapper even when the video is letterboxed.
+    const area=target===full?full.getBoundingClientRect():frame;
+    if(host.parentNode!==target)target.append(host);
+    Object.assign(host.style,{display:full===v||frame.width<265||frame.height<145?"none":"block",
+        left:area.left+"px",top:area.top+"px",width:area.width+"px",height:area.height+"px"});
+    Object.assign(line.style,{left:frame.left-area.left+frame.width*.05+"px",
+     right:area.right-frame.right+frame.width*.05+"px",bottom:area.bottom-frame.bottom+frame.height*.19+"px"});
+    position(area,full);
+    opener.style.color=info.visible?"#91edcb":"white";
+    const ready=info.ready&&!stale();
+    toggle.disabled=minus.disabled=plus.disabled=!ready;
+    bar.style.opacity=ready?"1":".78";
+    toggle.setAttribute("aria-pressed",String(info.visible&&ready));
+    toggle.setAttribute("aria-label",ready?(info.visible?"Hide":"Show")+" NoSpoil captions":"Load a track in NoSpoil");
+    toggle.style.background=info.visible&&ready?"#91edcb":"transparent";
+    toggle.style.color=info.visible&&ready?"#101920":"white";
+    const command=action;action="";
+    text.textContent=ready&&info.visible&&!command&&Math.abs(info.at-v.currentTime)<.45&&v.currentTime>=info.from&&v.currentTime<info.until?info.text:"";
+    return command
+   }
+  }
+  return s.update(data)
+ }
+
  if(location.origin!==origin)return null;
- if(op==="stop"){if(globalThis.__nosp?.id===id)delete globalThis.__nosp;return null}
+ if(op==="stop"){if(globalThis.__nosp?.id===id){globalThis.__nosp.dispose?.();delete globalThis.__nosp}return null}
  // Search ordinary player surfaces once. Poll only the chosen element.
  // Browsers keep closed components and cross-origin documents inaccessible.
  if(op==="attach"){
@@ -123,10 +486,17 @@ function sample(op,id,language,origin){
   if(choices.length!==1)return null;
   const video=choices[0],doc=video.ownerDocument;
   if(video.mediaKeys||!Number.isFinite(video.duration)||video.duration<=0)return null;
-  globalThis.__nosp={id,video,doc,frame:doc.location.href,frameTitle:doc.title,url:location.href,src:video.currentSrc,title:document.title};
+  globalThis.__nosp?.dispose?.();
+  const fields=movieFields(document,video);
+  if(doc!==document){
+   const nested=movieFields(doc,video),unchanged=fields.now;
+   fields.now=()=>unchanged()&&nested.now();
+   if(nested.titles.length&&(!fields.titles.length||nested.kind<fields.kind))fields.titles=nested.titles
+  }
+  globalThis.__nosp={id,video,doc,fields,frame:doc.location.href,frameTitle:doc.title,url:location.href,src:video.currentSrc,title:document.title};
  }
  const s=globalThis.__nosp,v=s?.video;
- if(!v||s.id!==id||!v.isConnected||s.url!==location.href||s.src!==v.currentSrc||s.title!==document.title||
+ if(!v||s.id!==id||!s.fields.now()||!v.isConnected||s.url!==location.href||s.src!==v.currentSrc||s.title!==document.title||
     s.doc!==v.ownerDocument||s.doc.location?.href!==s.frame||s.frameTitle!==s.doc.title||s.doc.defaultView?.document!==s.doc||
     v.mediaKeys||!v.currentSrc||!Number.isFinite(v.duration)||v.duration<=0||!Number.isFinite(v.currentTime))return null;
  const tracks=Array.from(v.textTracks).filter(t=>["captions","subtitles"].includes(t.kind));
@@ -141,13 +511,19 @@ function sample(op,id,language,origin){
   }
   return {entries}
  }
- return {time:v.currentTime,duration:v.duration,paused:v.paused,seeking:v.seeking,showing:tracks.some(t=>t.mode==="showing"),title:op==="attach"?document.title.slice(0,140):undefined}
+ const command=op==="clock"?playerControls(s,display):null;
+ return {command,metadata:op==="attach"?s.fields.titles:undefined,time:v.currentTime,duration:v.duration,paused:v.paused,seeking:v.seeking,showing:tracks.some(t=>t.mode==="showing"),title:op==="attach"?document.title.slice(0,301):undefined}
 }
 let documentId="",connection="",originAtAttach="";
 async function probe(op){
  const expected=connection;
+ const delay=(Number($("offset").value)||0)/1000;
+ const display=op==="clock"&&$("inlineBar").checked?{
+  ready:!!raw,visible,text:$("caption").textContent.slice(0,3000),at:clock,
+  from:intervalStart/1e6+delay,until:Number.isFinite(intervalEnd)?intervalEnd/1e6+delay:0
+ }:null;
  const target=documentId?{tabId,documentIds:[documentId]}:{tabId};
- const [record]=await chrome.scripting.executeScript({target,func:sample,args:[op,connection,$("language").value,originAtAttach]});
+ const [record]=await chrome.scripting.executeScript({target,func:sample,args:[op,connection,$("language").value,originAtAttach,display]});
  if(op==="stop")return;
  if(expected!==connection||!record?.result||!record.documentId)throw Error("Clock unavailable or episode changed.");
  if(op==="attach")documentId=record.documentId;
@@ -156,6 +532,11 @@ async function probe(op){
 // Never paint a stale sample if polling is suspended or an old document replies late.
 function apply(r){
  probeTime=performance.now();
+ if(r.command==="close")$("inlineBar").checked=false;
+ if(r.command==="hide"){hide();$("offset").value=0}
+ if(r.command==="toggle"&&!r.showing&&!r.seeking)$("show").click();
+ if(r.command==="earlier")shift(-500);
+ if(r.command==="later")shift(500);
  if(duration&&Math.abs(duration-r.duration)>1)throw Error("Edition changed.");
  duration=r.duration;clock=r.time;native=r.showing||r.seeking;$("show").disabled=!raw||native;
  say("state",r.seeking?"Seeking":r.paused?"Paused":"Following tab");
@@ -171,30 +552,56 @@ async function poll(id){
   const started=performance.now();
   const r=await probe("clock");if(generation!==id)return;
   if(performance.now()-started>2000)throw Error("Old sample");
-  apply(r);setTimeout(()=>poll(id),100)
+  apply(r);setTimeout(()=>poll(id),!r.paused&&visible&&$("inlineBar").checked?24:100)
  }catch{if(generation===id)detach("Connection ended. Check the edition and reconnect.")}
 }
-$("connect").onclick=async()=>{
+async function connectPlayer(expectedTab=null){
  if(!$("authorized").checked){say("notice","Confirm permission first.");return}
  const g=++generation;
+ tabSelection=null;resetResults();
  $("connect").disabled=true;
  try{
   const tab=await chrome.tabs.get(tabId);
+  if(expectedTab&&(tab.url!==expectedTab.url||tab.title!==expectedTab.title))throw Error();
   const url=new URL(tab.url);
   if(!["http:","https:"].includes(url.protocol)||restricted.test(url.hostname.replace(/\.$/,"")))throw Error();
   if(g!==generation)return;originAtAttach=url.origin;connection=crypto.randomUUID();documentId="";
   const r=await probe("attach");
   if(g!==generation)return;
   base=null;clearTrack();linked=true;$("manualRate").disabled=true;$("native").disabled=false;$("play").disabled=true;
-  $("query").value=r.title;$("rights").checked=false;resetResults();apply(r);poll(g);if($("auto").checked)automatic()
+  const titles=Array.from(new Set((r.metadata?.length?r.metadata:[r.title]).map(movieTitle)));
+  useDetectedTitle(titles.length===1?(r.metadata?.[0]??r.title):"");$("rights").checked=false;resetResults();apply(r);poll(g);$("quick").disabled=true;if($("auto").checked)automatic()
  }catch{if(g===generation)detach("No authorized video clock. Use a manual title and start time.")}
-};
+}
+$("connect").onclick=()=>connectPlayer();
 function stamp(s){
  const n=Math.round(s*1000),pad=n=>String(n).padStart(2,"0");
  return pad(Math.floor(n/3600000))+":"+pad(Math.floor(n/60000)%60)+":"+pad(Math.floor(n/1000)%60)+","+String(n%1000).padStart(3,"0")
 }
 // Only retry spelling variants of a clock or separator, never infer a time,
 // renumber cues, change their order, discard dialogue or repair WebVTT.
+// Some incomplete translations leave empty, numbered time slots.
+// Restrict recovery to interior gaps in a consistently numbered SRT.
+// Only the separate display copy changes. Preserve original bytes for Save.
+function translationGaps(text){
+ if(text.length>2097152)return null;
+ const blocks=text.replace(/^\ufeff/u,"").replace(/\r\n?/gu,"\n").trim().split(/\n(?:[ \t]*\n)+/u);
+ if(blocks.length<3||blocks.length>50000)return null;
+ const keep=[];
+ const seconds=([h,m,s,ms])=>((Number(h)*60+Number(m))*60+Number(s))*1000+Number(ms);
+ let last=0;
+ for(let i=0;i<blocks.length;i++){
+  const [id,line,...body]=blocks[i].split("\n");
+  if(id!==String(i+1)||!line)return null;
+  const m=/^(\d\d):([0-5]\d):([0-5]\d),(\d{3}) --> (\d\d):([0-5]\d):([0-5]\d),(\d{3})$/u.exec(line);
+  if(!m||seconds(m.slice(1))<last||seconds(m.slice(1))>=seconds(m.slice(5)))return null;
+  last=seconds(m.slice(5));
+  if(body.length)keep.push(blocks[i]);
+  else if(!i||i===blocks.length-1)return null;
+ }
+ const gaps=blocks.length-keep.length;
+ return gaps&&gaps*10<=blocks.length?{text:keep.join("\n\n")+"\n",gaps}:null
+}
 function compatibleSrt(text){
  if(text.length>2097152||/^\s*(?:WEBVTT|\[Script Info\])/u.test(text))return null;
  let lines=text.replace(/^\s*\ufeff/u,"").split(/\r\n?|\n/u);
@@ -263,10 +670,12 @@ async function loadText(promise,guard=null,onlineMatch=false,encoding=""){
    worker.onerror=reject;
    timeout=setTimeout(reject,12000);worker.postMessage({id:1,request:{source,export:false}})
   });
-  let result=await parse(text),retry=null;
+  let result=await parse(text),retry=null,gaps=0;
   if(stale())return;
   if(!result?.track?.cues?.length){
-   retry=compatibleSrt(text);
+   const partial=translationGaps(text);
+   gaps=partial?.gaps||0;
+   retry=partial?.text||compatibleSrt(text);
    if(retry)result=await parse(retry)
   }
   if(stale())return;
@@ -277,8 +686,9 @@ async function loadText(promise,guard=null,onlineMatch=false,encoding=""){
   raw=data;vtt=result.track.vtt;$("sendTrack").disabled=$("save").disabled=false;$("show").disabled=native;
   adjusted=retry||(converted?text:"");
   $("saveCopy").hidden=!adjusted;
-  const method=(converted?" Converted to UTF-8.":"")+(retry?" Standardized SRT separators for display.":"");
+  const method=(converted?" Converted to UTF-8.":"")+(gaps?" Incomplete translation. Empty slots skipped in display copy · "+gaps+".":retry?" Standardized SRT separators for display.":"");
   say("info",cues.length+" cues · ends at "+(end/1e6).toFixed(1)+" s."+method+" Confirm edition before showing.")
+  syncPanel();checkDialogue(retry||text)
  }catch(e){
   if(!stale()){
    clearTrack();
@@ -317,9 +727,10 @@ function resetResults(){
  say("log","Choose a source and confirm the title. Free search checks multiple public catalogs.")
 }
 for(const name of ["query","language","source","rights"])$(name).oninput=resetResults;
+$("query").addEventListener("input",()=>{qualifiedTitle=""});
 if(finder)for(const field of ["query","source","rights"])$(field).addEventListener("input",clearTrack);
-$("language").onchange=()=>{clearTrack();if(linked&&$("auto").checked)automatic()};
-$("auto").onchange=()=>{resetResults();if(linked&&$("auto").checked)automatic()};
+$("language").onchange=()=>{clearTrack();if((linked||tabSelection)&&$("auto").checked)automatic()};
+$("auto").onchange=()=>{resetResults();if((linked||tabSelection)&&$("auto").checked)automatic()};
 $("find").onclick=()=>{if(!$("rights").checked||!$("query").value.trim()){say("log","Enter a title and confirm sharing first.");return}automatic(true)};
 async function publicBytes(url,archive=false){
  const res=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer",redirect:archive?"follow":"error",cache:"no-store",
@@ -385,7 +796,7 @@ async function tsdb({title,language,id}){
  const parts=title.match(/^(.*?)(?:\s+S(\d{1,3})E(\d{1,4}))?$/i);
  const query=parts[1].trim(), imdb=/^tt\d{5,12}$/i.test(query);
  const args=new URLSearchParams({lang:language,format:"srt",limit:40});
- if(!imdb)args.set("q",query);
+ if(!imdb)args.set("q",query===qualifiedTitle?query.replace(/\s+(?:19|20)\d\d$/u,""):query);
  const route=(imdb?"by-imdb/"+query.toLowerCase():"by-title")+(parts[2]?"/season/"+Number(parts[2])+"/episode/"+Number(parts[3]):"");
  const result=JSON.parse(await publicText(home+"/v1/"+route+"?"+args,true));
  const name=[result.title?.name,result.title?.year,result.title?.imdb].filter(Boolean).join(" · ");
@@ -490,10 +901,11 @@ async function automatic(manual=false){
    }
   }catch{if(token===selection)detach("Playback changed. Reconnect before fetching.");return}
  }
+ if(!manual&&!$("query").value.trim()){say("log","Movie metadata is missing or ambiguous. No title was shared.");return}
  if(token===selection&&(manual||$("auto").checked))await lookup(null,manual?$("source").value:"free",true)
 }
 async function lookup(id,source=$("source").value,auto=false){
- if(!($("rights").checked||linked&&$("auto").checked&&publicSources.includes(source)||auto&&linked&&$("auto").checked&&source==="free")||!$("query").value.trim()){
+ if(!($("rights").checked||(linked||tabSelection)&&$("auto").checked&&(publicSources.includes(source)||auto&&source==="free"))||!$("query").value.trim()){
   say("log","Enter a title and confirm sharing first.");return
  }
  if(auto&&source!=="free"&&!publicSources.includes(source)){say("log","Use Search to confirm a keyed lookup.");return}
@@ -519,7 +931,8 @@ async function lookup(id,source=$("source").value,auto=false){
   const options=data.choices.map(x=>({...x,source:x.source||source,rank:candidateScore(x,msg.title)})).sort((a,b)=>b.rank-a.rank);
   if(auto&&options.length){
    const exact=options.filter(x=>x.rank>=0);
-   if(new Set(exact.map(x=>x.year).filter(Boolean)).size>1)say("log","Multiple years match. Select the correct edition.");
+   if(new Set(exact.map(x=>x.year).filter(Boolean).map(String)).size>1)say("log","Multiple years match. Select the correct edition.");
+   else if(new Set(exact.map(x=>x.imdb).filter(Boolean)).size>1)say("log","Multiple titles match. Select the correct edition.");
    else{
     let attempts=0;
     for(const item of exact){
@@ -554,3 +967,229 @@ async function lookup(id,source=$("source").value,auto=false){
  finally{if(token===selection)$("search").disabled=false}
 }
 $("search").onclick=()=>lookup(null);
+
+let floating=null,tabSelection=null,serviceLabel="",floatEpoch=0;
+function serviceFor(host){
+ const domain=host.toLowerCase().replace(/\.$/,"");
+ for(const [brand,pattern] of [
+  ["YouTube",/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/],
+  ["JioHotstar",/(^|\.)(jiohotstar|hotstar|jiocinema)\.com$/],
+  ["Netflix",/(^|\.)netflix\.com$/],
+  ["Prime Video",/(^|\.)(primevideo\.com|amazon\.[a-z.]+)$/],
+  ["aha",/(^|\.)aha\.video$/],["ZEE5",/(^|\.)zee5\.com$/]
+ ])if(pattern.test(domain))return brand;
+ return ""
+}
+function syncManual(value){
+ const parts=value.trim().split(":");
+ if(!parts.length||parts.length>3||!parts.every((n,i)=>/^\d{1,6}$/.test(n)&&(i===0||Number(n)<60)))return false;
+ const t=parts.reduce((acc,n)=>acc*60+Number(n),0);
+ if(linked||t>864000)return false;
+ if(base!=null)base={...base,at:t,since:performance.now()};
+ clock=t;$("start").value=String(t);paint();return true
+}
+// Treat the remembered fragment as sensitive. Never persist it, search online,
+// or display a completion. Reject repeated fragments, including shorter cues
+// that are also a prefix of a later sentence.
+function rememberedLine(value,track){
+ if(!value||value.length>160||!track.length)return null;
+ const tokens=s=>s.normalize("NFKC").toLowerCase().replace(/[\u200c\u200d\u200e\u200f]/gu,"")
+   .replace(/['’]/gu,"").match(/[\p{L}\p{M}\p{N}]+/gu)||[];
+ const words=tokens(value),needle=words.join(" ");
+ if(!/\p{L}/u.test(needle)||Array.from(needle).length<4)return null;
+ const joined=/^[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}ー]+$/u.test(needle);
+ if(!joined&&words.length<2)return null;
+ let found=null;
+ for(const c of track){
+  const line=tokens(c.text).join(" ");
+  if(!(joined?line.includes(needle):(" "+line+" ").includes(" "+needle+" ")))continue;
+  if(found||(!joined&&words.length<3&&line!==needle))return null;
+  found=c
+ }
+ return found&&found.start>=0&&found.start<=864000e6?found:null
+}
+function syncPanel(){
+ if(!floating||floating.closed)return;
+ const doc=floating.document;
+ for(const id of ["time","caption","state","play","show"]){
+  const el=doc.getElementById(id);
+  const label=id==="show"?(visible?"Hide CC":"Show CC"):id==="play"?(base?"Pause":"Start") : $(id).textContent;
+  if(el.textContent!==label)el.textContent=label
+ }
+ doc.getElementById("show").setAttribute("aria-pressed",String(visible));
+ doc.getElementById("sync").hidden=linked||!doc.getElementById("fragment").hidden;
+ doc.getElementById("byLine").disabled=!raw;
+ if(linked&&!doc.getElementById("fragment").hidden)doc.getElementById("backTime").click();
+ doc.getElementById("speed").value=$("manualRate").value;
+ for(const id of ["play","show"])doc.getElementById(id).disabled=$(id).disabled;
+ doc.getElementById("shift").textContent=(Number($("offset").value)/1000).toFixed(1)+" s"
+}
+function shift(by){
+ $("offset").value=Math.min(60000,Math.max(-60000,Number($("offset").value)+by));paint()
+}
+$("float").onclick=async()=>{
+ if(floating&&!floating.closed){floating.focus();return}
+ try{
+  const request=++floatEpoch;
+  const child=await documentPictureInPicture.requestWindow({width:468,height:linked?205:264});
+  if(request!==floatEpoch){child.close();return}
+  const doc=child.document;
+  doc.title="NoSpoil";
+  const link=doc.createElement("link");link.rel="stylesheet";link.href=chrome.runtime.getURL("companion.css");doc.head.append(link);
+  doc.body.className="floating";
+  const line=doc.createElement("p");line.id="caption";line.dir="auto";
+  const row=doc.createElement("div");row.className="row";
+  const top=row.cloneNode();
+  for(const id of ["state","time","shift"]){
+   const label=doc.createElement("output");label.id=id;top.append(label)
+  }
+  const brand=doc.createElement("strong");brand.textContent=serviceLabel?"NoSpoil · "+serviceLabel:"NoSpoil";top.prepend(brand);
+  for(const [id,label,run] of [["play","Start",()=>$("play").click()],["show","CC",()=>$("show").click()],["minus","−0.5 s",()=>shift(-500)],["plus","+0.5 s",()=>shift(500)]]){
+   const b=doc.createElement("button");b.id=id;b.textContent=label;b.onclick=run;row.append(b)
+  }
+  const sync=doc.createElement("form");sync.id="sync";sync.className="row";
+  const input=doc.createElement("input");input.placeholder="0:00:00";input.id="position";
+  input.setAttribute("aria-label","Player time in seconds, minutes and seconds, or hours, minutes and seconds");
+  input.autocomplete="off";input.maxLength=12;
+  const submit=doc.createElement("button");submit.textContent="Set time";
+  const speed=$("manualRate").cloneNode(true);speed.id="speed";speed.setAttribute("aria-label","Clock speed");
+  speed.onchange=()=>{if(!linked){$("manualRate").value=speed.value;$("manualRate").onchange()}};
+  sync.onsubmit=e=>{
+   e.preventDefault();
+   if(syncManual(input.value)){input.value="";input.setCustomValidity("")}
+   else{input.setCustomValidity("Use seconds, m:ss or h:mm:ss.");input.reportValidity()}
+  };
+  input.oninput=()=>input.setCustomValidity("");
+  const command=(id,label)=>{
+   const button=doc.createElement("button");button.id=id;button.textContent=label;button.type="button";return button
+  };
+  const byLine=command("byLine","By line"),back=command("backTime","By time");
+  byLine.title="Set the independent clock using words you just heard";
+  const fragment=doc.createElement("form");fragment.id="fragment";fragment.className="row";fragment.hidden=true;
+  const heard=doc.createElement("input");heard.id="heard";heard.dir="auto";
+  heard.placeholder="Words you just heard";heard.maxLength=160;
+  heard.setAttribute("aria-label","Words you just heard. Match a line locally.");
+  heard.autocomplete="off";heard.spellcheck=false;heard.setAttribute("autocorrect","off");
+  const match=command("matchLine","Set by line");match.type="submit";
+  const note=doc.createElement("div");note.setAttribute("role","status");note.id="syncNote";
+  function changeMode(byWords){
+   heard.value="";note.textContent="";fragment.hidden=!byWords;sync.hidden=linked||byWords;
+   if(byWords)heard.focus()
+  }
+  byLine.onclick=()=>{if(!linked&&raw)changeMode(true)};
+  back.onclick=()=>{const focus=!fragment.hidden&&!linked;changeMode(false);if(focus)byLine.focus()};
+  fragment.onsubmit=e=>{
+   e.preventDefault();
+   const cue=!linked&&raw&&rememberedLine(heard.value,cues);
+   heard.value="";
+   if(!cue){note.textContent="No unique match. Try three or more words.";heard.focus();return}
+   base=null;clock=cue.start/1e6;$("start").value=String(clock);$("offset").value=0;
+   say("play","Start manual clock");say("state","Manual · paused");
+   hide();changeMode(false);doc.getElementById("play").focus();
+   note.textContent="At line start. Press Start and Show CC."
+  };
+  heard.oninput=()=>{note.textContent=""};
+  doc.addEventListener("click",()=>{note.textContent=""},true);
+  sync.append(input,submit,speed,byLine);
+  fragment.append(heard,match,back);
+  doc.body.append(top,line,row,sync,fragment,note);
+  child.onkeydown=e=>{if(e.altKey&&e.key.toLowerCase()==="o"){hide();$("offset").value=0;paint()}};
+  child.addEventListener("pagehide",()=>{if(floating===child)floating=null});
+  floating=child;syncPanel();
+  // A minimized controller can lose animation frames while its floating view stays visible.
+  const tick=()=>{
+   if(floating!==child||child.closed)return;
+   if(document.hidden&&base!=null){clock=manualNow();paint()}
+   child.requestAnimationFrame(tick)
+  };
+  child.requestAnimationFrame(tick)
+ }catch{say("notice","Floating view is unavailable in this browser. Keep Companion beside the video.")}
+};
+// A title-only action uses the Chrome-provided label after a click. Never
+// inject, query the provider, or follow another tab in this mode.
+async function useTabLabel(expectedTab=null){
+ if(linked){say("notice","Stop following the player before using the browser title.");return}
+ const id=++generation;
+ resetResults();
+ const token=selection;
+ try{
+  const tab=await chrome.tabs.get(tabId);
+  if(id!==generation||token!==selection)return;
+  if(expectedTab&&(tab.url!==expectedTab.url||tab.title!==expectedTab.title))throw Error();
+  if(!/^https?:\/\//i.test(tab.url||""))throw Error();
+  const query=movieTitle(tab.title);
+  if(!query)throw Error();
+  tabSelection={title:tab.title,url:tab.url};
+  useDetectedTitle(tab.title);
+  $("source").value="free";$("rights").checked=false;
+  clearTrack();base=null;clock=0;$("start").value="0";say("play","Start manual clock");
+  say("state","Manual clock");say("notice","Browser title only. Start the independent clock with playback.");
+  say("log","Detected “"+query+"”. Check the edition before showing captions.");
+  if($("auto").checked)await lookup(null,"free",true);
+ }catch{
+  if(id===generation&&token===selection)detach("No clear movie or episode in this browser title. Start a named title or open a local track.")
+ }
+}
+$("tabTitle").onclick=()=>useTabLabel();
+const lostAccess="Tab access unavailable. After the video page loads, activate NoSpoil again on that tab.";
+async function prepareQuick(){
+ if(!Number.isInteger(tabId)||tabId<=0)return;
+ let tab;
+ try{tab=await chrome.tabs.get(tabId)}catch{say("notice","Video tab unavailable. Use a local file or activate NoSpoil from an open tab.");return}
+ if(!$("quickPanel").hidden||linked||tabSelection)return;
+ if(!/^https?:\/\//i.test(tab.url||"")){say("notice",lostAccess);return}
+ if($("notice").textContent===lostAccess)say("notice","Tab access restored. Choose a search action when ready.");
+ const onlyTitle=restricted.test(new URL(tab.url).hostname.replace(/\.$/,""));
+ serviceLabel=serviceFor(new URL(tab.url).hostname);
+ $("quickRow").prepend($("language").closest("label"));
+ $("quickPanel").hidden=false;
+ say("quick",onlyTitle?"Search by tab title":"Follow & find");
+ $("mini").hidden=!onlyTitle||!window.documentPictureInPicture;
+ $("mini").onclick=()=>{
+  if($("quick").disabled||linked)return;
+  $("float").click();
+  if(!(tabSelection&&raw))$("quick").click()
+ };
+ say("quickPolicy",onlyTitle?
+  "Search shares the browser title and language with five public subtitle catalogs. No page access. The mini player uses an independent clock. Set its time after ads or seeking.":
+  "On a trusted page, allow NoSpoil to read movie details, time and subtitles and show controls on the player. If needed, share the title and language with five public catalogs.");
+ const update=()=>{
+  const text=linked||tabSelection?[$("query").value,$("info").textContent!=="No track loaded."?$("info").textContent:$("log").textContent].filter(Boolean).join(" · "):
+   onlyTitle?[serviceLabel,"Title only · independent clock"].filter(Boolean).join(" · "):"";
+  if($("quickStatus").textContent!==text)say("quickStatus",text)
+ };
+ const watch=new MutationObserver(update);
+ for(const id of ["log","info","notice"])watch.observe($(id),{childList:true});
+ update();
+ $("quick").onclick=async()=>{
+  if(linked||$("connect").disabled)return;
+  const start=generation;
+  $("quick").disabled=true;
+  try{
+   const current=await chrome.tabs.get(tabId);
+   if(start!==generation)return;
+   if(!/^https?:\/\//i.test(current.url||"")||restricted.test(new URL(current.url).hostname.replace(/\.$/,""))!==onlyTitle){
+    detach("Tab changed. Open NoSpoil again to verify the title.");
+    location.reload();return
+   }
+   $("auto").checked=true;
+   if(onlyTitle)await useTabLabel(current);
+   else{
+    $("authorized").checked=true;$("inlineBar").checked=true;
+    await connectPlayer(current)
+   }
+  }catch{if(start===generation)detach("Activate NoSpoil again from the video tab.")}
+  finally{$("quick").disabled=linked}
+ }
+}
+if(!finder&&globalThis.chrome?.tabs){
+ chrome.runtime.onMessage.addListener((message,sender)=>{
+  if(sender.id===chrome.runtime.id&&!sender.tab&&message?.kind==="grantRetry"&&message.tabId===tabId&&$("quickPanel").hidden)
+   prepareQuick()
+ });
+ prepareQuick();
+ chrome.tabs.onUpdated.addListener((id,change,tab)=>{
+  if(id===tabId&&tabSelection&&(change.status==="loading"||tab.title!==tabSelection.title||tab.url!==tabSelection.url))detach("Tab changed. Select the new title before searching.")
+ });
+ chrome.tabs.onRemoved.addListener(id=>{if(id===tabId&&(linked||tabSelection))detach("Tab closed.")})
+}

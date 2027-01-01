@@ -1,0 +1,28 @@
+chromium 156.0.8078.4 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+PASS temporary grant loss and toolbar reactivation without lookup
+PASS mini www.youtube.com label, timing, speed, offset, CC, scan
+PASS intercepted www.youtube.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.hotstar.com label, timing, speed, offset, CC, scan
+PASS intercepted www.hotstar.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.netflix.com label, timing, speed, offset, CC, scan
+PASS intercepted www.netflix.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.primevideo.com label, timing, speed, offset, CC, scan
+PASS intercepted www.primevideo.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.aha.video label, timing, speed, offset, CC, scan
+PASS intercepted www.aha.video activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.zee5.com label, timing, speed, offset, CC, scan
+PASS intercepted www.zee5.com activeTab title, zero script calls, automatic test SRT, reset
+edge 159.0.4402.78 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+PASS temporary grant loss and toolbar reactivation without lookup
+PASS mini www.youtube.com label, timing, speed, offset, CC, scan
+PASS intercepted www.youtube.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.hotstar.com label, timing, speed, offset, CC, scan
+PASS intercepted www.hotstar.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.netflix.com label, timing, speed, offset, CC, scan
+PASS intercepted www.netflix.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.primevideo.com label, timing, speed, offset, CC, scan
+PASS intercepted www.primevideo.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.aha.video label, timing, speed, offset, CC, scan
+PASS intercepted www.aha.video activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.zee5.com label, timing, speed, offset, CC, scan
+PASS intercepted www.zee5.com activeTab title, zero script calls, automatic test SRT, reset

@@ -1,3 +1,31 @@
 *{box-sizing:border-box}body{margin:0;background:#101a20;color:#edf3f0;font:15px/1.45 system-ui}header,main{max-width:650px;margin:auto;padding:16px}header{color:#b7cbc9;border-bottom:1px solid #38515b}header a{float:right}strong,a,h2,output{color:#92efcd}h2{font-size:17px}a{overflow-wrap:anywhere}label{display:block;margin:8px 0}input,button,select{font:inherit;color:inherit;padding:7px;border:1px solid #60808a;border-radius:6px;background:#172831;max-width:100%}input[type=number]{width:100px}input[type=file],#query{width:100%;display:block;margin-top:5px}button{cursor:pointer;font-weight:600}button:hover{background:#28444e}button:disabled{opacity:.55;cursor:auto}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ebbf78;outline-offset:2px}#show,#search,#sendTrack{color:#101a20;background:#92efcd}.viewer{padding:14px;background:#070e12;border-radius:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;margin:10px 0}#caption{min-height:3em;font-size:23px;text-align:center;white-space:pre-line;overflow-wrap:anywhere}small{color:#c2d3d8;display:block}#results div{border-top:1px solid #39535b;padding:10px 0}#log,#info{color:#ffd497}output{font-variant-numeric:tabular-nums}select{min-width:0;max-width:230px}label{min-width:0}.automatic{background:#182f36;border-left:3px solid #92efcd;padding:10px}#find{border-color:#92efcd;color:#92efcd}
 
 h1{font-size:20px;margin:0 0 14px;letter-spacing:-.02em}#lookupHelp{margin:18px 0 12px;padding:12px;border-radius:8px;background:#192c34}.finder #info{margin:0;color:#ccdeda}.finder #log{font-size:14px}.finder label:has(select){flex:1 1 190px}.finder select{display:block;width:100%;max-width:none;margin-top:5px}.finder .row:has(#search){justify-content:flex-start}.finder #importActions{border-bottom:1px solid #38515b;padding-bottom:14px}.finder button{min-height:44px}.finder .automatic{font-size:14px}.finder #results:empty{display:none}button[hidden]{display:none}
+
+.floating{padding:10px 14px;background:#071017}.floating #caption{margin:4px auto;min-height:2.5em;font-size:21px}.floating .row{margin:2px 0;gap:4px}.floating button{font-size:14px;padding:6px}#tabTitle{background:#92efcd;color:#101a20}#float{border-color:#92efcd;color:#92efcd}
+#quickPanel{padding:12px 16px 14px;margin:0 0 14px;border-radius:12px;background:#172e33}
+#quickRow{margin:0 0 8px;justify-content:flex-start}
+#quickRow label{display:flex;align-items:center;gap:8px;flex:1;min-width:130px;margin:0;font-size:14px}
+#quickRow select{min-width:0;max-width:154px;flex:1;height:44px}
+#quick{background:#92efcd;border-color:#92efcd;color:#101a20;min-height:44px}
+#quickStatus{font-size:14px;margin:10px 0 0;overflow-wrap:anywhere;color:#ffd497}
+#quickStatus:empty{display:none}
+#screening{margin:14px 0;padding:12px 14px;background:#16292e;border-radius:12px}
+#screening .row{margin:0 0 6px}
+#inspectTrack,#mini{border-color:#92efcd;color:#92efcd}
+#mini{width:100%;margin:2px 0 8px}
+.floating #position{width:112px;font-variant-numeric:tabular-nums}
+.floating #sync{border-top:1px solid #38515b;margin-top:10px;padding-top:8px}
+.floating #sync[hidden]{display:none}
+.floating #sync select,.floating #position{font-size:14px;padding:6px}
+@media(max-width:440px){
+ #quickRow label{flex-basis:100%}
+ #quickRow select{max-width:none}
+ #quick{width:100%}
+}
+
+.floating #fragment[hidden]{display:none}
+.floating #fragment{border-top:1px solid #38515b;margin-top:10px;padding-top:8px}
+.floating #heard{font-size:14px;min-width:90px;flex:1}
+.floating #syncNote{color:#ffd497;font-size:13px;line-height:1.25}
+.floating #matchLine{color:#071017;background:#92efcd}

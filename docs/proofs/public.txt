@@ -1,0 +1,28 @@
+156.0.8078.4 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+YouTube activation {'serviceLabel': 'YouTube', 'hasUrl': True}
+PASS YouTube 200 public page, activeTab title route, no script or lookup on attach
+JioHotstar activation {'serviceLabel': 'JioHotstar', 'hasUrl': True}
+PASS JioHotstar 200 public page, activeTab title route, no script or lookup on attach
+Netflix activation {'serviceLabel': 'Netflix', 'hasUrl': True}
+PASS Netflix 200 public page, activeTab title route, no script or lookup on attach
+Prime Video activation {'serviceLabel': 'Prime Video', 'hasUrl': True}
+PASS Prime Video 200 public page, activeTab title route, no script or lookup on attach
+aha activation {'serviceLabel': 'aha', 'hasUrl': True}
+PASS aha 200 public page, activeTab title route, no script or lookup on attach
+ZEE5 activation {'serviceLabel': 'ZEE5', 'hasUrl': True}
+PASS ZEE5 200 public page, activeTab title route, no script or lookup on attach
+Verified public pages 6 of 6
+159.0.4402.78 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+YouTube activation {'serviceLabel': 'YouTube', 'hasUrl': True}
+PASS YouTube 200 public page, activeTab title route, no script or lookup on attach
+JioHotstar activation {'serviceLabel': 'JioHotstar', 'hasUrl': True}
+PASS JioHotstar 200 public page, activeTab title route, no script or lookup on attach
+Netflix activation {'serviceLabel': 'Netflix', 'hasUrl': True}
+PASS Netflix 200 public page, activeTab title route, no script or lookup on attach
+Prime Video activation {'serviceLabel': 'Prime Video', 'hasUrl': True}
+PASS Prime Video 200 public page, activeTab title route, no script or lookup on attach
+aha activation {'serviceLabel': 'aha', 'hasUrl': True}
+PASS aha 200 public page, activeTab title route, no script or lookup on attach
+ZEE5 activation {'serviceLabel': 'ZEE5', 'hasUrl': True}
+PASS ZEE5 200 public page, activeTab title route, no script or lookup on attach
+Verified public pages 6 of 6

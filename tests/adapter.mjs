@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import {session,capabilities} from "../adapters/sdk.mjs"
 let last
-for(const host of ["netflix","primevideo","jiohotstar","youtube","unknown"]){
+for(const host of ["netflix","primevideo","jiohotstar","youtube","aha","zee5","unknown"]){
  const c=session(host,()=>assert.fail("unauthorised display"))
  assert.equal(c.caps.network,false)
  assert.throws(()=>c.attach("title",[]),/permission_denied/)

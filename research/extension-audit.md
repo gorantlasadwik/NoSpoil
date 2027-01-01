@@ -1,0 +1,22 @@
+# Streaming player extension audit · 1 January 2027
+
+Review of public code and vendor materials. No third-party extension was installed, run on a subscriber page or copied into NoSpoil. Git hashes below pin the reviewed versions. Store listings and watch-party marketing are claims by the publishers. No claim here is evidence of approval for NoSpoil. NoSpoil currently has zero verified Settings placements on the six commercial players.
+
+## What other extensions do
+
+| Service | Evidence and mechanism | What the observation establishes |
+|---|---|---|
+| YouTube | [SponsorBlock 6.1.7](https://github.com/ajayyy/SponsorBlock/blob/fc7bfa2c81988b293742be96a29b354b4acc942c/src/content.ts#L1955) adds a button to a controls container. Its [mobile code](https://github.com/ajayyy/SponsorBlock/blob/fc7bfa2c81988b293742be96a29b354b4acc942c/src/content.ts#L462) follows mutations. [ImprovedTube](https://github.com/code-charity/youtube/blob/4e1c24d1bbf5d0ac98fcf76c53fe5bbcd5ef85c7/js%26css/web-accessible/www.youtube.com/player.js#L4854) locates a right-side control group. | High confidence in the source mechanism. A group alone does not guarantee the immediate sibling of Settings. GPL and separately licensed source used solely as references. |
+| Netflix | [asbplayer](https://github.com/asbplayer/asbplayer/blob/f8e12da734c1c3630c068525213c34db2b3d22a3/extension/src/services/binding-behaviors/netflix-binding-behavior.ts) has a dedicated playback binding with event lifecycle and seek cancellation. | High confidence in the separate binding. No assurance of a Settings slot. AGPL source read for comparison only. |
+| Prime Video | [Speed controller 1.4](https://github.com/hansonds/prime-video-speed-controller/blob/b57710dd048a9ac44b26047f5205c762d04f0182/prime-video-speed.user.js#L123) creates a separately positioned group. [asbplayer issue 464](https://github.com/asbplayer/asbplayer/issues/464) records a compatibility complaint. | A floating group can look integrated while being independent of the toolbar. The issue is a user report. No reuse licence assumed. |
+| JioHotstar | [Hotstar speed controller 1.0](https://github.com/zakariakm/hotstar-video-speed-controller/blob/10e35e58fa8b91617bd882946206d092c38c330d/content.js#L43) watches changes and controls playback rate. The reviewed version includes a browser popup. | High confidence in the code. It does not demonstrate a live JioHotstar Settings button today. No reuse licence assumed. |
+| aha | [Flickcall](https://www.flickcall.com/aha-watch-party) advertises a watch party and synchronized viewing. | Vendor claim only. No verified source placement or provider integration contract was identified. |
+| ZEE5 | [ZEE5 Video Watch Party](https://chromewebstore.google.com/detail/zee5-video-watch-party/dahegllklicpkipnbdpddkjfkaimoedo) describes starting from a browser extension icon. | The listing does not establish in-player placement. No provider approval inferred. |
+
+## Application to NoSpoil
+
+[Chrome content scripts](https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts) can share a page DOM while using an isolated JavaScript world. That explains the technical mechanism. A browser grant and a service integration agreement are separate requirements under PRD §§20–21 and T10.
+
+Rechecked the [YouTube watch-page terms](https://www.youtube.com/static?template=terms) and [embed policy](https://developers.google.com/youtube/terms/required-minimum-functionality), [Netflix](https://help.netflix.com/legal/termsofuse), [JioHotstar](https://secure-media.hotstar.com/web-assets/prod/terms-production_IN.html), [Prime Video](https://www.primevideo.com/help?nodeId=202095490&view-type=content-only), [aha](https://www.aha.video/tc.html) and [ZEE5](https://www.zee5.com/termsofuse). These documents have different scopes. No documented third-party toolbar grant for this product was found. Prime Video's content protection provisions alone do not decide the question of UI customization. The project's separate approval requirement still applies. The [per-service decisions](companion-platforms-local.md) remain in force.
+
+Keep the explicitly approved owner route. Test toolbar re-rendering, duplicate controls, Settings replacement, ambiguity, focus, stale media, original captions, ads, fullscreen and teardown. Require a provider-approved test page and scope for each production service before enabling it. Never treat a browser menu or owned fixture as a passed production service.
