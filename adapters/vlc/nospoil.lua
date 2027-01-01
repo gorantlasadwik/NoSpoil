@@ -1,15 +1,22 @@
 -- Lab extension for VLC 3.0.24. Do not install for unattended replacement.
 local dialog, label, previous, uri, added, input
 function descriptor()
-    return {title="NoSpoil (lab)",version="0.1",author="NoSpoil contributors",
+    return {title="NoSpoil (lab)",version="0.2",author="NoSpoil contributors",
             capabilities={"input-listener"},description="Explicit local sidecar trial"}
 end
 function input_changed()
     previous,uri,added,input=nil,nil,nil,nil
     if label then label:set_text("Use VLC's Subtitle menu to check the current track.") end
 end
+-- Metadata notifications also arrive during sidecar discovery.
+function meta_changed()
+    if uri and vlc.input.item() and vlc.input.item():uri()~=uri then input_changed() end
+end
 function attach()
-    if previous~=nil then return end
+    if previous~=nil then
+        label:set_text("Sidecar loaded. Select it via Subtitle, then confirm.")
+        return
+    end
     local item=vlc.input.item()
     if not item then return end
     local location=item:uri()
@@ -29,15 +36,20 @@ function attach()
     if not previous or previous<0 then label:set_text("Select the source subtitle first.") previous=nil return end
     uri=location
     vlc.input.add_subtitle(file)
-    label:set_text("Check playback. Confirm the new selection before restoring.")
+    label:set_text("Choose the sidecar via Subtitle, then confirm the selection.")
 end
 function confirm()
     if not uri or not vlc.input.item() or vlc.input.item():uri()~=uri then return end
     local now=vlc.var.get(input,"spu-es")
-    if now and now>=0 and now~=previous then added=now label:set_text("Track recorded. Return to source is available.") end
+    if now and now>=0 and now~=previous then
+        added=now
+        label:set_text("Track recorded. Return to source is available.")
+    else
+        label:set_text("Choose the new track in Subtitle before confirming.")
+    end
 end
 function restore()
-    if added and vlc.input.item() and vlc.input.item():uri()==uri and vlc.var.get(input,"spu-es")==added then
+    if added and input and vlc.input.item() and vlc.input.item():uri()==uri and vlc.var.get(input,"spu-es")==added then
         vlc.var.set(input,"spu-es",previous)
         vlc.var.set(input,"time",vlc.var.get(input,"time"))
     end

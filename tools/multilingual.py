@@ -61,14 +61,14 @@ def windows(x,minimum=12):
     if len(points)>121:raise ValueError('fragmented_audio')
     return list(zip(points,points[1:]))
 
-def isolate(model,x,lang='te',minimum=12):
+def isolate(model,x,lang='te',minimum=12,*,regions=None):
     import numpy as np
     # TinyASR 0.3.0 file decoder accepts an iterator of mono float32 PCM.
     # Preserve the same interface in memory so cancellation cannot leave audio behind.
     languages,detector=model._languages(lang)
     result=[]
     gaps=[]
-    for a,b in windows(x,minimum):
+    for a,b in windows(x,minimum) if regions is None else regions:
         block=(x[a:b].astype('<f4')/32768.).tobytes()+bytes(32000)
         chunks=(block[i:i+64000] for i in range(0,len(block),64000))
         words=[Token(*w) for code,items in model._native.transcribe(chunks,languages,detector) for w in items]
@@ -84,6 +84,49 @@ def isolate(model,x,lang='te',minimum=12):
     return result,gaps
 def scripts(words):
     return {s for w in words for s in (['te','latin'] if script(w.text)=='mixed' else [script(w.text)]) if s!='other'}
+def mixed_regions(model,x):
+    """Retry only unresolved material. Avoid repeating identical partitions.
+    A very short gap is only considered on short clips with sustained script runs.
+    """
+    plans=set()
+    attempts=0
+    for minimum in (12,6,4):
+        if minimum==4 and len(x)>30*16000:continue
+        try:bounds=tuple(windows(x,minimum))
+        except ValueError as e:
+            if str(e)=='fragmented_audio':break
+            raise
+        if not bounds or bounds in plans:continue
+        plans.add(bounds)
+        words,gaps=isolate(model,x,minimum=minimum)
+        attempts+=1
+        if gaps or not {'te','latin'}<=scripts(words):continue
+        if minimum==4:
+            kinds=[script(w.text) for w in words]
+            if not all(any(a==b==k for a,b in zip(kinds,kinds[1:])) for k in ('te','latin')):continue
+            if any(a.end>b.start for a,b in zip(words,words[1:])):continue
+        return words,attempts,minimum
+    # A split inside one phrase can lose a word. Retry a single script
+    # boundary only when the short-gap decoder heard both scripts.
+    if len(x)<=30*16000 and plans:
+        tight=max(plans,key=len)
+        if 3<=len(tight)<=6 and gaps and {'te','latin'}<=scripts(words):
+            latin=[t.text for t in words if script(t.text)=='latin']
+            if len(latin)<2:return [],attempts,None
+            cuts=[left for left,_ in tight[1:] if min(left,len(x)-left)>=9600]
+            for cut in cuts:
+                parts,missing=isolate(model,x,regions=((0,cut),(cut,len(x))))
+                attempts+=1
+                if missing or len(parts)<4:continue
+                first=[t for t in parts if t.end<=cut/16000]
+                second=parts[len(first):]
+                if min(len(first),len(second))<2:continue
+                if {frozenset(scripts(part)) for part in (first,second)}!={frozenset(['te']),frozenset(['latin'])}:continue
+                if latin!=[t.text for t in parts if script(t.text)=='latin']:continue
+                if any(a.end>b.start for a,b in zip(parts,parts[1:])):continue
+                return parts,attempts,'joined'
+    return [],attempts,None
+
 def choose(path,model,mode):
     """Compare full recognition with an independent pass over speech regions."""
     x=decode(path)
@@ -95,10 +138,14 @@ def choose(path,model,mode):
     method='whole'
     warnings=[]
     if not expected<=first:
-        parts,gaps=isolate(model,x)
-        attempts+=1
-        if mode=='mixed' and (gaps or not expected<=scripts(parts)) and windows(x,6)!=windows(x):
-            parts,gaps=isolate(model,x,minimum=6)
+        if mode=='mixed':
+            parts,n,width=mixed_regions(model,x)
+            attempts+=n
+            gaps=not parts
+            if width==4:warnings.append('short_gap_review')
+            if width=='joined':warnings.append('merged_region_review')
+        else:
+            parts,gaps=isolate(model,x)
             attempts+=1
         if not gaps and expected<=scripts(parts):
             chosen=parts

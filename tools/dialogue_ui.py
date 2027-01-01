@@ -31,6 +31,10 @@ with sync_playwright() as pw:
     for n in [2,4,6,2]:
         p.click('#nextDialogue');expect(L('#list')).to_have_value(str(n))
         assert not p.input_value('#mark') and L('#approve').is_disabled()
+        if channel=='chrome' and n==2:
+            assert L('#dialogue mark').text_content()=='నా అక్క.'
+            L('#dialogue').evaluate("el=>el.scrollIntoView({block:'center'})")
+            p.screenshot(path='evidence/editor-07.png')
     p.click('#ignoreDialogue')
     expect(L('#dialogueStatus')).to_contain_text('2 review flags')
     p.check('#forced')

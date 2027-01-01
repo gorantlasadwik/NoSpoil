@@ -231,8 +231,9 @@ function updateScriptReview(){
 }
 function selectCue(){
  const c=cue();if(!c)return;
- showDraft(c);showSuggestion();showDialogue();
+ showDraft(c);showSuggestion();
  $("dialogue").textContent=c.text;
+ showDialogue();
  updateScriptReview();
  $("sourceTime").textContent=seconds(c.start)+" – "+seconds(c.end)+" s · Manual timing";
  const mark=project.marks.find(m=>m.id===c.id);

@@ -60,6 +60,23 @@ def test_extension(d, wait, folder, kind, version):
             get('track').send_keys(str(Path('fixtures/witness.srt').resolve()))
             wait.until(lambda d:'1 cues' in get('trackState').text)
             assert not get('desk').is_displayed()
+            if version=='0.7.0':
+                large=folder.parent/'worker.srt'
+                def stamp(t):return f'00:{t//60:02d}:{t%60:02d},000'
+                lines=['Filler.']*200+['Who was it?', 'It was my mother.']
+                large.write_text(''.join(f'{i+1}\n{stamp(i)} --> {stamp(i+1)}\n{line}\n\n' for i,line in enumerate(lines)),encoding='utf8')
+                d.execute_script("document.querySelector('#track').value=''")
+                get('track').send_keys(str(large))
+                wait.until(lambda d:'202 cues' in get('trackState').text)
+                get('edit').click()
+                d.find_element(By.CSS_SELECTOR,'button[value=ok]').click()
+                wait.until(lambda d:'1 review flag' in get('dialogueStatus').text)
+                get('nextDialogue').click()
+                assert get('list').get_attribute('value')=='202' and not get('mark').get_attribute('value')
+                get('view').click()
+                assert get('dialogueStatus').get_attribute('textContent')==''
+                print('PASS local MV3 worker on 202 cues, no automatic mark, editor reset')
+
         else:
             get('start').send_keys('13')
             d.execute_script("const s=document.querySelector('#start');s.value='13';s.dispatchEvent(new Event('input'))")

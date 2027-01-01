@@ -52,4 +52,4 @@ if __name__=='__main__':
             ref='whispering' if kind=='whisper' else ('Who was the witness It was my sister '*(4 if kind=='rapid' else 1)) if kind in ('speech_music','rapid') else ''
             row=dict(kind=kind,status=status,spoken_words=len(norm(text)),duration_s=len(samples)/16000,elapsed_s=time.perf_counter()-start,**errors(ref,text))
             rows.append(row);print(kind,status,row['word_errors'],flush=True)
-    Path('evidence/acoustic-06.json').write_text(json.dumps(rows,indent=1))
+    Path('evidence/acoustic-07.json').write_text(json.dumps(rows,indent=1))

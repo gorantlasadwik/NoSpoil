@@ -3,7 +3,7 @@ from pathlib import Path
 from importlib.metadata import version
 import argparse,sys,json,hashlib
 from draft import pack,PACKS,timecode,commit,LANGUAGES,optional_english
-from multilingual import Token,script,scripts,isolate
+from multilingual import Token,script,scripts
 RATE=16000
 def blocks(chunks):
     """Stay near 90 seconds. Prefer a 240 ms quiet interval before each boundary."""
@@ -30,10 +30,9 @@ def recognize(model,pcm,mode):
     if mode=='mixed' and not {'te','latin'}<=scripts(words):
         try:
             samples=np.clip(pcm*32768,-32768,32767).astype('<i2')
-            separated,gaps=isolate(model,samples)
-            if gaps or not {'te','latin'}<=scripts(separated):
-                separated,gaps=isolate(model,samples,minimum=6)
-            if not gaps and {'te','latin'}<=scripts(separated):return separated,'isolated'
+            from multilingual import mixed_regions
+            separated,_,width=mixed_regions(model,samples)
+            if separated:return separated,{4:'short_gap_review','joined':'merged_region_review'}.get(width,'isolated')
         except ValueError as exc:
             if str(exc)!='fragmented_audio':raise
     return words,'whole'

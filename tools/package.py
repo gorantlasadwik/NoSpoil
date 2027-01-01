@@ -18,7 +18,7 @@ for kind in ('desktop','extension'):
         raise RuntimeError('Use a plain build folder')
     for f in assets:shutil.copyfile(Path('web')/f,dst/f)
     if kind=='desktop':
-        (dst/'worker-source.js').write_text('const workerCode='+json.dumps(worker)+';')
+        (dst/'worker-source.js').write_text('const workerCode='+json.dumps(worker)+';\nconst dialogueWorkerCode='+json.dumps(Path('web/languages.js').read_text('utf8'))+';')
         if sys.platform=='win32':
             shutil.copyfile('target/release/nospoil.exe',dst/'nospoil.exe')
             (dst/'NoSpoil.cmd').write_text('@echo off\nsetlocal\nset "edge=%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe"\nif exist "%edge%" (\n start "" "%edge%" --app="file:///%~dp0index.html"\n) else (\n start "" "%~dp0index.html"\n)\n')

@@ -55,11 +55,50 @@ def exercise(p,grant):
             page.click('#show');expect(L('#caption')).to_contain_text('witness')
             page.fill('#start','15.1');expect(L('#caption')).to_contain_text('sister')
             page.keyboard.press('Alt+o');expect(L('#caption')).to_be_empty()
+            if '--live' not in sys.argv:
+                def load_bytes(data):
+                    page.set_input_files('#file',dict(name='test.srt',mimeType='text/plain',buffer=data))
+                def saved(selector):
+                    with page.expect_download() as evt:page.click(selector)
+                    return evt.value.path().read_bytes()
+                bad_arrow=b'1\n00:00:01,000 -> 00:00:04,000\nCaf\xc3\xa9\n'
+                load_bytes(bad_arrow)
+                expect(L('#info')).to_contain_text('Standardized')
+                assert saved('#save')==bad_arrow
+                assert saved('#saveCopy')==bad_arrow.replace(b'->',b'-->')
+                doubled='00:00:01,000 --> 00:00:03\n\n测试\n\n\n\n2\n\n00:00:04,000 --> 00:00:06,000\n\n你好\n\n'
+                load_bytes(doubled.encode())
+                expect(L('#info')).to_contain_text('2 cues')
+                expect(L('#info')).to_contain_text('Standardized')
+                assert saved('#save')==doubled.encode()
+                expected=b'1\n00:00:01,000 --> 00:00:04,000\nCaf\xc3\xa9\n'
+                legacy=expected.decode().encode("cp1252")
+                load_bytes(legacy)
+                expect(L('#info')).to_contain_text('fallback encoding')
+                expect(L('#save')).to_be_disabled()
+                page.get_by_text('File encoding and compatibility',exact=True).click()
+                page.select_option('#fallback','windows-1252')
+                load_bytes(legacy)
+                expect(L('#info')).to_contain_text('Converted')
+                assert saved('#save')==legacy and saved('#saveCopy')==expected
+                page.evaluate('bytes=>loadText(Uint8Array.from(bytes),null,true)',list(legacy))
+                expect(L('#save')).to_be_disabled()
+                expect(L('#info')).to_contain_text('fallback encoding')
+                load_bytes(expected.decode().encode('utf-16'))
+                expect(L('#info')).to_contain_text('Converted')
+                assert saved('#save')==expected.decode().encode('utf-16')
+                for invalid in [b'1\n00:00:01 -> 00:00:01\nBad',b'WEBVTT\n\n00:00:00 -> 00:00:03\nBad',b'1\n00:01:00 -> 00:02:00\nBad\n\n2\n00:00:01 -> 00:00:03\nOrder',b'1\n00:00:01 -> 00:00:03\nBad\n2\n00:00:03 -> 00:00:05\nMissing line']:
+                    load_bytes(invalid)
+                    expect(L('#info')).to_contain_text('No usable')
+                    expect(L('#save')).to_be_disabled()
+                    expect(L('#saveCopy')).to_be_hidden()
+                    expect(L('#show')).to_be_disabled()
+                print("PASS compatible copy, unchanged original bytes, doubled lines, explicit encoding, BOM, 4 invalid refusals",flush=True)
             page.select_option('#source','commons');page.fill('#query','Big Buck Bunny');page.click('#search')
             expect(L('#log')).to_contain_text('confirm sharing')
             assert not requests and not errors,(requests,errors)
             print('PASS',ctx.browser.version,'isolated Archive permission' if '--archive-grant' in sys.argv else 'release manifest, no grant', '· local playback boundary, hide, no external requests',flush=True)
-            page.click('summary')
+            page.get_by_text('Access and credits',exact=True).click()
             if '--archive-grant' not in sys.argv:
                 page.click('#revoke')
                 expect(L('#notice')).to_contain_text('Optional permissions cleared')

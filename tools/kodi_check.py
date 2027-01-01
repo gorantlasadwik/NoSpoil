@@ -43,4 +43,4 @@ with tempfile.TemporaryDirectory() as d,zipfile.ZipFile(out) as z:
         side.write_bytes(data)
         assert resolve(str(movie),search) is None
 print('PASS local resolver, XML, archive, UTF-8 paths, identical-size edition swap, invalid sidecars, stale selection')
-print(out.name,hashlib.sha256(out.read_bytes()).hexdigest(),'Kodi runtime untested')
+print(out.name,hashlib.sha256(out.read_bytes()).hexdigest(),'archive check only, see separate host test')

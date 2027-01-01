@@ -50,8 +50,11 @@ def merge(primary,other):
         or abs(candidate[-1].end-primary[-1].end)>1.2):return primary
     # Keep the first decoder's word spacing and timings if both spellings agree.
     def compact(ws):return ''.join(ch for w in ws for ch in w.text if '\u0c00'<=ch<='\u0c7f')
-    if compact(primary)==compact(candidate):return primary
-    return stable(primary,candidate)
+    revised=stable(primary,candidate)
+    # Limit CTC intervention to probable omissions. Short substitutions and
+    # boundaries alone proved too ambiguous on paired Telugu development clips.
+    if len(compact(revised)) < len(compact(primary))+3:return primary
+    return revised
 def stable(primary,second):
     if primary==second or not primary or not second:return primary
     def bare(s):return ''.join(c for c in s if '\u0c00'<=c<='\u0c7f')

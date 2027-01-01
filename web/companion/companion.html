@@ -18,7 +18,12 @@
 <div class="row"><label>Start (s) <input type="number" min="0" value="0" step=".1" id="start"></label><button id="play">Start manual clock</button></div>
 <h2>Subtitle source</h2>
 <label>Use a local or NoSpoil-approved export <input id="file" type="file" accept=".srt,.vtt"></label>
+<details><summary>File encoding and compatibility</summary>
+<label>Fallback for a manual load
+<select id="fallback"><option value="">Ask if UTF-8 fails</option><option value="windows-1252">Western European (Windows-1252)</option><option value="macintosh">Western European (Mac Roman)</option><option value="windows-1250">Central European (Windows-1250)</option><option value="windows-1251">Cyrillic (Windows-1251)</option><option value="windows-1256">Arabic (Windows-1256)</option><option value="windows-1253">Greek (Windows-1253)</option><option value="windows-1254">Turkish (Windows-1254)</option><option value="windows-1255">Hebrew (Windows-1255)</option><option value="big5">Traditional Chinese (Big5)</option><option value="gb18030">Chinese (GB18030)</option><option value="shift_jis">Japanese (Shift JIS)</option><option value="euc-kr">Korean (EUC-KR)</option></select></label>
+<small>Choose only a known encoding, then load the file again. Automatic lookup uses UTF-8 or a UTF-16 byte order mark. Verify the text before using a converted copy.</small></details>
 <p id="info" role="status">No track loaded.</p>
+<button id="saveCopy" hidden>Save compatible UTF-8 copy</button>
 <label>Check the title and episode <input id="query" maxlength="140" autocomplete="off" placeholder="Movie title or series and episode"></label>
 <div class="row"><label>Language <select id="language"><option value="en">English</option><option value="te">Telugu</option></select></label>
 <label>Source <select id="source"><option value="tsdb">The Subtitle DB</option><option value="free">All five public sources</option><option value="commons">Wikimedia Commons</option><option value="archive">Internet Archive</option><option value="blender">Blender Open Movies</option><option value="nasa">NASA Video Library</option><option value="opensubtitles">OpenSubtitles</option><option value="subsource">SubSource</option></select></label></div>

@@ -290,31 +290,82 @@ $("saveScan").onclick=()=>{
  if(findings&&editing)download("nospoil-detection.json",JSON.stringify({version:2,review_only:true,prior_cues:Number($("contextDepth").value),veto_depth:8,audio:$("listen").checked,findings}))
 };
 
-let dialogueFlags=[];
+let dialogueFlags=[], activeScan=null;
+const ruleInputs=["ruleQuestion","ruleAnswer","ruleExclude"];
+function stopDialogueScan(){
+ if(!activeScan)return;
+ clearTimeout(activeScan.timer);
+ activeScan.worker.terminate();
+ activeScan=null
+}
 function clearDialogue(discard=false){
+ stopDialogueScan();
  dialogueFlags=[];
- if(discard)$("watchTerms").value="";
+ const mark=$("dialogue").querySelector("mark");
+ if(mark)mark.replaceWith(mark.textContent);
+ if(discard)for(const id of ["watchTerms",...ruleInputs])$(id).value="";
  $("nextDialogue").disabled=$("ignoreDialogue").disabled=true;
  $("dialogueStatus").textContent="";
 }
 function showDialogue(){
- if(!editing||!track)return;
- const flag=dialogueFlags.find(x=>x.cue===cue()?.id);
+ if(!editing||!track||activeScan)return;
+ const current=cue(),box=$("dialogue");
+ const flag=dialogueFlags.find(x=>x.cue===current?.id);
+ if(current){
+  const parts=dialogueReview.excerpt(current.text,flag,$("watchTerms").value);
+  if(parts){
+   const mark=document.createElement("mark");
+   mark.textContent=parts[1];
+   box.replaceChildren(parts[0],mark,parts[2])
+  }else box.textContent=current.text
+ }
  $("nextDialogue").disabled=!dialogueFlags.length;
  $("ignoreDialogue").disabled=!flag;
- const extra=flag?" · Cue "+flag.cue+" · "+flag.reason.replaceAll("_"," "):"";
+ const route=flag?.answer?" · "+(flag.question===flag.answer?flag.answer:flag.question+" → "+flag.answer):"";
+ const extra=flag?" · Cue "+flag.cue+" · "+flag.reason.replaceAll("_"," ")+route:"";
  $("dialogueStatus").textContent=$("forced").checked?"Protected track · Dialogue scan off":
    dialogueFlags.length+" review flag"+(dialogueFlags.length===1?"":"s")+extra+" · Timing unchanged";
 }
 function scanDialogue(jump){
  clearDialogue();
  if(!editing||!track)return;
- if(!$("forced").checked)dialogueFlags=dialogueReview.detect(track.cues,$("watchTerms").value,$("written").value);
- if(jump&&dialogueFlags.length){list.value=String(dialogueFlags[0].cue);selectCue()}
- else showDialogue()
+ if($("forced").checked){showDialogue();return}
+ const [question,answer,exclude]=ruleInputs.map(id=>$(id).value.trim());
+ if((question||answer||exclude)&&(!question||!answer)){
+  $("dialogueStatus").textContent="Enter both question and answer phrases or clear the custom rule.";return
+ }
+ const args=[track.cues,$("watchTerms").value,$("written").value,{question,answer,exclude}];
+ const complete=flags=>{
+  dialogueFlags=flags;
+  if(jump&&flags.length){list.value=String(flags[0].cue);selectCue()}
+  else showDialogue()
+ };
+ if(track.cues.length<=128){complete(dialogueReview.detect(...args));return}
+ // Isolate long jobs. Terminate on editor exit or track change to discard private text.
+ const fail=()=>{
+  stopDialogueScan();
+  $("dialogueStatus").textContent="Dialogue scan interrupted. Timing unchanged. Select Scan dialogue to retry."
+ };
+ try{
+  const url=typeof dialogueWorkerCode==="string"?URL.createObjectURL(new Blob([dialogueWorkerCode],{type:"text/javascript"})):"languages.js";
+  let worker;
+  try{worker=new Worker(url)}finally{if(url.startsWith("blob:"))URL.revokeObjectURL(url)}
+  const job={worker,timer:setTimeout(fail,15000)};
+  activeScan=job;
+  $("dialogueStatus").textContent="Scanning dialogue…";
+  worker.onmessage=({data})=>{
+   if(activeScan!==job)return;
+   if(!Array.isArray(data)){fail();return}
+   stopDialogueScan();complete(data)
+  };
+  worker.onerror=worker.onmessageerror=()=>{if(activeScan===job)fail()};
+  worker.postMessage(args)
+ }catch{fail()}
 }
 $("reviewLanguages").onclick=()=>scanDialogue(true);
-$("watchTerms").oninput=()=>{clearDialogue();$("dialogueStatus").textContent="Scan dialogue to check these terms."};
+for(const id of ["watchTerms",...ruleInputs])$(id).oninput=()=>{
+ clearDialogue();$("dialogueStatus").textContent="Select Scan dialogue to check the updated phrases."
+};
 $("nextDialogue").onclick=()=>{
  if(!editing||!dialogueFlags.length)return;
  list.value=String((dialogueFlags.find(x=>x.cue>Number(list.value))||dialogueFlags[0]).cue);

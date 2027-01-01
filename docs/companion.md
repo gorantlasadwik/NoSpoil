@@ -57,3 +57,9 @@ python film_draft.py movie.mp4 movie.draft.srt --lang mixed --packs ./weights
 ```
 
 Check every region, especially near cuts and unrecognized speech. The accompanying words JSON is private. A voiced cut is flagged review_cut. A region with zero words could be silence or a recognition failure. Start-time offsets, ambiguous audio tracks and invalid timestamps are rejected. The long-file path is separate from the short-clip correction workflow. The timing editor accepts tracks up to 8 MiB and the short-clip draft correction controls have a 180-second limit. Keep the original, correct the long transcript in an SRT editor and verify timing against the media.
+
+## Handling a file that will not open
+
+The original stays separate from the display copy. Companion first sends the exact decoded text to the local WebAssembly reader. A second pass for SRT can normalize a misplaced byte order mark, doubled line endings, alternate arrows, omitted milliseconds and an extra period after the ending milliseconds. The reader still checks ordering, text, duration and size. Invalid or empty blocks can prevent load. The compatibility pass does not repair a missing translation.
+
+For a known legacy file, open **File encoding and compatibility**, choose the encoding and manually load it again. Automatic lookup never selects a legacy encoding. Check the displayed text and accents. **Save original file** keeps the bytes supplied to the reader. For captions obtained as strings from a player or metadata service it saves UTF-8 text. **Save compatible UTF-8 copy** appears only when conversion or formatting was needed. It creates a separate file for the offline editor. Stop clears the selection and the track. The controls do not install or modify a track in a streaming account.

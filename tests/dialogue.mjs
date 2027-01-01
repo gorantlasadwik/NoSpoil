@@ -71,14 +71,58 @@ const more=[
  ["eu","Nor zen?","Nire arreba."],["et","Kes seal oli?","Minu õde."],
  ["lt","Kas ten buvo?","Mano sesuo."],["lv","Kas tur bija?","Mana māsa."],
  ["hy","Ով էր այնտեղ?","Իմ քույրը."],["ka","ვინ იყო იქ?","ჩემი და."],
- ["km","អ្នកណា?","គឺសុខា។"],["lo","ແມ່ນໃຜ?","ແມ່ນນາງ."]
+ ["km","អ្នកណា?","គឺសុខា។"],["lo","ແມ່ນໃຜ?","ແມ່ນນາງ."],
+ ["am","ማን ነው?","የእኔ ወንድም።"],
+ ["be","Хто там быў?","Мая сястра."],
+ ["bs","Ko je došao?","Moja sestra."],
+ ["sl","Kdo je to?","Moja sestra."],
+ ["mk","Кој дојде?","Мојата сестра."],
+ ["kk","Бұл кім?","Менің әпкем."],
+ ["ky","Бул ким?","Менин эжем."],
+ ["ku","Ew kî ye?","Ew birayê min e."],
+ ["mn","Хэн ирсэн бэ?","Миний эгч."],
+ ["my","ဘယ်သူလဲ?","ကျွန်မရဲ့ အစ်မပါ။"],
+ ["sq","Kush ishte?","Ishte Ana."],
+ ["tg","Ин кист?","Ин хоҳари ман."],
+ ["tk","Ol kim?","Meniň agam."],
+ ["tt","Бу кем?","Минем апам."],
+ ["ba","Был кем?","Минең апайым."],
+ ["uz","Bu kim?","Mening opam."],
+ ["yue","嗰個係邊個？","係我家姐。"],
+ ["ga","Cé a bhí ann?","Mo dheirfiúr."],
+ ["cy","Pwy oedd yno?","Fy chwaer."],
+ ["eo","Kiu estis tie?","Mia fratino."],
+ ["gl","Quen foi?","Foi Ana."],
+ ["mt","Min kien hemm?","Kienet Marija."],
+ ["lb","Wien war do?","Meng Schwëster."],
+ ["fy","Wa wie it?","Myn suster."],
+ ["ha","Wace ce?","Ita ce Amina."],
+ ["yo","Ta ni?","Òun ni Adé."],
+ ["ig","Ọ bụ onye?","Ọ bụ Ada."],
+ ["zu","Ubani lowo?","Ngu Thandi."],
+ ["so","Waa kuma?","Waa Ayaan."],
+ ["rw","Ni nde?","Ni Aline."],
+ ["mi","Ko wai?","Ko Mere."],
+ ["sm","O ai?","O Sina."],
+ ["mg","Iza izany?","I Soa."],
+ ["ps","دا څوک دی؟","زما ورور."],
+ ["sd","اهو ڪير آهي؟","منهنجي ڀيڻ."],
+ ["sa","कः आगतः?","मम भ्राता।"],
+ ["bo","ཁོ་སུ་རེད？","ངའི་ཨ་ཅེ་རེད།"],
+ ["tl","Sino iyon?","Si Rosa."],
+ ["jv","Sapa kuwi?","Iku Budi."],
+ ["su","Saha éta?","Éta Dedi."],
+ ["ug","بۇ كىم؟","مېنىڭ ئاكام."],
+ ["gd","Cò bha ann?","Mo phiuthar."],
+ ["nb","Hvem var det?","Det var Ingrid."],
+ ["nn","Kven var det?","Det var Kari."]
 ];
 assert.deepEqual([...new Set([...samples,...more].map(r=>r[0]))].sort(),Array.from(api.codes).sort());
 for(const [lang,q,a] of more){
  assert.equal(api.detect(cues([q,a]),"",lang).length,1,lang);
  assert.equal(api.detect(cues([a,q,a]),"",lang).length,0,lang)
 }
-console.log("PASS each of 61 language rules exercised, synthetic positives and earlier-disclosure checks")
+console.log("PASS each of "+api.codes.length+" language rules exercised, synthetic positives and earlier-disclosure checks")
 
 const frame=["አሸናፊው ማን ነው?","አሸናፊው አበበ ነው።"];
 assert.equal(api.detect(cues(frame),"","am")[0].reason,"repeated_question_frame");

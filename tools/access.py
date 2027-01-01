@@ -41,7 +41,7 @@ with sync_playwright() as p:
         stage=page.locator('#stage').bounding_box()
         print('keyboard and no horizontal overflow',width,'64px caption fits',box['y']>=stage['y'],flush=True)
         assert box['y']>=stage['y']-.1 and box['y']+box['height']<=stage['y']+stage['height']+.1
-        if width==390:page.screenshot(path='evidence/narrow.png')
+        if width==390:page.screenshot(path='evidence/narrow-07.png')
         if width==1280:
             page.evaluate("document.body.style.zoom='200%'")
             assert page.evaluate("document.body.scrollWidth<=innerWidth")

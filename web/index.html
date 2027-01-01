@@ -69,6 +69,13 @@
 <label>One phrase per line, up to 32. Cleared when you leave the editor.
 <textarea id="watchTerms" dir="auto" maxlength="1600" rows="3" autocomplete="off" spellcheck="false"></textarea></label>
 <p>Scan dialogue to find first mentions in any script. Matches can include ordinary lines.</p></details>
+<details><summary>Add a dialogue rule for any language</summary>
+<p>Find short answers that follow a question. Enter literal words or phrases. Use | for alternatives, up to 16 per field. These stay in this editor session.</p>
+<div class="ruleFields">
+<label>Question includes<input id="ruleQuestion" dir="auto" maxlength="320" autocomplete="off" spellcheck="false" placeholder="who | whose"></label>
+<label>Answer begins with<input id="ruleAnswer" dir="auto" maxlength="320" autocomplete="off" spellcheck="false" placeholder="it was | that was"></label>
+<label>Skip answers containing<input id="ruleExclude" dir="auto" maxlength="320" autocomplete="off" spellcheck="false" placeholder="maybe | not"></label>
+</div><p>Choose Scan dialogue to review matches. Clear all three fields to remove this rule.</p></details>
 <div class="actions"><button id="detect">Find possible reveals</button>
 <label class="check"><input id="listen" type="checkbox">Check pauses in this clip</label>
 <label>Prior cues <select id="contextDepth"><option>2</option><option selected>8</option></select></label></div>

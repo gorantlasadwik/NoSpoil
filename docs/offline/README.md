@@ -18,7 +18,9 @@ The manual companion has its own start and pause controls. Synchronise it yourse
 
 ## Automatic detection in the editor
 
-Opening a track in the editor automatically scans for possible identity answers in 61 languages and mixed Telugu and English. **Next flag** cycles through possible reveals. **Dismiss flag** drops the current one until the next scan. Earlier disclosures, uncertain answers, overlapping subtitles and accessibility formatting can suppress flags. These experimental rules can still miss or misidentify a reveal.
+Opening a track in the editor automatically scans for possible identity answers using 105 language rules and mixed dialogue. **Next flag** cycles through possible reveals. **Dismiss flag** drops the current one until the next scan. Earlier disclosures, uncertain answers, overlapping subtitles and accessibility formatting can suppress flags. The editor underlines a possible answer or a watched phrase. The underline leaves the text and timing untouched. A word can have different meanings in different scenes, and the scan uses only the previous 32 cues for repeat checks. This is a review aid. It will miss some reveals and flag ordinary dialogue.
+
+For mixed captions choose the mixed language setting. In **Add a dialogue rule for any language**, give a question word and an answer opening in the script you use. Optionally exclude negations or other expressions. Separate alternatives with a vertical bar. These are literal phrases, up to 16 alternatives per field. For example, try **ఎవరు** and **మా**, with **కాదు** as the exclusion. Select **Scan dialogue**. The fields clear when you leave the editor or replace the track.
 
 For other languages select the caption language. An additional check finds questions with a repeated opening and ending but a new expression in the middle. Use **Flag specific names or phrases** to highlight the first mention of up to 32 terms in any script. Press **Scan dialogue** after changing the list. Terms stay in memory and clear on leaving the editor or changing tracks. The flags never supply timestamps.
 
@@ -108,7 +110,7 @@ python pack_manager.py fetch "$env:LOCALAPPDATA\NoSpoil\models" te-ctc
 python workbench.py
 ```
 
-Select **Telugu + IndicConformer** to compare two local decoders. **Telugu** keeps the single-model path. The second pass preserves the opening from TinyASR and uses a Telugu CTC model for short turns with compatible timestamps. Word boundaries are estimates. Check words, negation, punctuation, names and timing. Unconfirmed speech can be skipped. To remove the extra pack, select the combined mode and choose **Remove pack**. This leaves the primary Telugu model available.
+Select **Telugu + IndicConformer** to compare two local decoders. **Telugu** keeps the single-model path. The second pass preserves the opening from TinyASR. It tries a Telugu CTC model to fill likely omissions in short turns when timestamps agree and the new text contains at least three more Telugu code points. Word boundaries are estimates. Check words, negation, punctuation, names and timing. Unconfirmed speech can be skipped. To remove the extra pack, select the combined mode and choose **Remove pack**. This leaves the primary Telugu model available.
 
 ## Debian 13 x86-64 CLI
 

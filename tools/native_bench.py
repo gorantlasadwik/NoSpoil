@@ -10,4 +10,4 @@ for k in samples[0]:
     s=sorted(x[k] for x in samples)
     summary[k]=dict(median=statistics.median(s),p95=s[28],variance=statistics.variance(s))
 print(summary)
-Path("evidence/profile.json").write_text(json.dumps(dict(units="microseconds",warm=samples,summary=summary,host=platform.platform(),exe_sha256=hashlib.sha256(exe.read_bytes()).hexdigest()),indent=2))
+Path("evidence/profile-07.json").write_text(json.dumps(dict(units="microseconds",warm=samples,summary=summary,host=platform.platform(),exe_sha256=hashlib.sha256(exe.read_bytes()).hexdigest()),indent=2))

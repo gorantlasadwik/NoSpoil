@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), say=(id,text)=>$(id).textContent=text;
 const fileGrants={archive:['https://*.archive.org/*'],nasa:['https://images-assets.nasa.gov/*'],blender:['https://durian.blender.org/*','https://download.blender.org/*']};
 const tabId=Number(new URLSearchParams(location.search).get("tab"));
 let network=new AbortController(),probeTime=0;
-let generation=0,selection=0,loadId=0,clock=0,base=null,linked=false,visible=false,native=false,raw="",vtt=false,cues=[],prefix=[],duration=0;
+let generation=0,selection=0,loadId=0,clock=0,base=null,linked=false,visible=false,native=false,raw="",adjusted="",vtt=false,cues=[],prefix=[],duration=0;
 const restricted=/(\.|^)(netflix\.com|hotstar\.com|jiohotstar\.com|primevideo\.com|amazon\.[a-z.]+|youtube\.com|youtube-nocookie\.com|youtu\.be|disneyplus\.com|jiocinema\.com)$/i;
 function paint(){
  const t=Math.round(clock*1e6)-Math.max(-60000,Math.min(60000,Number($("offset").value)||0))*1000;
@@ -16,7 +16,7 @@ function paint(){
 }
 function hide(){visible=false;say("show","Show captions");paint()}
 function clearTrack(){
- loadId++;hide();raw="";cues=[];prefix=[];$("show").disabled=$("save").disabled=true;
+ loadId++;hide();raw="";adjusted="";$("saveCopy").hidden=true;cues=[];prefix=[];$("show").disabled=$("save").disabled=true;
  say("info","No track loaded.");$("file").value=""
 }
 function setClock(){
@@ -31,7 +31,7 @@ function release(){
 addEventListener("pagehide",release);
 function detach(reason){
  release();
- generation++;linked=false;native=false;base=null;duration=clock=0;
+ generation++;$("fallback").value="";linked=false;native=false;base=null;duration=clock=0;
  clearTrack();$("native").disabled=true;
  $("connect").disabled=false;$("play").disabled=false;say("play","Start manual clock");
  say("state","Manual clock");say("notice",reason);$("query").value="";$("rights").checked=false;
@@ -139,27 +139,97 @@ function stamp(s){
  const n=Math.round(s*1000),pad=n=>String(n).padStart(2,"0");
  return pad(Math.floor(n/3600000))+":"+pad(Math.floor(n/60000)%60)+":"+pad(Math.floor(n/1000)%60)+","+String(n%1000).padStart(3,"0")
 }
-async function loadText(promise,guard=null,onlineMatch=false){
+// Only retry spelling variants of a clock or separator, never infer a time,
+// renumber cues, change their order, discard dialogue or repair WebVTT.
+function compatibleSrt(text){
+ if(text.length>2097152||/^\s*(?:WEBVTT|\[Script Info\])/u.test(text))return null;
+ let lines=text.replace(/^\s*\ufeff/u,"").split(/\r\n?|\n/u);
+ if(lines.length>150000)return null;
+ // Some publishers double every line ending including the gap between blocks.
+ if(lines.length>=5&&lines[0].trim()&&lines.every((x,i)=>!i||!x.trim()||!lines[i-1].trim())){
+  const compact=[];
+  let gap=0;
+  for(const line of lines){
+   if(!line.trim()){gap++;continue}
+   if(gap>=2)compact.push("");
+   compact.push(line);gap=0
+  }
+  lines=compact
+ }
+ const timing=/^\s*(\d{1,5}:\d{2}:\d{2}(?:[.,]\d{1,3})?)\s*(?:-->|->|–>|→)\s*(\d{1,5}:\d{2}:\d{2}(?:[.,]\d{1,3})?)\s*$/u;
+ const clock=value=>{
+  const [h,m,s]=value.split(":"),[sec,ms=""]=s.split(/[.,]/u);
+  return h.padStart(2,"0")+":"+m+":"+sec+","+ms.padEnd(3,"0")
+ };
+ let first=true,count=0,number=false;
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];
+  if(!line.trim()){first=true;number=false;continue}
+  if(first&&!number&&/^\s*\d+\s*$/u.test(line)){number=true;continue}
+  const parts=timing.exec(line.replace(/([,.]\d{3})\.\s*$/u,"$1"));
+  if(!first){if(parts)return null;continue}
+  if(!parts)return null;
+  lines[i]=clock(parts[1])+" --> "+clock(parts[2]);
+  // A single blank between a clock and a non-numeric caption can be a
+  // doubled newline. Never borrow another cue's identifier or timing.
+  if(i+2<lines.length&&!lines[i+1].trim()&&lines[i+2].trim()&&
+     !/^\s*\d+\s*$/u.test(lines[i+2])&&!timing.test(lines[i+2])&&!lines[i+2].includes("-->")){
+    lines[i+1]=null;i++
+  }
+  first=false;count++
+ }
+ const revised=lines.filter(x=>x!==null).join("\n");
+ return count&&revised!==text?revised:null
+}
+function decodeTrack(data,selected){
+ if(typeof data==="string")return {text:data,converted:false};
+ if(!(data instanceof Uint8Array)||data.length>8388608)throw Error("Invalid input");
+ const decode=encoding=>new TextDecoder(encoding,{fatal:true,ignoreBOM:true}).decode(data);
+ try{return {text:decode("utf-8"),converted:false}}
+ catch{
+  const bom=data[0]===255&&data[1]===254?"utf-16le":data[0]===254&&data[1]===255?"utf-16be":"";
+  if(!bom&&!selected)throw Error("encoding_review");
+  return {text:decode(bom||selected),converted:true}
+ }
+}
+async function loadText(promise,guard=null,onlineMatch=false,encoding=""){
  clearTrack();const seq=loadId;
  let worker,timeout;
+ const stale=()=>seq!==loadId||(guard!=null&&guard!==selection);
  try{
-  const text=await promise;
-  if(seq!==loadId||(guard!=null&&guard!==selection))return;
+  const data=await promise;
+  if(stale())return;
+  const {text,converted}=decodeTrack(data,encoding);
   if(!text||new TextEncoder().encode(text).length>8388608)throw Error();
   worker=new Worker("engine.js");
-  const result=await new Promise((resolve,reject)=>{
-   worker.onmessage=e=>resolve(e.data.result);worker.onerror=reject;
-   timeout=setTimeout(reject,12000);worker.postMessage({id:1,request:{source:text,export:false}})
+  const parse=source=>new Promise((resolve,reject)=>{
+   worker.onmessage=e=>{clearTimeout(timeout);resolve(e.data.result)};
+   worker.onerror=reject;
+   timeout=setTimeout(reject,12000);worker.postMessage({id:1,request:{source,export:false}})
   });
-  if(seq!==loadId||(guard!=null&&guard!==selection))return;
-  if(!result?.track?.cues?.length)throw Error();
+  let result=await parse(text),retry=null;
+  if(stale())return;
+  if(!result?.track?.cues?.length){
+   retry=compatibleSrt(text);
+   if(retry)result=await parse(retry)
+  }
+  if(stale())return;
+  if(!result?.track?.cues?.length)throw Error(result?.error||"invalid");
   cues=result.track.cues;let end=0;
   prefix=cues.map(c=>end=Math.max(c.end,end));
   if(duration&&(end>duration*1e6+2000000||onlineMatch&&end<duration*700000))throw Error();
-  raw=text;vtt=result.track.vtt;$("save").disabled=false;$("show").disabled=native;
-  say("info",cues.length+" cues · ends at "+(end/1e6).toFixed(1)+" s. Confirm edition before showing.")
- }catch{if(seq===loadId){clearTrack();say("info","No usable track or duration mismatch. Try another edition or a local SRT.")}}
- finally{clearTimeout(timeout);worker?.terminate()}
+  raw=data;vtt=result.track.vtt;$("save").disabled=false;$("show").disabled=native;
+  adjusted=retry||(converted?text:"");
+  $("saveCopy").hidden=!adjusted;
+  const method=(converted?" Converted to UTF-8.":"")+(retry?" Standardized SRT separators for display.":"");
+  say("info",cues.length+" cues · ends at "+(end/1e6).toFixed(1)+" s."+method+" Confirm edition before showing.")
+ }catch(e){
+  if(!stale()){
+   clearTrack();
+   const problem=/^(?:bad_input|bad_line|timing_conflict):(\d{1,6})$/u.exec(e.message);
+   say("info",problem?"No usable track. Check text and timing near cue "+problem[1]+".":e.message==="encoding_review"?"Choose a fallback encoding and load the file again.":"No usable track or duration mismatch. Try another edition or a local SRT.")
+  }
+ }finally{clearTimeout(timeout);worker?.terminate()}
 }
 $("native").onclick=async()=>{
  const id=generation,token=selection;
@@ -172,15 +242,17 @@ $("native").onclick=async()=>{
 $("file").onchange=()=>{
  const file=$("file").files[0];if(!file)return;resetResults();
  if(file.size>8388608){clearTrack();say("info","File exceeds 8 MiB.");return}
- loadText(file.arrayBuffer().then(data=>new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(data)))
+ loadText(file.arrayBuffer().then(data=>new Uint8Array(data)),null,false,$("fallback").value)
 };
-$("save").onclick=()=>{
- if(!raw)return;
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([raw],{type:"text/plain;charset=utf-8"}));
- a.download=vtt?"original.vtt":"original.srt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+function saveTrack(bytes,name){
+ if(!raw||!bytes)return;
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
+ a.download=name+(vtt?".vtt":".srt");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 };
 
 
+$("save").onclick=()=>saveTrack(raw,"original");
+$("saveCopy").onclick=()=>saveTrack(adjusted,"compatible");
 function invalidate(){
  network.abort();network=new AbortController();return ++selection
 }
@@ -192,17 +264,20 @@ for(const name of ["query","language","source","rights"])$(name).oninput=resetRe
 $("language").onchange=()=>{clearTrack();if(linked&&$("auto").checked)automatic()};
 $("auto").onchange=()=>{resetResults();if(linked&&$("auto").checked)automatic()};
 $("find").onclick=()=>{if(!$("rights").checked||!$("query").value.trim()){say("log","Enter a title and confirm sharing first.");return}automatic(true)};
-async function publicText(url,archive=false){
+async function publicBytes(url,archive=false){
  const res=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer",redirect:archive?"follow":"error",cache:"no-store",
   headers:archive?{}:{"Api-User-Agent":"NoSpoil/0.7.0 (local subtitle companion)"},signal:AbortSignal.any([network.signal,AbortSignal.timeout(15000)])});
  if(!res.ok)throw Error("Source unavailable. Check limits or select a different source.");
- const reader=res.body.getReader(),decoder=new TextDecoder("utf-8",{fatal:true});let size=0,text="";
+ const reader=res.body.getReader(),chunks=[];let size=0;
  while(true){
   const {done,value}=await reader.read();if(done)break;
   if((size+=value.length)>2097152){await reader.cancel();throw Error("Response too large.")}
-  text+=decoder.decode(value,{stream:true})
+  chunks.push(value)
  }
- return text+decoder.decode()
+ return new Uint8Array(await new Blob(chunks).arrayBuffer())
+}
+async function publicText(url,archive=false){
+ return new TextDecoder("utf-8",{fatal:true}).decode(await publicBytes(url,archive))
 }
 async function archiveLookup({title,language,id}){
  const base="https://archive.org";
@@ -224,7 +299,7 @@ async function archiveLookup({title,language,id}){
  let wanted=files.filter(f=>new RegExp("[_.-]"+language+"[.]srt$","i").test(f.name));
  if(!wanted.length&&files.length===1&&[language.toLowerCase(),...({te:["tel","telugu"],en:["eng","english"],es:["spa","spanish"],fr:["fra","french"],de:["deu","german"],hi:["hin","hindi"]}[language]||[])].includes(String(item.metadata.language).toLowerCase()))wanted=files;
  if(wanted.length!==1)throw Error("Language or edition unclear. Select a different item.");
- return {track:await publicText(base+"/download/"+id+"/"+encodeURIComponent(wanted[0].name),true)}
+ return {track:await publicBytes(base+"/download/"+id+"/"+encodeURIComponent(wanted[0].name),true)}
 }
 async function commons(message){
  const {title,language,id}=message;
@@ -248,7 +323,7 @@ async function tsdb({title,language,id}){
  const home="https://api.thesubtitledb.org";
  if(id){
   if(!/^\/get\/[a-zA-Z0-9_-]{4,128}$/.test(id))throw Error("File link unavailable.");
-  return {track:await publicText(home+id+"?client=NoSpoil",true)}
+  return {track:await publicBytes(home+id+"?client=NoSpoil",true)}
  }
  const parts=title.match(/^(.*?)(?:\s+S(\d{1,3})E(\d{1,4}))?$/i);
  const query=parts[1].trim(), imdb=/^tt\d{5,12}$/i.test(query);
@@ -278,8 +353,8 @@ async function nasa({title,language,id}){
  if(id){
   const u=new URL(id);
   if(u.origin!=="https://images-assets.nasa.gov"||!u.pathname.startsWith("/video/")||!/\.(vtt|srt)$/i.test(u.pathname))throw Error("Unexpected file host.");
-  const track=await publicText(u.href,true);
-  if(track.length<90&&track.includes("-->"))throw Error("No useful captions in this NASA record.");
+  const track=await publicBytes(u.href,true);
+  if(track.length<90&&new TextDecoder().decode(track).includes("-->"))throw Error("No useful captions in this NASA record.");
   return {track}
  }
  const query=new URLSearchParams({title,media_type:"video",page_size:12});
@@ -307,7 +382,7 @@ async function request(msg,token,automatic=false){
   const choices=blenderFiles(msg);
   if(!msg.id)return {choices};
   if(!choices.some(x=>x.id===msg.id))throw Error("Selection changed.");
-  return {track:await publicText(msg.id,true)}
+  return {track:await publicBytes(msg.id,true)}
  }
  if(automatic)throw Error("Choose a keyed provider manually.");
  if(!await chrome.permissions.request({permissions:["nativeMessaging"]}))throw Error("Local helper permission declined.");
@@ -369,7 +444,7 @@ async function lookup(id,source=$("source").value,auto=false){
   }else data=await request(msg,token,auto);
   if(token!==selection)return;
   if(id){
-   await loadText(data.track,token);if(token!==selection)return;
+   await loadText(data.track,token,false,$("fallback").value);if(token!==selection)return;
    say("log",raw?"Loaded for review."+(Number.isInteger(data.remaining)?" Downloads remaining · "+data.remaining:""):"Track unavailable.");
    return
   }

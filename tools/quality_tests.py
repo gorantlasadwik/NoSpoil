@@ -14,6 +14,47 @@ class Speech(unittest.TestCase):
     self.assertIs(indic.merge(first,[word('name',.5,.7)]),first)
     self.assertIs(indic.merge(first,[word('పేరు',.5,.5)]),first)
     self.assertEqual(indic.merge(first,[]),first)
+ def test_telugu_omission_guard(self):
+    import indic
+    from multilingual import Token
+    word=lambda text,a,b:Token(text,a,b,False)
+    first=[word('నా',.1,.35),word('సోదరి',.4,1)]
+    self.assertIs(indic.merge(first,[word('సోదర',.4,1)]),first)
+    self.assertIs(indic.merge(first,[word('సోదరి',.4,1)]),first)
+    second=[word('చిన్న',.4,.63),word('సోదరి',.65,1)]
+    self.assertEqual(indic.merge(first,second),[first[0],*second])
+ def test_short_gap_recovery(self):
+    from unittest.mock import patch
+    import multilingual as m
+    te=m.Token('నా',0,.1,False)
+    tel=m.Token('అక్క',.1,.2,False)
+    en=m.Token('my',.2,.3,False)
+    eng=m.Token('sister',.3,.4,False)
+    def probe(output,length=16000):
+        def fake_windows(x,width):
+            return [(0,1)] if width>4 else [(0,1),(1,2)]
+        def fake_decoder(model,x,minimum):
+            return output if minimum==4 else ([te,tel],[])
+        with patch.object(m,'windows',fake_windows),patch.object(m,'isolate',fake_decoder):
+            return m.mixed_regions(None,bytes(length))
+    good=[te,tel,en,eng]
+    self.assertEqual(probe((good,[])),(good,2,4))
+    for doubtful in [([te,tel,en],[]),(good,[[1,2]]),([te,tel,eng,en],[])]:
+        self.assertEqual(probe(doubtful),([],2,None))
+    self.assertEqual(probe((good,[]),480001),([],1,None))
+ def test_joined_regions_recover_unconfirmed_audio_only(self):
+    from unittest.mock import patch
+    import multilingual as m
+    words=[m.Token(t,i,i+.8,False) for i,t in enumerate(['my','sister','నా','అక్క'])]
+    def probe(candidate):
+        def fake_decoder(model,x,minimum=12,regions=None):
+            if regions is None:return words,[[2000000,2200000]]
+            if regions[0][1]!=32000:return [],[[0,2000000]]
+            return candidate,[]
+        with patch.object(m,'windows',return_value=[(0,32000),(32000,48000),(48000,64000)]),patch.object(m,'isolate',fake_decoder):
+            return m.mixed_regions(None,bytes(64000))
+    self.assertEqual(probe(words),(words,2,'joined'))
+    self.assertFalse(probe([m.Token('his',0,.8,False)]+words[1:])[0])
  def test_unconfirmed_ctc(self):
     from types import SimpleNamespace
     import indic

@@ -33,6 +33,11 @@ jobs:
       - run: node --check research/annotate.js
       - run: node tests/adapter.mjs
       - run: node tests/dialogue.mjs
+      - run: node tests/challenge07.mjs
+      - run: node tests/guardrails07.mjs
+      - run: node tests/eval07.mjs
+      - run: node tests/answer07.mjs
+      - run: python tools/streaming_test.py
       - run: python research/challenge.py
       - run: python research/precision.py
       - run: python tools/notices.py
