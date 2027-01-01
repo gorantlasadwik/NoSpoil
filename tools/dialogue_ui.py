@@ -34,7 +34,7 @@ with sync_playwright() as pw:
         if channel=='chrome' and n==2:
             assert L('#dialogue mark').text_content()=='నా అక్క.'
             L('#dialogue').evaluate("el=>el.scrollIntoView({block:'center'})")
-            p.screenshot(path='evidence/editor-07.png')
+            p.screenshot(path='evidence/editor-08.png')
     p.click('#ignoreDialogue')
     expect(L('#dialogueStatus')).to_contain_text('2 review flags')
     p.check('#forced')

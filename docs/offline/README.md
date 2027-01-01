@@ -1,6 +1,6 @@
 # NoSpoil
 
-**Offline subtitle timing · 0.7.0 · Windows x64 offline edition**
+**Offline subtitle timing · 0.8.0 · Windows x64 offline edition**
 
 NoSpoil lets an editor split a subtitle at the instant an answer is spoken. Viewers start with Original. Timing suggestions have no authority to change playback. Use media and tracks you have permission to process.
 
@@ -87,7 +87,7 @@ For a review example run `nospoil evidence fixtures/witness.srt fixtures/witness
 * File identity uses a full subtitle digest. The viewer checks selected media size and three sampled regions on project reopen. It cannot prove edition equivalence. Confirm the cut yourself. No recovery claim for streaming services, live captions or device loss.
 * The packaged extension opens a separate file workspace. Close the tab to stop. It has no host permissions or background process. No browser store submission. Plug-ins are separate experiments.
 
-See [current checks](https://github.com/gorantlasadwik/NoSpoil/blob/v0.7.0/STATUS.md), [compatibility](https://github.com/gorantlasadwik/NoSpoil/blob/v0.7.0/docs/compatibility.md), [reproduction](https://github.com/gorantlasadwik/NoSpoil/blob/v0.7.0/docs/testing.md), [contracts](https://github.com/gorantlasadwik/NoSpoil/blob/v0.7.0/docs/contracts.md), [research](https://github.com/gorantlasadwik/NoSpoil/blob/v0.7.0/research/G0-2026-12-31.md) and [security](https://github.com/gorantlasadwik/NoSpoil/blob/v0.7.0/SECURITY.md) in the source tree. Original code is offered under MIT. See NOTICE.md and sbom.json for Rust dependencies. Research tools and weights are separate.
+See [current checks](https://github.com/gorantlasadwik/NoSpoil/blob/v0.8.0/STATUS.md), [compatibility](https://github.com/gorantlasadwik/NoSpoil/blob/v0.8.0/docs/compatibility.md), [reproduction](https://github.com/gorantlasadwik/NoSpoil/blob/v0.8.0/docs/testing.md), [contracts](https://github.com/gorantlasadwik/NoSpoil/blob/v0.8.0/docs/contracts.md), [research](https://github.com/gorantlasadwik/NoSpoil/blob/v0.8.0/research/G0-2026-12-31.md) and [security](https://github.com/gorantlasadwik/NoSpoil/blob/v0.8.0/SECURITY.md) in the source tree. Original code is offered under MIT. See NOTICE.md and sbom.json for Rust dependencies. Research tools and weights are separate.
 
 ## Additional languages and automatic lookup
 
@@ -117,8 +117,8 @@ Select **Telugu + IndicConformer** to compare two local decoders. **Telugu** kee
 From the build folder verify the separate package and install with the system package manager. This package contains the native command line application. It does not install a desktop viewer, player plug-in or speech engine.
 
 ```sh
-sha256sum -c nospoil-cli_0.7.0_amd64.sha256
-sudo apt install ./nospoil-cli_0.7.0_amd64.deb
+sha256sum -c nospoil-cli_0.8.0_amd64.sha256
+sudo apt install ./nospoil-cli_0.8.0_amd64.deb
 nospoil inspect /path/to/track.srt
 sudo apt remove nospoil-cli
 ```
@@ -126,3 +126,15 @@ sudo apt remove nospoil-cli
 To roll back, install a previously verified compatible local Debian package with `apt install --allow-downgrades ./previous.deb`. Preserve the project and source files separately.
 
 For **Mixed + IndicConformer**, also install the English model. This mode checks Telugu spans separately and keeps the English pass. In the short-file and long-file command lines, add `--indic-packs PATH` to a Telugu or mixed draft. PATH is the verified folder containing model.int8.onnx and tokens.txt. For mixed CLI jobs, put the English and Telugu TinyASR weights together with vad.gz in the primary pack directory. An English clip of 30 seconds or less with no file-decoder output gets a local streaming retry. The retry requires matching words at two offsets before creating a draft.
+
+## Delayed speech preview and language review in 0.8.0
+
+For real-time PCM input only, run this from the extracted Jobs directory using the pinned local speech runtime. Use a real-time binary pipe from a source you have permission to process. The command cannot open a microphone, capture player audio or change subtitles on its own.
+
+```text
+python streaming.py --delayed-preview --packs PATH --language en
+```
+
+Supply mono signed 16-bit little-endian PCM at 16,000 samples per second. Only feed this command at playback speed. Output is UTF-8 JSON lines. Show the current delay_ms beside the words. Replace the entire provisional line on replace_preview, then clear it and append only the committed text on commit_and_clear_preview. A blank replacement clears the provisional line. The delay is measured from the last estimated word end. Heartbeats show processing_ms when no new text is ready. Preview text can change and can be wrong. No audio or captions are saved by the command. Keep its console and output private. Stop with Ctrl+C. A decoder overrun ends the run. Keep the original captions available.
+
+For Telugu + English, an isolated acronym or a short loanword with a Telugu suffix may be insufficient evidence for a language switch. With both packs, the worker can recover a short English opening or ending outside the Telugu timing range when separate decodes agree. Check all names, numbers, script choices and boundaries. Single-word switches can be missed. Use the original track when uncertain.

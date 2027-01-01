@@ -77,17 +77,30 @@ function paint(mediaTime){
  show(lines.join("\n"));
  if(until!==null&&t>=until){until=null;video.pause()}
 }
-let lastFrame=-Infinity,clockMisses=0;
+let lastFrame=-Infinity,clockMisses=0,lastPresented=-1;
+function resetFrameClock(){
+ transportId++;clockMisses=0;lastFrame=-Infinity;lastPresented=-1;
+}
 function watchVideo(){
  if(!video.requestVideoFrameCallback)return;
  const token=transportId;
  video.requestVideoFrameCallback((now,metadata)=>{
    if(token===transportId&&!manual&&!video.paused&&!video.seeking&&video.readyState>=2){
-     lastFrame=now;
-     clockMisses=Math.abs(video.currentTime-metadata.mediaTime)>.25?clockMisses+1:0;
-     if(clockMisses>=2){
-      video.pause();original();status("Playback clock changed · Original restored");clockMisses=0
-     }else paint(metadata.mediaTime)
+     const {mediaTime,expectedDisplayTime,presentedFrames}=metadata;
+     // Stalled, duplicate and out-of-order callbacks do not establish clock drift.
+     // Fall back to the media element, never an extrapolated wall clock.
+     const age=Math.max(now,performance.now())-expectedDisplayTime;
+     const duplicate=Number.isFinite(presentedFrames)&&presentedFrames<=lastPresented;
+     if(!Number.isFinite(mediaTime)||duplicate||age>Math.min(150,200/video.playbackRate)){
+       lastFrame=-Infinity;paint();
+     }else{
+       if(Number.isFinite(presentedFrames))lastPresented=presentedFrames;
+       lastFrame=now;
+       clockMisses=Math.abs(video.currentTime-mediaTime)>.25?clockMisses+1:0;
+       if(clockMisses>=2){
+         video.pause();original();status("Playback clock changed · Original restored");clockMisses=0
+       }else paint(clockMisses?video.currentTime:mediaTime)
+     }
    }
    watchVideo()
  })
@@ -165,12 +178,12 @@ document.addEventListener("keydown",e=>{
    if(e.defaultPrevented)e.stopPropagation()
  }
 },true);
-video.onseeking=()=>{transportId++;clockMisses=0;show("")};video.onseeked=()=>paint();
-video.onpause=()=>{if(!manual)paint()};
-video.addEventListener("emptied",()=>{transportId++;clockMisses=0;lastFrame=-Infinity;show("")});
+video.onseeking=()=>{resetFrameClock();show("")};video.onseeked=()=>paint();
+video.onpause=()=>{resetFrameClock();if(!manual)paint()};
+video.addEventListener("emptied",()=>{resetFrameClock();show("")});
 video.addEventListener("enterpictureinpicture",()=>{video.pause();original();status("Use the local player for external captions")});
 video.onerror=()=>{show("");status("Video unavailable · try another local format")};
-video.onratechange=()=>{resetDetection();refresh();review();updateScriptReview()};
+video.onratechange=()=>{resetFrameClock();resetDetection();refresh();review();updateScriptReview()};
 document.addEventListener("visibilitychange",()=>{if(document.hidden){video.pause();if(running)$("companion").click()}else paint()});
 $("full").onclick=()=>document.fullscreenElement?document.exitFullscreen():$("stage").requestFullscreen().catch(()=>status("Full screen unavailable"));
 $("speed").onchange=()=>video.playbackRate=Number($("speed").value);

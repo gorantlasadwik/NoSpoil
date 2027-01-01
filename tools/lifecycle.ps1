@@ -1,7 +1,7 @@
 ﻿param([switch]$Playback,[string]$PreviousArchive)
 $ErrorActionPreference='Stop'
 $root=Join-Path (Resolve-Path build).Path ('trial-'+[guid]::NewGuid())
-$pkg=(Resolve-Path build/NoSpoil-desktop-0.7.0.zip).Path
+$pkg=(Resolve-Path build/NoSpoil-desktop-0.8.0.zip).Path
 $hash=(Get-FileHash $pkg).Hash.ToLowerInvariant()
 $installer=Join-Path $PSScriptRoot install.ps1
 if($PreviousArchive){

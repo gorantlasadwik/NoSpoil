@@ -30,6 +30,7 @@ with TemporaryDirectory() as temp:
     check(sys.executable,'tools/package.py')
     check(sys.executable,'tools/quality_tests.py')
     check('node','tests/adapter.mjs')
+    check('node','tests/context08.mjs')
     check('node','tests/dialogue.mjs')
     check('node','tests/challenge07.mjs')
     check('node','tests/guardrails07.mjs')
@@ -46,7 +47,7 @@ with TemporaryDirectory() as temp:
     check(str(root/'target/release/nospoil.exe'),'export','fixtures/witness.srt','fixtures/golden.json','build/out.srt')
     assert (root/'build/out.srt').read_bytes()==Path('fixtures/expected.srt').read_bytes()
     print('PASS isolated golden byte comparison')
-    for p in sorted(Path('build').glob('NoSpoil-*-0.7.0.zip')):
+    for p in sorted(Path('build').glob('NoSpoil-*-0.8.0.zip')):
         with ZipFile(p) as installed,ZipFile(root/p) as rebuilt:
             assert 'private-test.txt' not in rebuilt.namelist()
             assert installed.namelist()==rebuilt.namelist()

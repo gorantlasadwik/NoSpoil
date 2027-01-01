@@ -39,7 +39,7 @@ for x in sorted(meta['packages'],key=lambda x:x['name']):
     if not files or not x['license']:raise ValueError(x['name'])
     for name,body in sorted(files,key=lambda f:(f[0].startswith('COPYING'),f[0])):
         lines.extend(['','### '+name,'','```',body.replace('\r\n','\n').rstrip(),'```'])
-Path('docs/sbom.json').write_text(json.dumps(dict(product='nospoil',version='0.7.0',dependencies=packages),indent=2))
+Path('docs/sbom.json').write_text(json.dumps(dict(product='nospoil',version='0.8.0',dependencies=packages),indent=2))
 Path('docs/NOTICE.md').write_text('\n'.join(lines)+'\n',encoding='utf8')
 print(len(packages),'locked crates')
 

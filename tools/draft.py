@@ -51,7 +51,12 @@ def transcribe(args):
     if key not in m.languages:raise ValueError('language_unconfirmed')
     if key=='te':
         from multilingual import choose,script
-        tokens,recognition=choose(args.media,m,args.lang)
+        if args.lang=='mixed':
+            from multilingual import paired_mixed
+            second=optional_english(getattr(args,'english_packs',None) or args.packs)
+            tokens,recognition=paired_mixed(args.media,m,second)
+        else:
+            tokens,recognition=choose(args.media,m,args.lang)
         if indic_path and args.lang=='te':
             import indic
             from multilingual import decode
@@ -59,8 +64,7 @@ def transcribe(args):
             recognition.update(indic_revision=indic.REV,indic_regions=count,timing='unverified_ctc_peaks')
         if args.lang=='mixed':
             from multilingual import refine_english,decode
-            second=optional_english(getattr(args,'english_packs',None) or args.packs)
-            if second:
+            if second and recognition['method']!='margin_consensus':
                 tokens,count=refine_english(decode(args.media),tokens,second)
                 recognition.update(english_pack=PACKS['en'][1],english_regions=count)
             if indic_path:
@@ -69,6 +73,9 @@ def transcribe(args):
                 updated=indic.bilingual(indic.load(indic_path),decode(args.media),tokens)
                 recognition.update(indic_revision=indic.REV,indic_regions=int(updated!=tokens),timing='unverified_ctc_peaks')
                 tokens=updated
+            from multilingual import credible_switch
+            if not credible_switch(tokens):raise ValueError('language_unconfirmed')
+            if second:recognition['english_pack']=PACKS['en'][1]
     else:
         tokens=m.transcribe(args.media,language=args.lang).words
         if key=='en' and not tokens:

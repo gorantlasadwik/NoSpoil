@@ -29,6 +29,6 @@ with sync_playwright() as p:
         }""")
         print(state,data,flush=True)
         results[state]=data
-    Path('evidence/axe-07.json').write_text(json.dumps(results,indent=2))
+    Path('evidence/axe-08.json').write_text(json.dumps(results,indent=2))
     page.close();b.close()
     assert not any(r['violations'] for r in results.values())

@@ -65,4 +65,51 @@ class StreamTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'fixture failure'):stream.push(b'xx')
             self.assertTrue(self.sessions[0].closed)
             with self.assertRaises(RuntimeError):stream.push(bytes(2))
+    def test_adaptive_packet_batch_and_offset(self):
+        from time import monotonic
+        from streaming import BufferedDraft
+        events=[]
+        with BufferedDraft(self,'te',lambda *row:events.append(row)) as b:
+            for _ in range(20):b.submit(bytes(3200),monotonic())
+            b.finish()
+            self.assertEqual(b.submitted,b.processed)
+            self.assertEqual(b.processed,20)
+            self.assertEqual(events[-1][0][0].end,2)
+            self.assertLessEqual(b.peak,20)
+            with self.assertRaisesRegex(RuntimeError,'closed'):b.submit(bytes(3200),monotonic())
+    def test_overload_is_reported_without_blocking_capture(self):
+        from threading import Event
+        from time import monotonic
+        from streaming import BufferedDraft
+        seen,release=Event(),Event()
+        def slow(*args):
+            seen.set()
+            release.wait(2)
+        with BufferedDraft(self,'te',slow) as b:
+            try:
+                b.submit(bytes(3200),monotonic())
+                self.assertTrue(seen.wait(2))
+                for _ in range(20):b.submit(bytes(3200),monotonic())
+                with self.assertRaisesRegex(BufferError,'capture_overrun'):
+                    b.submit(bytes(3200),monotonic())
+            finally:
+                release.set()
+            with self.assertRaisesRegex(BufferError,'incomplete_input'):b.finish()
+        self.assertFalse(b.worker.is_alive())
+    def test_decoder_timeout_and_bad_input(self):
+        from time import monotonic
+        from streaming import BufferedDraft
+        with BufferedDraft(self,'te',lambda *args:self.fail('stale result')) as b:
+            with self.assertRaises(ValueError):b.submit(b'a',monotonic())
+            with self.assertRaises(ValueError):b.submit(bytes(3200),float('nan'))
+            b.submit(bytes(3200),monotonic()-3)
+            with self.assertRaisesRegex(TimeoutError,'decoder_overrun'):b.finish()
+    def test_preview_never_commits(self):
+        from types import SimpleNamespace
+        w=Word('draft',0,.5,False)
+        with DraftStream(self,'te') as d:
+            self.assertEqual(d._words([SimpleNamespace(open=(w,),tail=())]),[])
+            self.assertEqual(d.preview[0].text,'draft')
+            self.assertEqual(d._words([Commit([w])])[0].text,'draft')
+            self.assertFalse(d.preview)
 if __name__=='__main__':unittest.main(verbosity=2)

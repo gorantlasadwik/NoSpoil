@@ -266,7 +266,7 @@ $("auto").onchange=()=>{resetResults();if(linked&&$("auto").checked)automatic()}
 $("find").onclick=()=>{if(!$("rights").checked||!$("query").value.trim()){say("log","Enter a title and confirm sharing first.");return}automatic(true)};
 async function publicBytes(url,archive=false){
  const res=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer",redirect:archive?"follow":"error",cache:"no-store",
-  headers:archive?{}:{"Api-User-Agent":"NoSpoil/0.7.0 (local subtitle companion)"},signal:AbortSignal.any([network.signal,AbortSignal.timeout(15000)])});
+  headers:archive?{}:{"Api-User-Agent":"NoSpoil/0.8.0 (local subtitle companion)"},signal:AbortSignal.any([network.signal,AbortSignal.timeout(15000)])});
  if(!res.ok)throw Error("Source unavailable. Check limits or select a different source.");
  const reader=res.body.getReader(),chunks=[];let size=0;
  while(true){

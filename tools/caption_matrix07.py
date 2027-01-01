@@ -10,7 +10,7 @@ if __name__=='__main__':
     with tempfile.TemporaryDirectory() as td,sync_playwright() as pw:
         tmp=Path(td)
         folder=tmp/'addon'
-        with zipfile.ZipFile('build/NoSpoil-companion-0.7.0.zip') as z:z.extractall(folder)
+        with zipfile.ZipFile('build/NoSpoil-companion-0.8.0.zip') as z:z.extractall(folder)
         manifest=folder/'manifest.json'
         m=json.loads(manifest.read_bytes())
         m['host_permissions']=[h for h in m.pop('optional_host_permissions') if '.blender.org/' in h]
@@ -58,5 +58,5 @@ if __name__=='__main__':
                 print(row['title'],row['language'],row.get('error') or row['cues'],flush=True)
             record=dict(browser=ctx.browser.version,distinct_files=len(memo),automatic=sum(bool(x.get('automatic')) for x in memo.values()),parsed=sum('cues' in x for x in memo.values()),cues=sum(x.get('cues',0) for x in memo.values()),flags=sum(x.get('flags',0) for x in memo.values()),labels=False,rows=result)
             print({k:v for k,v in record.items() if k!='rows'})
-            Path('evidence/caption-matrix-07.json').write_text(json.dumps(record,indent=2))
+            Path('evidence/caption-matrix-08.json').write_text(json.dumps(record,indent=2))
         finally:ctx.close()

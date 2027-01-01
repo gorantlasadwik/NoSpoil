@@ -3,7 +3,7 @@ from pathlib import Path
 from importlib.metadata import version
 import argparse,sys,json,hashlib
 from draft import pack,PACKS,timecode,commit,LANGUAGES,optional_english
-from multilingual import Token,script,scripts
+from multilingual import Token,script,scripts,credible_switch,recover_switch
 RATE=16000
 def blocks(chunks):
     """Stay near 90 seconds. Prefer a 240 ms quiet interval before each boundary."""
@@ -63,7 +63,11 @@ def generate(media,dest,packs,mode,indic_packs=None):
     for offset,pcm,uncertain in blocks(_audio.chunks(media)):
         if offset+len(pcm)>=360000*RATE:raise ValueError('duration_limit')
         heard,method=recognize(model,pcm,mode) if pcm.any() else ([], 'digital_silence')
-        if second and {'te','latin'}<=scripts(heard):
+        if second and scripts(heard)=={'te'} and len(pcm)<=30*RATE:
+            import numpy as np
+            margin=recover_switch(np.clip(pcm*32768,-32768,32767).astype('<i2'),heard,second)
+            if margin:heard,method=margin,'margin_consensus'
+        if second and method!='margin_consensus' and {'te','latin'}<=scripts(heard):
             from multilingual import refine_english
             import numpy as np
             heard,count=refine_english(np.clip(pcm*32768,-32768,32767).astype('<i2'),heard,second)
@@ -98,6 +102,8 @@ def generate(media,dest,packs,mode,indic_packs=None):
     after=media.stat()
     if (before.st_ino,before.st_size,before.st_mtime_ns)!=(after.st_ino,after.st_size,after.st_mtime_ns):raise ValueError('changed_media')
     if not tokens or not {'en':{'latin'},'te':{'te'},'mixed':{'latin','te'}}.get(mode,set())<=seen:raise ValueError('language_unconfirmed')
+    if mode=='mixed' and not credible_switch(Token(t['token'],t['start']/1e6,t['end']/1e6,False) for t in tokens):
+        raise ValueError('language_unconfirmed')
     data=''.join(f'{i}\n{timecode(a)} --> {timecode(b)}\n{t}\n\n' for i,(a,b,t) in enumerate(groups,1))
     if len(data.encode())>8388608:raise ValueError('track_limit')
     meta=dict(version=1,draft=True,language=mode,pack=PACKS[key][1],corrections=[],review_required=True,

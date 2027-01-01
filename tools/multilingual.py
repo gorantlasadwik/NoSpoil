@@ -127,6 +127,85 @@ def mixed_regions(model,x):
                 return parts,attempts,'joined'
     return [],attempts,None
 
+
+def credible_switch(words):
+    """A Latin loan, acronym or suffix inside a Telugu phrase is weak evidence."""
+    import itertools
+    runs=[(kind,list(group)) for kind,group in itertools.groupby(words,key=lambda w:script(w.text))
+          if kind in ('te','latin')]
+    if not any(kind=='te' for kind,_ in runs):return False
+    for i,(kind,part) in enumerate(runs):
+        if kind!='latin':continue
+        lexical=[w for w in part if any(c.isalpha() for c in w.text)]
+        if len(lexical)<2:continue
+        # A short embedded term followed immediately by a Telugu case marker
+        # may be a transcription choice within one Telugu utterance.
+        if i and i+1<len(runs) and len(lexical)<=2:
+            following=runs[i+1][1][0]
+            if following.start-part[-1].end<.16 and following.text.strip('.,?!') in (
+                    'లో','కు','తో','ని','కి','గా','పై','ను','లు','లొ','లోని'):
+                continue
+        return True
+    return False
+
+
+def recover_switch(x,primary,english):
+    """Look only in an uncovered margin. Require matching independent decodes.
+
+    Do not translate or replace an existing Telugu word. Require timestamps
+    consistent with the source and abstain when either edge is ambiguous.
+    """
+    import numpy as np
+    if not primary or len(x)>30*16000 or scripts(primary)!={'te'}:return []
+    if any(a.end>b.start for a,b in zip(primary,primary[1:])):return []
+    def key(w):
+        return ''.join(c for c in w.text.casefold() if c.isalpha())
+    proposals=[]
+    for head in (False,True):
+        lo,hi=(0,primary[0].start) if head else (primary[-1].end,len(x)/16000)
+        if not .55<=hi-lo<=8:continue
+        # Do not let priming silence become a real word.
+        span=x[round(lo*16000):round(hi*16000)]
+        if len(span)<3200 or np.count_nonzero(np.abs(span.astype('i4'))>128)<1200:continue
+        variants=[]
+        for delta in (0,.10,-.08):
+            a=0 if head else max(0,round((lo-delta)*16000))
+            b=min(len(x),round((hi+delta)*16000)) if head else len(x)
+            signal=np.pad(x[a:b],(5600,8000))
+            heard,missing=isolate(english,signal,'en',regions=[(0,len(signal))])
+            if missing or scripts(heard)!={'latin'}:continue
+            shift=a/16000-.35
+            ws=[Token(w.text,max(lo,w.start+shift),min(hi,w.end+shift),w.join) for w in heard
+                if w.start+shift>=lo-.06 and w.end+shift<=hi+.06]
+            if not 2<=len(ws)<=16 or any(not key(w) or w.start+.01>=w.end for w in ws):continue
+            if any(l.end>r.start for l,r in zip(ws,ws[1:])):continue
+            if len(set(map(key,ws)))<2:continue
+            for prev in variants:
+                # A boundary consonant sometimes adds a spurious leading word.
+                n=min(len(prev),len(ws))
+                if abs(len(ws)-len(prev))>1:continue
+                left,right=(prev[:n],ws[:n]) if head else (prev[-n:],ws[-n:])
+                if not all(key(l)==key(r) and max(abs(l.start-r.start),abs(l.end-r.end))<=.20
+                           for l,r in zip(left,right)):continue
+                proposals.append(left+list(primary) if head else list(primary)+left)
+                break
+            else:
+                variants.append(ws)
+                continue
+            break
+    return proposals[0] if len(proposals)==1 else []
+
+
+def paired_mixed(path,te,english):
+    try:
+        return choose(path,te,'mixed')
+    except ValueError as exc:
+        if str(exc)!='language_unconfirmed' or english is None:raise
+        result=recover_switch(decode(path),te.transcribe(path,language='te').words,english)
+        if not result or not credible_switch(result):raise
+        return result,dict(method='margin_consensus',review_required=True,
+                           warnings=['unverified_language_boundary'])
+
 def choose(path,model,mode):
     """Compare full recognition with an independent pass over speech regions."""
     x=decode(path)
@@ -152,7 +231,7 @@ def choose(path,model,mode):
             method='isolated'
         else:
             warnings.append('script_missing')
-    if not expected<=scripts(chosen):raise ValueError('language_unconfirmed')
+    if not expected<=scripts(chosen) or mode=='mixed' and not credible_switch(chosen):raise ValueError('language_unconfirmed')
     return chosen,dict(method=method,passes=attempts,review_required=True,warnings=warnings)
 
 

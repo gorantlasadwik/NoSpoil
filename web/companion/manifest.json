@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NoSpoil Companion",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Fetch permitted subtitles on demand or automatically after opt-in. Follow an authorized player or a manual clock.",
   "action": {
     "default_title": "Open subtitle companion"

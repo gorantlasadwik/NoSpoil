@@ -44,7 +44,7 @@ const reviewScripts=(()=>{
 const dialogueReview=(()=>{
  const clean=s=>s.normalize("NFKC").toLowerCase().replace(/[\u200c\u200d\u0640\u064b-\u065f\u0670\u200e\u200f\u061c]/gu,"").replace(/[^\p{L}\p{M}\p{N}]+/gu," ").trim();
  const rows=[
- ["te","ఎవరు|ఎవరో|ఎవడు|ఎవరీ|అతనెవరు|ఆమెవరు|ఎవరున్నారు|వచ్చిందెవరు|గెలిచిందెవరు|చూసిందెవరు|చేసిందెవరు|చెప్పిందెవరు|పిలిచిందెవరు|వచ్చినదెవరు|వచ్చినవారెవరు|అదెవరు|ఎవరది|ఎవరిది|ఎవరతను|ఎవరామె|ఎవరు చెప్పారు|evaradi|yevaradi|evaru ra|evaru|yevaru|evaro|yevaro|evadu","నా|మా|మన|నీ|మీ|అది నా|అది మా|అది మన|ఆ సాక్షి నా|ఆ సాక్షి మా|ఆమె నా|ఆమె మా|అతను నా|అతను మా|తను నా|తను మా|అతనే|ఆమెనే|తనే|naa|maa|mana|mee|adi naa|adi maa|aame naa|athanu maa|tanu naa","కాదు|కాదేమో|తెలియదు|బహుశా|కాదని|ఎవరో|రాలేదు|లేదు|కావచ్చు|kaadu|kadu|ledu|teliyadu"],
+ ["te","ఎవరు|ఎవరో|ఎవడు|ఎవరీ|అతనెవరు|ఆమెవరు|ఎవరున్నారు|వచ్చిందెవరు|గెలిచిందెవరు|చూసిందెవరు|చేసిందెవరు|చెప్పిందెవరు|చంపిందెవరు|దొంగిలించిందెవరు|పిలిచిందెవరు|వచ్చినదెవరు|వచ్చినవారెవరు|అదెవరు|ఎవరది|ఎవరిది|ఎవరతను|ఎవరామె|ఎవరు చెప్పారు|evaradi|yevaradi|evaru ra|evaru|yevaru|evaro|yevaro|evadu","నా|మా|మన|నీ|మీ|అది నా|అది మా|అది మన|ఆ సాక్షి నా|ఆ సాక్షి మా|హంతకుడు మా|హంతకుడు నా|హంతకుడు మన|నిందితుడు మా|నిందితుడు మన|నిందితుడు నా|దొంగ మా|దొంగ నా|విజేత మా|విజేత నా|విజేత మన|ఆమె నా|ఆమె మా|అతను నా|అతను మా|తను నా|తను మా|అతనే|ఆమెనే|తనే|naa|maa|mana|mee|adi naa|adi maa|aame naa|athanu maa|tanu naa","కాదు|కాదేమో|తెలియదు|బహుశా|కాదని|ఎవరో|రాలేదు|లేదు|కావచ్చు|kaadu|kadu|ledu|teliyadu"],
  ["hi","कौन|किसने|किसका|kaun|kisne","मेरी|मेरा|मेरे|वह मेरी|वो मेरी|वो मेरा|वह मेरा|वो मेरे|meri|mera","नहीं|नही|शायद|पता|nahi|nahin"],
  ["ta","யார்|யாரு","என்|எனது|நம்ம|அது என்","இல்லை|தெரியாது"],
  ["kn","ಯಾರು|ಯಾರದು","ನನ್ನ|ನಮ್ಮ|ಅದು ನನ್ನ","ಅಲ್ಲ|ಗೊತ್ತಿಲ್ಲ"],
@@ -58,7 +58,7 @@ const dialogueReview=(()=>{
  ["as","কোন","মোৰ|আমাৰ","নহয়"],
  ["ne","को|कसले","मेरो|मेरी|हाम्रो","होइन|थाहा"],
  ["si","කවුද","මගේ|අපේ","නැහැ"],
- ["en","who|whose|whom","my|our|it was|it is|that was|the culprit was|the killer was","not|never|maybe|no|nobody|nothing|someone|perhaps|called|went|said|think|probably|don t|wasn t"],
+ ["en","who|whose|whom|which of them|which team member|which suspect|which one of them","my|our|it was|it is|that was|the culprit was|the killer was|the thief was|the winner was|the witness was|the caller was|the sender was|the spy was|the murderer was|your father is|your mother is|your brother is|your sister is","not|never|maybe|no|nobody|nothing|someone|perhaps|called|went|said|think|probably|don t|wasn t"],
  ["es","quién|quienes|quiénes","mi|mis|fue|era|es mi","no|nadie|quizás"],
  ["fr","qui","mon|ma|mes|c est|c était","ne|pas|jamais|personne|peut être"],
  ["de","wer|wen|wem","mein|meine|es war|das war","nicht|keine|niemand|vielleicht"],
@@ -161,7 +161,7 @@ const dialogueReview=(()=>{
  const uncertain=/\b(?:never|not|maybe|no|nobody|nothing|perhaps|called|said|went|seems|think|probably|unknown|someone|unsure|guess|wasn t|isn t|don t|no one|kaadhu|kadhu|kaadu|kadu|anukunta|emo|kavachu|telidu|ledu|ledhu)\b/u;
  const teUncertain=/(?:^| )(?:కా?దు|కాద|కావచ్చ|తెలీదు|తెలియదు|ఉండొచ్చు|లేదు|లేద|అనుకుంట|చెప్పి|అడిగి|బహుశా|అయితే|అనిపిస్త|ఎవరో|లేక|లేదా|అన్నాడు|అన్నారు|ఏమో)/u;
  const role=/^(?:sister|brother|mother|father|dad|mum|mom|aunt|uncle|son|daughter|friend|neighbou?r|teacher|principal|doctor|librarian|driver|captain|guard|courier|gardener|mayor|judge|manager|boss|partner|assistant|lawyer|detective|nurse|officer|pilot|president|coach|chef|singer|cousin|husband|wife|witness|grandmother|grandfather|grandma|grandpa|twin|colleague|roommate|flatmate|housemate|landlord|landlady|stepfather|stepmother|stepsister|stepbrother|stepdaughter|stepson|stepdad|stepmom|classmate|sibling)$/u;
- const ordinary=/\b(?:or|and|either|but|if|might|probably|yesterday|today|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|autumn|fall|winter|spring|summer|christmas|easter|thanksgiving|halloween|diwali|eid|ramadan|january|february|march|april|june|july|august|september|october|november|december|in|at|on|under|to|from|with|by|for|near|behind|looks|lives|works|wants|knows|saw|asked|told|called|left|going|thinks|used|says|could|would)\b/u;
+ const ordinary=/\b(?:midnight|noon|may|london|delhi|mumbai|paris|berlin|hyderabad|surprise|team|honor|apparently|or|and|either|but|if|might|probably|yesterday|today|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|autumn|fall|winter|spring|summer|christmas|easter|thanksgiving|halloween|diwali|eid|ramadan|january|february|march|april|june|july|august|september|october|november|december|in|at|on|under|to|from|with|by|for|near|behind|looks|lives|works|wants|knows|saw|asked|told|called|left|going|thinks|used|says|could|would)\b/u;
  // For possessives and broad copulas, require evidence that the reply identifies a person.
  // The editable watch list remains available for names and spellings outside these sets.
  const people={
@@ -207,7 +207,7 @@ const dialogueReview=(()=>{
    if(lex.has(end)||role.test(end)||end.endsWith("ే")&&lex.has(end.slice(0,-1)))return true;
    if(end.endsWith("ే")&&lex.has(end.slice(0,-1)+"ు"))return true;
    if(tokens.length===2&&lex.has(tokens[0])&&end==="గారు")return true;
-   if(tokens.length===2&&lex.has(tokens[0])&&!/(?:వయసు|పని|పేరు|ఇల్లు|వెళ్ళ|వెళ్ల|క్కడ|తున్న|న్నారు|న్నది|తుంది|పోయ|లేడు|మాట|లేదు|తాడు|[ిీ]ంది|ాడు|ారు)/u.test(end)&&/^\p{Script=Telugu}[\p{Script=Telugu}\p{M}]+$/u.test(end))return true;
+   if(tokens.length===2&&lex.has(tokens[0])&&!/(?:వయసు|పని|పేరు|ఇల్లు|భోజనం|కారు|ఫోన్|పుస్తకం|బండి|సంచి|బ్యాగు|వస్తువు|బట్టలు|దుకాణం|వెళ్ళ|వెళ్ల|క్కడ|తున్న|న్నారు|న్నది|తుంది|పోయ|లేడు|మాట|లేదు|తాడు|[ిీ]ంది|ాడు|ారు)/u.test(end)&&/^\p{Script=Telugu}[\p{Script=Telugu}\p{M}]+$/u.test(end))return true;
   }
   if(code==="ja")return lex.has(answer.replace(/(?:です|だ|でした|だった)$/u,""));
   if(code==="ko")return lex.has(answer.replace(/(?:이야|야|입니다|이에요|예요|이다)$/u,""));
@@ -265,7 +265,8 @@ const dialogueReview=(()=>{
    if(!within&&(!permitted(prev)||prevUnsafe||!endQ.test(visibleQ(prev.text))||c.start-prev.end>5000000))continue;
    const rawQ=within?parts[0]:prev.text, q=clean(rawQ);
    const raw=parts.at(-1).trim().replace(/[”’»"』」]+$/gu,"");
-   if(!q||a.length>84||a.split(" ").length>8||/[.!。！।…]\s*\p{L}/u.test(raw))continue;
+   const sentence=raw.replace(/\b(Dr|Mr|Mrs|Ms|Prof)\.(?=\s+\p{Lu})/gu,"$1");
+   if(!q||a.length>84||a.split(" ").length>8||/[.!。！।…]\s*\p{L}/u.test(sentence))continue;
    const disclosed=t=>match(q,t)||earlier.some(h=>match(h,t));
    const qa=q.split(" "),aa=a.split(" ");
    let first=0,last=0;
@@ -299,22 +300,25 @@ const dialogueReview=(()=>{
    if(pair.code==="hi")answer=answer.replace(/ (?:है|हैं|थे|थी|था)$/u,"");
    if(pair.code==="bo")answer=answer.replace(/ རེད$/u,"");
    if(pair.code==="en"){
-    answer=answer.replace(/^(my|our|the|a|an|your) /,"");
+    answer=answer.replace(/^(my|our|the|a|an|your|her|his|their) /,"");
     const head=answer.split(" ").at(-1);
+    const mixedKin=(lang==="mixed"||qs.some(x=>x.code==="te"))&&family.has(head);
+    if(/^(?:dr|mr|mrs|ms|prof|professor|sir|miss)$/u.test(answer))continue;
+    if(prefix.startsWith("the ")&&role.test(head)&&answer.includes(" ")&&!/^(?:step|elder|younger|older|twin) /u.test(answer))continue;
     const named=/\s\p{Lu}[\p{L}\p{M}'’-]{1,40}[.!]?$/u.test(raw);
     const te=/^(?:నా|మా|మన|నీ|మీ) [\p{Script=Telugu}\p{M}]+$/u.test(answer);
-    if(!role.test(head)&&!named&&!te||ordinary.test(a)||/\b(?:new|north|south|east|west|san|santa|los|mount|lake|fort|port) \p{L}/u.test(answer))continue;
+    if(!role.test(head)&&!named&&!te&&!mixedKin||ordinary.test(a)||/\b(?:new|north|south|east|west|san|santa|los|mount|lake|fort|port) \p{L}/u.test(answer))continue;
     if(!te&&!role.test(head)&&answer.split(" ").length>1){
-     const names=raw.replace(/[.!]$/u,"").split(/\s+/u).slice(-answer.split(" ").length);
+     const names=sentence.replace(/[.!]$/u,"").split(/\s+/u).slice(-answer.split(" ").length);
      if(!names.every(w=>/^\p{Lu}/u.test(w)||role.test(clean(w))))continue
     }
    }
    const emphaticName=pair.code==="te"&&["అతనే","ఆమెనే","తనే"].includes(prefix)&&/^[\p{Script=Telugu}\p{M}]{2,30}$/u.test(answer);
-   if(!emphaticName&&!personEvidence(pair.code,answer,raw))continue;
+   if(!emphaticName&&!personEvidence(pair.code,answer,sentence))continue;
    if(!answer||answer.split(" ").length>4||disclosed(answer))continue;
    const finalWord=answer.split(" ").at(-1);
    if(finalWord.length>=2&&disclosed(finalWord))continue;
-   if(lang==="mixed"&&family.get(finalWord)?.some(disclosed))continue;
+   if((lang==="mixed"||pair.code==="te")&&family.get(finalWord)?.some(t=>(lang==="mixed"||/\p{Script=Telugu}/u.test(t))&&disclosed(t)))continue;
    const question=qs.includes(pair)?pair:qs[0];
    found.push({cue:c.id,reason:within?"question_and_answer":"identity_answer",question:question.code,answer:pair.code,review_only:true})
   }

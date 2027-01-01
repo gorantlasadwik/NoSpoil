@@ -4,7 +4,7 @@ import tempfile,tkinter as tk,time,sys,subprocess,zipfile,json,hashlib
 lab=Path('research/lab')
 with tempfile.TemporaryDirectory() as td:
     root=Path(td);app=root/'worker'
-    with zipfile.ZipFile('build/NoSpoil-jobs-0.7.0.zip') as z:z.extractall(app)
+    with zipfile.ZipFile('build/NoSpoil-jobs-0.8.0.zip') as z:z.extractall(app)
     sys.path.insert(0,str(app))
     from workbench import Workbench
     import pack_manager as pm

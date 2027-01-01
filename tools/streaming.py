@@ -23,13 +23,22 @@ class DraftStream:
         self.base = self.size = self.quiet = 0
         self.rotations = self.forced = 0
         self.current = None
+        self.preview = ()
         self.closed = False
 
     def _words(self, events):
         from tinyasr import Commit
         origin = self.base / self.RATE
-        return [DraftWord(w.text, origin+w.start, origin+w.end, w.join)
-                for event in events if isinstance(event, Commit) for w in event.words]
+        def converted(ws):
+            return tuple(DraftWord(w.text,origin+w.start,origin+w.end,w.join) for w in ws)
+        final=[]
+        for event in events:
+            if isinstance(event,Commit):
+                final.extend(converted(event.words))
+                self.preview=()
+            elif hasattr(event,'open') and hasattr(event,'tail'):
+                self.preview=converted((*event.open,*event.tail))
+        return final
 
     def _end(self):
         stream, self.current = self.current, None
@@ -38,6 +47,7 @@ class DraftStream:
         try:
             return self._words(stream.finish())
         finally:
+            self.preview=()
             stream.close()
             self.base += self.size
             self.size = self.quiet = 0
@@ -81,3 +91,164 @@ class DraftStream:
 
     def __exit__(self, *exc):
         self.close()
+
+class BufferedDraft:
+    """One capture thread, one decoder thread. Never discard audio to catch up.
+
+    Submit contiguous 100 ms packets. Decoder backlog is capped at 2 seconds.
+    An overflow or decode failure cancels the session and must be reported.
+    """
+    def __init__(self, model, language, receive, revise=None):
+        from threading import Thread, Event
+        from queue import Queue
+        self.decoder = DraftStream(model, language)
+        self.queue = Queue(maxsize=20)
+        self.stop = Event()
+        self.error = None
+        self.receive = receive
+        self.revise = revise
+        self.peak = self.submitted = self.processed = 0
+        self.max_lag = self.max_age = self.busy = self.peak_call = 0.
+        self.closed = False
+        self.worker = Thread(target=self._consume, name="caption-decode", daemon=True)
+        self.worker.start()
+
+    def _consume(self):
+        from queue import Empty
+        from time import monotonic
+        try:
+            last_preview=()
+            with self.decoder as decoder:
+                while not self.stop.is_set():
+                    try:
+                        item = self.queue.get(timeout=.1)
+                    except Empty:
+                        if not self.closed:
+                            continue
+                        item = None
+                    if self.stop.is_set():
+                        break
+                    t = monotonic()
+                    if item is None:
+                        words = decoder.finish()
+                    else:
+                        packet, stamp = item
+                        self.max_lag = max(self.max_lag, t-stamp)
+                        # Native streaming previews cost more on small blocks.
+                        # Batch only packets that have already arrived.
+                        while len(packet) < 32000:
+                            try:
+                                block, stamp = self.queue.get_nowait()
+                            except Empty:
+                                break
+                            packet += block
+                        words = decoder.push(packet)
+                        self.processed += len(packet)//3200
+                    cost = monotonic()-t
+                    self.busy += cost
+                    self.peak_call = max(self.peak_call,cost)
+                    if self.stop.is_set():
+                        break
+                    if self.processed:
+                        age = max(0.,monotonic()-stamp)
+                        self.max_age = max(self.max_age,age)
+                        if age > 2.0:
+                            raise TimeoutError("decoder_overrun")
+                        delay = max(0.,age+self.processed/10-words[-1].end) if words else None
+                        self.receive(words, delay, self.processed, age)
+                        if self.revise and (last_preview!=decoder.preview or words and decoder.preview):
+                            last_preview=decoder.preview
+                            lag=max(0.,age+self.processed/10-last_preview[-1].end) if last_preview else None
+                            self.revise(last_preview,lag,self.processed,age)
+                    if item is None:
+                        break
+        except BaseException as exc:
+            self.error = exc
+            self.stop.set()
+
+    def submit(self, packet, stamp):
+        from queue import Full
+        if self.error:
+            raise self.error
+        if self.closed or self.stop.is_set():
+            raise RuntimeError('stream_closed')
+        from math import isfinite
+        if not isfinite(stamp):raise ValueError('invalid_capture_time')
+        if type(packet) is not bytes or len(packet)!=3200:
+            raise ValueError('expected_100ms_packet')
+        try:
+            self.queue.put_nowait((packet,stamp))
+        except Full:
+            self.stop.set()
+            raise BufferError('capture_overrun') from None
+        self.submitted += 1
+        self.peak = max(self.peak,self.queue.qsize())
+
+    def finish(self):
+        self.closed = True
+        self.worker.join(5)
+        if self.worker.is_alive():
+            self.stop.set()
+            raise TimeoutError('decoder_timeout')
+        if self.error:
+            raise self.error
+        if self.processed!=self.submitted or self.stop.is_set():
+            raise BufferError('incomplete_input')
+
+    def close(self):
+        self.stop.set()
+        self.worker.join(5)
+        if self.worker.is_alive():
+            raise TimeoutError('decoder_timeout')
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+
+def live():
+    """Opt-in delayed captions for an authorized, real-time PCM pipe."""
+    import argparse, json, time
+    from pathlib import Path
+    from importlib.metadata import version
+    from draft import pack, LANGUAGES
+    import tinyasr
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--packs',required=True,type=Path)
+    parser.add_argument('--language',required=True,choices=sorted(set(LANGUAGES)-{'mixed'}))
+    parser.add_argument('--delayed-preview',required=True,action='store_true')
+    args=parser.parse_args()
+    if version('tinyasr')!='0.3.0':
+        raise ValueError('runtime_revision')
+    model=tinyasr.Model(pack(args.packs,args.language),vad=pack(args.packs,'vad'),offline=True,threads=2)
+    def revise(words,delay,blocks,age):
+        print(json.dumps(dict(draft=True,action='replace_preview',through_ms=blocks*100,
+                              delay_ms=None if delay is None else round(delay*1000),
+                              text=''.join((' ' if i and not w.join else '')+w.text
+                                           for i,w in enumerate(words))),ensure_ascii=False),flush=True)
+    def show(words,delay,blocks,age):
+        if words:
+            print(json.dumps(dict(draft=True,action="commit_and_clear_preview",delay_ms=round(delay*1000),through_ms=blocks*100,
+                                  text=''.join((' ' if i and not w.join else '')+w.text
+                                               for i,w in enumerate(words))),ensure_ascii=False),flush=True)
+        elif blocks//10!=show.last:
+            print(json.dumps(dict(draft=True,through_ms=blocks*100,processing_ms=round(age*1000))),flush=True)
+        show.last=blocks//10
+    show.last=-1
+    sys.stdout.reconfigure(encoding="utf-8")
+    print("Delayed draft · 16 kHz mono s16le · no automatic edits",file=sys.stderr,flush=True)
+    with BufferedDraft(model,args.language,show,revise) as stream:
+        while packet:=sys.stdin.buffer.read(3200):
+            if len(packet)%2:raise ValueError("incomplete_sample")
+            stream.submit(packet.ljust(3200,b'\0'),time.monotonic())
+        stream.finish()
+
+
+if __name__=="__main__":
+    try:
+        live()
+    except (BufferError,TimeoutError,ValueError,RuntimeError,OSError) as exc:
+        print("Draft stopped. Check the input, model or decoder load.",type(exc).__name__,file=sys.stderr)
+        sys.exit(1)

@@ -13,7 +13,7 @@ def exercise(engine, channel):
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.add_init_script("""
-            window.probe = {inject:false, frames:0, altered:0, maxGap:0};
+            window.probe = {inject:false, stale:0, frames:0, altered:0, maxGap:0};
             const proto = HTMLVideoElement.prototype;
             const register = proto.requestVideoFrameCallback;
             proto.requestVideoFrameCallback = function(callback) {
@@ -22,7 +22,11 @@ def exercise(engine, channel):
                         const gap = Math.abs(this.currentTime - data.mediaTime);
                         probe.maxGap = Math.max(probe.maxGap, gap);
                         probe.frames++;
-                        if (probe.inject) {
+                        if (probe.stale > 0) {
+                            // Simulate queued callbacks delivered after a renderer stall.
+                            data = {...data, mediaTime:this.currentTime - .5, expectedDisplayTime:now-500};
+                            probe.stale--;
+                        } else if (probe.inject) {
                             data = {...data, mediaTime: this.currentTime - 0.5};
                             probe.altered++;
                         }
@@ -52,13 +56,16 @@ def exercise(engine, channel):
         expect(status).to_have_text("Approved edits")
         report = {"browser": channel, "version": browser.version, "normal": 0}
         try:
-            for _ in range(5):
+            for attempt in range(5):
                 video.evaluate("v => {v.currentTime = 14.6}")
                 expect(captions).to_have_text("The only witness was")
+                if attempt == 0:
+                    page.evaluate("probe.stale=3")
                 video.evaluate("v => v.play()")
                 expect(captions).to_have_text("my sister.")
                 video.evaluate("v => v.pause()")
                 expect(status).to_have_text("Approved edits")
+                assert page.evaluate("probe.stale===0")
                 report["normal"] += 1
             video.evaluate("v => {v.currentTime = 13}")
             expect(captions).to_have_text("The only witness was")
@@ -89,5 +96,6 @@ def exercise(engine, channel):
 
 if __name__ == "__main__":
     with sync_playwright() as engine:
-        for channel in ("msedge", "chrome"):
+        import sys
+        for channel in sys.argv[1:] or ("msedge", "chrome"):
             exercise(engine, channel)
