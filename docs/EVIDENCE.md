@@ -1,6 +1,6 @@
 # Test evidence
 
-401 public records at release time. Test methods are in [the verification guide](testing.md). The files span multiple editions, including interrupted runs, negative controls and retries. See the [acceptance results](acceptance.md) before interpreting them.
+404 public records at release time. Test methods are in [the verification guide](testing.md). The files span multiple editions, including interrupted runs, negative controls and retries. See the [acceptance results](acceptance.md) before interpreting them.
 
 | Record | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -109,6 +109,7 @@
 | [encoder-line.jsonl](../evidence/encoder-line.jsonl) | 7633 | `a028225b8d167fb111e4b17421de97bf9003208bd3fc92a7a2ea638a6930752c` |
 | [encoder.json](../evidence/encoder.json) | 2563 | `4bcf257cdd363b999cfc26495b1d52dcc110b370ff11c112c825f73596b3de61` |
 | [endurance-07.json](../evidence/endurance-07.json) | 3599 | `20a44d9c0ae361aa7a8ffbb93b091f10ddd0a24bb34c1f1ef404e57feff3311c` |
+| [endurance-081.json](../evidence/endurance-081.json) | 971 | `69d152b3320858f1ded609ea3fa2f2a3a32ea44687d7c3e5c82d77a5aa387147` |
 | [eval07-08.txt](../evidence/eval07-08.txt) | 222 | `06bf122e29f7982451dccc6a6d8de4f77feefefc95ce7bbd2b660994bf24b48e` |
 | [extension-07.txt](../evidence/extension-07.txt) | 1523 | `27d503b79402730731bb1a416379e1832a18901118839c833aa59055186294aa` |
 | [extension-08.txt](../evidence/extension-08.txt) | 1657 | `5fca5c967b0a549ef8ae4ecc71bef17b14c0143af392fc279f67af54d94a1af1` |
@@ -240,6 +241,7 @@
 | [opening-081.txt](../evidence/opening-081.txt) | 670 | `62988366aba62f9fee7b61e97456a153095f571ffcdc91867a6f0f5ac1c373e5` |
 | [owned.txt](../evidence/owned.txt) | 267 | `f5f798b42f19d75644f33485723958bdfccf78179c67104535672bfea20da80c` |
 | [paced-08.jsonl](../evidence/paced-08.jsonl) | 5713 | `6e11377ae971410a71f2b3035699a1137533d3ddf3985be0c8babe5519fff385` |
+| [paced-120-081.jsonl](../evidence/paced-120-081.jsonl) | 127152 | `c2281648cc49f33cfc3b32089b8063ac0734829ab80ce9fcbc4dda06d49ba859` |
 | [paced-first-07.jsonl](../evidence/paced-first-07.jsonl) | 1986 | `463c80ca66df717e194a99d75ed938df5817275f3ebc441f54a210ca3b02b52f` |
 | [paced-initial-08.jsonl](../evidence/paced-initial-08.jsonl) | 2424 | `1aa5264431723512a63342262e26057bf8c7bf0edc7f490c627f0b7b0fe4b328` |
 | [pack-languages.txt](../evidence/pack-languages.txt) | 300 | `1e0c2ebca0db108795375c76bb2ff6f7ea9fd5fd84613c9bb8a24826ebce17c3` |
@@ -299,6 +301,7 @@
 | [rebuild-06.txt](../evidence/rebuild-06.txt) | 1029 | `9ba9572c2ca95d36b75e9bceee11a4da2d40e231bd3f656e7627b2337b208e38` |
 | [rebuild-07.txt](../evidence/rebuild-07.txt) | 1225 | `110e4a241d0f33001a0e92f1e72630b67b9a3962a409b3895dfd88b449366fb6` |
 | [rebuild-08.txt](../evidence/rebuild-08.txt) | 1256 | `08453414811d58a179d4c8247d3b5ff069a399684348ec739ac8205805d7d356` |
+| [rebuild-081.txt](../evidence/rebuild-081.txt) | 1227 | `bc278e02e6742696bdd96eb8195acc7efb540adf07f59f6ccc1d87b78a05b209` |
 | [rebuild.txt](../evidence/rebuild.txt) | 617 | `6e619d94020f9b7b95d6c8fa4d480a276f2b8365a64b6c796c739d171ea03bce` |
 | [recheck.json](../evidence/recheck.json) | 6787 | `ef4c05db3c78b15de196f9ace87701ce676b5a9271cc181f12736f18d9a786a9` |
 | [recovery.txt](../evidence/recovery.txt) | 233 | `16414bbcf4dd2a06a994229f1bf42467e8b1528e8981cd5ce95dcba6c0a4de3a` |

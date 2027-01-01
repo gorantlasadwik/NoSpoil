@@ -6,6 +6,8 @@ The desktop editor, Local and Companion can import an online subtitle after expl
 
 The new Jobs opening retry recovered the last missing mixed draft. There were 153 word errors over 748 words in 78 constructed examples. All 202 single-language controls were declined by mixed mode. The source-level release check confirms these counts. No automatic timing or unreviewed dialogue changes. Keep Original selected.
 
+The [Windows endurance trial](evidence/endurance-081.json) recorded 72,000 packets, 31 stream rotations and all 144 expected targets in 120 minutes. Sampled RSS peaked at 137.52 MB and fell 0.87 MB from minute 15 to minute 120. The sparse replay met the processing and memory targets. P95 last-word commit delay was 3.20 seconds. No live promotion. [Raw observations](evidence/paced-120-081.jsonl) · [Build checks](evidence/rebuild-081.txt) · [Three-host application CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53127670962).
+
 The remaining decisions require independent annotation and human E01–E03 results, physical device and accessibility trials, authorized service interfaces and live keyed access. The [research record](research/G0-2026-12-31.md) covers unresolved dependencies. The desktop packages are unsigned. The engine and Debian CLI remain 0.8.0.
 
 # NoSpoil 0.8.0

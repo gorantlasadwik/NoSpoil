@@ -1,0 +1,29 @@
+PASS cargo test --offline --locked
+PASS cargo build --offline --locked --release
+PASS cargo build --offline --locked --release --lib --target wasm32-unknown-unknown
+PASS python.exe tools/notices.py
+PASS python.exe tools/package.py
+PASS python.exe tools/quality_tests.py
+PASS node tests/adapter.mjs
+PASS node tests/context08.mjs
+PASS node tests/dialogue.mjs
+PASS node tests/challenge07.mjs
+PASS node tests/guardrails07.mjs
+PASS node tests/eval07.mjs
+PASS node tests/answer07.mjs
+PASS python.exe tools/streaming_test.py
+PASS python.exe research/precision.py
+PASS python.exe research/challenge.py
+PASS python.exe tools/kodi_check.py
+PASS python.exe tools/sources_test.py
+PASS byte-identical local Kodi test package
+PASS nospoil.exe export fixtures/witness.srt fixtures/golden.json build/out.srt
+PASS isolated golden byte comparison
+NoSpoil-companion-0.8.1.zip different files []
+PASS byte-identical archive NoSpoil-companion-0.8.1.zip
+NoSpoil-desktop-0.8.1.zip different files []
+PASS byte-identical archive NoSpoil-desktop-0.8.1.zip
+NoSpoil-extension-0.8.1.zip different files []
+PASS byte-identical archive NoSpoil-extension-0.8.1.zip
+NoSpoil-jobs-0.8.1.zip different files []
+PASS byte-identical archive NoSpoil-jobs-0.8.1.zip

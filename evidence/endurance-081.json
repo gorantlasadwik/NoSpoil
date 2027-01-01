@@ -1,0 +1,36 @@
+{
+  "host": "Windows-11-10.0.26300-SP0",
+  "threads": 2,
+  "init": 0.6732348999939859,
+  "minutes": 120,
+  "max_intake_s": 0.08751049963757396,
+  "p99_intake_s": 0.0007532997988164425,
+  "peak_queue": 13,
+  "peak_decoder_s": 1.3502393001690507,
+  "max_wait_s": 1.2507384000346065,
+  "max_age_s": 1.350704399868846,
+  "rtf": 0.061765488770324735,
+  "blocks": 72000,
+  "rotations": 31,
+  "automatic": false,
+  "elapsed": 7200.239978199825,
+  "hits": 144,
+  "expected": 144,
+  "peak_sampled_rss": 137523200,
+  "growth_bytes": -872448,
+  "memory_target_met": true,
+  "rtf_target_met": true,
+  "live_qualified": false,
+  "last_word_of_commit": {
+    "count": 192,
+    "median_s": 2.2512681138232438,
+    "p95_s": 3.1963856843299254,
+    "maximum_s": 3.4110036931931518
+  },
+  "last_word_of_nonempty_preview": {
+    "count": 811,
+    "median_s": 0.4442615137431858,
+    "p95_s": 0.8806871000676892,
+    "maximum_s": 2.7613020192829936
+  }
+}

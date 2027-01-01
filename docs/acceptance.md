@@ -7,6 +7,8 @@
 * T08 tested a [live local pipe](../evidence/pipe-081.json). The [constrained processor failures](dense-08.json) preclude dependable real-time use. T09, T11 and T12 include [cancellation](../evidence/cancel-081.jsonl), [new lookup](../evidence/finder-081.txt), [launcher](../evidence/catalog-live-081.txt), [Windows](../evidence/journey-081.txt) and [extensions](../evidence/extension-081.txt). Earlier T01 and T02 playback fixtures remain unchanged.
 * Review [reproduction steps](testing.md#reproduce-081) and [open limits](../evidence/incidents-081.md). Observed scope remains narrower than G6 production qualification.
 
+The [Windows endurance trial](../evidence/endurance-081.json) recorded 72,000 packets, 31 stream rotations and all 144 expected targets in 120 minutes. Sampled RSS peaked at 137.52 MB and fell 0.87 MB from minute 15 to minute 120. The sparse replay met the processing and memory targets. P95 last-word commit delay was 3.20 seconds. No live promotion. [Raw observations](../evidence/paced-120-081.jsonl) · [Build checks](../evidence/rebuild-081.txt) · [Three-host application CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53127670962).
+
 ## 0.8.0 checks · 1 January 2027
 
 * T03 and T05 have [289 authored dialogue cases](../evidence/release-08.json), including [64 more development controls](../tests/context08.mjs). [Mixed recognition](../evidence/mixed-08.jsonl) covers 78 repeated splices, 20 new combinations and 60 single-language controls. Independent labels, fluent assessment and natural mixed-language speech remain outstanding.

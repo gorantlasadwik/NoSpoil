@@ -46,6 +46,8 @@ These are frames from the synthetic playback check. [LibVLC log](evidence/libvlc
 | Playback | [Edge](evidence/playback-edge-081.json) and [Chrome](evidence/playback-loaded-081.json) each recorded 1,100 caption transitions with 20 ms p99 absolute error. The slowest measured seeks were 53.2 and 42.4 ms. [Clock recovery](evidence/clock-081.jsonl). |
 | Recovery | [Windows install, VLC, export and rollback](evidence/journey-081.txt) · [Extension upgrades](evidence/extension-081.txt) · [Assembly checks](evidence/release-081.json). |
 
+**[Two-hour Windows speech replay](evidence/endurance-081.json)** · All 72,000 packets were processed over 31 stream restarts, with 144 of 144 expected target words. Memory changed by −0.87 MB from minute 15 to 120. Last-word delay at p95 was 0.88 s for provisional text and 3.20 s for committed text. These are [sparse repeated inputs](evidence/paced-120-081.jsonl). A [dense replay](docs/dense-08.json) hit a five-second delay on this desktop and stopped under one CPU constraint. [Test methods](docs/testing.md#reproduce-081) · [Rebuild proof](evidence/rebuild-081.txt).
+
 **Scope.** The editor can automatically flag a possible reveal for review. Automatic retiming has no independent qualification. Browser tests use authorized examples and real local playback. An external service can block tab access, deny an API call or provide no matching subtitle. [What works where](docs/compatibility.md) · [Reproduce these results](docs/testing.md#reproduce-081).
 
 ## What changed in 0.8.0
@@ -75,7 +77,7 @@ Download one package for the job you need. Windows archives are portable and uns
 | [Debian 13 amd64 CLI](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/nospoil-cli_0.8.0_amd64.deb) | Inspecting and exporting on Linux | Verify first, then run `sudo apt install ./nospoil-cli_0.8.0_amd64.deb`. |
 | [Source and test evidence](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/NoSpoil-source-and-evidence.zip) | Reviewing or rebuilding this version | Extract the archive and follow [Build](#build). |
 
-[All 50 files in eight releases](docs/DOWNLOADS.md) were downloaded without sign-in and matched their staged copies byte for byte. [Release CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53123359999) passed on all three hosts. See the [local package record](evidence/packages-08.txt).
+[All 50 files in eight releases](docs/DOWNLOADS.md) were downloaded without sign-in and matched their staged copies byte for byte. [Application CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53127670962) passed on all three hosts. See the [local package record](evidence/packages-081.txt).
 
 **Verify downloads.** Get [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/SHA256SUMS.txt) from the same release. Compare the full hash before you open the file. A matching checksum checks integrity. The archives have no publisher signature.
 
@@ -165,7 +167,7 @@ Both mixed columns include the English pass. The paired column adds Telugu CTC. 
 
 ## Test evidence
 
-**[0.8.0 application code passed GitHub Actions](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196)** on [Windows](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196/job/164501987997), [Ubuntu](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196/job/164501987655) and [macOS](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196/job/164501988006). The [workflow](.github/workflows/check.yml) lists the checks run for each platform.
+**[0.8.1 application code passed GitHub Actions](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53127670962)** on [Windows](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53127670962/job/164516864025), [Ubuntu](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53127670962/job/164516864221) and [macOS](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53127670962/job/164516864323). The [workflow](.github/workflows/check.yml) lists the checks run for each platform.
 
 The following scenario and performance tables include earlier releases. The current results are in [the 0.8.1 summary](#what-changed-in-081). All 12 scenarios have a scoped test route. T08 uses a constrained virtual machine for the slow host. T12 covers the tested packages and player versions. The participant studies and production gates remain open.
 
@@ -184,7 +186,7 @@ The following scenario and performance tables include earlier releases. The curr
 | T09 | Local pass | Malformed input, edition conflict, storage failure, job cancellation and resume | [CLI](evidence/cli-06.txt) · [Jobs](evidence/jobs-sdk.jsonl) |
 | T10 | Local pass | Unapproved service denied, no site injection, manual clock offered | [Signed-out check](evidence/rights-live.txt) · [Blocked origins](evidence/rights-06.txt) |
 | T11 | Local pass | Unique canaries in browser, CLI and diagnostics, cancellation and session clearing | [Privacy](evidence/privacy06.txt) · [Recovery](evidence/recovery.txt) |
-| T12 | Scoped pass | Clean Windows runner, desktop and native helper upgrade, Chrome extension removal, Debian upgrade, revert and purge. Disposable player trials on Linux. | [Installed journey](evidence/journey-08.txt) · [Debian](evidence/debian-07.txt) · [Chrome](evidence/extension-07.txt) · [Windows CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53122909196/job/164501987997) |
+| T12 | Scoped pass | Clean Windows runner, desktop and native helper upgrade, Chrome extension removal, Debian upgrade, revert and purge. Disposable player trials on Linux. | [Installed journey](evidence/journey-08.txt) · [Debian](evidence/debian-07.txt) · [Chrome](evidence/extension-07.txt) · [Windows CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53127670962/job/164516864025) |
 
 ### Performance and failures
 

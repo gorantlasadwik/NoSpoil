@@ -564,3 +564,9 @@ python tools/rebuild_test.py
 ```
 
 The source archive check needs the same Windows release toolchain and flags. Rebuilding from the tag is required to compare the original source ZIP, since the download audit is necessarily committed after publication.
+
+### Reading the 120-minute result
+
+The [raw Windows run](../evidence/paced-120-081.jsonl) used the same streaming code as the 0.8.0 decoder. Compare the five input hashes with the opening record of continuous-07.jsonl. Each 60-second slot is padded with silence. Two decoder threads used normal Windows scheduling while other work could run. RAM is process RSS sampled once per minute. The negative growth is an endpoint difference. It does not imply that peak memory fell. Processing time divided by audio duration includes silent intervals. Each preview may be wrong or replaced. The last word of each nonempty update supplies the delay estimate. No word onset was independently verified.
+
+Run `python tools/endurance081.py evidence/paced-120-081.jsonl` for the [published summary](../evidence/endurance-081.json) and `python research/dense08.py --experiment quiet` for the [short-pause experiment](../evidence/quiet-081.json). The latter remains a benchmark-only variation.

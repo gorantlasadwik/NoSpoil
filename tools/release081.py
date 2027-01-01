@@ -85,6 +85,9 @@ assert len(cancels)==6 and cancels[-1]['batch_resumed']==100
 assert all(x['under_target'] and not x['incomplete'] for x in cancels[:-1])
 pipe=out['pipe']=read('pipe-081.json')
 assert pipe['blocks']==250 and pipe['target_words']==4 and pipe['first_preview_s']<pipe['first_commit_s']
+from endurance081 import measure
+assert measure(root/'paced-120-081.jsonl')==read('endurance-081.json')
+assert check('rebuild-081.txt').count('PASS byte-identical archive')==4
 out['catalog_files']={k:v for k,v in read('caption-matrix-081.json').items() if k!='rows'}
 (root/'release-081.json').write_bytes((json.dumps(out,indent=2)+'\n').encode())
 print('PASS 0.8.1 packages, permission limits, 158 mixed and single-language cases, 142 controls, catalog and playback checks')
