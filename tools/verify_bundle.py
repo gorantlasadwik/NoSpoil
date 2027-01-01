@@ -5,7 +5,7 @@ root=Path('build')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 sums={name:digest for digest,name in (line.split() for line in (root/'SHA256SUMS.txt').read_text().splitlines())}
 assert set(sums)=={'NoSpoil-source-and-evidence.zip',*(
-    f'NoSpoil-{kind}-0.2.0-preview.1.zip' for kind in ('desktop','extension','jobs'))}
+    f'NoSpoil-{kind}-0.3.0-dev.1.zip' for kind in ('desktop','extension','jobs'))}
 for name,digest in sums.items():
     path=root/name
     assert sha(path)==digest
@@ -22,11 +22,11 @@ for name,digest in sums.items():
                     'tools/workbench.py','tools/package.py','research/run30.py',
                     'research/second_pass.py','research/transfer.py'}<=set(files)
         elif '-jobs-' in name:
-            for f in ['tools/workbench.py','tools/jobs.py','tools/pack_manager.py','tools/draft.py',
+            for f in ['tools/workbench.py','tools/detect.py','tools/jobs.py','tools/pack_manager.py','tools/draft.py',
                       'tools/correct.py','target/release/nospoil.exe','README.md','LICENSE',
                       'docs/NOTICE.md','docs/sbom.json','research/model-card.md']:
                 assert z.read(Path(f).name)==Path(f).read_bytes()
-            assert len(files)==11 and digest in Path('evidence/public-packages.txt').read_text()
+            assert len(files)==12 and digest in Path('evidence/public-packages.txt').read_text()
         else:
             assets={'app.js','local.js','index.html','landscape.svg','style.css'}
             extras={'nospoil.exe','NoSpoil.cmd'} if 'desktop' in name else {'manifest.json','popup.html','engine.js'}

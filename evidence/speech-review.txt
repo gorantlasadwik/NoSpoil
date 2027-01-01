@@ -1,0 +1,2 @@
+swapped False Counter({'keep_source': 15, 'speech_and_pause_review': 9, 'speech_count_mismatch': 4, 'speech_text_mismatch': 1, 'speech_onset_mismatch': 1})
+swapped True Counter({'keep_source': 15, 'speech_count_mismatch': 11, 'speech_text_mismatch': 4})

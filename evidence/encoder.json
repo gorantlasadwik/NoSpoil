@@ -1,0 +1,112 @@
+{
+  "experimental": true,
+  "training": "author intent only",
+  "human_examples": 0,
+  "qualified": false,
+  "folds": 15,
+  "models": {
+    "line": {
+      "classes": {
+        "ordinary": {
+          "n": 15,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        "comic": {
+          "n": 7,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "dramatic": {
+          "n": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "macro_f1": 0.2222222222222222,
+      "boundary_within_one": 0.0,
+      "calibration_n": 30,
+      "brier": 0.672985094903906,
+      "ece": 0.1121294895399789,
+      "abstained": 0,
+      "parameters_range": [
+        627,
+        663
+      ],
+      "correct_pairs": 0
+    },
+    "context": {
+      "classes": {
+        "ordinary": {
+          "n": 15,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "comic": {
+          "n": 7,
+          "precision": 0.6,
+          "recall": 0.42857142857142855,
+          "f1": 0.5
+        },
+        "dramatic": {
+          "n": 8,
+          "precision": 0.6,
+          "recall": 0.75,
+          "f1": 0.6666666666666666
+        }
+      },
+      "macro_f1": 0.7222222222222222,
+      "boundary_within_one": 1.0,
+      "calibration_n": 30,
+      "brier": 0.2952058341788209,
+      "ece": 0.1029938567583585,
+      "abstained": 0,
+      "parameters_range": [
+        1131,
+        1167
+      ],
+      "correct_pairs": 9
+    },
+    "context_plain": {
+      "classes": {
+        "ordinary": {
+          "n": 15,
+          "precision": 0.8823529411764706,
+          "recall": 1.0,
+          "f1": 0.9375
+        },
+        "comic": {
+          "n": 7,
+          "precision": 0.5,
+          "recall": 0.2857142857142857,
+          "f1": 0.36363636363636365
+        },
+        "dramatic": {
+          "n": 8,
+          "precision": 0.5555555555555556,
+          "recall": 0.625,
+          "f1": 0.5882352941176471
+        }
+      },
+      "macro_f1": 0.6297905525846702,
+      "boundary_within_one": 0.8666666666666667,
+      "calibration_n": 30,
+      "brier": 0.3537381518704714,
+      "ece": 0.11252707983322455,
+      "abstained": 0,
+      "parameters_range": [
+        1131,
+        1167
+      ],
+      "correct_pairs": 7
+    }
+  },
+  "unrelated_replies": {
+    "total": 24,
+    "nonordinary": 24
+  }
+}

@@ -2,278 +2,278 @@
   "units": "microseconds",
   "warm": [
     {
-      "parse": 7572,
-      "review": 6488,
-      "schedule": 486,
-      "serialize": 491,
-      "total": 22387,
-      "validation": 7348
+      "parse": 8856,
+      "review": 10463,
+      "schedule": 1143,
+      "serialize": 1100,
+      "total": 34391,
+      "validation": 12827
     },
     {
-      "parse": 7599,
-      "review": 7487,
-      "schedule": 417,
-      "serialize": 561,
-      "total": 23925,
-      "validation": 7858
+      "parse": 9854,
+      "review": 10631,
+      "schedule": 537,
+      "serialize": 729,
+      "total": 31841,
+      "validation": 10089
     },
     {
-      "parse": 7024,
-      "review": 8418,
-      "schedule": 425,
-      "serialize": 596,
-      "total": 25366,
-      "validation": 8902
+      "parse": 11444,
+      "review": 12837,
+      "schedule": 756,
+      "serialize": 966,
+      "total": 39496,
+      "validation": 13491
     },
     {
-      "parse": 7717,
-      "review": 7258,
-      "schedule": 438,
-      "serialize": 1022,
-      "total": 24497,
-      "validation": 8060
+      "parse": 17107,
+      "review": 19585,
+      "schedule": 995,
+      "serialize": 1276,
+      "total": 54085,
+      "validation": 15120
     },
     {
-      "parse": 7157,
-      "review": 7812,
-      "schedule": 347,
-      "serialize": 487,
-      "total": 23711,
-      "validation": 7907
+      "parse": 16066,
+      "review": 17391,
+      "schedule": 940,
+      "serialize": 1182,
+      "total": 51216,
+      "validation": 15635
     },
     {
-      "parse": 6963,
-      "review": 6845,
-      "schedule": 427,
-      "serialize": 519,
-      "total": 22137,
-      "validation": 7382
+      "parse": 15567,
+      "review": 17074,
+      "schedule": 816,
+      "serialize": 950,
+      "total": 50764,
+      "validation": 16355
     },
     {
-      "parse": 6316,
-      "review": 6358,
-      "schedule": 292,
-      "serialize": 494,
-      "total": 20879,
-      "validation": 7418
+      "parse": 16352,
+      "review": 17707,
+      "schedule": 671,
+      "serialize": 1112,
+      "total": 51301,
+      "validation": 15456
     },
     {
-      "parse": 6940,
-      "review": 6941,
-      "schedule": 366,
-      "serialize": 563,
-      "total": 22767,
-      "validation": 7955
+      "parse": 9422,
+      "review": 11861,
+      "schedule": 551,
+      "serialize": 753,
+      "total": 32478,
+      "validation": 9889
     },
     {
-      "parse": 6926,
-      "review": 6662,
-      "schedule": 322,
-      "serialize": 463,
-      "total": 22679,
-      "validation": 8303
+      "parse": 9370,
+      "review": 9673,
+      "schedule": 413,
+      "serialize": 622,
+      "total": 30246,
+      "validation": 10167
     },
     {
-      "parse": 6932,
-      "review": 6927,
-      "schedule": 408,
-      "serialize": 521,
-      "total": 22585,
-      "validation": 7796
+      "parse": 9971,
+      "review": 11286,
+      "schedule": 560,
+      "serialize": 1109,
+      "total": 34837,
+      "validation": 11910
     },
     {
-      "parse": 8791,
-      "review": 10349,
-      "schedule": 394,
-      "serialize": 557,
-      "total": 29446,
-      "validation": 9353
+      "parse": 9132,
+      "review": 13141,
+      "schedule": 517,
+      "serialize": 758,
+      "total": 35219,
+      "validation": 11670
     },
     {
-      "parse": 7185,
-      "review": 6934,
-      "schedule": 411,
-      "serialize": 529,
-      "total": 22660,
-      "validation": 7600
+      "parse": 10240,
+      "review": 11287,
+      "schedule": 655,
+      "serialize": 672,
+      "total": 32304,
+      "validation": 9448
     },
     {
-      "parse": 8703,
-      "review": 7822,
-      "schedule": 375,
-      "serialize": 527,
-      "total": 25548,
-      "validation": 8119
+      "parse": 10440,
+      "review": 13400,
+      "schedule": 697,
+      "serialize": 810,
+      "total": 43638,
+      "validation": 18289
     },
     {
-      "parse": 6964,
-      "review": 6812,
-      "schedule": 397,
-      "serialize": 503,
-      "total": 21921,
-      "validation": 7243
+      "parse": 14626,
+      "review": 9204,
+      "schedule": 511,
+      "serialize": 680,
+      "total": 34401,
+      "validation": 9379
     },
     {
-      "parse": 7007,
-      "review": 6925,
-      "schedule": 352,
-      "serialize": 488,
-      "total": 22390,
-      "validation": 7616
+      "parse": 12641,
+      "review": 9222,
+      "schedule": 419,
+      "serialize": 625,
+      "total": 32503,
+      "validation": 9594
     },
     {
-      "parse": 6872,
-      "review": 6766,
-      "schedule": 390,
-      "serialize": 513,
-      "total": 21745,
-      "validation": 7203
+      "parse": 8192,
+      "review": 9054,
+      "schedule": 533,
+      "serialize": 697,
+      "total": 29002,
+      "validation": 10524
     },
     {
-      "parse": 6691,
-      "review": 7196,
-      "schedule": 331,
-      "serialize": 483,
-      "total": 22578,
-      "validation": 7876
+      "parse": 10184,
+      "review": 11648,
+      "schedule": 506,
+      "serialize": 782,
+      "total": 33638,
+      "validation": 10516
     },
     {
-      "parse": 7252,
-      "review": 6451,
-      "schedule": 443,
-      "serialize": 545,
-      "total": 21769,
-      "validation": 7076
+      "parse": 8844,
+      "review": 9537,
+      "schedule": 543,
+      "serialize": 720,
+      "total": 30750,
+      "validation": 11105
     },
     {
-      "parse": 7235,
-      "review": 7501,
-      "schedule": 348,
-      "serialize": 495,
-      "total": 23458,
-      "validation": 7878
+      "parse": 12329,
+      "review": 12203,
+      "schedule": 530,
+      "serialize": 738,
+      "total": 37011,
+      "validation": 11210
     },
     {
-      "parse": 7268,
-      "review": 7023,
-      "schedule": 422,
-      "serialize": 557,
-      "total": 22713,
-      "validation": 7441
+      "parse": 12162,
+      "review": 9675,
+      "schedule": 612,
+      "serialize": 851,
+      "total": 37575,
+      "validation": 14273
     },
     {
-      "parse": 7742,
-      "review": 6759,
-      "schedule": 332,
-      "serialize": 461,
-      "total": 22637,
-      "validation": 7341
+      "parse": 11012,
+      "review": 10523,
+      "schedule": 455,
+      "serialize": 621,
+      "total": 33938,
+      "validation": 11326
     },
     {
-      "parse": 7462,
-      "review": 6739,
-      "schedule": 450,
-      "serialize": 636,
-      "total": 22732,
-      "validation": 7443
+      "parse": 9392,
+      "review": 10357,
+      "schedule": 564,
+      "serialize": 758,
+      "total": 31355,
+      "validation": 10281
     },
     {
-      "parse": 7100,
-      "review": 6903,
-      "schedule": 362,
-      "serialize": 487,
-      "total": 22396,
-      "validation": 7543
+      "parse": 12563,
+      "review": 13690,
+      "schedule": 712,
+      "serialize": 965,
+      "total": 40429,
+      "validation": 12497
     },
     {
-      "parse": 7015,
-      "review": 6552,
-      "schedule": 436,
-      "serialize": 588,
-      "total": 22427,
-      "validation": 7835
+      "parse": 10324,
+      "review": 14573,
+      "schedule": 597,
+      "serialize": 822,
+      "total": 41906,
+      "validation": 15588
     },
     {
-      "parse": 7055,
-      "review": 7116,
-      "schedule": 411,
-      "serialize": 551,
-      "total": 22938,
-      "validation": 7802
+      "parse": 8735,
+      "review": 9281,
+      "schedule": 532,
+      "serialize": 806,
+      "total": 29519,
+      "validation": 10163
     },
     {
-      "parse": 10142,
-      "review": 7100,
-      "schedule": 396,
-      "serialize": 528,
-      "total": 25684,
-      "validation": 7516
+      "parse": 12920,
+      "review": 10904,
+      "schedule": 566,
+      "serialize": 745,
+      "total": 34987,
+      "validation": 9851
     },
     {
-      "parse": 6811,
-      "review": 6503,
-      "schedule": 344,
-      "serialize": 556,
-      "total": 21530,
-      "validation": 7313
+      "parse": 9094,
+      "review": 12525,
+      "schedule": 519,
+      "serialize": 739,
+      "total": 34011,
+      "validation": 11132
     },
     {
-      "parse": 6868,
-      "review": 7516,
-      "schedule": 467,
-      "serialize": 684,
-      "total": 25122,
-      "validation": 9585
+      "parse": 9042,
+      "review": 11838,
+      "schedule": 463,
+      "serialize": 694,
+      "total": 33624,
+      "validation": 11585
     },
     {
-      "parse": 8282,
-      "review": 6773,
-      "schedule": 347,
-      "serialize": 496,
-      "total": 22621,
-      "validation": 6721
+      "parse": 10886,
+      "review": 10818,
+      "schedule": 569,
+      "serialize": 687,
+      "total": 36116,
+      "validation": 13154
     },
     {
-      "parse": 6428,
-      "review": 7774,
-      "schedule": 462,
-      "serialize": 562,
-      "total": 23681,
-      "validation": 8453
+      "parse": 9580,
+      "review": 12341,
+      "schedule": 656,
+      "serialize": 840,
+      "total": 35321,
+      "validation": 11901
     }
   ],
   "summary": {
     "parse": {
-      "median": 7077.5,
-      "p95": 8791,
-      "variance": 602805.6885057471
+      "median": 10282.0,
+      "p95": 16352,
+      "variance": 6336782.529885057
     },
     "review": {
-      "median": 6930.5,
-      "p95": 8418,
-      "variance": 591802.4827586206
+      "median": 11467.5,
+      "p95": 17707,
+      "variance": 7576416.975862069
     },
     "schedule": {
-      "median": 396.5,
-      "p95": 467,
-      "variance": 2350.7540229885058
+      "median": 562.0,
+      "p95": 995,
+      "variance": 28534.54712643678
     },
     "serialize": {
-      "median": 527.5,
-      "p95": 684,
-      "variance": 10461.97816091954
+      "median": 758.0,
+      "p95": 1182,
+      "variance": 31153.4816091954
     },
     "total": {
-      "median": 22669.5,
-      "p95": 25684,
-      "variance": 2833788.447126437
+      "median": 34619.0,
+      "p95": 51301,
+      "variance": 47246724.13333333
     },
     "validation": {
-      "median": 7706.0,
-      "p95": 9353,
-      "variance": 397154.9931034483
+      "median": 11455.5,
+      "p95": 16355,
+      "variance": 5661453.568965517
     }
   },
   "host": "Windows-11-10.0.26300-SP0",
-  "exe_sha256": "e927122f9c81c2cf2befde963a80142ea8f361b163361fa0f6d46a5a2055d830"
+  "exe_sha256": "497cf50acb721ad6ccae54621a4fdc01d56a8a661cc017bf61666ad0978263ac"
 }

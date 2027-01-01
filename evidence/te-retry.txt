@@ -1,0 +1,12 @@
+te False False 0 1.0
+te False True 3 1.0
+te True False 0 1.0
+te True True 3 1.0
+mixed False False 0 1.0
+mixed False True 0 1.0
+mixed True False 2 1.0
+mixed True True 0 1.0
+silence False False 0 None
+silence False True 0 None
+silence True False 0 None
+silence True True 0 None

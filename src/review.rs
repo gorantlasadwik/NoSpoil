@@ -14,56 +14,7 @@ fn key(s: &str) -> String {
     s.trim_matches(|x: char| !x.is_alphanumeric())
         .to_lowercase()
 }
-#[derive(Serialize, Debug, PartialEq)]
-pub struct Hint {
-    pub word: Option<usize>,
-    pub reason: &'static str,
-}
-pub fn contextual(cues: &[Cue], i: usize, history: usize) -> Hint {
-    let no = |reason| Hint { word: None, reason };
-    let Some(c) = cues.get(i) else {
-        return no("unknown_cue");
-    };
-    if let Some(r) = c.protected {
-        return no(r);
-    }
-    if i == 0 || history == 0 {
-        return no("unknown_context");
-    }
-    let prior = &cues[i.saturating_sub(history.min(8))..i];
-    if c.start - prior.last().unwrap().end > 10_000_000 {
-        return no("scene_gap");
-    }
-    let tokens: Vec<_> = c.text.split_whitespace().map(key).collect();
-    let Some(at) = tokens
-        .iter()
-        .position(|w| matches!(w.as_str(), "was" | "is" | "were" | "are"))
-        .map(|i| i + 1)
-    else {
-        return no("manual_mark_required");
-    };
-    if at >= tokens.len() {
-        return no("no_phrase");
-    }
-    let answer = &tokens[at..];
-    if prior.iter().any(|p| {
-        p.text
-            .split_whitespace()
-            .map(key)
-            .collect::<Vec<_>>()
-            .windows(answer.len())
-            .any(|w| w == answer)
-    }) {
-        return no("prior_disclosure");
-    }
-    if !prior.last().unwrap().text.trim_end().ends_with('?') {
-        return no("uncertain_context");
-    }
-    Hint {
-        word: Some(at),
-        reason: "possible_answer_review",
-    }
-}
+pub use crate::detect::{contextual, Hint};
 pub fn align(c: &Cue, words: &[Word], at: usize, p: &Profile) -> Result<(i64, i64)> {
     if words.len() != c.ranges.len() || at >= words.len() || at == 0 {
         return Err("omission_or_insertion".into());

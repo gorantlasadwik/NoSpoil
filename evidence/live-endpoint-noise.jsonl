@@ -1,0 +1,5 @@
+{"state": "buffering", "case": "noise", "requested_delay_ms": 500, "protection": false}
+{"state": "delayed", "latency_ms": 1704, "late_ms": 204, "word_count": 4, "first_word_ms": 7880}
+{"state": "delayed", "latency_ms": 3202, "late_ms": 2342, "word_count": 2, "first_word_ms": 12120}
+{"state": "delayed", "latency_ms": 1103, "late_ms": 43, "word_count": 2, "first_word_ms": 15160}
+{"state": "done", "elapsed_s": 20.202, "peak_queue": 1, "rtf_without_pacing": 0.1454, "words": 8, "exact": true, "max_latency_ms": 3202, "protection": false}

@@ -1,0 +1,2 @@
+T01 T09 T11 CLI checks passed, PF06 pre-cancel exit ms 17.47069973498583
+19.200499999999998 25.989

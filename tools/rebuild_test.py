@@ -33,10 +33,12 @@ with TemporaryDirectory() as temp:
     check(str(root/'target/release/nospoil.exe'),'export','fixtures/witness.srt','fixtures/golden.json','build/out.srt')
     assert (root/'build/out.srt').read_bytes()==Path('fixtures/expected.srt').read_bytes()
     print('PASS isolated golden byte comparison')
-    for p in sorted(Path('build').glob('NoSpoil-*-0.2.0-preview.1.zip')):
+    for p in sorted(Path('build').glob('NoSpoil-*-0.3.0-dev.1.zip')):
         with ZipFile(p) as installed,ZipFile(root/p) as rebuilt:
             assert 'private-test.txt' not in rebuilt.namelist()
             assert installed.namelist()==rebuilt.namelist()
             diff=[f for f in installed.namelist() if installed.read(f)!=rebuilt.read(f)]
             print(p.name,'different files',diff)
-            assert set(diff)<=set(['nospoil.exe'])
+            assert not diff,'content changed after rebuilding'
+            assert p.read_bytes()==(root/p).read_bytes(),'archive bytes changed'
+            print('PASS byte-identical archive',p.name,flush=True)

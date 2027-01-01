@@ -4,16 +4,16 @@ Windows 11 x64 build 26300 on one i7-13700H machine. All release thresholds rema
 
 |Budget|Observation|Scope|
 |---|---|---|
-|PF01|900, 855, 830, 852, 848 ms|Five headless launches with ordinary OS cache|
-|PF02|25.684 ms p95|30 in-process warm runs, 5,000 cues with lexical review and reparse|
-|PF03|20 ms p95, 20 ms p99, 0 missed of 1,100, slowest seek 64.5 ms|DOM and video frame callback, 10 seeks. No screen scan-out measurement|
+|PF01|1607, 1024, 1035, 1045, 1036 ms|Five headless launches with ordinary OS cache|
+|PF02|51.301 ms p95|30 in-process warm runs, 5,000 cues with lexical review and reparse|
+|PF03|20 ms p95, 20 ms p99, 0 missed of 1,100, slowest seek 63.7 ms|DOM and video frame callback, 10 seeks. No screen scan-out measurement|
 |PF04|See per-input measurements below|Synthetic, no qualification|
 |PF05|Peak 144.62 MB, RSS change -18.29 MB|100 ms blocks, 120 one-minute sessions with a single reused recognizer, not an uninterrupted two-hour hypothesis|
-|PF06|12.00 ms|Pre-cancelled batch through exit, no worst-case bound|
+|PF06|17.47 ms|Pre-cancelled batch through exit, no worst-case bound|
 
 ## Coverage
 
-The latest run above is one headless sample. The earliest summary in playback-initial.log recorded zero misses. A separate run during sustained CPU work missed nine transitions between media times 93.80 and 94.84 seconds (playback-concurrent.json). Its p95 and p99 were both 40 ms among observed transitions. Frame callbacks and the DOM cannot distinguish skipped output from gaps in observation. The first instrumented run in playback-review.json captured 1,100 transitions and a 1,499.8 ms wall-time gap during the first 40 ms of media. On a later one-thread speech run, 780 s of audio were processed in 122.81606099987403 s. The player missed 0 of 1,100, p95 20 ms, p99 20 ms and slowest seek 42.7 ms. See playback-loaded.json and load-trial.json. The earlier nine misses remain unexplained. No physical display qualification.
+The latest run above is one headless sample. The earliest summary in playback-initial.log recorded zero misses. A separate run during sustained CPU work missed nine transitions between media times 93.80 and 94.84 seconds (playback-concurrent.json). Its p95 and p99 were both 40 ms among observed transitions. Frame callbacks and the DOM cannot distinguish skipped output from gaps in observation. The first instrumented run in playback-review.json captured 1,100 transitions and a 1,499.8 ms wall-time gap during the first 40 ms of media. On a later one-thread speech run, 760 s of audio were processed in 124.8692613998428 s. The player missed 0 of 1,100, p95 20 ms, p99 20 ms and slowest seek 75.2 ms. See playback-loaded.json and load-trial.json. The earlier nine misses remain unexplained. No physical display qualification.
 
 See jobs-sdk.jsonl for the bounded progress queue trial. That run cancelled a batch in progress and resumed all 100 items. No guarantee for termination during the disk commit.
 
@@ -55,3 +55,30 @@ A dash indicates no measurable reference or no aligned suffix. Negative error me
 The stable-ts second pass on the matching English transcript reduced signed error from +60 to +20 ms for both ordinary-volume clips and −2,080 to +20 ms for quiet speech. On synthetic noise, error stayed at −2,100 ms. See second-pass.json. The isolated-region retry and 36 transfer examples are described in research/model-card.md. Script controls in script-comparison.json and script-trials.jsonl exercise 30 prompts. Context offered 12 of 15 scripted reveals and left all 15 known answers unchanged. The pause rule acted on all 30. Both used constructed groups. No human annotations or preference data. Original stays selected by default.
 
 The direct Rust pipeline measured 30.32 ms p95 on the Linux job. Adding a Rust subprocess yielded 39.60 ms and adding the Blood validator yielded 41.68 ms. Keep the direct Rust implementation. A second hardware class is absent. Do not claim a speed advantage from the isolated parser.
+
+## Detection v2 · development controls
+
+These cases test automatic identification followed by a separate simulated editorial approval and real export. Predictions were saved before scoring. The same designed patterns informed the rules. No held-out claim or human judgment.
+
+|Check|Measured|
+|---|---|
+|Text plus isolated pause|15 exports on 15 scripted reveals, 0 ordinary changes out of 15|
+|Exposure if those proposals were approved|47040 to 50 ms, median absolute trigger error 10 ms|
+|Earlier disclosure challenge, 48 cases|12 false alerts using two preceding cues, 0 using eight|
+|Additional TinyASR sequence and timestamp requirement|11 offers on matched files, 0 on 30 swapped files|
+
+The detector estimates a possible split. A pause can be unrelated to the answer. Speech verification is available only in the optional command. All 30 swapped files include the 15 ordinary controls. See detection-predictions.jsonl, detection-context-first.json, detection-context.json and speech-retry.jsonl.
+
+Class prediction is separate from locating the boundary. On the 30 authored examples, the uncalibrated class heuristic abstained ten times and failed to classify any of the seven comic payoffs correctly. Macro F1 was 0.505. See detection-class.json. All eight Telugu and mixed speech recognition retries had word error ratio 1.0. See te-retry.json. These failures block language or genre qualification.
+
+The separate compact classifier diagnostic scored 0.222 macro F1 for line only, 0.722 for one prior turn and 0.630 for prior text without terminal punctuation. The contextual variant classified three of seven comic prompts correctly. A follow-up on 24 unrelated or unsafe replies flagged all 24 as nonordinary. The training set confounds preceding questions with reveals. Reject the learned model. See encoder.json and research/annotation.md.
+
+### Adaptive endpoint trial
+
+|Input|Words emitted|Exact sequence|Longest delay from first recognised word (ms)|Processing factor excluding pacing|
+|---|---:|---|---:|---:|
+|new|8|True|1544|0.1233|
+|noise|8|True|1657|0.1262|
+|quiet|8|True|2215|0.1673|
+|silence|0|True|n/a|0.0557|
+The 500 ms delay is a minimum buffer after the final word. An endpoint must also be observed. These short playback simulations do not qualify a live product.

@@ -49,12 +49,20 @@ function use(spans){
  for(const s of spans)prefix.push(end=Math.max(end,s.end));
  paint();
 }
+function nativeShowing(){
+ return !manual&&Array.from(video.textTracks).some(t=>t.mode==="showing"&&["captions","subtitles"].includes(t.kind))
+}
+video.textTracks.addEventListener("change",()=>{
+ transportId++;
+ if(nativeShowing()){show("");status("Player captions active · external track paused")}
+ else if(track)refresh()
+});
 function paint(mediaTime){
  const t=typeof mediaTime==="number"?mediaTime:time(),offset=Math.max(-60000,Math.min(60000,Number($("offset").value)||0));
  const at=Math.round(t*1e6)-offset*1000;
  const stamp=String(Math.floor(t/60)).padStart(2,"0")+":"+(t%60).toFixed(3).padStart(6,"0");
  if($("time").textContent!==stamp)$("time").textContent=stamp;
- if((!manual&&(!video.src||video.seeking||video.readyState<2))||!track){show("");return}
+ if((!manual&&(!video.src||video.seeking||video.readyState<2))||!track||nativeShowing()){show("");return}
  let lo=0,hi=prefix.length;
  while(lo<hi){const mid=(lo+hi)>>1;if(prefix[mid]<=at)lo=mid+1;else hi=mid}
  const lines=[];
@@ -62,13 +70,17 @@ function paint(mediaTime){
  show(lines.join("\n"));
  if(until!==null&&t>=until){until=null;video.pause()}
 }
-let lastFrame=-Infinity;
+let lastFrame=-Infinity,clockMisses=0;
 function watchVideo(){
  if(!video.requestVideoFrameCallback)return;
  const token=transportId;
  video.requestVideoFrameCallback((now,metadata)=>{
    if(token===transportId&&!manual&&!video.paused&&!video.seeking&&video.readyState>=2){
-     lastFrame=now;paint(metadata.mediaTime)
+     lastFrame=now;
+     clockMisses=Math.abs(video.currentTime-metadata.mediaTime)>.25?clockMisses+1:0;
+     if(clockMisses>=2){
+      video.pause();original();status("Playback clock changed · Original restored");clockMisses=0
+     }else paint(metadata.mediaTime)
    }
    watchVideo()
  })
@@ -105,7 +117,7 @@ async function refresh(){
 function blank(){
  $("checkpoint").checked=false;updateCheckpointStatus();
  resetCorrections();
- clearEvidence();hints=[];projectRequest++;transportId++;
+ resetDetection();clearEvidence();hints=[];projectRequest++;transportId++;
  generation++;reviewId++;editionAtApproval=null;track=null;project=null;source="";history=[];redo=[];
  $("trackState").textContent="Choose or drop an SRT or WebVTT file here.";
  original();renderList();
@@ -118,7 +130,7 @@ function picker(button,input,fn){
  }
 }
 picker("choose","media",f=>{
- if(video.src||manual)blank(); identifyMedia(f);
+ if(video.src||manual)blank();resetDetection();identifyMedia(f);
  if(video.src)URL.revokeObjectURL(video.src);
  manual=running=false;$("companion").textContent="Use manual clock";video.hidden=false;
  $("cover").hidden=true;video.src=URL.createObjectURL(f);video.load();status("Preparing");
@@ -146,9 +158,12 @@ document.addEventListener("keydown",e=>{
    if(e.defaultPrevented)e.stopPropagation()
  }
 },true);
-video.onseeking=()=>{transportId++;show("")};video.onseeked=paint;
+video.onseeking=()=>{transportId++;clockMisses=0;show("")};video.onseeked=()=>paint();
+video.onpause=()=>{if(!manual)paint()};
+video.addEventListener("emptied",()=>{transportId++;clockMisses=0;lastFrame=-Infinity;show("")});
+video.addEventListener("enterpictureinpicture",()=>{video.pause();original();status("Use the local player for external captions")});
 video.onerror=()=>{show("");status("Video unavailable · try another local format")};
-video.onratechange=()=>{refresh();review()};
+video.onratechange=()=>{resetDetection();refresh();review()};
 document.addEventListener("visibilitychange",()=>{if(document.hidden){video.pause();if(running)$("companion").click()}else paint()});
 $("full").onclick=()=>document.fullscreenElement?document.exitFullscreen():$("stage").requestFullscreen().catch(()=>status("Full screen unavailable"));
 $("speed").onchange=()=>video.playbackRate=Number($("speed").value);
@@ -176,13 +191,13 @@ document.ondragover=e=>e.preventDefault();
 document.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)openTrack(f).catch(()=>status("Check encoding · UTF-8 required"))};
 $("restore").onclick=original;
 document.addEventListener("keydown",e=>{if(e.altKey&&e.code==="KeyO"){e.preventDefault();original()}});
-for(const el of document.querySelectorAll("[name=mode], #cps, #min, #forced, #spoken, #written"))el.onchange=()=>{refresh();review()};
-$("edition").oninput=()=>{clearEvidence();if(project&&project.marks.length){original();status("Confirm edition before export")}review()};
+for(const el of document.querySelectorAll("[name=mode], #cps, #min, #forced, #spoken, #written"))el.onchange=()=>{resetDetection();refresh();review()};
+$("edition").oninput=()=>{resetDetection();clearEvidence();if(project&&project.marks.length){original();status("Confirm edition before export")}review()};
 $("size").oninput=()=>{$("sizeText").value=$("size").value+" px";$("captions").style.setProperty("--cap",$("sizeText").value.replace(" ",""))};
 $("back").onchange=()=>$("captions").className=$("back").value;
 $("clear").onclick=()=>{if(video.src)URL.revokeObjectURL(video.src);worker.terminate();forgetTiming();location.reload()};
 function switchMode(on){
- if(!on){projectRequest++;clearEvidence();$("mark").value="";$("wave").hidden=true;hideDraft()}
+ if(!on){projectRequest++;resetDetection();clearEvidence();$("mark").value="";$("wave").hidden=true;hideDraft()}
  editing=on;$("desk").hidden=!on;$("view").setAttribute("aria-pressed",!on);
  $("edit").setAttribute("aria-pressed",on);$("heading").textContent=on?"Timing editor":"Screening room";
  renderList();showWave();if(!on){batchToken++;batch=[];$("jobs").replaceChildren();$("batchSummary").textContent=""}if(on){$("desk").scrollIntoView({block:"nearest"});list.focus()}else{$("view").focus();if(until!==null){video.pause();until=null}refresh()}
@@ -204,7 +219,7 @@ function renderList(){
 function outputName(){return name+".nospoil."+($("written").value)+"."+(track.vtt?"vtt":"srt")}
 function selectCue(){
  const c=cue();if(!c)return;
- showDraft(c);
+ showDraft(c);showSuggestion();
  $("dialogue").textContent=c.text;
  $("sourceTime").textContent=seconds(c.start)+" – "+seconds(c.end)+" s · Manual timing";
  const mark=project.marks.find(m=>m.id===c.id);
@@ -322,7 +337,7 @@ async function loadProject(file){
  if(p.edition!==$("edition").value.trim()||p.language!==$("written").value||p.spoken&&p.spoken!==$("spoken").value){status("Confirm matching edition and languages");return}
  if(result.error||!p.profile){status(result.error||"Missing profile");return}
  editionAtApproval=p.edition;history=h;redo=r;$("forced").checked=Boolean(p.forced)||$("forced").checked;
- $("cps").value=p.profile.cps;$("min").value=p.profile.minimum_ms/1000;original();change(p,false);
+ resetDetection();$("cps").value=p.profile.cps;$("min").value=p.profile.minimum_ms/1000;original();change(p,false);
 }
 const recoveryKey="nospoil-timing-v1";
 function updateCheckpointStatus(){

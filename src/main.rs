@@ -194,6 +194,7 @@ fn run(a: &[String]) -> Result<i32> {
     let command = arg(a, 1)?;
     if command == "--help" {
         println!("audit FILE PROJECT REPORT_JSON");
+        println!("detect FILE [2|8] [AUDIO_LEVELS_JSON]");
         println!("inspect|analyse FILE\nevidence FILE WORDS_JSON EDITION\nproject FILE PROJECT EDITION LANG [ID:WORD:MICROSECONDS ...]\nvalidate FILE PROJECT\nexport FILE PROJECT OUTPUT\noriginal FILE OUTPUT\nbatch DIR plan|run|resume\ntranscribe FILE");
         return Ok(0);
     }
@@ -235,6 +236,39 @@ fn run(a: &[String]) -> Result<i32> {
     let parsed = start.elapsed();
     let mut p = t.project();
     match command {
+        "detect" => {
+            if a.len() > 5 {
+                return Err("usage".into());
+            }
+            let history = a
+                .get(3)
+                .map_or("8", String::as_str)
+                .parse::<usize>()
+                .map_err(|_| "bad_context")?;
+            let energy = if let Some(path) = a.get(4) {
+                let data = if path == "-" {
+                    use std::io::Read;
+                    let mut buf = Vec::new();
+                    std::io::stdin()
+                        .take(262145)
+                        .read_to_end(&mut buf)
+                        .map_err(|_| "input_error")?;
+                    buf
+                } else {
+                    read(Path::new(path))?
+                };
+                if data.len() > 262144 {
+                    return Err("input_limit".into());
+                }
+                Some(serde_json::from_slice::<detect::Energy>(&data).map_err(|_| "bad_audio")?)
+            } else {
+                None
+            };
+            for row in detect::scan(&t, history, energy.as_ref(), &p.profile)? {
+                println!("{}", serde_json::to_string(&row).unwrap());
+            }
+            return Ok(0);
+        }
         "evidence" => {
             let input: review::Evidence = serde_json::from_slice(&read(Path::new(arg(a, 3)?))?)
                 .map_err(|_| "bad_evidence")?;

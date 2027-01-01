@@ -1,10 +1,10 @@
 rustc 1.101.0 (4fe83d837 2026-12-22)
    Compiling version_check v0.9.5
    Compiling proc-macro2 v1.0.113
-   Compiling quote v1.0.47
-   Compiling generic-array v0.14.7
    Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
    Compiling typenum v1.20.1
+   Compiling generic-array v0.14.7
    Compiling serde_core v1.0.230
    Compiling zmij v1.0.23
    Compiling syn v3.0.14
@@ -15,49 +15,59 @@ rustc 1.101.0 (4fe83d837 2026-12-22)
    Compiling digest v0.10.7
    Compiling memchr v2.8.4
    Compiling cpufeatures v0.2.17
-   Compiling cfg-if v1.0.5
    Compiling itoa v1.0.19
+   Compiling cfg-if v1.0.5
    Compiling sha2 v0.10.9
    Compiling serde_derive v1.0.230
    Compiling unicode-segmentation v1.14.0
-   Compiling nospoil v0.2.0-preview.1 (/work)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.32s
-     Running unittests src/lib.rs (/tmp/target/debug/build/nospoil/a7668b13e4e10b99/out/nospoil-a7668b13e4e10b99)
+   Compiling nospoil v0.3.0-dev.1 (/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.00s
+     Running unittests src/lib.rs (/tmp/target/debug/build/nospoil/5c33e1dd6194d2fd/out/nospoil-5c33e1dd6194d2fd)
+     Running unittests src/main.rs (/tmp/target/debug/build/nospoil/417ef730acf35a6d/out/nospoil-417ef730acf35a6d)
 
 running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/main.rs (/tmp/target/debug/build/nospoil/f5d63138a2c50eff/out/nospoil-f5d63138a2c50eff)
 
 running 1 test
 test storage_failure_after_partial_write ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/core.rs (/tmp/target/debug/build/nospoil/861ceac1653f4711/out/core-861ceac1653f4711)
+     Running tests/core.rs (/tmp/target/debug/build/nospoil/7234186f4a9bb671/out/core-7234186f4a9bb671)
 
 running 8 tests
-test preview_preserves_only_failing_cue ... ok
 test t02_late_missing_speed ... ok
 test t01_exact ... ok
-test t06_seek ... ok
+test preview_preserves_only_failing_cue ... ok
 test t05_script ... ok
 test t04_access ... ok
+test t06_seek ... ok
 test t09_input ... ok
 test vtt_round_trip ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/legacy.rs (/tmp/target/debug/build/nospoil/88a3bcbe68894631/out/legacy-88a3bcbe68894631)
+     Running tests/detect.rs (/tmp/target/debug/build/nospoil/6e03341b2230044a/out/detect-6e03341b2230044a)
+
+running 4 tests
+test past_only_and_protected_history ... ok
+test corroboration_requires_matching_words_and_order ... ok
+test pause_review_abstains_on_conflicts ... ok
+test dialogue_roles_and_agreement ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/legacy.rs (/tmp/target/debug/build/nospoil/9323e25fb0931c7f/out/legacy-9323e25fb0931c7f)
 
 running 2 tests
-test forced_and_reordered ... ok
 test styles_and_layers ... ok
+test forced_and_reordered ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/review.rs (/tmp/target/debug/build/nospoil/d3643faa5115cb94/out/review-d3643faa5115cb94)
+     Running tests/review.rs (/tmp/target/debug/build/nospoil/0218c6863fef7487/out/review-0218c6863fef7487)
 
 running 4 tests
 test cut_gap_and_reanchor ... ok
@@ -75,8 +85,8 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
    Compiling version_check v0.9.5
    Compiling proc-macro2 v1.0.113
-   Compiling quote v1.0.47
    Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
    Compiling typenum v1.20.1
    Compiling generic-array v0.14.7
    Compiling serde_core v1.0.230
@@ -94,7 +104,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
    Compiling sha2 v0.10.9
    Compiling serde_derive v1.0.230
    Compiling unicode-segmentation v1.14.0
-   Compiling nospoil v0.2.0-preview.1 (/work)
-    Finished `release` profile [optimized] target(s) in 17.94s
-{"cues":1,"elapsed_us":13046,"marks":1,"version":1,"vtt":false}
+   Compiling nospoil v0.3.0-dev.1 (/work)
+    Finished `release` profile [optimized] target(s) in 27.38s
+{"cues":1,"elapsed_us":16129,"marks":1,"version":1,"vtt":false}
 491318667b456e2812f6cb59aec270472d4682187724356c5e735dd6b8af9bdb  /tmp/out.srt

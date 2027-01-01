@@ -181,3 +181,96 @@ function saveDraft(plan){
 $("draftPlan").onclick=()=>saveDraft(true);
 $("draftCopy").onclick=()=>saveDraft(false);
 $("forced").addEventListener("change",()=>{if(editing&&cue())showDraft(cue())});
+
+// Offline file review is independent of live playhead history. Keep proposals
+// separate from projects until the editor uses the normal approval control.
+let scanSerial=0,findings=null,stagedCue=null;
+const dismissed=new Set();
+function resetDetection(){
+ scanSerial++;findings=null;dismissed.clear();
+ $("suggestions").hidden=true;$("whyHint").replaceChildren();$("detect").disabled=false;
+ $("scanNote").textContent="English dialogue · Suggestions require approval. Audio checks use clips up to 3 minutes and 32 MiB.";
+ if(stagedCue!==null){
+  if(cue()?.id===stagedCue&&!project?.marks.some(m=>m.id===stagedCue)){
+   $("mark").value="";$("approve").disabled=$("compare").disabled=true;reviewId++
+  }
+  stagedCue=null
+ }
+}
+function eligibleRows(){
+ const done=new Set([...project.locks,...project.marks.map(m=>m.id),...dismissed]);
+ return findings.filter(row=>row.review.word!=null&&!done.has(row.cue))
+}
+function showSuggestion(){
+ stagedCue=null;
+ if(!findings||!editing||!cue())return;
+ const rows=eligibleRows(),r=rows.find(row=>row.cue===cue().id);
+ $("scanNote").textContent=rows.length+" suggestions left · "+rows.filter(row=>row.estimated_us!=null).length+" with a pause estimate · No automatic edits";
+ $("nextHint").disabled=!rows.length;
+ $("tryHint").disabled=$("skipHint").disabled=!r;
+ const selected=findings[cue().id-1];
+ const why=r?r.review.reason.replaceAll("_"," ")+" · start at word "+(r.review.word+1)+" · "+
+ (r.estimated_us!=null?"pause near "+seconds(r.estimated_us)+" s · listen before approving":r.timing.replaceAll("_"," ")+" · set time manually"):
+ selected.review.word?"Already reviewed or locked":selected.review.reason.replaceAll("_"," ");
+ $("whyHint").textContent="Cue "+cue().id+" · "+why
+}
+function nextSuggestion(){
+ if(!findings)return;
+ const rows=eligibleRows(),row=rows.find(x=>x.cue>Number(list.value))||rows[0];
+ if(row){list.value=String(row.cue);selectCue()}else showSuggestion()
+}
+function energyFrames(decoded){
+ const n=decoded.sampleRate/50,samples=decoded.getChannelData(0),rms=[];
+ for(let i=0;i+n<=samples.length;i+=n){
+  let sum=0,squares=0;
+  for(let j=i;j<i+n;j++){const x=samples[j];sum+=x;squares+=x*x}
+  rms.push(Math.min(65535,Math.round(32768*Math.sqrt(Math.max(0,squares/n-(sum/n)**2)))))
+ }
+ return rms
+}
+$("listen").onchange=$("contextDepth").onchange=()=>{resetDetection();review()};
+$("detect").onclick=async()=>{
+ resetDetection();
+ const note=$("scanNote");
+ if(!track||!editing){note.textContent="Open a track first.";return}
+ if(protectedTrack()||editionMismatch()||!$("edition").value.trim()){
+  note.textContent="Check the edition and language. Protected tracks stay unchanged.";return
+ }
+ const id=scanSerial;
+ $("detect").disabled=true;note.textContent="Checking earlier dialogue…";
+ try{
+  let audio;
+  if($("listen").checked){
+   if(!mediaFile||mediaFile.size>33554432||!Number.isFinite(video.duration)||video.duration>180){
+    note.textContent="Use a local clip up to 3 minutes and 32 MiB, or switch off pause checks.";return
+   }
+   const decoded=peaks||await new OfflineAudioContext(1,1,8000).decodeAudioData(await mediaFile.arrayBuffer());
+   if(id!==scanSerial)return;
+   if(Math.abs(video.duration-decoded.duration)>.25){note.textContent="Audio length differs from the video. Use manual timing.";return}
+   peaks=decoded;showWave();audio={version:1,digest:track.digest,rms:energyFrames(peaks)}
+  }
+  const result=await engine({source,export:false,context:Number($("contextDepth").value),limits:profile(),audio});
+  if(id!==scanSerial)return;
+  if(!result.review_only||result.findings?.length!==track.cues.length){note.textContent="Scan unavailable · keep source";return}
+  findings=result.findings;$("suggestions").hidden=false;
+  const first=eligibleRows()[0];
+  if(first){list.value=String(first.cue);selectCue()}else showSuggestion()
+ }catch{if(id===scanSerial)note.textContent="Audio unavailable · try text alone or use manual timing."}
+ finally{if(id===scanSerial)$("detect").disabled=false}
+};
+$("nextHint").onclick=nextSuggestion;
+$("tryHint").onclick=()=>{
+ if(!editing||!findings||protectedTrack()||editionMismatch())return;
+ const row=eligibleRows().find(r=>r.cue===cue().id);
+ if(!row)return;
+ $("word").value=String(row.review.word);
+ $("mark").value=row.estimated_us==null?"":seconds(row.estimated_us);
+ stagedCue=row.cue;review()
+};
+$("skipHint").onclick=()=>{
+ if(!findings)return;
+ dismissed.add(cue().id);selectCue();nextSuggestion()
+};
+$("saveScan").onclick=()=>{
+ if(findings&&editing)download("nospoil-detection.json",JSON.stringify({version:2,review_only:true,prior_cues:Number($("contextDepth").value),audio:$("listen").checked,findings}))
+};

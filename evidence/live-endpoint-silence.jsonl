@@ -1,0 +1,2 @@
+{"state": "buffering", "case": "silence", "requested_delay_ms": 500, "protection": false}
+{"state": "done", "elapsed_s": 20.126, "peak_queue": 0, "rtf_without_pacing": 0.0498, "words": 0, "exact": true, "max_latency_ms": null, "protection": false}

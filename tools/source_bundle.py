@@ -2,7 +2,7 @@
 from pathlib import Path
 import zipfile,hashlib,sys
 out=Path('build/NoSpoil-source-and-evidence.zip')
-files=[Path(p) for p in ['.gitattributes','.gitignore','Cargo.lock','Cargo.toml','README.md','CHECKLIST.md','STATUS.md','LICENSE','CONTRIBUTING.md','CHANGELOG.md','SECURITY.md']]
+files=[Path(p) for p in ['.cargo/config.toml','.gitattributes','.gitignore','Cargo.lock','Cargo.toml','README.md','CHECKLIST.md','STATUS.md','LICENSE','CONTRIBUTING.md','CHANGELOG.md','SECURITY.md']]
 for root in ['.github','src','tests','tools','docs','examples','adapters','fixtures','evidence','web','research']:
     if root=='research':
         found=[*Path(root).glob('*'),*Path(root,'blood').glob('*')]
@@ -19,4 +19,4 @@ with zipfile.ZipFile(out,'w') as z:
 with zipfile.ZipFile(out) as z:
     assert z.testzip() is None and not any('research/lab/' in f for f in z.namelist())
     print(len(z.namelist()),'source and evidence entries')
-Path('build/SHA256SUMS.txt').write_text(''.join(hashlib.sha256(f.read_bytes()).hexdigest()+'  '+f.name+'\n' for f in sorted([out, *out.parent.glob('NoSpoil-*-0.2.0-preview.1.zip')])))
+Path('build/SHA256SUMS.txt').write_text(''.join(hashlib.sha256(f.read_bytes()).hexdigest()+'  '+f.name+'\n' for f in sorted([out, *out.parent.glob('NoSpoil-*-0.3.0-dev.1.zip')])))

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>NoSpoil · Independent review</title>
+<style>
+*{box-sizing:border-box}body{background:#101416;color:#f2f6f6;margin:auto;width:min(94%,860px);font:17px/1.5 system-ui}
+h1{font-size:1.55rem}section,form{background:#192023;margin:1rem 0;padding:1rem;border-radius:16px}
+label{display:block;margin:8px 0;color:#daeaed}input,textarea,button,select{font:inherit;padding:.5rem;border-radius:7px;max-width:100%;border:1px solid #7f989a;background:#101518;color:white}
+input,select,textarea{display:block;width:100%}button{cursor:pointer;margin:4px 0;background:#314249}
+button[type=submit]{background:#b6e693;color:#102318}
+:focus-visible{outline:3px solid #b6e693;outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}video{max-height:260px;max-width:100%;display:block}
+#text{font-size:1.3rem;padding:1rem;border-left:4px solid #b6e693;white-space:pre-wrap;overflow-wrap:anywhere}
+#note{color:#c2eea5}p{margin:.5rem 0}
+</style>
+<main>
+<h1>NoSpoil · Independent review</h1>
+<p>Local, private session. Use a cleared, unlabelled queue. There are no predictions here. Download your work before closing.</p>
+<section>
+<label>Unlabelled JSONL queue<input type="file" id="queue" accept=".jsonl"></label>
+<label>Approved media named by item ID (optional)<input type="file" id="files" multiple accept=".mp4,.wav,.webm"></label>
+<p id="note" role="status">Open a queue to begin.</p>
+<button type="button" id="download" disabled>Save completed rows</button>
+</section>
+<form id="review" hidden>
+<p id="count"></p><p id="priorText"></p><p id="text"></p>
+<video id="player" controls playsinline hidden></video>
+<div class="row">
+<label>Class<select id="kind" required><option value="">Select</option><option>ordinary</option><option>comic</option><option>dramatic</option><option>ambiguous</option></select></label>
+<label>Already known<select id="prior" required><option value="">Select</option><option>new</option><option>known</option><option>unknown</option></select></label>
+<label>Speaker<input id="speaker" maxlength="80" required></label>
+</div>
+<div class="row"><label>First informative word<input type="number" id="first" min="1"></label><label>Last informative word<input type="number" id="last" min="1"></label></div>
+<div class="row"><label>Earliest break after word<input type="number" id="low" min="1"></label><label>Latest break after word<input type="number" id="high" min="1"></label></div>
+<div class="row">
+<div><label>Earliest onset (ms)<input type="number" id="a" min="0"></label><button type="button" id="start">Mark earliest</button></div>
+<div><label>Latest onset (ms)<input type="number" id="b" min="0"></label><button type="button" id="end">Mark latest</button></div>
+</div>
+<div class="row">
+<label>Readable split feasible<select id="feasible" required><option value="">Select</option><option>yes</option><option>no</option></select></label>
+<label>Accessibility concern<select id="access" required><option value="">Select</option><option>yes</option><option>no</option></select></label></div>
+<label>Reason<textarea id="reason" maxlength="1000" required></textarea></label>
+<button type="submit">Record and continue</button>
+</form></main><script src="annotate.js"></script></html>

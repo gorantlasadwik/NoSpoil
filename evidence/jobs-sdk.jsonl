@@ -4,9 +4,9 @@
 {"operation": "evidence", "records": 4, "ok": true}
 {"operation": "validate", "records": 4, "ok": true}
 {"operation": "export", "records": 4, "ok": true}
-{"operation": "export", "trigger": "queued", "ack_ms": null, "worker_return_ms": 0.01859990879893303}
+{"operation": "export", "trigger": "queued", "ack_ms": null, "worker_return_ms": 0.024699606001377106}
 {"operation": "transcribe", "records": 4, "ok": true}
 {"operation": "inspect", "records": 7, "ok": true}
-{"operation": "batch", "trigger": "progress", "ack_ms": 0.024700071662664413, "worker_return_ms": 2.6540998369455338}
+{"operation": "batch", "trigger": "progress", "ack_ms": 0.013700220733880997, "worker_return_ms": 2.080700360238552}
 {"incomplete_temps": 0}
 {"operation": "batch", "records": 104, "ok": true}

@@ -52,5 +52,38 @@ The stable-ts second pass on the matching English transcript reduced signed erro
 
 The direct Rust pipeline measured 30.32 ms p95 on the Linux job. Adding a Rust subprocess yielded 39.60 ms and adding the Blood validator yielded 41.68 ms. Keep the direct Rust implementation. A second hardware class is absent. Do not claim a speed advantage from the isolated parser.
 """
+scan=read('detection-score.json')
+contexts=read('detection-context.json')
+speech=list(map(json.loads,(e/'speech-retry.jsonl').read_text().splitlines()))
+assert len(speech)==60
+offers=lambda swap:sum(r['estimated_us'] is not None for r in speech if r['swapped']==swap)
+output+=f"""
+## Detection v2 · development controls
+
+These cases test automatic identification followed by a separate simulated editorial approval and real export. Predictions were saved before scoring. The same designed patterns informed the rules. No held-out claim or human judgment.
+
+|Check|Measured|
+|---|---|
+|Text plus isolated pause|{scan['verified_exports']} exports on {scan['positives']} scripted reveals, {scan['incorrect_ordinary']} ordinary changes out of {scan['ordinary']}|
+|Exposure if those proposals were approved|{scan['original_early_ms']} to {scan['estimated_early_ms']} ms, median absolute trigger error {scan['median_absolute_ms']} ms|
+|Earlier disclosure challenge, 48 cases|{contexts['2']['false_alerts']} false alerts using two preceding cues, {contexts['8']['false_alerts']} using eight|
+|Additional TinyASR sequence and timestamp requirement|{offers(False)} offers on matched files, {offers(True)} on 30 swapped files|
+
+The detector estimates a possible split. A pause can be unrelated to the answer. Speech verification is available only in the optional command. All 30 swapped files include the 15 ordinary controls. See detection-predictions.jsonl, detection-context-first.json, detection-context.json and speech-retry.jsonl.
+
+Class prediction is separate from locating the boundary. On the 30 authored examples, the uncalibrated class heuristic abstained ten times and failed to classify any of the seven comic payoffs correctly. Macro F1 was 0.505. See detection-class.json. All eight Telugu and mixed speech recognition retries had word error ratio 1.0. See te-retry.json. These failures block language or genre qualification.
+
+The separate compact classifier diagnostic scored 0.222 macro F1 for line only, 0.722 for one prior turn and 0.630 for prior text without terminal punctuation. The contextual variant classified three of seven comic prompts correctly. A follow-up on 24 unrelated or unsafe replies flagged all 24 as nonordinary. The training set confounds preceding questions with reveals. Reject the learned model. See encoder.json and research/annotation.md.
+
+### Adaptive endpoint trial
+
+|Input|Words emitted|Exact sequence|Longest delay from first recognised word (ms)|Processing factor excluding pacing|
+|---|---:|---|---:|---:|
+"""
+for case in ('new','noise','quiet','silence'):
+    record=json.loads((e/f'live-adaptive-{case}.jsonl').read_text().splitlines()[-1])
+    assert record['state']=='done'
+    output+=f"|{case}|{record['words']}|{record['exact']}|{record['max_latency_ms'] or 'n/a'}|{record['rtf_without_pacing']}|\n"
+output+="The 500 ms delay is a minimum buffer after the final word. An endpoint must also be observed. These short playback simulations do not qualify a live product.\n"
 (e/'SUMMARY.md').write_text(output,encoding='utf8')
 print(output[:1550])

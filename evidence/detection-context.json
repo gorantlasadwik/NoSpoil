@@ -1,0 +1,603 @@
+{
+  "2": {
+    "errors": [
+      "pair-0-1",
+      "pair-1-1",
+      "pair-2-1",
+      "pair-3-1",
+      "pair-4-1",
+      "pair-5-1",
+      "pair-6-1",
+      "pair-7-1",
+      "pair-8-1",
+      "pair-9-1",
+      "pair-10-1",
+      "pair-11-1"
+    ],
+    "false_alerts": 12,
+    "rows": [
+      {
+        "id": "pair-0-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-0-1",
+        "expected": null,
+        "actual": 2,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-1-0",
+        "expected": 3,
+        "actual": 3,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-1-1",
+        "expected": null,
+        "actual": 3,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-2-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-2-1",
+        "expected": null,
+        "actual": 2,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-3-0",
+        "expected": 3,
+        "actual": 3,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "pair-3-1",
+        "expected": null,
+        "actual": 3,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "pair-4-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "pair-4-1",
+        "expected": null,
+        "actual": 2,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "pair-5-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-5-1",
+        "expected": null,
+        "actual": 2,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-6-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "pair-6-1",
+        "expected": null,
+        "actual": 2,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "pair-7-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "pair-7-1",
+        "expected": null,
+        "actual": 2,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "pair-8-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-8-1",
+        "expected": null,
+        "actual": 2,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-9-0",
+        "expected": 3,
+        "actual": 3,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-9-1",
+        "expected": null,
+        "actual": 3,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-10-0",
+        "expected": 3,
+        "actual": 3,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-10-1",
+        "expected": null,
+        "actual": 3,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-11-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "pair-11-1",
+        "expected": null,
+        "actual": 2,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "control-0",
+        "expected": null,
+        "actual": null,
+        "reason": "manual_mark_required"
+      },
+      {
+        "id": "control-1",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-2",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-3",
+        "expected": null,
+        "actual": null,
+        "reason": "missing_location"
+      },
+      {
+        "id": "control-4",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-5",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-6",
+        "expected": null,
+        "actual": null,
+        "reason": "missing_location"
+      },
+      {
+        "id": "control-7",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-8",
+        "expected": null,
+        "actual": null,
+        "reason": "manual_mark_required"
+      },
+      {
+        "id": "control-9",
+        "expected": null,
+        "actual": null,
+        "reason": "missing_object"
+      },
+      {
+        "id": "control-10",
+        "expected": null,
+        "actual": null,
+        "reason": "uncertain_scope"
+      },
+      {
+        "id": "control-11",
+        "expected": null,
+        "actual": null,
+        "reason": "uncertain_scope"
+      },
+      {
+        "id": "control-12",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-13",
+        "expected": null,
+        "actual": null,
+        "reason": "uncertain_scope"
+      },
+      {
+        "id": "control-14",
+        "expected": null,
+        "actual": null,
+        "reason": "earlier_clue"
+      },
+      {
+        "id": "control-15",
+        "expected": null,
+        "actual": null,
+        "reason": "access_or_multiline"
+      },
+      {
+        "id": "control-16",
+        "expected": null,
+        "actual": null,
+        "reason": "access_or_multiline"
+      },
+      {
+        "id": "control-17",
+        "expected": null,
+        "actual": null,
+        "reason": "ambiguous_turn"
+      },
+      {
+        "id": "control-18",
+        "expected": null,
+        "actual": null,
+        "reason": "ambiguous_turn"
+      },
+      {
+        "id": "control-19",
+        "expected": null,
+        "actual": null,
+        "reason": "earlier_clue"
+      },
+      {
+        "id": "control-20",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-21",
+        "expected": null,
+        "actual": null,
+        "reason": "missing_object"
+      },
+      {
+        "id": "control-22",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-23",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      }
+    ]
+  },
+  "8": {
+    "errors": [],
+    "false_alerts": 0,
+    "rows": [
+      {
+        "id": "pair-0-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-0-1",
+        "expected": null,
+        "actual": null,
+        "reason": "prior_disclosure"
+      },
+      {
+        "id": "pair-1-0",
+        "expected": 3,
+        "actual": 3,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-1-1",
+        "expected": null,
+        "actual": null,
+        "reason": "prior_disclosure"
+      },
+      {
+        "id": "pair-2-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-2-1",
+        "expected": null,
+        "actual": null,
+        "reason": "prior_disclosure"
+      },
+      {
+        "id": "pair-3-0",
+        "expected": 3,
+        "actual": 3,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "pair-3-1",
+        "expected": null,
+        "actual": null,
+        "reason": "prior_disclosure"
+      },
+      {
+        "id": "pair-4-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "pair-4-1",
+        "expected": null,
+        "actual": null,
+        "reason": "prior_disclosure"
+      },
+      {
+        "id": "pair-5-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-5-1",
+        "expected": null,
+        "actual": null,
+        "reason": "prior_disclosure"
+      },
+      {
+        "id": "pair-6-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "pair-6-1",
+        "expected": null,
+        "actual": null,
+        "reason": "prior_disclosure"
+      },
+      {
+        "id": "pair-7-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "pair-7-1",
+        "expected": null,
+        "actual": null,
+        "reason": "prior_disclosure"
+      },
+      {
+        "id": "pair-8-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-8-1",
+        "expected": null,
+        "actual": null,
+        "reason": "prior_disclosure"
+      },
+      {
+        "id": "pair-9-0",
+        "expected": 3,
+        "actual": 3,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-9-1",
+        "expected": null,
+        "actual": null,
+        "reason": "prior_disclosure"
+      },
+      {
+        "id": "pair-10-0",
+        "expected": 3,
+        "actual": 3,
+        "reason": "possible_identity_review"
+      },
+      {
+        "id": "pair-10-1",
+        "expected": null,
+        "actual": null,
+        "reason": "prior_disclosure"
+      },
+      {
+        "id": "pair-11-0",
+        "expected": 2,
+        "actual": 2,
+        "reason": "possible_answer_review"
+      },
+      {
+        "id": "pair-11-1",
+        "expected": null,
+        "actual": null,
+        "reason": "prior_disclosure"
+      },
+      {
+        "id": "control-0",
+        "expected": null,
+        "actual": null,
+        "reason": "manual_mark_required"
+      },
+      {
+        "id": "control-1",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-2",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-3",
+        "expected": null,
+        "actual": null,
+        "reason": "missing_location"
+      },
+      {
+        "id": "control-4",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-5",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-6",
+        "expected": null,
+        "actual": null,
+        "reason": "missing_location"
+      },
+      {
+        "id": "control-7",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-8",
+        "expected": null,
+        "actual": null,
+        "reason": "manual_mark_required"
+      },
+      {
+        "id": "control-9",
+        "expected": null,
+        "actual": null,
+        "reason": "missing_object"
+      },
+      {
+        "id": "control-10",
+        "expected": null,
+        "actual": null,
+        "reason": "uncertain_scope"
+      },
+      {
+        "id": "control-11",
+        "expected": null,
+        "actual": null,
+        "reason": "uncertain_scope"
+      },
+      {
+        "id": "control-12",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-13",
+        "expected": null,
+        "actual": null,
+        "reason": "uncertain_scope"
+      },
+      {
+        "id": "control-14",
+        "expected": null,
+        "actual": null,
+        "reason": "earlier_clue"
+      },
+      {
+        "id": "control-15",
+        "expected": null,
+        "actual": null,
+        "reason": "access_or_multiline"
+      },
+      {
+        "id": "control-16",
+        "expected": null,
+        "actual": null,
+        "reason": "access_or_multiline"
+      },
+      {
+        "id": "control-17",
+        "expected": null,
+        "actual": null,
+        "reason": "ambiguous_turn"
+      },
+      {
+        "id": "control-18",
+        "expected": null,
+        "actual": null,
+        "reason": "ambiguous_turn"
+      },
+      {
+        "id": "control-19",
+        "expected": null,
+        "actual": null,
+        "reason": "earlier_clue"
+      },
+      {
+        "id": "control-20",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-21",
+        "expected": null,
+        "actual": null,
+        "reason": "missing_object"
+      },
+      {
+        "id": "control-22",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      },
+      {
+        "id": "control-23",
+        "expected": null,
+        "actual": null,
+        "reason": "unclear_identity"
+      }
+    ]
+  }
+}

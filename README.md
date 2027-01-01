@@ -1,6 +1,6 @@
 # NoSpoil
 
-**Offline subtitle timing · 0.2.0 preview 1 · Windows x64 test build**
+**Offline subtitle timing · 0.3.0-dev.1 · Windows x64 test build**
 
 NoSpoil lets an editor split a subtitle at the instant an answer is spoken. Viewers start with Original. Timing suggestions have no authority to change playback. Use media and tracks you have permission to process.
 
@@ -8,13 +8,27 @@ NoSpoil lets an editor split a subtitle at the instant an answer is spoken. View
 
 Open `build/desktop/index.html` in Chrome or Edge, or run `build/desktop/NoSpoil.cmd` for an Edge app window. An extracted desktop archive has these files at its root. It needs no server or Python. A browser with a compatible decoder is required. Work in a private local folder. Browser history, OS recents, downloads and synced folders are managed outside NoSpoil.
 
-1. Open a local video and an SRT or WebVTT track. Confirm the edition, audio language and caption language. Mark forced and accessibility tracks protected. Use only media without a competing embedded caption display.
+1. Open a local video and an SRT or WebVTT track. Confirm the edition, audio language and caption language. Mark forced and accessibility tracks protected. When a native caption track is showing, NoSpoil pauses its external display.
 2. To edit, choose Editor and acknowledge the future-dialogue warning. Pick a cue and the first word of its second part. Enter the absolute time in seconds or use the playhead. The optional waveform accepts short clips. Check all names, labels, phrasing and the reading-rate result. A numeric mark is your assertion of timing.
 3. Compare A and B, approve or keep the source, and lock accepted choices. Save the project separately before changing files or closing. A project includes edition metadata and editing history. To resume, load the same media, track and edition first.
 4. Return to Viewer. Select Conservative for approved splits or Custom for tighter limits. Press **Alt+O** to restore Original and clear the offset. Preview keeps individual cues unchanged when a tighter reading limit blocks them. Resolve conflicts before export. Positive offset postpones captions. Negative offset exposes them earlier.
 5. Export writes a separate browser download. Verify the proposed name in the editor and keep the source. For fail-if-present writes use the CLI. In VLC choose Subtitle → Add Subtitle File, then Subtitle → Sub Track to return. Seek back to the beginning of the cue after switching. Confirm the text reappears.
 
 The manual companion has its own start and pause controls. Synchronise it yourself. Other players can show their own captions first. This app does not connect to streaming sites. Creators can open their own authorised YouTube caption file and download a revised copy. There is no upload or account access.
+
+## Automatic detection in the editor
+
+Select **Find possible reveals** after opening the editor. The detector scans an English track for answers to earlier questions. It checks eight earlier cues by default. Select two to compare shorter context. The optional **Check pauses in this clip** setting uses locally decoded audio up to 180 seconds and 32 MiB. A pause is an estimate. It may come from a different speaker, effect or word. Text alone never supplies a time.
+
+Use **Next suggestion**, **Try suggested split** and **Compare A / B** to check a proposal. Only **Approve split** changes the project. Dismiss hides a suggestion until the next scan. Lock a cue to keep its current decision across scans. Changing files, edition, speed or language clears the scan. Viewer mode clears the queue and starts with the original track on a fresh load. The optional detection report contains cue numbers, timing and rule decisions without dialogue. It is still private viewing information.
+
+The jobs archive includes an offline command for mono 16-bit PCM WAV aligned to video time zero. Use a WAV sampled at 8–48 kHz divisible by 50. The optional last command requires the pinned English pack, VAD and Python speech dependencies. Omit `--retry` to keep a single recognition pass. All results require review.
+
+```powershell
+./nospoil.exe detect example.srt 8
+python detect.py example.srt --wav example.wav
+python detect.py example.srt --wav example.wav --packs ./weights --retry
+```
 
 ## Recovery and review
 
@@ -55,7 +69,7 @@ For a review example run `nospoil evidence fixtures/witness.srt fixtures/witness
 ## Limits
 
 * SRT and WebVTT use UTF-8 and support BOM, LF and CRLF. Complex tags, settings, overlaps, sound cues, multiline cues and non-ASCII text stay protected. The preview displays markup literally. ASS/SSA supports CLI inspection and original copy only. No TTML, bitmap, embedded track extraction or transcoding.
-* English ASCII manual editing only. No qualified ASR pack or automatic reveal treatment. The local pack panel checks integrity in memory. The shipping CLI returns missing_model. The separate lab transcription workflow requires manual correction. Analysis suggestions are experimental.
+* English ASCII manual editing only. No qualified ASR pack or automatic reveal treatment. The local pack panel checks integrity in memory. The shipping CLI returns missing_model. The separate lab transcription workflow requires manual correction. Detection is experimental. Known limitations include indirect jokes, wrong speaker inference and misleading pauses.
 * File identity uses a full subtitle digest. The viewer checks selected media size and three sampled regions on project reopen. It cannot prove edition equivalence. Confirm the cut yourself. No recovery claim for streaming services, live captions or device loss.
 * The packaged extension opens a separate file workspace. Close the tab to stop. It has no host permissions or background process. No browser store submission. Plug-ins are separate experiments.
 

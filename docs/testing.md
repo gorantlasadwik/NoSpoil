@@ -77,13 +77,13 @@ python tools/draft.py research/lab/new.wav build/example.draft.srt --lang en --p
 A portable directory can run directly. For a versioned Windows install, read the expected hash from a trusted copy of evidence/packages.txt. Install only a zip produced by your own verified build. The following commands change the current user's app folder. They are not needed for the offline preview.
 
 ```powershell
-./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.2.0-preview.1.zip -ExpectedHash <verified-sha256>
+./tools/install.ps1 install -Archive ./build/NoSpoil-desktop-0.3.0-dev.1.zip -ExpectedHash <verified-sha256>
 ./tools/install.ps1 status
 ./tools/install.ps1 rollback
 ./tools/install.ps1 remove
 ```
 
-Run the launcher under LocalAppData/NoSpoil. Keep projects outside version folders. A new archive installs alongside the last one. Rollback requires two versions. Removal checks managed files and refuses modified versions. The latest trial upgraded the 0.1 alpha to 0.2.0-preview.1 in a fresh subdirectory, reused the old project and rolled back. No clean OS, signed installer or migration between public releases. For a browser extension close all of its local tabs before removal. The extension has no listeners on websites.
+Run the launcher under LocalAppData/NoSpoil. Keep projects outside version folders. A new archive installs alongside the last one. Rollback requires two versions. Removal checks managed files and refuses modified versions. The latest trial upgraded the 0.2 preview to 0.3.0-dev.1 in a fresh subdirectory, reused the old project and rolled back. No clean OS, signed installer or migration between public releases. For a browser extension close all of its local tabs before removal. The extension has no listeners on websites.
 
 ## Additional local checks · 1 January 2027
 
@@ -94,7 +94,7 @@ $env:PYTHONUTF8='1'
 $env:PYTHONPATH="$pwd\research\lab\pw"
 python tools/owned.py
 python tools/mobile.py
-./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre02/NoSpoil-desktop-0.1-alpha.zip
+./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre03/NoSpoil-desktop-0.2.0-preview.1.zip
 python tools/jobs.py target/release/nospoil.exe analyse fixtures/witness.srt
 ./target/release/nospoil.exe evidence fixtures/witness.srt fixtures/witness.words.json fixture-v1
 python research/evaluation.py split research/scenes.jsonl
@@ -119,7 +119,7 @@ The format probe additionally needs defusedxml and PyAV 19.0.2. The second pass 
 
 ## Additional preview verification
 
-The packaged Tk test uses a withdrawn window in the same environment as the installed research binding. Use the source folder as current directory. The private lab contains the prior build, downloaded runtime, test models, media and player binaries. These local paths are conveniences on the measured computer. A fresh checkout must provision them first. The previous archive digest starts with a2144cc2. Without it the ordinary lifecycle command tests repackaging only.
+The packaged Tk test uses a withdrawn window in the same environment as the installed research binding. Use the source folder as current directory. The private lab contains the prior build, downloaded runtime, test models, media and player binaries. These local paths are conveniences on the measured computer. A fresh checkout must provision them first. The previous archive digest starts with 97d83af5. Without it the ordinary lifecycle command tests repackaging only.
 
 ```powershell
 $env:PYTHONUTF8='1'
@@ -140,7 +140,7 @@ python tools/mobile.py
 python tools/axe_test.py
 python tools/contrast.py
 python tools/load_trial.py
-./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre02/NoSpoil-desktop-0.1-alpha.zip
+./tools/lifecycle.ps1 -Playback -PreviousArchive research/lab/pre03/NoSpoil-desktop-0.2.0-preview.1.zip
 python tools/host_recovery.py
 python tools/matrix.py
 python tools/report.py
@@ -152,4 +152,36 @@ Axe-core 4.10.3 is expected under research/lab/a11y/node_modules. The contrast t
 
 ## Isolated rebuild
 
-After creating the source ZIP on Windows, run `python tools/rebuild_test.py` from the original workspace. It compares the archived source to disk first. It then builds in an empty temporary directory with a new Cargo target folder and the pre-existing offline crate cache, exercises both test suites, regenerates notices and compares the resulting app files. A deliberately unrelated file in each build folder must stay out of the ZIP. Native executable differences are reported separately. Byte-identical native builds are not a prerequisite for testing golden export parity.
+After creating the source ZIP on Windows, run `python tools/rebuild_test.py` from the original workspace. It compares the archived source to disk first. It then builds in an empty temporary directory with a new Cargo target folder and the pre-existing offline crate cache, exercises both test suites, regenerates notices and compares the resulting app files. A deliberately unrelated file in each build folder must stay out of the ZIP. The 0.3 test also rejects differences in any archive entry and compares every byte of the three Windows packages. Keep the included .cargo/config.toml when extracting the source.
+
+## 0.3 automatic detection and incident tests
+
+Build from the root using README.md first. The UI, automatic speech controls and eight-cue comparisons below use the local lab environments described above. The generated WAV files are excluded from all archives. Generate the 30 script controls using the Windows voices before scoring. No human records are used. The earlier comparison script uses the checked-out detector. To reproduce the historical v1 results exactly use the previous source and binary together. The old 12/15 result in script-comparison.json belongs to v1.
+
+```powershell
+$env:PYTHONUTF8='1'
+./research/review30.ps1
+python research/run30.py
+python research/blind.py
+python research/score_scan.py
+python research/pair_encoder.py
+python research/challenge.py
+$env:PYTHONPATH="$pwd\research\lab\asr"
+python research/corroborate.py
+python research/corroborate.py --retry
+python research/te_retest.py
+foreach($case in 'new','quiet','noise','silence') {
+  python research/live_endpoint.py --opt-in --delay-ms 500 --case $case
+  python research/live_endpoint.py --adaptive --opt-in --delay-ms 500 --case $case
+}
+$env:PYTHONPATH="$pwd\research\lab\pw"
+python tools/player_boundary.py
+python tools/detection_ui_test.py
+python tools/annotation_test.py
+node tests/adapter.mjs
+```
+
+Run source_bundle.py and verify_bundle.py after evidence writers finish. The source archive is a snapshot. A changing file will fail the comparison. To verify reproduction run `python tools/rebuild_test.py` in a trusted workspace. Its input must match the current files.
+
+**Interpreting the results**  
+The first context challenge is archived as detection-context-first.json. The shorter context intentionally lacks a disclosure four lines back. The revised rules were tuned with these examples. The separate speech check initially offered eight matches. Adding the gap rule raised this to nine. Re-decoding count mismatches offered eleven. All runs preserved the 150 ms onset tolerance. The UI uses decoded audio levels alone. The optional jobs tool can require speech confirmation. Neither route auto-approves a proposal.

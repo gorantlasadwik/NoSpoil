@@ -1,0 +1,217 @@
+[
+  {
+    "case": "te",
+    "hash": "19960e5623523c69685f0c52c3d09916be4888daf506099cb1e918af182c69c1",
+    "gain": false,
+    "segmented": false,
+    "regions": [
+      8000,
+      15100
+    ],
+    "words": [],
+    "wer": 1.0,
+    "cer": 1.0,
+    "exact": false,
+    "elapsed_s": 5.799,
+    "automatic": false
+  },
+  {
+    "case": "te",
+    "hash": "19960e5623523c69685f0c52c3d09916be4888daf506099cb1e918af182c69c1",
+    "gain": false,
+    "segmented": true,
+    "regions": [
+      8000,
+      15100
+    ],
+    "words": [
+      [
+        "VHM",
+        8100
+      ],
+      [
+        "I",
+        8500
+      ],
+      [
+        "will.",
+        8580
+      ]
+    ],
+    "wer": 1.0,
+    "cer": 1.0,
+    "exact": false,
+    "elapsed_s": 8.287,
+    "automatic": false
+  },
+  {
+    "case": "te",
+    "hash": "19960e5623523c69685f0c52c3d09916be4888daf506099cb1e918af182c69c1",
+    "gain": true,
+    "segmented": false,
+    "regions": [
+      8000,
+      15100
+    ],
+    "words": [],
+    "wer": 1.0,
+    "cer": 1.0,
+    "exact": false,
+    "elapsed_s": 5.565,
+    "automatic": false
+  },
+  {
+    "case": "te",
+    "hash": "19960e5623523c69685f0c52c3d09916be4888daf506099cb1e918af182c69c1",
+    "gain": true,
+    "segmented": true,
+    "regions": [
+      8000,
+      15100
+    ],
+    "words": [
+      [
+        "VHM",
+        8100
+      ],
+      [
+        "I",
+        8500
+      ],
+      [
+        "will.",
+        8580
+      ]
+    ],
+    "wer": 1.0,
+    "cer": 1.0,
+    "exact": false,
+    "elapsed_s": 8.263,
+    "automatic": false
+  },
+  {
+    "case": "mixed",
+    "hash": "ac753d47f7dc1b0781a5e62f4811d22788aa57ee3cefc0543eee1398158a4b82",
+    "gain": false,
+    "segmented": false,
+    "regions": [
+      8000,
+      15100
+    ],
+    "words": [],
+    "wer": 1.0,
+    "cer": 1.0,
+    "exact": false,
+    "elapsed_s": 12.952,
+    "automatic": false
+  },
+  {
+    "case": "mixed",
+    "hash": "ac753d47f7dc1b0781a5e62f4811d22788aa57ee3cefc0543eee1398158a4b82",
+    "gain": false,
+    "segmented": true,
+    "regions": [
+      8000,
+      15100
+    ],
+    "words": [],
+    "wer": 1.0,
+    "cer": 1.0,
+    "exact": false,
+    "elapsed_s": 8.497,
+    "automatic": false
+  },
+  {
+    "case": "mixed",
+    "hash": "ac753d47f7dc1b0781a5e62f4811d22788aa57ee3cefc0543eee1398158a4b82",
+    "gain": true,
+    "segmented": false,
+    "regions": [
+      8000,
+      15100
+    ],
+    "words": [
+      [
+        "My",
+        15000
+      ],
+      [
+        "wins.",
+        15280
+      ]
+    ],
+    "wer": 1.0,
+    "cer": 0.918918918918919,
+    "exact": false,
+    "elapsed_s": 8.55,
+    "automatic": false
+  },
+  {
+    "case": "mixed",
+    "hash": "ac753d47f7dc1b0781a5e62f4811d22788aa57ee3cefc0543eee1398158a4b82",
+    "gain": true,
+    "segmented": true,
+    "regions": [
+      8000,
+      15100
+    ],
+    "words": [],
+    "wer": 1.0,
+    "cer": 1.0,
+    "exact": false,
+    "elapsed_s": 8.567,
+    "automatic": false
+  },
+  {
+    "case": "silence",
+    "hash": "3d00ed86b663cd1b8ac82b105257cd109412f92dca442048532439f920a7f645",
+    "gain": false,
+    "segmented": false,
+    "regions": [],
+    "words": [],
+    "wer": null,
+    "cer": null,
+    "exact": true,
+    "elapsed_s": 6.437,
+    "automatic": false
+  },
+  {
+    "case": "silence",
+    "hash": "3d00ed86b663cd1b8ac82b105257cd109412f92dca442048532439f920a7f645",
+    "gain": false,
+    "segmented": true,
+    "regions": [],
+    "words": [],
+    "wer": null,
+    "cer": null,
+    "exact": true,
+    "elapsed_s": 11.688,
+    "automatic": false
+  },
+  {
+    "case": "silence",
+    "hash": "3d00ed86b663cd1b8ac82b105257cd109412f92dca442048532439f920a7f645",
+    "gain": true,
+    "segmented": false,
+    "regions": [],
+    "words": [],
+    "wer": null,
+    "cer": null,
+    "exact": true,
+    "elapsed_s": 11.125,
+    "automatic": false
+  },
+  {
+    "case": "silence",
+    "hash": "3d00ed86b663cd1b8ac82b105257cd109412f92dca442048532439f920a7f645",
+    "gain": true,
+    "segmented": true,
+    "regions": [],
+    "words": [],
+    "wer": null,
+    "cer": null,
+    "exact": true,
+    "elapsed_s": 10.621,
+    "automatic": false
+  }
+]

@@ -106,3 +106,46 @@ export function companion(video,output,mediaId,spans){
   paint()
   return stop
 }
+
+
+// A separate scheduler for an authorised, dynamic owner-provided stream.
+// The caller retains Original. No native track is hidden or altered.
+export function lookAhead(host) {
+  if(!capabilities(host).level)throw Error("permission_denied")
+  const horizon=2000000, margin=250000, limit=128
+  let queue=[],epoch=0,position=0,misses=0,suspended=true
+  const valid=t=>Number.isSafeInteger(t)&&t>=0
+  function reset(now){
+    suspend()
+    if(!valid(now))throw Error("bad_clock")
+    suspended=false;position=now;misses=0
+    return epoch
+  }
+  function suspend(){queue=[];suspended=true;epoch++}
+  function observe(token,now,delta=0){
+    if(suspended||token!==epoch)return false
+    if(!valid(now)||now<position||!Number.isSafeInteger(delta)){suspend();return false}
+    misses=Math.abs(delta)>margin?misses+1:0
+    if(misses>=2){suspend();return false}
+    position=now;queue=queue.filter(s=>s.end>position)
+    return true
+  }
+  function offer(token,span){
+    if(suspended||token!==epoch)return "stale"
+    if(!span||!valid(span.start)||!valid(span.end)||span.start>=span.end||
+      typeof span.text!=="string"||!span.text.trim()||span.text.length>4096)return "invalid"
+    const lead=span.start-position
+    if(lead<margin)return "keep_original"
+    if(lead>horizon)return "later"
+    if(queue.length>=limit)return "full"
+    if(queue.some(s=>s.start<span.end&&span.start<s.end))return "overlap"
+    queue.push({start:span.start,end:span.end,text:span.text})
+    return "queued"
+  }
+  function active(token){
+    if(suspended||token!==epoch)return null
+    const found=queue.find(s=>s.start<=position&&position<s.end)
+    return found?{...found}:null
+  }
+  return Object.freeze({reset,suspend,observe,offer,active})
+}

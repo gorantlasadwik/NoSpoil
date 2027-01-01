@@ -62,6 +62,13 @@
 </aside></div>
 <section class="panel" id="desk" hidden>
 <div class="sectionTitle"><h2>Review timeline</h2><div><button id="undo">Undo</button> <button id="redo">Redo</button></div></div>
+<div id="finder">
+<div class="actions"><button id="detect">Find possible reveals</button>
+<label class="check"><input id="listen" type="checkbox">Check pauses in this clip</label>
+<label>Prior cues <select id="contextDepth"><option>2</option><option selected>8</option></select></label></div>
+<p role="status" id="scanNote">English dialogue · Suggestions require approval. Audio checks use clips up to 3 minutes and 32 MiB.</p>
+<div id="suggestions" hidden><div class="actions"><button id="nextHint">Next suggestion</button><button id="tryHint">Try suggested split</button><button id="skipHint">Dismiss</button><button id="saveScan">Save detection report</button></div>
+<p id="whyHint" role="status"></p></div></div>
 <div class="editorGrid"><div><label>Cues<select size="8" id="list"></select></label></div>
 <div id="inspector"><p id="sourceTime"></p><div id="dialogue"></div>
 <div class="grid"><label>Start second part at<select id="word"></select></label>
@@ -93,7 +100,7 @@
 <p role="status" id="recoveryState"></p></details>
 <details><summary>Batch review</summary><p>Check local files. Save current work before changing tracks. The CLI supports unattended copies and resume.</p><input id="many" type="file" multiple accept=".srt,.vtt" hidden><button id="chooseBatch">Check tracks</button> <button id="cancelBatch">Cancel batch</button><p id="batchSummary" role="status"></p><ul id="jobs"></ul></details>
 </section>
-<footer>NoSpoil &nbsp; / &nbsp; Local preview · 0.2.0 preview 1</footer>
+<footer>NoSpoil &nbsp; / &nbsp; Local build · 0.3.0 dev 1</footer>
 </main>
 <dialog id="warning"><form method="dialog"><h2>Show future dialogue?</h2><p>The editor displays the entire subtitle track. Your playhead stays in place.</p><div class="actions"><button value="cancel" autofocus>Stay in viewer</button><button value="ok" class="primary">Open editor</button></div></form></dialog>
 <script src="worker-source.js"></script><script src="app.js"></script>

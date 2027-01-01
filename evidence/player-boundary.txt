@@ -1,0 +1,2 @@
+PASS chrome 159.0.8154.113 half-open 15.099/15.100, pause, backward, 3 speeds, native exclusivity, source switch, no stale paint
+PASS msedge 159.0.4402.78 half-open 15.099/15.100, pause, backward, 3 speeds, native exclusivity, source switch, no stale paint

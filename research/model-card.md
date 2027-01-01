@@ -1,6 +1,14 @@
 # Model and rule cards · evaluation only
 
-## English
+## English v2 detection
+
+Version 0.3.0-dev.1 ships a deterministic review scanner. The inputs are an unsegmented current dialogue cue, up to two or eight past cues and optionally 20 ms levels. It searches for unresolved question turns, checks action and complement structure, tests prior disclosure and identifies a possible first answer word. It skips protected content, negation, role ambiguity and some earlier clues. Class and identity flags are lexical cues. Unknown is valid. Probabilities are unset. There is no learned encoder, probability calibration or permission to schedule an edit.
+
+Energy alone requires one distinct pause after speech and a readable split across a ±150 ms guard band. It cannot identify speech or the intended speaker. The optional Python helper sends locally recognised English words over a temporary pipe to Rust. It requires an exact normalised sequence and the trigger within 150 ms of the pause. A first word can start up to 150 ms before the cue only within a gap after the preceding cue. Retry isolates the full cue for another transcription when the initial count differs. Original wins on omitted words, substitutions, repeated phrases or conflicting evidence. Extra passes cost more time and may still be wrong. Dismiss or ignore estimates to revert.
+
+The development data include 30 designed audio examples and 48 text controls. A separate swapped-recording check tests abstention. See evidence/detection-score.json, detection-context.json, speech-review.txt and speech-retry.txt. The detector has seen these patterns during development. They support regression tests only. Indirect humour, multiple turns, embedded clues, prior knowledge outside the window and conversational speech require further evaluation.
+
+## English v1 baseline
 
 The v1 decision logic is an untrained prior-question and lexical repetition rule. It examines past cues only, with an eight-cue ceiling. It suggests a boundary following a copula, abstains for repeated phrases or missing context and never assigns render authority. It misses paraphrases, earlier clues and unmarked humour. No calibrated probabilities, held-out scores or user preference estimate exist. Roll back by ignoring suggestions and selecting Original.
 

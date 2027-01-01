@@ -10,6 +10,6 @@ test_missing (__main__.Study.test_missing) ... ok
 test_queue (__main__.Study.test_queue) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 0.108s
+Ran 10 tests in 0.084s
 
 OK

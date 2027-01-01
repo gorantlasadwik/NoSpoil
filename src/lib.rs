@@ -575,6 +575,9 @@ mod wasm {
         project: Option<Project>,
         export: bool,
         evidence: Option<review::Evidence>,
+        context: Option<usize>,
+        audio: Option<detect::Energy>,
+        limits: Option<Profile>,
         edition: Option<String>,
         #[serde(default)]
         audit: bool,
@@ -584,6 +587,10 @@ mod wasm {
     fn run(data: &[u8]) -> Result<serde_json::Value> {
         let r: Request = serde_json::from_slice(data).map_err(|_| "bad_request")?;
         let t = parse(r.source.as_bytes())?;
+        if let Some(n) = r.context {
+            let rows = detect::scan(&t, n, r.audio.as_ref(), &r.limits.unwrap_or_default())?;
+            return Ok(serde_json::json!({"version":2,"review_only":true,"findings":rows}));
+        }
         if let Some(e) = r.evidence {
             return e.inspect(&t, r.edition.as_deref().unwrap_or_default());
         }
@@ -631,5 +638,6 @@ mod wasm {
         OUTPUT.with_borrow(|b| b.as_ptr())
     }
 }
+pub mod detect;
 pub mod legacy;
 pub mod review;

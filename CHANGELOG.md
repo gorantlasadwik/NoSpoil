@@ -1,5 +1,9 @@
 # Changes
 
+## 0.3.0-dev.1 · local only · 2027-01-01
+
+Adds automatic English reveal discovery, optional pause estimates, a review queue and dialogue-free decision reports. Optional offline speech confirmation can reject mismatched words and retry missing counts within the current cue. Adds native track deference, clock recovery, owner-provided look-ahead scheduling and paced live trials. The default stays Original. No provider integration or model is promoted.
+
 ## 0.2.0-preview.1 · local only · 2027-01-01
 
 Adds individual cue fallback in preview, timing recovery by consent, audit reports, draft correction, optional local jobs window, duplicate reporting and Windows batch interruption handling. Corrects double seeks on touch and keyboard. Includes expanded language, browser and host trials. Original remains the default. Automatic timing remains unqualified.

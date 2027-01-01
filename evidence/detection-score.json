@@ -1,0 +1,31 @@
+{
+  "script_only": true,
+  "independent_annotations": 0,
+  "qualifies": false,
+  "positives": 15,
+  "ordinary": 15,
+  "incorrect_ordinary": 0,
+  "wrong_boundary": 0,
+  "abstained_positive": 0,
+  "verified_exports": 15,
+  "signed_errors_ms": [
+    10,
+    0,
+    0,
+    10,
+    -10,
+    0,
+    0,
+    -10,
+    -10,
+    20,
+    20,
+    10,
+    -10,
+    -10,
+    0
+  ],
+  "original_early_ms": 47040,
+  "estimated_early_ms": 50,
+  "median_absolute_ms": 10
+}
