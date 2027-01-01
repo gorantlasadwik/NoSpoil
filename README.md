@@ -97,7 +97,7 @@ Download one package for the job you need. Windows archives are portable and uns
 | [Debian 13 amd64 CLI](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/nospoil-cli_0.8.0_amd64.deb) | Inspecting and exporting on Linux | Verify first, then run `sudo apt install ./nospoil-cli_0.8.0_amd64.deb`. |
 | [Source and test evidence](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/NoSpoil-source-and-evidence.zip) | Reviewing or rebuilding this version | Extract the archive and follow [Build](#build). |
 
-For 0.8.1 and earlier, [all 56 files in nine releases](docs/DOWNLOADS.md) were downloaded without sign-in and matched their staged copies byte for byte. [Release CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53136839083) passed on all three hosts. See the [local package record](evidence/packages-081.txt).
+[All 62 files in ten releases](docs/DOWNLOADS.md) were downloaded without sign-in and matched their staged copies byte for byte. [Release CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53150350396) passed on all three hosts. See the [local package record](evidence/packages-082.txt).
 
 **Verify downloads.** Get [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/SHA256SUMS.txt) from the same release. Compare the full hash before you open the file. A matching checksum checks integrity. The archives have no publisher signature.
 

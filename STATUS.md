@@ -1,5 +1,7 @@
 # NoSpoil Jobs 0.8.2
 
+[Published release](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.2) · [Three-host CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53150350396) · [62 verified downloads](docs/DOWNLOADS.md) · [Rebuild](docs/rebuild-082.txt)
+
 ## 0.8.2 · 1 January 2027
 
 T08 and PF04 improved on logical CPU 19. Three paced dense phrase runs returned the 256 scripted words each time. The earlier mode still failed with decoder_overrun. [Per-word measurement](evidence/release-082.json) · [Acoustic cases](evidence/phrase-adverse-082.json) · [Steps](docs/testing.md#reproduce-082).
