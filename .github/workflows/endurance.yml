@@ -1,0 +1,39 @@
+name: Two-hour ASR replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/endurance.yml']
+permissions:
+  contents: read
+jobs:
+  slow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare isolated fixtures and verified weights
+        run: |
+          docker build --tag nospoil-replay -f - . <<'EOF'
+          FROM python:3.13-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends espeak-ng
+          RUN python -m pip install --only-binary=:all: tinyasr==0.3.0 psutil==7.2.2 numpy==2.3.4 av==16.0.1
+          WORKDIR /test
+          COPY tools/ tools/
+          COPY research/ research/
+          RUN python research/prepare_slow.py
+          EOF
+      - name: Pace 72000 audio blocks on a quarter of a CPU with 1 GiB RAM
+        run: |
+          mkdir -p result
+          lscpu | grep -E 'Model name|CPU\(s\)' | tee result/host.txt
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 1g --memory-swap 1g --cpus 0.25 -v "$PWD/result:/result" nospoil-replay sh -ec 'cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max > /result/quota.txt; python -B research/paced07.py /result/slow-07.jsonl'
+          test "$(wc -l <result/slow-07.jsonl)" -eq 121
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: endurance
+          path: result/
+          if-no-files-found: warn
