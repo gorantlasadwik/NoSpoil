@@ -53,6 +53,7 @@ def inspect(ctx,cdp,name,url):
         if urlsplit(url).hostname!=urlsplit(page.url).hostname:
             result["redirect"]=urlsplit(page.url).hostname
         isyt=name.startswith("YouTube")
+        if "/shorts/" in url:result["short"]=urlsplit(page.url).path.startswith("/shorts/")
         page.mouse.move(430,355)
         controls=visible_controls(ctx,page)
         result["controls"]=controls
@@ -81,6 +82,7 @@ def inspect(ctx,cdp,name,url):
             ax.detach()
         panel=activate(ctx,cdp,page)
         result["activated"]=True
+        if isyt:result["offByDefault"]=panel.evaluate("!$('ytTools').hidden&&!$('ytGrant').checked&&!$('ytAudio').checked")
         if isyt:
             panel.evaluate("""async()=>{window.diff=[];const initial=await chrome.tabs.get(tabId);
               chrome.tabs.onUpdated.addListener((id,c,t)=>{if(id===tabId&&
@@ -93,7 +95,7 @@ def inspect(ctx,cdp,name,url):
             return result
         # Original test markers every two seconds. No dialogue is read.
         def stamp(t):return f"00:{t//60:02}:{t%60:02},000"
-        text="\n\n".join(f"{i+1}\n{stamp(2*i)} --> {stamp(2*i+2)}\nMarker {i}" for i in range(9))
+        text="\n\n".join(f"{i+1}\n{stamp(2*i)} --> {stamp(2*i+2)}\nMarker {i}" for i in range(15 if result.get('short') else 90))
         panel.set_input_files("#file",dict(name="timing.srt",mimeType="text/plain",buffer=text.encode()))
         panel.wait_for_function("()=>remote?.sample?.state==='playing'",timeout=11000 if isyt or name=="Netflix" else 3600)
         result["source"]=panel.evaluate("remote.estimated?'estimate':remote.measured?'timeline':'session'")
@@ -109,7 +111,7 @@ def inspect(ctx,cdp,name,url):
             page.wait_for_timeout(420)
             assert abs(panel.evaluate("clock")-paused)<.15
             result["paused"]=round(paused,2)
-            if paused<18:
+            if paused<(30 if result.get('short') else 180):
                 expect(panel.locator("#caption")).to_have_text("Marker "+str(int(paused//2)))
                 result["caption"]=True
             page.keyboard.press("ArrowRight")
@@ -171,6 +173,10 @@ def run(pw,engine):
             if "--preview" in sys.argv:targets["Netflix"]=pages["Netflix"]
             if "--retry" in sys.argv:
                 targets={"YouTube API demo":targets["YouTube API demo"],"Netflix":pages["Netflix"],"MX Player":"https://www.mxplayer.in/"}
+            shorts={"YouTube Short "+vid:"https://www.youtube.com/shorts/"+vid for vid in ("6-kJHF4h7_I","mvdt1A5MtmI","EwdEjWkpBKg")}
+            if "--watch-shorts" in sys.argv:targets={"YouTube Tears of Steel":pages["YouTube"],**dict(list(shorts.items())[:2])}
+            if "--shorts" in sys.argv:targets=dict(list(shorts.items())[:2])
+            if "--short-only" in sys.argv:targets=dict(list(shorts.items())[2:])
             if "--settled" in sys.argv:targets={n:u for n,u in targets.items() if "demo" not in n}
             if "--tears" in sys.argv:targets={"YouTube Tears of Steel":pages["YouTube"]}
             if "--control-check" in sys.argv:targets={"Netflix":pages["Netflix"],"YouTube Tears of Steel":pages["YouTube"]}

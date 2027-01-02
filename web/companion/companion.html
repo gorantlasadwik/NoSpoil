@@ -11,6 +11,15 @@
 <div class="row" id="quickRow"><button id="quick" aria-describedby="quickPolicy">Find subtitles</button></div>
 <button hidden id="mini" aria-describedby="quickPolicy">Open mini player &amp; find</button>
 <div class="row" id="boxTools" hidden><button id="pickLocal">Open SRT / VTT</button><button id="popCaptions">Float captions</button><button id="align">Adjust timing</button></div>
+<section id="ytTools" hidden>
+<details><summary>Connect this YouTube video or Short</summary>
+<label><input type="checkbox" id="ytGrant"> I have permission to add a player button and read timing and captions on this video.</label>
+<label><input type="checkbox" id="ytAudio"> I also have permission to analyze this audio locally for possible reveals.</label>
+<small>Use only on authorized videos. Speech needs a supported on-device language pack. No microphone or cloud transcription. NoSpoil leaves YouTube CC visible.</small>
+<button id="ytStart" type="button" disabled>Connect this video</button>
+</details>
+<small id="ytStatus"></small><small id="ytTrack"></small><strong id="ytFinding" role="status"></strong>
+</section>
 <div id="clockTools" hidden>
 <div class="row"><button type="button" id="systemClock" aria-pressed="false">Follow playback</button>
 <details><summary>Windows setup</summary>

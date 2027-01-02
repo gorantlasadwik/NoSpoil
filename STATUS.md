@@ -1,3 +1,21 @@
+## Resume here · YouTube watch and Shorts after v0.8.3
+
+[Usage](docs/youtube-session.md) · [Evidence](docs/proofs/youtube-session.txt). Local only. No publication or production claim. Use the unsigned build/NoSpoilSetup.exe under the Git checkout, or the standalone Companion ZIP. Keep the old build/NoSpoilSetup-f05eac1.exe for uninstalling the previous setup.
+
+**Authorized video** — Expand Connect this YouTube video or Short. Grant current-video permission and optionally local audio analysis, then connect. NS mounts before Settings or at an available Shorts action. Track import uses exposed timed cues. Visible CC can be reviewed live when no full track exists. Audio checks pair local dialogue flags with level measurements. Spoken text requires compatible on-device recognition. The companion holds its own captions during detected ads, seeks and buffering. Crossing to a new video ends authorization.
+
+**Checks** — Chromium and Edge passed controlled watch and active Shorts tests including button placement and remount, caption import, live CC, quiet audio onset, ad and buffer holds, 1.5× playback and cleanup. The independent clock passed real pause, caption, seek and resume checks on Tears of Steel and two public Shorts in both Chromium and Edge. The first Chromium Shorts run rejected a three-minute test SRT. Both passed with 30 seconds of markers. No product guard was relaxed.
+
+**Open** — Verify the authorized adapter on a permitted production watch page and Short. No permission to change controls or analyze audio was assumed on public videos. Test actual ad transitions, Shorts layouts without Settings, local speech packs and multilingual precision. No universal full-caption download or validated speech-based spoiler suppression. Standard watch and Shorts checks use the separate Windows clock. The other 11 service families retain the previous implementation. Rebuild with tools/companion_local.py, tools/sync_bundle.py and tools/clock_setup.py after building the helper. The registration tests must run separately.
+
+| Package | SHA-256 |
+| --- | --- |
+| NoSpoilSetup.exe | `97ebc7f812a68e3a792c786c21f65495b3da5d10a464b85c28708bc73d409940` |
+| NoSpoil-companion-local.zip | `c186cb18e34e020947846ef1c37eddd884bc43b02e0d7e17faa5d51c8001aa5b` |
+| NoSpoil-sync-local.zip | `946e31f2cf5b48c40452b8cc7d7b1ffe4a34a03b93c7e2a0d2f5a55d3d55b900` |
+| NoSpoil-desktop-local.zip | `a971afeb8d5c14a505390fa51ead75adccee9fca99617925a30370a44804ee3b` |
+| NoSpoil-extension-local.zip | `78b280e308075da834483cb0f6c9d58b3f0bd3d083b586914798e336a75dcf99` |
+
 ## Resume here · Windows playback fallback after v0.8.3
 
 [Install](docs/clock.md) · [Public proof](docs/proofs/control-public.txt) · [Controlled checks](docs/proofs/control-routes.txt) · [GitHub comparison and limitations](research/toolbar-local.md). All changes remain local. Earlier checkpoints below describe older builds.

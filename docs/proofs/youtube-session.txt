@@ -1,0 +1,49 @@
+YouTube check • 2 January 2027 • local unsigned build
+Controlled mode. python tools/youtube_session_test.py
+Owned playback with synthetic audio and original cues. All requests intercepted.
+Verified the NS button before Settings, remount, opt-in and cleanup, a full
+TextTrack on watch, visible caption review on Shorts, and a quiet onset warning.
+No recognition model accuracy, production markup or actual ads tested here.
+
+Setup 97ebc7f812a68e3a792c786c21f65495b3da5d10a464b85c28708bc73d409940
+chromium 156.0.8078.4
+"fixture"
+PASS track import, local reveal flag and quiet audio onset
+"PASS watch: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+"PASS Short and live CC: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+edge 159.0.4402.78
+"fixture"
+PASS track import, local reveal flag and quiet audio onset
+"PASS watch: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+"PASS Short and live CC: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+
+Public playback. python tools/clock_public.py --watch-shorts [--edge]
+Signed-out YouTube using the independent Windows clock only. Generated SRT
+markers, no caption extraction, audio access or page adapter on these pages.
+Watch OHOpb2fS-cM and Shorts 6-kJHF4h7_I and mvdt1A5MtmI.
+First Chromium run used 180 seconds of markers for all videos. Both Shorts
+rejected the duration. Rerun via --shorts with 30 seconds. Application unchanged.
+The early UI snapshot can precede the confirmed native clock advancement.
+
+Setup 97ebc7f812a68e3a792c786c21f65495b3da5d10a464b85c28708bc73d409940
+PASS install, repeat install, two registrations and fixed ID
+chromium 156.0.8078.4
+{"service": "YouTube Tears of Steel", "http": 200, "controls": ["captions", "fullscreen", "play", "settings"], "clicked": true, "unavailableUI": false, "playingUI": false, "activated": true, "offByDefault": true, "source": "session", "advanced": true, "paused": 13.42, "caption": true, "seek": 18.42, "resumed": true, "status": "PASS"}
+{"service": "YouTube Short 6-kJHF4h7_I", "http": 200, "short": true, "controls": ["access", "play", "settings"], "clicked": true, "playingUI": true, "activated": true, "offByDefault": true, "status": "TimeoutError", "note": "Timeline or edition mismatch. Check the selected movie and subtitles.", "state": "Manual clock", "changes": [], "changedTab": false}
+{"service": "YouTube Short mvdt1A5MtmI", "http": 200, "short": true, "controls": ["access", "play", "settings"], "clicked": true, "playingUI": true, "activated": true, "offByDefault": true, "status": "TimeoutError", "note": "Timeline or edition mismatch. Check the selected movie and subtitles.", "state": "Manual clock", "changes": [], "changedTab": false}
+PASS uninstall and cleanup
+
+Setup 97ebc7f812a68e3a792c786c21f65495b3da5d10a464b85c28708bc73d409940
+PASS install, repeat install, two registrations and fixed ID
+chromium 156.0.8078.4
+{"service": "YouTube Short 6-kJHF4h7_I", "http": 200, "short": true, "controls": ["play", "settings"], "clicked": true, "playingUI": true, "activated": true, "offByDefault": true, "source": "session", "advanced": true, "paused": 5.38, "caption": true, "seek": 10.38, "resumed": true, "status": "PASS"}
+{"service": "YouTube Short mvdt1A5MtmI", "http": 200, "short": true, "controls": [], "clicked": false, "unavailableUI": false, "playingUI": true, "activated": true, "offByDefault": true, "source": "session", "advanced": true, "paused": 4.37, "caption": true, "seek": 9.37, "resumed": true, "status": "PASS"}
+PASS uninstall and cleanup
+
+Setup 97ebc7f812a68e3a792c786c21f65495b3da5d10a464b85c28708bc73d409940
+PASS install, repeat install, two registrations and fixed ID
+edge 159.0.4402.78
+{"service": "YouTube Tears of Steel", "http": 200, "controls": ["captions", "fullscreen", "play", "settings"], "clicked": true, "unavailableUI": false, "playingUI": false, "activated": true, "offByDefault": true, "source": "session", "advanced": true, "paused": 14.29, "caption": true, "seek": 19.29, "resumed": true, "status": "PASS"}
+{"service": "YouTube Short 6-kJHF4h7_I", "http": 200, "short": true, "controls": ["access", "play", "settings"], "clicked": true, "playingUI": true, "activated": true, "offByDefault": true, "source": "session", "advanced": true, "paused": 5.0, "caption": true, "seek": 10.0, "resumed": true, "status": "PASS"}
+{"service": "YouTube Short mvdt1A5MtmI", "http": 200, "short": true, "controls": ["play"], "clicked": true, "unavailableUI": false, "playingUI": true, "activated": true, "offByDefault": true, "source": "session", "advanced": true, "paused": 3.38, "caption": true, "seek": 8.38, "resumed": true, "status": "PASS"}
+PASS uninstall and cleanup

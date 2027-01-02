@@ -1,0 +1,100 @@
+"""Intercepted, owned watch and Shorts players. No requests leave the fixture."""
+from clock_public import activate,setup,root,run,clean,sync_playwright
+import clock_public as public
+import hashlib,subprocess,sys
+from playwright.sync_api import expect
+
+html="""<!doctype html><title>Original test film - YouTube</title>
+<style>video{display:block;width:420px;height:220px}button{width:60px;height:44px}</style>
+<ytd-reel-video-renderer is-active><div id="movie_player" class="html5-video-player">
+<video></video><div class="ytp-caption-window-container"></div>
+<div class="ytp-right-controls"><button class="ytp-settings-button">Gear</button></div>
+</div></ytd-reel-video-renderer>
+<script>
+const v=document.querySelector("video"), root=document.querySelector("#movie_player");
+const wave=new Uint8Array(44+20*16000),h=new DataView(wave.buffer);
+function put(i,s){wave.set(new TextEncoder().encode(s),i)}
+put(0,"RIFF");put(8,"WAVEfmt ");put(36,"data");
+for(const [i,x] of [[4,wave.length-8],[16,16],[24,8000],[28,16000],[40,wave.length-44]])h.setUint32(i,x,true);
+for(const [i,x] of [[20,1],[22,1],[32,2],[34,16]])h.setUint16(i,x,true);
+for(let i=9*8000;i<10*8000;i++)h.setInt16(44+2*i,Math.sin(i*.35)*6000,true);
+v.src=URL.createObjectURL(new Blob([wave],{type:"audio/wav"}));
+if(location.pathname==="/watch"){
+ const cc=v.addTextTrack("captions","English","en");cc.mode="hidden";
+ cc.addCue(new VTTCue(0,1,"Who is the killer?"));cc.addCue(new VTTCue(1,8,"It was my father."));
+ cc.addCue(new VTTCue(8,19,"After seek"));
+}else{
+ document.querySelector(".ytp-caption-window-container").innerHTML='<span class="ytp-caption-segment">Original live text</span>';
+}
+document.querySelector("button").onclick=()=>v.play()
+</script>"""
+def case(ctx,cdp,name,unused):
+    short="zoo" in name
+    if "demo" in name:return "fixture"
+    page=ctx.new_page()
+    page.set_default_timeout(5500)
+    url="https://www.youtube.com/"+("shorts/" if short else "watch?v=")+"abcdefghijk"
+    page.route("**/*",lambda r:r.fulfill(content_type="text/html",body=html) if r.request.url==url else r.abort())
+    page.goto(url)
+    page.click("button")
+    page.wait_for_function("()=>v.currentTime>0")
+    panel=activate(ctx,cdp,page)
+    panel.on("pageerror",lambda e:print("panel",str(e)[:100]))
+    btn=page.locator("button[aria-label='NoSpoil captions']")
+    try:
+        assert btn.count()==0
+        panel.click("#ytTools summary")
+        expect(panel.locator("#ytStart")).to_be_disabled()
+        panel.check("#ytGrant")
+        if not short:panel.check("#ytAudio")
+        panel.click("#ytStart")
+        expect(btn).to_be_visible()
+        assert page.evaluate('document.querySelector(".ytp-settings-button").previousElementSibling.textContent==="NS"')
+        page.evaluate('document.querySelector(".ytp-settings-button").previousElementSibling.remove()')
+        expect(btn).to_be_visible()
+        if not short:
+            panel.wait_for_function("()=>cues.length===3&&reviewFlags?.length")
+            btn.click()
+            panel.wait_for_function("()=>visible")
+            page.evaluate("v.currentTime=1.1")
+            panel.wait_for_function("()=>document.querySelector('#ytFinding').textContent.includes('quiet audio')")
+            print("PASS track import, local reveal flag and quiet audio onset")
+        else:
+            expect(panel.locator("#caption")).to_have_text("Original live text")
+            btn.click()
+            expect(panel.locator("#caption")).to_have_text("")
+            btn.click()
+            expect(panel.locator("#caption")).to_have_text("Original live text")
+        page.evaluate("root.classList.add('ad-showing')")
+        expect(panel.locator("#state")).to_have_text("Ad break")
+        expect(panel.locator("#caption")).to_have_text("")
+        page.evaluate("root.classList.remove('ad-showing');v.pause();v.currentTime=9")
+        panel.wait_for_function("()=>clock===9&&remote.sample.state==='paused'")
+        page.evaluate('v.dispatchEvent(new Event("waiting"))')
+        expect(panel.locator("#state")).to_have_text("Buffering")
+        expect(panel.locator("#caption")).to_have_text("")
+        page.evaluate('v.playbackRate=1.5;v.play()')
+        panel.wait_for_function("()=>clock>9.3&&remote.sample.rate===1.5")
+        if not short:expect(panel.locator("#caption")).to_have_text("After seek")
+        if short:page.evaluate('history.pushState({},"","/shorts/lmnopqrstuv")')
+        else:panel.click("#stop")
+        expect(btn).to_have_count(0)
+        panel.wait_for_function("()=>!remote&&!raw")
+        return "PASS "+("Short and live CC" if short else "watch")+": opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+    except Exception:
+        print(panel.evaluate("[$('notice').textContent,$('ytStatus').textContent,$('ytTrack').textContent,$('ytFinding').textContent,$('state').textContent,reviewFlags]"))
+        raise
+    finally:
+        panel.close();page.close()
+
+if __name__=="__main__":
+    clean()
+    print("Setup",hashlib.sha256(setup.read_bytes()).hexdigest())
+    subprocess.run([str(setup),"--install"],check=True)
+    try:
+        public.inspect=case
+        with sync_playwright() as pw:
+            for browser in ("chromium","edge"):run(pw,browser)
+    finally:
+        subprocess.run([str(setup),"--remove"],check=True)
+        clean()

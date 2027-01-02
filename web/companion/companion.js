@@ -82,6 +82,12 @@ function paint(){
   lines.push(cues[i].text);
   intervalStart=Math.max(intervalStart,cues[i].start);intervalEnd=Math.min(intervalEnd,cues[i].end)
  }
+ const showing=raw?visible:!!(remote?.liveLine&&!remote.hideLive);
+ if(remote?.youtube&&remote.shown!==showing){
+  remote.shown=showing;
+  try{remote.port?.postMessage({kind:"visible",on:showing})}catch{}
+ }
+ if(remote?.youtube&&!raw&&!remote.hideLive&&remote.sample&&remote.liveLine)lines.push(remote.liveLine);
  say("caption",lines.join("\n"));syncPanel();
 }
 function hide(){$("swap").checked=false;visible=false;say("show","Show captions");paint()}
@@ -263,6 +269,7 @@ function clockMode(active){
 function dropClock(message){
  if(!remote)return;
  const old=remote;remote=null;
+ if(old.youtube)ytClear();
  $("estimateTools").hidden=true;$("anchorTime").value="0";
  clearTimeout(old.watchdog);
  old.port?.disconnect();
@@ -274,7 +281,7 @@ function dropClock(message){
 }
 function tickClock(){
  const r=remote;
- if(!r?.sample)return;
+ if(!r?.sample||r.youtube)return;
  const elapsed=performance.now()-r.received;
  if(elapsed>=(r.controls?2100:1250)){
   dropClock("Playback clock lost. Activate NoSpoil on the video tab again.");return
@@ -411,6 +418,305 @@ async function startClock(automatic){
 };
 addEventListener("pagehide",()=>dropClock());
 
+// Serialized into the isolated world only after per-video authorization.
+// Never query private APIs, change player state, or follow another video.
+function youtubeBridge(key,videoId,language,audio){
+ const short=location.pathname.startsWith("/shorts/");
+ function same(){
+  if(location.protocol!=="https:"||!["www.youtube.com","youtube.com","m.youtube.com"].includes(location.hostname))return false;
+  return short?location.pathname==="/shorts/"+videoId:
+   location.pathname==="/watch"&&new URL(location.href).searchParams.get("v")===videoId
+ }
+ if(!same())return false;
+ function listen(port){
+  if(port.name!==key||port.sender?.id!==chrome.runtime.id)return;
+  unbind();
+  let closed=false,video=null,button=null,timer,track=null,count=0,lastCC="",lastScan=-1,last=-1,still=0;
+  let meter,pressed=false,canAudio=audio,history=0,knownDuration=0,blocked=false;
+  function send(msg){if(!closed)try{port.postMessage(msg)}catch{stop()}}
+  function endAudio(){
+   const old=meter;meter=null;
+   if(!old)return;
+   if(old.speech){old.speech.onend=null;old.speech.abort()}
+   old.stream?.getTracks().forEach(t=>t.stop());
+   old.ctx?.close().catch(()=>{})
+  }
+  function stop(){
+   if(closed)return;
+   closed=true;clearInterval(timer);button?.remove();endAudio();release();
+   removeEventListener("pagehide",stop);removeEventListener("yt-navigate-start",stop);
+   try{port.disconnect()}catch{}
+  }
+  function release(){
+   if(video)for(const event of events)video.removeEventListener(event,pulse);
+   video=null
+  }
+  async function speech(m){
+   const STT=window.SpeechRecognition||window.webkitSpeechRecognition;
+   const code=language==="en"?"en-US":language==="te"?"te-IN":language;
+   try{
+    if(!STT?.available||!("processLocally" in STT.prototype)||!code)throw Error();
+    if(await STT.available({langs:[code],processLocally:true})!=="available")throw Error();
+    if(meter!==m||closed)return;
+    const stt=m.speech=new STT();
+    stt.processLocally=true;stt.lang=code;stt.continuous=true;stt.interimResults=false;
+    if(stt.processLocally!==true)throw Error();
+    stt.onresult=e=>{
+     if(meter!==m||closed||!same()||video.mediaKeys)return;
+     for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)
+      send({kind:"speech",line:e.results[i][0].transcript.slice(0,480)})
+    };
+    stt.onend=()=>{if(meter===m)send({kind:"energyOnly"})};
+    const track=m.stream.getAudioTracks()[0];
+    if(!track||track.readyState!=="live")throw Error();
+    stt.start(track)
+   }catch{if(meter===m)send({kind:"energyOnly"})}
+  }
+  function measure(){
+   if(!canAudio)return null;
+   try{
+    if(video.mediaKeys||video.srcObject||!video.captureStream||
+     !(video.currentSrc.startsWith("blob:"+location.origin+"/")||video.currentSrc.startsWith(location.origin+"/")))throw Error();
+    if(!meter){
+     meter={stream:video.captureStream()};
+     meter.stream.getVideoTracks().forEach(t=>t.stop());
+     if(meter.stream.getAudioTracks().length!==1)throw Error();
+     const ctx=meter.ctx=new AudioContext();
+     meter.node=ctx.createAnalyser();meter.node.fftSize=2048;
+     meter.source=ctx.createMediaStreamSource(meter.stream);meter.source.connect(meter.node);
+     meter.buf=new Float32Array(2048);
+     meter.start=performance.now();speech(meter)
+    }
+    const t=meter.stream.getAudioTracks()[0];
+    if(t.readyState!=="live")throw Error();
+    if(meter.ctx.state!=="running"||t.muted){
+     if(performance.now()-meter.start>2000)throw Error();
+     return null
+    }
+    meter.node.getFloatTimeDomainData(meter.buf);
+    let energy=0;
+    for(const n of meter.buf)energy+=n*n;
+    return Math.round(10*Math.log10(1e-10+energy/meter.buf.length))
+   }catch{endAudio();canAudio=false;send({kind:"noAudio"});return null}
+  }
+  function mount(root,reel){
+   const gear=root.querySelector(".ytp-settings-button,button[aria-label='Settings']");
+   const anchor=gear||reel?.querySelector("#actions ytd-menu-renderer,#actions yt-button-shape,#actions button");
+   if(!anchor){button?.remove();return}
+   if(!button){
+    button=document.createElement("button");
+    button.type="button";button.title="NoSpoil · Toggle companion captions";
+    button.setAttribute("aria-label","NoSpoil captions");button.setAttribute("aria-pressed",String(pressed));
+    button.textContent="NS";
+    button.style.cssText="display:inline-flex;align-items:center;justify-content:center;min-width:32px;color:#94f8d5;background:#122b32cc;border:1px solid #94f8d566;border-radius:10px;font:bold 14px system-ui;cursor:pointer;vertical-align:middle;padding:0";
+    button.addEventListener("click",e=>{
+     e.stopPropagation();e.preventDefault();
+     if(e.isTrusted&&same())send({kind:"toggle"})
+    });
+   }
+   if(button.nextElementSibling!==anchor||!button.isConnected){
+    button.className=gear?"ytp-button":"";
+    button.style.width=button.style.height=Math.max(32,Math.min(48,anchor.getBoundingClientRect().height||40))+"px";
+    anchor.before(button)
+   }
+  }
+  function captions(root){
+   const now=performance.now();
+   if(now-lastScan<350)return;
+   lastScan=now;
+   const tracks=Array.from(video.textTracks).filter(t=>["captions","subtitles"].includes(t.kind)&&t.mode!=="disabled"&&t.cues?.length);
+   const list=tracks.find(t=>t.language?.split("-")[0]===language)||tracks.find(t=>t.mode==="showing");
+   if(list&&list.cues.length<=12000&&(track!==list||count!==list.cues.length)){
+    const entries=[];let size=0;
+    track=list;count=list.cues.length;
+    for(const cue of list.cues){
+     const {startTime:a,endTime:b,text}=cue;
+     if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||a>=b||b>864000||typeof text!=="string"||text.length>3000||(size+=text.length)>1000000)return;
+     const line=text.replace(/\r?\n\s*\n/g,"\n").trim();
+     if(line)entries.push([a,b,line])
+    }
+    if(entries.length)send({kind:"track",entries})
+   }
+   if(!track){
+    const line=[...root.querySelectorAll(".ytp-caption-window-container .ytp-caption-segment")].filter(n=>n.getClientRects().length).slice(0,16)
+     .map(n=>n.textContent).join(" ").replace(/\s+/g," ").trim().slice(0,480);
+    if(line!==lastCC){lastCC=line;send({kind:"line",line})}
+   }
+  }
+  function wait(reason){
+   endAudio();last=-1;still=0;lastCC="";blocked=true;
+   send({kind:"wait",reason})
+  }
+  const events=["pause","playing","waiting","seeking","seeked","ratechange","emptied","encrypted","ended"];
+  function pulse(event){
+   if(closed)return;
+   if(!same()){stop();return}
+   const reel=short?document.querySelector("ytd-reel-video-renderer[is-active],ytd-reel-video-renderer[active],ytd-reel-video-renderer[aria-hidden='false']"):null;
+   if(short&&!reel){button?.remove();wait("Waiting for the active Short");return}
+   const root=(reel||document).querySelector("#movie_player,.html5-video-player")||reel;
+   if(!root){button?.remove();wait("Player unavailable");return}
+   const candidates=[...root.querySelectorAll("video")].filter(v=>v.getClientRects().length&&v.clientWidth>0&&v.clientHeight>0);
+   if(candidates.length!==1){wait("Waiting for one video");return}
+   const v=candidates[0];
+   if(video!==v){
+    endAudio();release();video=v;last=-1;track=null;count=0;
+    for(const name of events)video.addEventListener(name,pulse)
+   }
+   if(root.matches(".ad-showing,.ad-interrupting")||root.querySelector(".ytp-ad-player-overlay,.ytp-ad-text")?.getClientRects().length){
+    button?.remove();wait("Ad break");return
+   }
+   if(event?.type==="encrypted"||v.mediaKeys){canAudio=false;endAudio();send({kind:"noAudio"})}
+   mount(root,reel);
+   const at=v.currentTime,duration=v.duration,rate=v.playbackRate;
+   if(event?.type==="waiting"||v.readyState<3||v.seeking||v.ended||!Number.isFinite(duration)||duration<=0||duration>864000||
+    !Number.isFinite(at)||at<0||at>duration||rate<.1||rate>16){
+    wait(v.seeking?"Seeking":v.ended?"Ended":"Buffering");return
+   }
+   if(knownDuration&&Math.abs(duration-knownDuration)>1){wait("Checking video duration");return}
+   if(!v.paused&&last===at){
+    if(!still)still=performance.now();
+    if(performance.now()-still>400){endAudio();send({kind:"wait",reason:"Buffering"});return}
+   }else still=0;
+   if(blocked){blocked=false;history=0}
+   if(++history<3)return;
+   last=at;knownDuration=duration;
+   const level=v.paused?null:measure();
+   send({kind:"time",at,duration,rate,paused:v.paused,level,button:!!button?.isConnected});
+   try{captions(root)}catch{/* Unreadable track. The independent file picker remains available. */}
+  }
+  port.onMessage.addListener(msg=>{
+   if(msg.kind==="stop")stop();
+   if(msg.kind==="visible"){pressed=!!msg.on;button?.setAttribute("aria-pressed",String(pressed))}
+  });
+  port.onDisconnect.addListener(stop);
+  addEventListener("pagehide",stop);
+  addEventListener("yt-navigate-start",stop);
+  timer=setInterval(pulse,100);pulse()
+ }
+ function unbind(){chrome.runtime.onConnect.removeListener(listen);clearTimeout(limit)}
+ const limit=setTimeout(unbind,5000);
+ chrome.runtime.onConnect.addListener(listen);
+ return true
+}
+
+function youtubeId(href){
+ try{
+  const url=new URL(href);
+  if(url.protocol!=="https:"||!["youtube.com","www.youtube.com","m.youtube.com"].includes(url.hostname))return "";
+  const id=url.pathname==="/watch"?url.searchParams.get("v"):url.pathname.match(/^\/shorts\/([\w-]{11})$/)?.[1];
+  return id&&/^[\w-]{11}$/.test(id)?id:""
+ }catch{return ""}
+}
+function ytClear(){
+ $("ytGrant").checked=$("ytAudio").checked=false;$("ytStart").disabled=true;
+ $("ytGrant").disabled=$("ytAudio").disabled=false;
+ say("ytStatus","");say("ytFinding","");say("ytTrack","")
+}
+function ytReview(r,line,source){
+ if(!line||line===r.lastLine)return;
+ r.lastLine=line;
+ const row={id:++r.num,start:Math.round(clock*1e6),end:Math.round(clock*1e6)+100000,text:line};
+ const rows=source==="speech"?r.speech:r.lines;
+ rows.push(row);if(rows.length>6)rows.shift();
+ const flagged=dialogueReview.detect(rows,"",$("language").value).some(f=>f.cue===row.id);
+ if(flagged){
+  r.riskUntil=clock+2;
+  say("ytFinding",source==="speech"?"Possible spoken reveal · local speech review":"Possible reveal in the current caption · review timing")
+ }
+}
+function ytUpdate(r,m){
+ if(remote!==r)return;
+ if(m.kind==="noAudio"){r.audio="Audio unavailable";return}
+ if(m.kind==="energyOnly"){r.audio="Audio levels only";return}
+ if(m.kind==="toggle"){
+  if(raw)$("show").click();
+  else if(r.liveLine){r.hideLive=!r.hideLive;paint()}
+  else chrome.windows.getCurrent().then(w=>chrome.windows.update(w.id,{focused:true})).catch(()=>{});
+  return
+ }
+ if(m.kind==="track"&&!raw&&!r.loading&&Array.isArray(m.entries)&&m.entries.length<=12000){
+  r.loading=true;
+  say("ytTrack","Reading the authorized caption track…");
+  loadText(nativeText(m.entries)).then(()=>{
+   if(remote===r)say("ytTrack",raw?"Player captions imported for local review.":"Could not import this track. Choose an SRT or VTT.")
+  }).finally(()=>{r.loading=false});
+  return
+ }
+ if(m.kind==="line"&&typeof m.line==="string"&&!raw&&r.sample){
+  r.liveLine=m.line;
+  say("ytTrack",m.line?"Reviewing visible CC locally · no full track":"No readable track. Turn on CC for live review or choose a file.");
+  ytReview(r,m.line,"caption");return
+ }
+ if(m.kind==="speech"&&r.sample&&typeof m.line==="string"){
+  r.audio="On-device speech";ytReview(r,m.line,"speech");return
+ }
+ if(m.kind!=="time"&&m.kind!=="wait")return;
+ clearTimeout(r.watchdog);
+ r.watchdog=setTimeout(()=>{if(remote===r)dropClock("Video updates stopped. Reconnect to resume.")},3000);
+ if(m.kind==="wait"){
+  r.sample=null;ytReset(r);say("state",m.reason);say("ytStatus","Captions held · "+m.reason);paint();return
+ }
+ const {at,rate,duration:d}=m;
+ if(![at,rate,d].every(Number.isFinite)||at<0||d<=0||at>d||d>864000||rate<.1||rate>16)return;
+ if(r.sample&&(at<clock-.1||at>clock+1.3))ytReset(r);
+ r.sample={at,state:m.paused?"paused":"playing",rate,duration:d};r.duration=d;
+ r.received=performance.now();clock=at;
+ const status=(m.button?"NS button connected":"Following video without button")+(r.audio?" · "+r.audio:"");
+ if($("ytStatus").textContent!==status)say("ytStatus",status);
+ say("state",m.paused?"Paused":"YouTube · "+rate+"×");
+ if(r.riskUntil&&at>r.riskUntil){say("ytFinding","");r.riskUntil=0}
+ if(!m.paused&&raw&&reviewFlags){
+  if(r.flags!==reviewFlags){
+   r.flags=reviewFlags;
+   const ids=new Set(reviewFlags.map(f=>f.cue));
+   r.flagged=cues.filter(c=>ids.has(c.id))
+  }
+  const cue=r.flagged.find(c=>c.start<=at*1e6&&at*1e6<c.end);
+  if(cue){
+   if(r.cue!==cue){r.cue=cue;r.quiet=0;r.sound=false}
+   if(Number.isFinite(m.level)){
+    if(m.level>-48)r.sound=true;
+    if(!r.sound)r.quiet++
+   }
+   r.riskUntil=cue.end/1e6;
+   say("ytFinding",r.quiet>=3?"Possible early reveal · quiet audio at caption onset":"Possible reveal · check this caption’s timing")
+  }
+ }
+ paint()
+}
+function ytReset(r){
+ r.lines=[];r.speech=[];r.lastLine="";r.liveLine="";r.riskUntil=0;r.cue=null;say("ytFinding","")
+}
+$("ytGrant").onchange=()=>{$("ytStart").disabled=!$("ytGrant").checked};
+$("ytStart").onclick=async()=>{
+ if(!$("ytGrant").checked||linked)return;
+ const audio=$("ytAudio").checked;
+ dropClock();base=null;
+ const r=remote={youtube:true,automatic:false,num:0,lines:[],speech:[],audio:audio?"Checking local audio":""};
+ clockMode(true);paint();$("ytGrant").disabled=$("ytAudio").disabled=$("ytStart").disabled=true;
+ try{
+  const tab=await chrome.tabs.get(tabId);
+  const id=youtubeId(tab.url);
+  if(remote!==r)return;
+  if(!id||id!==$("ytTools").dataset.video)throw Error();
+  r.videoId=id;
+  const key=crypto.randomUUID();
+  const [injected]=await chrome.scripting.executeScript({target:{tabId},func:youtubeBridge,args:[key,id,$("language").value,audio]});
+  if(remote!==r)return;
+  if(!injected?.result||!injected.documentId)throw Error();
+  r.port=chrome.tabs.connect(tabId,{documentId:injected.documentId,name:key});
+  r.port.onMessage.addListener(m=>ytUpdate(r,m));
+  r.port.onDisconnect.addListener(()=>{
+   void chrome.runtime.lastError;
+   if(remote===r)detach("YouTube player changed. Reopen NoSpoil for the next video.")
+  });
+  r.watchdog=setTimeout(()=>{if(remote===r)dropClock("Could not follow the player.")},6000);
+  say("clockStatus","Following this video directly. Disconnect clock removes the button.");
+  say("ytTrack",raw?"Using the current file.":"Checking exposed tracks. Turn on CC for live review or choose a file.");
+  useDetectedTitle(platforms.label(tab))
+ }catch{if(remote===r)dropClock("Open a supported watch page or Short and activate NoSpoil again.")}
+};
+
 function manualNow(){return base.at+(performance.now()-base.since)*base.rate/1000}
 function manualRate(){return Number($("manualRate").value)||1}
 $("manualRate").onchange=()=>{
@@ -428,7 +734,7 @@ function release(){
 }
 addEventListener("pagehide",release);
 function detach(reason){
- dropClock();$("autoLevels").checked=false;
+ dropClock();ytClear();$("autoLevels").checked=false;
  floatEpoch++;
  $("quick").disabled=false;
  tabSelection=null;qualifiedTitle="";$("inlineBar").checked=false;
@@ -1581,6 +1887,8 @@ async function prepareQuick(){
  if($("notice").textContent===lostAccess)say("notice","Tab access restored. Choose a search action when ready.");
  const {name,independent:onlyTitle}=platforms.route(new URL(tab.url));
  serviceLabel=name;
+ const videoId=youtubeId(tab.url);
+ $("ytTools").hidden=!videoId;$("ytTools").dataset.video=videoId;
  document.body.classList.toggle("box",onlyTitle);
  $("boxTools").hidden=$("ccTip").hidden=!onlyTitle;
  $("clockTools").hidden=!onlyTitle||!name;
@@ -1607,7 +1915,7 @@ async function prepareQuick(){
   "On a trusted page, allow NoSpoil to read movie details, time and subtitles and show controls on the player. If needed, share the title and language with five public catalogs.");
  const update=()=>{
   const text=linked||tabSelection?[$("query").value,$("info").textContent!=="No track loaded."?$("info").textContent:$("log").textContent].filter(Boolean).join(" · "):
-   onlyTitle?[serviceLabel,"Title only · independent clock"].filter(Boolean).join(" · "):"";
+   remote?.youtube?"Authorized playback":onlyTitle?[serviceLabel,"Title only · independent clock"].filter(Boolean).join(" · "):"";
   if($("quickStatus").textContent!==text)say("quickStatus",text)
  };
  const watch=new MutationObserver(update);
@@ -1615,6 +1923,7 @@ async function prepareQuick(){
  update();
  $("quick").onclick=async()=>{
   if(linked||$("connect").disabled&&!remote)return;
+  if(remote?.youtube){say("notice","Disconnect the player before an external title search.");return}
   const start=generation;
   $("quick").disabled=true;
   try{
@@ -1641,6 +1950,12 @@ if(!finder&&globalThis.chrome?.tabs){
  });
  prepareQuick();
  chrome.tabs.onUpdated.addListener((id,change,tab)=>{
+  if(id===tabId&&remote?.youtube){
+   if(remote.videoId&&(change.status==="loading"||youtubeId(tab.url)!==remote.videoId)){
+    detach("Video changed. Activate again on the new video.");location.reload()
+   }
+   return
+  }
   if(id===tabId&&remote?.url&&(change.status==="loading"||tab.url!==remote.url||tab.title!==remote.title)){detach("Tab changed. Reconnect on the new title.");return}
   if(id===tabId&&tabSelection&&(change.status==="loading"||tab.title!==tabSelection.title||tab.url!==tabSelection.url))detach("Tab changed. Select the new title before searching.")
  });

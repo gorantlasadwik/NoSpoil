@@ -11,6 +11,10 @@
 
 [Install](#install) · [Walkthrough](#walkthrough) · [Automatic lookup](#automatic-lookup) · [Detection results](#detection-results) · [Test evidence](#test-evidence) · [Build](#build) · [All releases](#all-releases)
 
+## YouTube in the local build
+
+[Connect an authorized watch page or Short](docs/youtube-session.md) to follow playback directly and review available captions. The optional NS button sits beside Settings when the player exposes that control. Audio analysis requires separate permission. See the [watch and Shorts results](docs/proofs/youtube-session.txt) for what was tested on real videos and what used controlled players.
+
 ## Windows Sync in the local build
 
 The [Windows installer](docs/clock.md) connects the helper to Chrome and Edge without terminal commands. Load the extension folder once. When subtitles load, Companion follows the matching Windows playback clock. Without a media session, it checks the matching browser window for visible playback controls through Windows accessibility. A usable timeline supports seeks. When only Play and Pause are available, the clock counts from connection at 1×. Use **Match position** after joining mid-video or seeking. No audio file is required. See the [public playback checks](docs/proofs/control-public.txt) and [controlled service tests](docs/proofs/control-routes.txt). This installer is separate from the 0.8.3 downloads.
