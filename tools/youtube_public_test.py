@@ -11,6 +11,15 @@ cases={"watch":"https://www.youtube.com/watch?v=qwL3u2PcwuA","short":"https://ww
 results=[]
 def observe(ctx,cdp,kind,url):
     page=ctx.new_page()
+    page.add_init_script("""{
+      window.nsAdCount=0;
+      let active=false;
+      new MutationObserver(()=>{
+        const now=!!document.querySelector('#movie_player.ad-showing,#movie_player.ad-interrupting');
+        if(now&&!active)window.nsAdCount++;
+        active=now;
+      }).observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})
+    }""")
     page.set_default_timeout(4500)
     panel=None
     result={"kind":kind,"url":url}
@@ -22,6 +31,9 @@ def observe(ctx,cdp,kind,url):
         page.mouse.move(450,330)
         video=page.locator("video:visible").first
         video.wait_for(state="visible",timeout=15000)
+        def content():
+            page.wait_for_function("()=>!document.querySelector('.ad-showing,.ad-interrupting')",timeout=120000)
+        content()
         if video.evaluate("v=>v.paused"):
             page.keyboard.press("k")
         page.wait_for_timeout(1500)
@@ -143,20 +155,28 @@ def observe(ctx,cdp,kind,url):
             page.wait_for_function("()=>!document.fullscreenElement")
             result["beforeSeekCues"]=panel.evaluate("cues.length")
             # Throttle only the disposable video tab, then restore bandwidth.
+            content()
             session=ctx.new_cdp_session(page)
             session.send("Network.enable")
+            limit=16384 if "--slow" in sys.argv else 1024
+            result["bytesPerSecond"]=limit
             def offline(enabled):
-                session.send("Network.emulateNetworkConditions",dict(offline=False,latency=100 if enabled else 0,downloadThroughput=1024 if enabled else -1,uploadThroughput=-1))
+                session.send("Network.emulateNetworkConditions",dict(offline=False,latency=100 if enabled else 0,downloadThroughput=limit if enabled else -1,uploadThroughput=-1))
             try:
                 offline(True)
                 # Seek just beyond the current buffered range on the real player.
                 edge=video.evaluate("v=>v.buffered.length?v.buffered.end(v.buffered.length-1):0")
                 total=video.evaluate("v=>v.duration")
+                result["duration"]=round(total,2)
                 key=min(8,max(3,int(edge*10/total)+1))
                 if "--drain" in sys.argv:
                     for _ in range(4):page.keyboard.press("Shift+Period")
-                    try:page.wait_for_function("()=>document.querySelector('#movie_player video').readyState<3",timeout=60000)
-                    except Exception:pass
+                    page.wait_for_function("""()=>{
+                      const v=document.querySelector('#movie_player video');
+                      return v.ended||v.currentTime>=v.duration-1||v.readyState<3
+                    }""",timeout=90000)
+                    result["endOfMedia"]=video.evaluate("v=>v.ended||v.currentTime>=v.duration-1")
+                    assert not result["endOfMedia"], "No buffer starvation before end of media"
                     page.wait_for_timeout(600)
                 else:
                     page.keyboard.press(str(key))
@@ -166,18 +186,19 @@ def observe(ctx,cdp,kind,url):
             finally:
                 resumeAt=video.evaluate("v=>v.currentTime")
                 offline(False)
-                session.send("Network.disable")
+                session.detach()
+            content()
+            result["resumeAt"]=round(resumeAt,2)
             try:
-                panel.wait_for_function("t=>remote?.sample?.state==='playing'&&clock>=t-2",arg=resumeAt+2.4 if "--drain" in sys.argv else total*key/10,timeout=24000)
+                page.wait_for_function("t=>{const v=document.querySelector('#movie_player video');return v&&!v.paused&&!v.seeking&&v.readyState>=3&&v.currentTime>t+.35}",arg=resumeAt,timeout=45000)
+                panel.wait_for_function("t=>remote?.sample?.state==='playing'&&clock>t",arg=resumeAt,timeout=5000)
                 result["directResume"]=True
             except Exception:
                 result["directResume"]=False
                 result["playerWaiting"]=video.evaluate("v=>v.seeking||v.readyState<3")
-                page.keyboard.press("0")
-                page.wait_for_timeout(1000)
-                if video.evaluate("v=>v.paused"):page.keyboard.press("k")
-                panel.wait_for_function("()=>remote?.sample?.state==='playing'&&clock>0",timeout=15000)
-            session.detach()
+                result["playerErrorVisible"]=page.locator(".ytp-error:visible,.ytp-error-content-wrap:visible").count()>0
+                result["stall"]=video.evaluate("v=>({at:v.currentTime,ended:v.ended,paused:v.paused,seeking:v.seeking,ready:v.readyState,error:v.error?.code})")
+                raise
             result["difference"]=round(abs(panel.evaluate("clock")-video.evaluate("v=>v.currentTime")),2)
             result["recovered"]=result["difference"]<.75
         result["clock"]=panel.evaluate("!!remote?.youtube&&clock>0&&!!remote.sample")
@@ -197,6 +218,7 @@ def observe(ctx,cdp,kind,url):
             result["state"]=panel.locator("#state").text_content()[:40]
             result["alert"]=panel.locator("#ytStatus").text_content()[:100]
             panel.close()
+        if not page.is_closed():result["adBreaks"]=page.evaluate("window.nsAdCount||0")
         page.close()
     return result
 
@@ -223,11 +245,13 @@ def run(engine):
         subprocess.run([str(public.setup),"--remove"],check=True)
         public.clean()
 if __name__=="__main__":
+    if "--long" in sys.argv:cases["watch"]="https://www.youtube.com/watch?v=4czjS9h4Fpg"
     if "--second" in sys.argv:cases["watch"]="https://www.youtube.com/watch?v=rM0njdphTL8"
     run("edge" if "--edge" in sys.argv else "chromium")
     assert results and all(r.get('clock') and r.get('buttons')==1 and (r.get('gear') or r.get("anchor")=="More actions") and r.get('toggle') and r.get('removed')
         and r['signals']['audible'] and r['signals']['speech'] and (not r.get("marker") or r["signals"]["flags"]) for r in results)
     for row in results:
-        if "--regular" in sys.argv:assert row["fullscreen"] and row["recovered"] and (not row["buffered"] or row["held"])
+        if "--regular" in sys.argv:assert row["fullscreen"] and row["directResume"] and row["recovered"] and (not row["buffered"] or row["held"])
+        if "--drain" in sys.argv:assert row["buffered"] and row["held"]
         print(row["kind"],"transcript" if row["imported"] else "visible CC" if row["signals"]["lines"] else "No YouTube CC observed")
         if row["kind"]=="watch" or row.get("switched"):assert row["imported"]>0 or row["signals"]["lines"]>0

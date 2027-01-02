@@ -1,4 +1,12 @@
-## Resume here · Regular YouTube v0.8.4
+## Resume here · regular YouTube · 0.8.5 local only
+
+[Proof and commands](docs/proofs/watch-085-local.txt) · Unsigned installer in build/NoSpoilSetup.exe. Latest published release remains 0.8.4.
+
+Final Chromium watch test passed Settings placement, toggle, fullscreen, 21 transcript rows, speech and throttled seek recovery within 0.07 seconds without rewind. Chromium and Edge controlled tests passed multi-video ad transitions, player error recovery, language changes, English reveal and OpenSLR Telugu audio through browser capture. Telugu word errors fell from 75 to 58 of 170 with 13/41 exact. These are development recordings.
+
+Remaining before Netflix or release: no real ad was served. Verify a naturally served break during authorized playback. Recheck extended starvation and Edge seeks on a session that plays beyond 60 seconds. YouTube returned a player error even in a separate extension-free Chromium control. The companion clears stale output and reports the error. Telugu still needs independent conversational and mixed speech validation. No 100% claim. Shorts excluded.
+
+## Published · Regular YouTube v0.8.4
 
 [GitHub release](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.4) · [Evidence](docs/proofs/watch-084.txt) · [Guide](docs/youtube-session.md). The 0.8.4 Windows installer and Companion ZIP are in build/release-084 under the Git checkout. This is a regular watch-page release. Shorts were excluded from the verification scope. Older build labels below are historical.
 

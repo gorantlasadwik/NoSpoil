@@ -1,0 +1,57 @@
+NoSpoil local 0.8.5 · regular YouTube · 2 January 2027
+No release. Test videos were signed-out public NASA watch pages. No account actions, ad skips, audio or caption logs. Controlled playback uses owned HTML. Test sessions temporarily register the Windows helper and remove it afterwards.
+
+Telugu · python tools/te_watch_audio.py
+OpenSLR 66, available 48 kHz recordings up to 3.84 seconds, 38 female and 3 male, 170 reference words. NFC Telugu block, whitespace split for words and spaces removed for character edits. The same 41 clips were used for development and evaluation. No estimate of general conversational or multilingual accuracy.
+v0.8.4 decoder baseline 75 word edits, 224/1030 character edits, 0 exact.
+Local installed helper 58 word edits (34.1% WER), 45/1030 character edits, 13 exact. All 41 returned Telugu. Preliminary standalone speed test 55 word edits and 14 exact used different trailing padding. Use the installed result.
+node tools/te_watch_test.cjs passed all 27 text checks including mixed-language cases. Text cases do not verify speech accuracy.
+
+First local package · Setup SHA256 388aac33a030abbf02ab68de9d335d8cd3c6d8c7ee37cdf9e84445527bd05718
+python tools/youtube_session_test.py --regular --voice passed on Chromium and Edge including ad-showing, ad-interrupting, multiple players, cleanup, language change and synthetic English reveal.
+python tools/youtube_public_test.py --regular, plus options shown below. Recovery requires a moving player and companion clock without manual seek. No real ad observed.
+
+chromium 156.0.8078.4
+{"url": "https://www.youtube.com/watch?v=qwL3u2PcwuA", "gear": true, "toggle": true, "fullscreen": true, "beforeSeekCues": 21, "buffered": true, "held": true, "resumeAt": 48.82, "directResume": true, "difference": 0.09, "adBreaks": 0, "removed": true}
+
+chromium 156.0.8078.4 --second --drain
+{"url": "https://www.youtube.com/watch?v=rM0njdphTL8", "gear": true, "toggle": true, "fullscreen": true, "beforeSeekCues": 16, "buffered": true, "held": true, "resumeAt": 59.82, "directResume": false, "stall": {"at": 0, "paused": true, "seeking": false, "ready": 0, "error": null}, "adBreaks": 0}
+
+edge 159.0.4402.78 --edge
+{"url": "https://www.youtube.com/watch?v=qwL3u2PcwuA", "gear": true, "toggle": true, "fullscreen": true, "beforeSeekCues": 2, "buffered": true, "held": true, "resumeAt": 65.09, "directResume": false, "stall": {"at": 0, "paused": true, "seeking": false, "ready": 0, "error": null}, "adBreaks": 0}
+
+chromium 156.0.8078.4 --long --drain --slow
+{"url": "https://www.youtube.com/watch?v=4czjS9h4Fpg", "gear": true, "toggle": true, "fullscreen": true, "beforeSeekCues": 18, "duration": 205.06, "buffered": true, "held": true, "resumeAt": 59.83, "directResume": false, "playerErrorVisible": true, "stall": {"at": 0, "ended": false, "paused": true, "seeking": false, "ready": 0, "error": null}, "adBreaks": 0}
+
+edge 159.0.4402.78 --edge --slow
+{"url": "https://www.youtube.com/watch?v=qwL3u2PcwuA", "gear": true, "toggle": true, "fullscreen": true, "beforeSeekCues": 21, "duration": 162.74, "buffered": true, "held": true, "resumeAt": 65.09, "directResume": false, "playerErrorVisible": true, "stall": {"at": 0, "ended": false, "paused": true, "seeking": false, "ready": 0, "error": null}, "adBreaks": 0}
+
+The long run starved at 59.83 of 205.06 seconds. YouTube displayed a player error, reset to zero and paused with readyState 0. A fresh Chromium control without extensions or throttling on the same NASA Perseverance video at accelerated playback also showed a YouTube refresh error with paused=true, currentTime=0 and readyState=0. This does not establish the underlying cause. Extended outage recovery remains unverified.
+
+Final local build with distinct YouTube player error state
+python tools/youtube_session_test.py --regular --voice --telugu
+Setup e4ff65524f70580bf212906a83bd02aff7930030b002313f36afde82bbf987e8
+chromium 156.0.8078.4
+"fixture"
+PASS track import, local reveal flag and quiet audio onset
+PASS controlled ad break removes button
+PASS player failure clears captions and speech, recovers on same page
+PASS synthetic speech recognized and flagged as spoken reveal through video, local helper and companion
+PASS changing speech language closes the old session
+PASS OpenSLR 66 audio through browser capture and Telugu helper, at least two reference words
+"PASS watch: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+"skipped"
+edge 159.0.4402.78
+"fixture"
+PASS track import, local reveal flag and quiet audio onset
+PASS controlled ad break removes button
+PASS player failure clears captions and speech, recovers on same page
+PASS synthetic speech recognized and flagged as spoken reveal through video, local helper and companion
+PASS changing speech language closes the old session
+PASS OpenSLR 66 audio through browser capture and Telugu helper, at least two reference words
+"PASS watch: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+"skipped"
+
+python tools/youtube_public_test.py --regular
+chromium 156.0.8078.4
+{"url": "https://www.youtube.com/watch?v=qwL3u2PcwuA", "gear": true, "toggle": true, "fullscreen": true, "beforeSeekCues": 21, "duration": 162.74, "buffered": true, "held": true, "resumeAt": 48.82, "directResume": true, "difference": 0.07, "adBreaks": 0, "removed": true}

@@ -2,6 +2,12 @@
 
 Use the current local Companion extension or the [Windows installer](clock.md). This feature is separate from the [embed viewer](youtube-local.md). It is off by default. No added extension permissions are required.
 
+## Local changes after 0.8.4
+
+The Windows helper slows its private copy of Telugu audio to three quarters of normal speed. The video and subtitle clock keep their original rate. Consecutive 3.84-second Telugu windows share 1.024 seconds of audio. Changing languages disconnects the previous session. Reconnect to activate the new recognizer.
+
+During a long stall the companion shows **Waiting for YouTube playback to resume**. NoSpoil waits for playback without seeking, pressing play or skipping an ad. If YouTube reports a player error, retry playback in YouTube and reconnect after any page reload. A detected ad hides the button and clears the active speech session even if a second video element appears.
+
 ## Connect a video you are authorized to use
 
 1. Open NoSpoil from the toolbar on the video tab. Choose the caption language. Expand **Connect this YouTube video or Short**. Only confirm if you have permission for the button, timing and caption access. Audio analysis has a second, independent checkbox.

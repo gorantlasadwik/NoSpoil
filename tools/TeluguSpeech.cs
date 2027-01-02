@@ -44,8 +44,11 @@ static class TeluguSpeech {
         var stream=SherpaOnnxCreateOfflineStream(model);
         if(stream==IntPtr.Zero)throw new InvalidOperationException();
         try{
-            var audio=new float[pcm.Length/2];
-            for(int i=0;i<audio.Length;i++)audio[i]=BitConverter.ToInt16(pcm,i*2)/32768f;
+            // Slow only the bounded Telugu inference window to 0.75x.
+            // Keep player time and the original 16 kHz capture unchanged.
+            int samples=pcm.Length/2;
+            var audio=new float[samples*4/3];
+            for(int i=0;i<audio.Length;i++)audio[i]=BitConverter.ToInt16(pcm,(i*3/4)*2)/32768f;
             SherpaOnnxAcceptWaveformOffline(stream,16000,audio,audio.Length);
             SherpaOnnxDecodeOfflineStream(model,stream);
             var result=SherpaOnnxGetOfflineStreamResult(stream);

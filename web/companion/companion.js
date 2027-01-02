@@ -463,7 +463,7 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
     stt.processLocally=true;stt.lang=code;stt.continuous=true;stt.interimResults=false;
     if(stt.processLocally!==true)throw Error();
     stt.onresult=e=>{
-     if(meter!==m||closed||!same()||video.mediaKeys)return;
+     if(meter!==m||closed||!same()||video.mediaKeys||video.seeking||video.readyState<3||video.closest(".ad-showing,.ad-interrupting"))return;
      for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)
       send({kind:"speech",line:e.results[i][0].transcript.slice(0,480)})
     };
@@ -478,7 +478,7 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
    const pcm=new Int16Array(61440);
    let pos=0;
    processor.onaudioprocess=event=>{
-    if(meter!==m||closed||video.mediaKeys||video.paused||video.seeking||!same()||
+    if(meter!==m||closed||video.mediaKeys||video.paused||video.seeking||video.readyState<3||!same()||
        video.closest(".ad-showing,.ad-interrupting")){pos=0;return}
     const input=event.inputBuffer.getChannelData(0);
     for(const v of input)pcm[pos++]=Math.max(-32768,Math.min(32767,Math.round(v*32767)));
@@ -489,7 +489,9 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
      for(let i=0;i<buffer.length;i+=4096)bytes+=String.fromCharCode(...buffer.subarray(i,i+4096));
      m.busy=true;send({kind:"pcm",value:btoa(bytes)})
     }
-    pcm.copyWithin(0,pcm.length-8192);pos=8192
+    // Keep extra context for Telugu words crossing a recognition boundary.
+    pos=language==="te"?16384:8192;
+    pcm.copyWithin(0,pcm.length-pos)
    };
    m.source.connect(processor);processor.connect(m.ctx.destination)
   }
@@ -598,9 +600,14 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
    }
   }
   function wait(reason){
+   if(reason==="Buffering"||reason==="Seeking"){
+    holdSince??=performance.now();
+    if(performance.now()-holdSince>8000)reason="Waiting for YouTube playback to resume";
+   }else holdSince=null;
    endAudio();last=-1;still=0;lastCC="";blocked=true;
    send({kind:"wait",reason})
   }
+  let holdSince=null;
   const events=["pause","playing","waiting","seeking","seeked","ratechange","emptied","encrypted","ended"];
   function pulse(event){
    if(closed)return;
@@ -615,15 +622,18 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
    if(short&&!reel){button?.remove();wait("Waiting for the active Short");return}
    const root=(reel||document).querySelector("#movie_player,.html5-video-player")||reel;
    if(!root){button?.remove();wait("Player unavailable");return}
+   if(root.matches(".ad-showing,.ad-interrupting")||[...root.querySelectorAll(".ytp-ad-player-overlay,.ytp-ad-text,.ytp-ad-skip-button-container")].some(n=>n.clientWidth&&n.clientHeight)){
+    button?.remove();wait("Ad break");return
+   }
+   if(!short&&[...root.querySelectorAll(".ytp-error,.ytp-error-content-wrap")].some(n=>n.clientWidth&&n.clientHeight)){
+    button?.remove();wait("YouTube playback error. Retry in the player and reconnect if the page reloads.");return
+   }
    const candidates=[...root.querySelectorAll("video")].filter(v=>v.getClientRects().length&&v.clientWidth>0&&v.clientHeight>0);
-   if(candidates.length!==1){wait("Waiting for one video");return}
+   if(candidates.length!==1){button?.remove();wait("Waiting for one video");return}
    const v=candidates[0];
    if(video!==v){
     endAudio();release();video=v;last=-1;track=null;count=0;
     for(const name of events)video.addEventListener(name,pulse)
-   }
-   if(root.matches(".ad-showing,.ad-interrupting")||[...root.querySelectorAll(".ytp-ad-player-overlay,.ytp-ad-text,.ytp-ad-skip-button-container")].some(n=>n.clientWidth&&n.clientHeight)){
-    button?.remove();wait("Ad break");return
    }
    if(event?.type==="encrypted"||v.mediaKeys){canAudio=false;endAudio();send({kind:"noAudio"})}
    mount(root,reel);
@@ -641,7 +651,7 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
     // Hold until the content clock advances again, even if readyState
     // has recovered ahead of the first frame.
     if(!v.paused&&(last<0||last===at)){last=at;send({kind:"wait",reason:"Buffering"});return}
-    blocked=false;history=0
+    blocked=false;history=0;holdSince=null
    }
    if(++history<3)return;
    last=at;knownDuration=duration;
@@ -763,8 +773,10 @@ function ytUpdate(r,m){
  clearTimeout(r.watchdog);
  r.watchdog=setTimeout(()=>{if(remote===r)dropClock("Video updates stopped. Reconnect to resume.")},3000);
  if(m.kind==="wait"){
-  r.sample=null;ytReset(r);say("state",m.reason);say("ytStatus","Captions held · "+m.reason);paint();return
+  if(r.hold===m.reason&&!r.sample)return;
+  r.hold=m.reason;r.sample=null;ytReset(r);say("state",m.reason);say("ytStatus","Captions held · "+m.reason);paint();return
  }
+ r.hold=null;
  const {at,rate,duration:d}=m;
  if(![at,rate,d].every(Number.isFinite)||at<0||d<=0||at>d||d>864000||rate<.1||rate>16)return;
  if(r.sample&&(at<clock-.1||at>clock+1.3))ytReset(r);
@@ -1611,7 +1623,7 @@ function resetResults(){
 for(const name of ["query","language","source","rights"])$(name).oninput=resetResults;
 $("query").addEventListener("input",()=>{qualifiedTitle=""});
 if(finder)for(const field of ["query","source","rights"])$(field).addEventListener("input",clearTrack);
-$("language").onchange=()=>{clearTrack();if((linked||tabSelection)&&$("auto").checked)automatic()};
+$("language").onchange=()=>{if(remote?.youtube)dropClock("Reconnect this video to use the new speech language.");clearTrack();if((linked||tabSelection)&&$("auto").checked)automatic()};
 $("auto").onchange=()=>{resetResults();if((linked||tabSelection)&&$("auto").checked)automatic()};
 $("find").onclick=()=>{if(!$("rights").checked||!$("query").value.trim()){say("log","Enter a title and confirm sharing first.");return}automatic(true)};
 async function publicBytes(url,archive=false){

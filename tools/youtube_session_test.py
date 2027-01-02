@@ -2,6 +2,24 @@
 from clock_public import activate,setup,root,run,clean,sync_playwright
 import clock_public as public
 import hashlib,subprocess,sys,base64,io,wave
+def telugu_clip():
+    from pathlib import Path
+    data=Path("../../research/lab/slr66")
+    for line in (data/"female.tsv").read_text("utf8").splitlines():
+        name,ref=line.split("\t")[:2]
+        path=data/(name+".wav")
+        if not path.exists():continue
+        with wave.open(str(path)) as src:
+            if src.getframerate()!=48000 or src.getnframes()>48000*3.84:continue
+            assert src.getnchannels()==1 and src.getsampwidth()==2
+            speech=src.readframes(src.getnframes())
+        result=io.BytesIO()
+        with wave.open(result,"wb") as dst:
+            dst.setparams((1,2,48000,0,"NONE",""))
+            dst.writeframes(bytes(96000)+speech+bytes(48000)+speech+bytes(576000))
+        return base64.b64encode(result.getvalue()).decode(),ref.split()
+    raise RuntimeError("Missing OpenSLR 66 test audio")
+
 def voice():
     script="""Add-Type -AssemblyName System.Speech
 $s=New-Object System.Speech.Synthesis.SpeechSynthesizer
@@ -83,13 +101,34 @@ def case(ctx,cdp,name,unused):
             expect(panel.locator("#caption")).to_have_text("")
             btn.click()
             expect(panel.locator("#caption")).to_have_text("Original live text")
-        page.evaluate("root.classList.add('ad-showing')")
+        page.evaluate("""()=>{
+          const extra=document.createElement('video');
+          extra.id='second-player';extra.style.cssText='width:100px;height:80px;display:block';
+          root.append(extra);root.classList.add('ad-showing')
+        }""")
         expect(btn).to_have_count(0)
         print("PASS controlled ad break removes button")
         expect(panel.locator("#state")).to_have_text("Ad break")
         expect(panel.locator("#caption")).to_have_text("")
-        page.evaluate("root.classList.remove('ad-showing');v.pause();v.currentTime=9")
+        page.evaluate("root.classList.replace('ad-showing','ad-interrupting');document.getElementById('second-player').remove()")
+        page.wait_for_timeout(500)
+        expect(btn).to_have_count(0)
+        assert panel.evaluate("!remote.sample&&!remote.local&&!$('caption').textContent")
+        page.evaluate("root.classList.remove('ad-interrupting');v.pause();v.currentTime=9")
+        expect(btn).to_have_count(1)
         panel.wait_for_function("()=>clock===9&&remote.sample.state==='paused'")
+        if not short:
+            page.evaluate("""()=>{
+              const box=document.createElement('div');box.className='ytp-error';
+              box.textContent='Playback failed';root.append(box)
+            }""")
+            expect(panel.locator("#state")).to_contain_text("YouTube playback error")
+            expect(btn).to_have_count(0)
+            assert panel.evaluate("!remote.sample&&!remote.local&&!$('caption').textContent")
+            page.evaluate("root.querySelector('.ytp-error').remove()")
+            expect(btn).to_have_count(1)
+            panel.wait_for_function("()=>remote?.sample?.state==='paused'&&clock===9")
+            print("PASS player failure clears captions and speech, recovers on same page")
         page.evaluate('v.dispatchEvent(new Event("waiting"))')
         expect(panel.locator("#state")).to_have_text("Buffering")
         expect(panel.locator("#caption")).to_have_text("")
@@ -112,7 +151,24 @@ def case(ctx,cdp,name,unused):
             panel.wait_for_function("()=>window.voiceFlag",timeout=11000)
             print("PASS synthetic speech recognized and flagged as spoken reveal through video, local helper and companion")
         if short:page.evaluate('history.pushState({},"","/shorts/lmnopqrstuv")')
-        else:panel.click("#stop")
+        else:
+            panel.select_option("#language","te")
+            panel.wait_for_function("()=>!remote&&!$('ytGrant').checked&&!$('ytAudio').checked")
+            print("PASS changing speech language closes the old session")
+            if "--telugu" in sys.argv:
+                audio,reference=telugu_clip()
+                expect(btn).to_have_count(0)
+                panel.check("#ytGrant")
+                panel.check("#ytAudio")
+                panel.click("#ytStart")
+                expect(btn).to_have_count(1)
+                page.evaluate("""async s=>{v.pause();v.playbackRate=1;
+                  const data=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+                  v.src=URL.createObjectURL(new Blob([data],{type:"audio/wav"}));await v.play()}""",audio)
+                panel.wait_for_function("""words=>remote?.speech?.some(row=>
+                    words.filter(w=>row.text.includes(w)).length>=2)""",arg=reference,timeout=18000)
+                print("PASS OpenSLR 66 audio through browser capture and Telugu helper, at least two reference words")
+            panel.click("#stop")
         expect(btn).to_have_count(0)
         panel.wait_for_function("()=>typeof remote!=='undefined'&&typeof raw!=='undefined'&&!remote&&!raw")
         return "PASS "+("Short and live CC" if short else "watch")+": opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
