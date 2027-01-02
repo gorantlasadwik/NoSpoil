@@ -227,8 +227,7 @@ function clockPermission(){
 function rememberFollow(enabled){
  $("autoClock").checked=enabled;
  try{
-  if(enabled)localStorage.setItem(rememberClock,"yes");
-  else localStorage.removeItem(rememberClock)
+  localStorage.setItem(rememberClock,enabled?"yes":"no");
  }catch{/* Session only if storage is unavailable. */}
 }
 function autoFollow(){
@@ -253,7 +252,7 @@ $("autoClock").onchange=async()=>{
 addEventListener("storage",e=>{
  if(e.key!==rememberClock)return;
  $("autoClock").checked=e.newValue==="yes";
- if(!e.newValue&&remote?.automatic)dropClock("Automatic sync off.")
+ if(e.newValue!=="yes"&&remote?.automatic)dropClock("Automatic sync off.")
 });
 function clockMode(active){
  for(const id of ["play","start","manualRate","connect"])$(id).disabled=active;
@@ -1531,10 +1530,13 @@ async function prepareQuick(){
  $("boxTools").hidden=$("ccTip").hidden=!onlyTitle;
  $("clockTools").hidden=!onlyTitle||!name;
  if(onlyTitle&&name){
-  try{$("autoClock").checked=localStorage.getItem(rememberClock)==="yes"}catch{}
+  const bundled=chrome.runtime.id==="llbdogkbjcpimbcifdcbbbfdcfhgmcdl";
+  try{
+   const pref=localStorage.getItem(rememberClock);
+   $("autoClock").checked=pref==="yes"||(pref===null&&bundled)
+  }catch{}
+  if(bundled)say("clockInstall","Windows Sync is loaded. If the helper cannot connect, reopen NoSpoilSetup.exe and choose Install.");
   autoFollow();
-  const browser=/Edg\//.test(navigator.userAgent)?"edge":"chrome";
-  say("clockInstall","NoSpoilClock.exe install "+browser+" "+chrome.runtime.id)
  }
  $("quickRow").prepend($("language").closest("label"));
  $("quickPanel").hidden=false;

@@ -1,21 +1,26 @@
-## Resume here · Windows auto-sync after v0.8.3
+## Resume here · Windows setup and live playback after v0.8.3
 
-[Setup](docs/clock.md) · [Browser to native host proof](docs/proofs/clock-roundtrip.txt). The local package is build/NoSpoil-sync-local.zip under the Git checkout. GitHub v0.8.3 is unchanged. The older checkpoints below describe earlier builds.
+[Setup](docs/clock.md) · [Live results](docs/proofs/setup-public.txt) · [Controlled checks](docs/proofs/setup-routes.txt). This work is local. GitHub v0.8.3 remains unchanged.
 
-**Use** — Load the extracted companion folder. Run the Windows setup command shown by the extension from its clock folder once per browser. Enable Auto-sync when subtitles load once. A local SRT or VTT or a permitted search result triggers the connection. Only the opt-in flag is remembered. The bundled Windows edition declares native messaging at install time. Standard Companion requests it separately. Turn off the checkbox to disable automatic connection.
+**Use** — Open build/NoSpoilSetup.exe under the Git checkout and click Install. It registers the helper for Chrome and Edge for this Windows account without administrator access. Click Copy folder path. In the browser, open Manage extensions, enable Developer mode and select Load unpacked once. Paste the path. Windows Sync starts following the matching Windows media session when an SRT, VTT or permitted search result loads. No command, extension ID or audio file is needed. Auto-sync can be disabled and the choice persists. Use the same installer to remove the helper. The installer is unsigned.
 
-**Verification** — Chrome-family Chromium and Edge each passed all 18 URL variants across 12 service families using an intercepted local player with a silent soundtrack. The installed helper read a real Windows media session. The real browser extension followed playback, pause, seek and 1.5× resume using only SRT. The final run registered both browsers with one extension ID to check browser selection. Registration was temporary and both registry keys were removed. Reproduce with python tools/clock_roundtrip.py --dual after building the bundle. No subscription playback was tested.
+**Verification** — The Windows form Install action, repeat installation, both browser registrations and removal passed. Three real signed-out YouTube videos passed in Chromium and Edge with numbered SRT markers. Playback advanced, pause held the right caption, a five-second seek moved the clock and resume worked. The API demo initially timed out with the keyboard. Clicking the visible Play control fixed the test in both browsers. All 36 controlled checks passed on 18 URL variants across the 12 service families, including 1.5× resume.
 
-**Remaining** — Sync uses the published playback position. It does not measure speech on restricted sites. Windows may lack a reliable title, timeline or distinction between tabs, and the SRT must match the movie edition. Automatic live audio adjustment is separately opt-in only on authorized ordinary players. Keep subscription-site tests stopped. The next independent work is checking real-world title variations and buffering, edition mismatches and local authorized audio quality. No production or 95% claim.
+**Public coverage** — Netflix’s preview played but the helper could not match a Windows clock in either browser. A follow-up Edge check counted zero Edge Windows media sessions before launch and zero during the playing preview. JioHotstar, Prime Video, ZEE5, JioCinema, SonyLIV, Airtel Xstream Play, aha, hoichoi and Sun NXT opened Companion without an exposed playback control on the sampled signed-out pages. The MX Player detail URL failed and the homepage redirected to Prime Video. Only YouTube has confirmed public playback sync here. No subscription playback was tested.
+
+**Resume** — For players without a Windows session, retain manual sync and look for a supported provider clock. Keep refusing ambiguous sessions. To reproduce on a clean Windows test account, build the bundle per docs/clock.md, then run tools/clock_public.py with Python for YouTube, --services for the other public pages and --edge --retry for the demo, Netflix and MX redirect. Run tools/clock_roundtrip.py --dual separately. Never run registration tests concurrently.
+
+**Remaining** — Browser confirmation is still required for the unpacked extension. Windows can omit or delay the position or provide an ambiguous session. This tracks the player clock. It cannot correct the edition or infer word boundaries from protected audio. Keep manual timing available. No production or 95% claim. Older checkpoints describe previous builds.
 
 | Package | SHA-256 |
 | --- | --- |
-| NoSpoil-sync-local.zip | `4418192cb052808f2bd8f32a5a02bfe6fea62f0e07b725413881a8c490a87083` |
-| NoSpoil-clock-local.zip | `c0a74c307fd1b16e25ed4e7f79f8389632b9779f8996c321980d0e892f362f9b` |
-| NoSpoil-companion-local.zip | `ea08e8bf51693b38a58f379448ec0e1268947926d31b9cc76f59e36bc5e80c50` |
+| NoSpoilSetup.exe | `af8a0e8db347420240d4005131ef7d9774025bed40c0ce2991ed665e9de75edb` |
+| NoSpoil-sync-local.zip | `4ba0803f1c126509cf67ba33c05cf3db613c914167d27e06df16cb53ddc8a98e` |
+| NoSpoil-clock-local.zip | `3bc979366738058b4dc6f861f88164bd3a8ff4b31e2247ba114d7abf09923d92` |
+| NoSpoil-companion-local.zip | `30cb343c8c85101e7e8df18762e300a8ee0a6d13fbf2c0d652b994067bf093b7` |
 | NoSpoil-embed-local.pyz | `67d332f02dbada33b29655dd2dc1a20614ca9600f8aaae198fc6f856eb409aa4` |
-| NoSpoil-desktop-local.zip | `28100392a9386d42dfbccd6c81a6b3159be008068ebf7686f52d42df17b3c9f2` |
-| NoSpoil-extension-local.zip | `f5e1daa41980806b643a15b23c8ef3f4339d152f84e7989344fb991af04d8e14` |
+| NoSpoil-desktop-local.zip | `64a821c2d047602e5ca1f327be2446aea8a5814670f9acfc7aba08de1b14a77c` |
+| NoSpoil-extension-local.zip | `ef30f16dc8d0a52725da0492c302df5ddccc74cbb4514192f1cd9be84790e969` |
 
 ## Local sync checkpoint after v0.8.3 · 2 January 2027
 

@@ -1,6 +1,6 @@
 """Package local sync builds without changing the published release or a browser profile."""
 from pathlib import Path
-import hashlib,zipfile,json
+import hashlib,zipfile,json,base64
 build=Path("build")
 bundle=build/"NoSpoil-sync-local.zip"
 files={"SETUP.md":Path("docs/clock.md").read_bytes(),
@@ -17,6 +17,9 @@ manifest["optional_permissions"].remove("nativeMessaging")
 if not manifest["optional_permissions"]: del manifest["optional_permissions"]
 manifest["permissions"].append("nativeMessaging")
 manifest["name"]="NoSpoil Companion · Windows Sync"
+manifest["key"]=Path("tools/clock_public_key.txt").read_text("ascii").strip()
+public_id=hashlib.sha256(base64.b64decode(manifest["key"],validate=True)).hexdigest()[:32].translate(str.maketrans("0123456789abcdef","abcdefghijklmnop"))
+assert 'const string Id="'+public_id+'";' in Path("tools/ClockSetup.cs").read_text("utf8")
 files["companion/manifest.json"]=json.dumps(manifest,indent=2).encode()
 for n in ("companion.js","companion.html","companion.css","align.js","open.js","platforms.js"):
     assert files["companion/"+n]==Path("web/companion",n).read_bytes()

@@ -78,10 +78,7 @@ def control(pw,browser,exe):
                 panel=opened.value
                 panel.set_default_timeout(6000)
                 expect(panel.locator("#autoClock")).to_be_visible()
-                if not i:
-                    panel.check("#autoClock")
-                    expect(panel.locator("#clockStatus")).to_contain_text("Ready")
-                else:expect(panel.locator("#autoClock")).to_be_checked()
+                expect(panel.locator("#autoClock")).to_be_checked()
                 panel.set_input_files("#file",dict(name="test.srt",mimeType="text/plain",buffer=srt))
                 try:
                     panel.wait_for_function("()=>remote?.sample?.state==='playing'",timeout=9500)

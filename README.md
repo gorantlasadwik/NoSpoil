@@ -11,6 +11,10 @@
 
 [Install](#install) · [Walkthrough](#walkthrough) · [Automatic lookup](#automatic-lookup) · [Detection results](#detection-results) · [Test evidence](#test-evidence) · [Build](#build) · [All releases](#all-releases)
 
+## Windows Sync in the local build
+
+The [Windows installer](docs/clock.md) connects the helper to Chrome and Edge without terminal commands. Load the extension folder once. When subtitles load, Companion follows the matching Windows playback clock, including pauses and seeks. No audio file is required. See the [public playback checks](docs/proofs/setup-public.txt) and [controlled service tests](docs/proofs/setup-routes.txt). This installer is separate from the 0.8.3 downloads.
+
 ## What changed in 0.8.3
 
 **Floating captions.** Extract Companion, open the Chrome or Edge extensions page, enable Developer mode and choose **Load unpacked**. Select the folder containing `manifest.json`. Open NoSpoil on the video tab, choose **Open SRT / VTT** or opt in to **Search by tab title**, then select **Float captions**.

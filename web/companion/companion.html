@@ -14,9 +14,8 @@
 <div id="clockTools" hidden>
 <div class="row"><button type="button" id="systemClock" aria-pressed="false">Follow playback</button>
 <details><summary>Windows setup</summary>
-<small>Extract the clock helper. In Command Prompt inside its folder, run once</small>
-<code id="clockInstall"></code>
-<small>Allow native messaging when prompted. The helper compares this tab’s title with Windows media sessions locally. It reads timing only and never changes playback.</small></details></div>
+<small id="clockInstall">Run NoSpoilSetup.exe once and choose Install. Load the installed Windows Sync extension in Chrome or Edge.</small>
+<small>The helper matches this title to Windows playback locally. No audio upload or administrator access is needed.</small></details></div>
 <label class="clockChoice"><input type="checkbox" id="autoClock"> Auto-sync when subtitles load on these 12 services</label>
 <small id="clockStatus" role="status"></small></div>
 <small id="ccTip" hidden>Turn off player CC. The Windows helper follows playback without recording audio. No WAV needed.</small>

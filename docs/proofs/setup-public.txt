@@ -1,0 +1,66 @@
+Windows Sync public checks, 2 January 2027
+Fresh signed-out profiles with the installed Windows Sync companion and browser audio muted.
+Installation and removal used the local installer. Registration is temporary.
+The test activated the browser extension with the browser toolbar action. It supplied
+a generated SRT with two-second numbered markers. No audio files or site subtitles.
+A YouTube pass requires a playing clock, stable pause, correct caption, a forward
+seek and resumed playback. The UI snapshot can precede actual playback. The test
+waits for the native clock before attempting the pause. This tests timing only.
+The original keyboard-only demo attempt timed out in Chromium and Edge.
+The retry clicks the visible Play button when available.
+Other services were checked signed out, using only accessible public controls.
+An HTTP 200, an activated companion or a visible play/pause button cannot verify
+a working playback clock. Only a reported advancing native clock counts.
+Source URLs are in tools/live_controls.py and tools/clock_public.py.
+
+Early Edge run
+Setup af8a0e8db347420240d4005131ef7d9774025bed40c0ce2991ed665e9de75edb
+PASS install, repeat install, two registrations and fixed ID
+edge 159.0.4402.78
+{"service": "YouTube API demo", "http": 200, "controls": ["captions", "fullscreen", "play", "settings"], "playingUI": false, "activated": true, "status": "TimeoutError", "note": "", "state": "Manual clock"}
+{"service": "YouTube Tears of Steel", "http": 200, "controls": ["captions", "fullscreen", "play", "settings"], "playingUI": true, "activated": true, "advanced": true, "paused": 3.1, "caption": true, "seek": 8.1, "resumed": true, "status": "PASS"}
+{"service": "YouTube Me at the zoo", "http": 200, "controls": ["access", "captions", "fullscreen", "play", "settings"], "playingUI": true, "activated": true, "advanced": true, "paused": 2.91, "caption": true, "seek": 7.91, "resumed": true, "status": "PASS"}
+PASS uninstall and cleanup
+
+Chromium signed-out service pages
+Setup af8a0e8db347420240d4005131ef7d9774025bed40c0ce2991ed665e9de75edb
+PASS install, repeat install, two registrations and fixed ID
+chromium 156.0.8078.4
+{"service": "JioHotstar", "http": 200, "controls": [], "activated": true, "status": "no exposed player"}
+{"service": "Netflix", "http": 200, "controls": ["access", "captions", "play"], "activated": true, "status": "TimeoutError", "note": "Matching this tab with Windows playback\u2026", "state": "Waiting for playback"}
+{"service": "Prime Video", "http": 200, "controls": [], "activated": true, "status": "no exposed player"}
+{"service": "ZEE5", "http": 200, "controls": ["access"], "activated": true, "status": "no exposed player"}
+{"service": "JioCinema", "http": 200, "controls": [], "activated": true, "status": "no exposed player"}
+{"service": "SonyLIV", "http": 200, "controls": [], "activated": true, "status": "no exposed player"}
+{"service": "Airtel Xstream Play", "http": 200, "controls": [], "activated": true, "status": "no exposed player"}
+{"service": "aha", "http": 200, "controls": [], "activated": true, "status": "no exposed player"}
+{"service": "hoichoi", "http": 200, "controls": ["access"], "activated": true, "status": "no exposed player"}
+{"service": "Sun NXT", "http": 200, "controls": ["access"], "activated": true, "status": "no exposed player"}
+{"service": "MX Player", "status": "Error"}
+PASS uninstall and cleanup
+
+Chromium after Play button change
+Setup af8a0e8db347420240d4005131ef7d9774025bed40c0ce2991ed665e9de75edb
+PASS install, repeat install, two registrations and fixed ID
+chromium 156.0.8078.4
+{"service": "YouTube API demo", "http": 200, "controls": ["captions", "fullscreen", "play", "settings"], "clicked": true, "unavailableUI": false, "playingUI": false, "activated": true, "advanced": true, "paused": 3.81, "caption": true, "seek": 8.81, "resumed": true, "status": "PASS"}
+{"service": "YouTube Tears of Steel", "http": 200, "controls": ["captions", "fullscreen", "play", "settings"], "clicked": true, "unavailableUI": false, "playingUI": false, "activated": true, "advanced": true, "paused": 4.12, "caption": true, "seek": 9.12, "resumed": true, "status": "PASS"}
+{"service": "YouTube Me at the zoo", "http": 200, "controls": ["access", "captions", "fullscreen", "play", "settings"], "clicked": true, "unavailableUI": false, "playingUI": false, "activated": true, "advanced": true, "paused": 3.7, "caption": true, "seek": 8.7, "resumed": true, "status": "PASS"}
+{"service": "Netflix", "http": 200, "controls": ["access", "captions", "play"], "playingUI": true, "activated": true, "status": "TimeoutError", "note": "Matching this tab with Windows playback\u2026", "state": "Waiting for playback"}
+PASS uninstall and cleanup
+
+Edge retry including MX Player homepage
+Setup af8a0e8db347420240d4005131ef7d9774025bed40c0ce2991ed665e9de75edb
+PASS install, repeat install, two registrations and fixed ID
+edge 159.0.4402.78
+{"service": "YouTube API demo", "http": 200, "controls": ["access", "play", "settings"], "clicked": true, "unavailableUI": false, "playingUI": false, "activated": true, "advanced": true, "paused": 3.37, "caption": true, "seek": 8.37, "resumed": true, "status": "PASS"}
+{"service": "Netflix", "http": 200, "controls": ["access", "captions", "play"], "clicked": true, "playingUI": true, "activated": true, "status": "TimeoutError", "note": "Matching this tab with Windows playback\u2026", "state": "Waiting for playback"}
+{"service": "MX Player", "http": 200, "redirect": "www.primevideo.com", "controls": [], "activated": true, "status": "no exposed player"}
+PASS uninstall and cleanup
+
+Setup form smoke test
+PASS Windows form Install via BM_CLICK on hidden setup. Open folder appeared. Copy folder path and Remove enabled.
+PASS uninstall and cleanup
+
+Public Netflix preview, Edge session counts only. Before launch: Edge Windows sessions: 0. During preview: Edge Windows sessions: 0
+The separate count used the helper browser filter on Windows GetSessions() while the public preview showed Pause. No session titles were recorded.
