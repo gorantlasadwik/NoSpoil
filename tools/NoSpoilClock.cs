@@ -46,7 +46,12 @@ static class NoSpoilClock {
                 reg.SetValue("",file);
             }
         }else if(action=="remove" && Registered(browser,id)){
-            using(var reg=Registry.CurrentUser.OpenSubKey(key,true))reg.DeleteValue("");
+            bool empty;
+            using(var reg=Registry.CurrentUser.OpenSubKey(key,true)){
+                reg.DeleteValue("");
+                empty=reg.ValueCount==0 && reg.SubKeyCount==0;
+            }
+            if(empty)Registry.CurrentUser.DeleteSubKey(key,false);
             File.Delete(file);
         }else return 2;
         Console.WriteLine(action+" complete for "+browser);
@@ -61,36 +66,53 @@ static class NoSpoilClock {
         return browser=="edge" ? s=="msedge"||s.StartsWith("msedge.")||s.StartsWith("microsoft.microsoftedge_") :
             s=="chrome"||s.StartsWith("chrome.")||s=="chromium"||s.StartsWith("chromium.");
     }
-    static bool Matches(Session s,string browser,string title,string tab){
+    static bool Matches(Session s,string browser,string title,string tab,string service){
         if(!Browser(s.SourceAppUserModelId,browser))return false;
         var metadata=s.TryGetMediaPropertiesAsync().AsTask();
-        if(!metadata.Wait(800))return false;
-        string candidate=Key(metadata.Result.Title);
-        return candidate.Length>=2 && (candidate==title || candidate==tab ||
-            (candidate+"youtube"==tab && tab.EndsWith("youtube")));
+        if(!metadata.Wait(800))throw new TimeoutException();
+        string label=(metadata.Result.Title??"").Trim();
+        string candidate=Key(label);
+        if(candidate.Length<2)return false;
+        if(candidate==title||candidate==tab)return true;
+        // Only trim known branding. Avoid substring matches on episode names.
+        if(service=="YouTube")
+            label=Regex.Replace(label,@"^\(\d+\)\s*|\s+-\s+YouTube$","",RegexOptions.IgnoreCase);
+        else {
+            string suffix=service=="Prime Video"?"(?:Amazon )?Prime Video":
+                service=="JioHotstar"?@"(?:Disney\+ |Jio ?)?Hotstar":Regex.Escape(service);
+            label=Regex.Replace(label,@"\s+[|\-–—]\s*"+suffix+"$","",RegexOptions.IgnoreCase);
+        }
+        candidate=Key(label);
+        return candidate==title||candidate==tab;
     }
-    static object Snapshot(Session s) {
+    sealed class Sample {
+        public string state {get;set;}
+        public double at {get;set;}
+        public double duration {get;set;}
+        public double rate {get;set;}
+    }
+    static Sample Snapshot(Session s) {
         var playback=s.GetPlaybackInfo();
         var time=s.GetTimelineProperties();
         bool playing=playback.PlaybackStatus==GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
         if(!playing && playback.PlaybackStatus!=GlobalSystemMediaTransportControlsSessionPlaybackStatus.Paused)
-            return new {state="waiting"};
+            return new Sample {state="waiting"};
         double position=time.Position.TotalSeconds, duration=time.EndTime.TotalSeconds;
         double age=(DateTimeOffset.UtcNow-time.LastUpdatedTime).TotalSeconds;
         double rate=playback.PlaybackRate??1.0;
         if(!playing && rate==0)rate=1;
         if(time.StartTime!=TimeSpan.Zero || duration<=0 || duration>864000 || position<0 ||
            position>duration || age< -1 || age>864000 || !(rate>=.1 && rate<=16))
-            return new {state="unavailable"};
+            return new Sample {state="unavailable"};
         if(playing)position+=Math.Max(0,age)*rate;
-        if(position>duration)return new {state="waiting"};
-        return new {state=playing?"playing":"paused",at=position,duration=duration,rate=rate};
+        if(position>duration)return new Sample {state="waiting"};
+        return new Sample {state=playing?"playing":"paused",at=position,duration=duration,rate=rate};
     }
     static void Send(BinaryWriter output,object message){
         byte[] bytes=Encoding.UTF8.GetBytes(Json.Serialize(message));
         output.Write(bytes.Length);output.Write(bytes);output.Flush();
     }
-    static int Run(string browser) {
+    static int Run(string id) {
         var input=new BinaryReader(Console.OpenStandardInput());
         var output=new BinaryWriter(Console.OpenStandardOutput());
         int n=input.ReadInt32();
@@ -98,8 +120,19 @@ static class NoSpoilClock {
         byte[] data=input.ReadBytes(n);
         if(data.Length!=n)return 2;
         var request=Json.Deserialize<Dictionary<string,string>>(new UTF8Encoding(false,true).GetString(data));
-        if(request.Count!=3||!Providers.Contains(request["service"]))return 2;
+        if(!Providers.Contains(request["service"]))return 2;
+        string browser;
+        if(request.Count==4 && request.TryGetValue("browser",out browser)){
+            if((browser!="edge"&&browser!="chrome")||!Registered(browser,id))return 2;
+        }else if(request.Count==3){
+            // Older builds omit browser. Never guess if the same extension ID
+            // is registered in Chrome and Edge on this computer.
+            bool edge=Registered("edge",id), chrome=Registered("chrome",id);
+            if(edge==chrome)return 2;
+            browser=edge?"edge":"chrome";
+        }else return 2;
         string title=Key(request["title"]),tab=Key(request["tab"]);
+        string service=request["service"];
         if(title.Length<2||tab.Length<2)return 2;
         // A closed native messaging port must stop the clock even during an OS call.
         var quit=new Thread(()=>{try{input.ReadByte();}catch{}Environment.Exit(0);});
@@ -108,20 +141,31 @@ static class NoSpoilClock {
         if(!task.Wait(3000))return 3;
         var manager=task.Result;
         Session selected=null;
+        var grace=System.Diagnostics.Stopwatch.StartNew();
         for(;;){
             var sessions=manager.GetSessions();
             if(sessions.Count>16){Send(output,new {state="ambiguous"});return 0;}
             Session match=null;
             foreach(var s in sessions){
-                if(!Matches(s,browser,title,tab))continue;
+                if(!Matches(s,browser,title,tab,service))continue;
                 if(match!=null){Send(output,new {state="ambiguous"});return 0;}
                 match=s;
             }
+            // Media metadata can arrive after the tab title or disappear briefly
+            // during buffering. Never advance subtitles from the previous sample.
             if(match==null || (selected!=null&&!Object.ReferenceEquals(selected,match))){
-                Send(output,new {state="unmatched"});return 0;
+                if(grace.ElapsedMilliseconds>(selected==null?20000:3500)){
+                    Send(output,new {state="unmatched"});return 0;
+                }
+                Send(output,new {state="waiting"});
+                Thread.Sleep(350);continue;
             }
             selected=match;
-            Send(output,Snapshot(match));
+            var sample=Snapshot(match);
+            if(sample.state=="unavailable"&&grace.ElapsedMilliseconds<5000)
+                sample.state="waiting";
+            else if(sample.state=="playing"||sample.state=="paused")grace.Restart();
+            Send(output,sample);
             Thread.Sleep(180);
         }
     }
@@ -140,8 +184,8 @@ static class NoSpoilClock {
             var origin=Regex.Match(args[0],@"\Achrome-extension://([a-p]{32})/\z");
             if(!origin.Success)return 2;
             string id=origin.Groups[1].Value;
-            foreach(var browser in new[]{"edge","chrome"})if(Registered(browser,id))return Run(browser);
-            return 2;
+            if(!Registered("edge",id)&&!Registered("chrome",id))return 2;
+            return Run(id);
         }catch(Exception){
             Console.Error.WriteLine("NoSpoil clock unavailable. Check the browser, extension ID and Windows media session.");
             return 1;

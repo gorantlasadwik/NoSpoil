@@ -1,3 +1,22 @@
+## Resume here · Windows auto-sync after v0.8.3
+
+[Setup](docs/clock.md) · [Browser to native host proof](docs/proofs/clock-roundtrip.txt). The local package is build/NoSpoil-sync-local.zip under the Git checkout. GitHub v0.8.3 is unchanged. The older checkpoints below describe earlier builds.
+
+**Use** — Load the extracted companion folder. Run the Windows setup command shown by the extension from its clock folder once per browser. Enable Auto-sync when subtitles load once. A local SRT or VTT or a permitted search result triggers the connection. Only the opt-in flag is remembered. The bundled Windows edition declares native messaging at install time. Standard Companion requests it separately. Turn off the checkbox to disable automatic connection.
+
+**Verification** — Chrome-family Chromium and Edge each passed all 18 URL variants across 12 service families using an intercepted local player with a silent soundtrack. The installed helper read a real Windows media session. The real browser extension followed playback, pause, seek and 1.5× resume using only SRT. The final run registered both browsers with one extension ID to check browser selection. Registration was temporary and both registry keys were removed. Reproduce with python tools/clock_roundtrip.py --dual after building the bundle. No subscription playback was tested.
+
+**Remaining** — Sync uses the published playback position. It does not measure speech on restricted sites. Windows may lack a reliable title, timeline or distinction between tabs, and the SRT must match the movie edition. Automatic live audio adjustment is separately opt-in only on authorized ordinary players. Keep subscription-site tests stopped. The next independent work is checking real-world title variations and buffering, edition mismatches and local authorized audio quality. No production or 95% claim.
+
+| Package | SHA-256 |
+| --- | --- |
+| NoSpoil-sync-local.zip | `4418192cb052808f2bd8f32a5a02bfe6fea62f0e07b725413881a8c490a87083` |
+| NoSpoil-clock-local.zip | `c0a74c307fd1b16e25ed4e7f79f8389632b9779f8996c321980d0e892f362f9b` |
+| NoSpoil-companion-local.zip | `ea08e8bf51693b38a58f379448ec0e1268947926d31b9cc76f59e36bc5e80c50` |
+| NoSpoil-embed-local.pyz | `67d332f02dbada33b29655dd2dc1a20614ca9600f8aaae198fc6f856eb409aa4` |
+| NoSpoil-desktop-local.zip | `28100392a9386d42dfbccd6c81a6b3159be008068ebf7686f52d42df17b3c9f2` |
+| NoSpoil-extension-local.zip | `f5e1daa41980806b643a15b23c8ef3f4339d152f84e7989344fb991af04d8e14` |
+
 ## Local sync checkpoint after v0.8.3 · 2 January 2027
 
 [Setup](docs/clock.md) · [Focused checks](docs/proofs/sync-local.txt). Use build/NoSpoil-sync-local.zip in the Git checkout. The release is unchanged. The optional Windows helper is packaged but not registered. The YouTube embed and Companion share a local WAV worker for delay and drift. On Windows, Follow playback is opt-in and needs a unique matching browser session with usable timing. It does not capture audio from the twelve sites. Use a matching local WAV for automatic audio correction.

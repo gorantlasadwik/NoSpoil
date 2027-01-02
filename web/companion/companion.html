@@ -10,15 +10,16 @@
 <section id="quickPanel" hidden>
 <div class="row" id="quickRow"><button id="quick" aria-describedby="quickPolicy">Find subtitles</button></div>
 <button hidden id="mini" aria-describedby="quickPolicy">Open mini player &amp; find</button>
-<div class="row" id="boxTools" hidden><button id="pickLocal">Open SRT / VTT</button><button id="popCaptions">Float captions</button><button id="align">Sync audio</button></div>
+<div class="row" id="boxTools" hidden><button id="pickLocal">Open SRT / VTT</button><button id="popCaptions">Float captions</button><button id="align">Adjust timing</button></div>
 <div id="clockTools" hidden>
 <div class="row"><button type="button" id="systemClock" aria-pressed="false">Follow playback</button>
 <details><summary>Windows setup</summary>
 <small>Extract the clock helper. In Command Prompt inside its folder, run once</small>
 <code id="clockInstall"></code>
 <small>Allow native messaging when prompted. The helper compares this tab’s title with Windows media sessions locally. It reads timing only and never changes playback.</small></details></div>
+<label class="clockChoice"><input type="checkbox" id="autoClock"> Auto-sync when subtitles load on these 12 services</label>
 <small id="clockStatus" role="status"></small></div>
-<small id="ccTip" hidden>Turn off player CC. Follow playback with the optional Windows helper or set the floating clock manually.</small>
+<small id="ccTip" hidden>Turn off player CC. The Windows helper follows playback without recording audio. No WAV needed.</small>
 <small id="quickPolicy"></small>
 <p id="quickStatus" role="status"></p>
 </section>
@@ -29,7 +30,7 @@
 <small id="notice" role="status">Original track unchanged. Alt+O hides the companion.</small>
 </section>
 <details id="autoAlignment">
-<summary>Auto-sync with local audio</summary>
+<summary>Optional correction for an out-of-time subtitle file</summary>
 <label for="reference">Choose the matching WAV from the start of the movie</label>
 <input id="reference" type="file" accept=".wav,audio/wav">
 <small>Use an authorized 16-bit PCM file. No audio leaves this device. A clear match adjusts display timing automatically. The SRT stays unchanged.</small>
@@ -44,6 +45,7 @@
 <small>Use 20–120 seconds of 16-bit PCM. The audio stays on this device.</small>
 <button id="matchWave">Estimate delay</button>
 <div id="liveTools" hidden><button id="listen">Compare player audio</button>
+<label><input type="checkbox" id="autoLevels"> Apply a clear audio match automatically for this authorized playback</label>
 <small>Only for an authorized, unprotected video you may process. Play about 40 seconds. Measures levels locally without saving a recording.</small></div>
 <p id="estimate" role="status"></p>
 <button hidden id="acceptDelay">Use this offset</button>

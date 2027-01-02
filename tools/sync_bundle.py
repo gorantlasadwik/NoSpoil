@@ -1,6 +1,6 @@
 """Package local sync builds without changing the published release or a browser profile."""
 from pathlib import Path
-import hashlib,zipfile
+import hashlib,zipfile,json
 build=Path("build")
 bundle=build/"NoSpoil-sync-local.zip"
 files={"SETUP.md":Path("docs/clock.md").read_bytes(),
@@ -11,6 +11,13 @@ for folder in ("companion","clock"):
             assert Path(n).name==n and ":" not in n
             files[folder+"/"+n]=source.read(n)
 files["clock/clock.md"]=files["SETUP.md"]
+# Dedicated native edition. The ordinary Companion keeps this permission optional.
+manifest=json.loads(files["companion/manifest.json"])
+manifest["optional_permissions"].remove("nativeMessaging")
+if not manifest["optional_permissions"]: del manifest["optional_permissions"]
+manifest["permissions"].append("nativeMessaging")
+manifest["name"]="NoSpoil Companion · Windows Sync"
+files["companion/manifest.json"]=json.dumps(manifest,indent=2).encode()
 for n in ("companion.js","companion.html","companion.css","align.js","open.js","platforms.js"):
     assert files["companion/"+n]==Path("web/companion",n).read_bytes()
 assert files["clock/NoSpoilClock.exe"]==(build/"NoSpoilClock.exe").read_bytes()

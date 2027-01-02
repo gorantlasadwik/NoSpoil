@@ -8,10 +8,18 @@ using Windows.Media.Playback;
 using Windows.Media.Control;
 class ClockTest {
     static void Require(bool value) {if(!value)throw new Exception("Clock mismatch");}
-    [MTAThread] public static void Main(){
+    [MTAThread] public static void Main(string[] args){
         var method=Assembly.LoadFrom("build/NoSpoilClock.exe").GetType("NoSpoilClock")
             .GetMethod("Snapshot",BindingFlags.NonPublic|BindingFlags.Static);
         var manager=GlobalSystemMediaTransportControlsSessionManager.RequestAsync().AsTask().Result;
+        if(args.Length>0){
+            foreach(var s in manager.GetSessions()){
+                if(s.TryGetMediaPropertiesAsync().AsTask().Result.Title!="Fixture Film 2020")continue;
+                Console.WriteLine("Fixture: "+s.SourceAppUserModelId+" "+s.GetPlaybackInfo().PlaybackStatus+
+                    " "+s.GetTimelineProperties().Position+" "+s.GetTimelineProperties().EndTime);
+            }
+            return;
+        }
         string title="NoSpoil controlled "+Guid.NewGuid().ToString();
         using(var player=new MediaPlayer()){
             player.CommandManager.IsEnabled=false;

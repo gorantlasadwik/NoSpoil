@@ -193,6 +193,10 @@ $("listen").onclick=()=>{
  if(!linked||!raw){say("estimate","Follow an authorized player and load a track first.");return}
  resetAudio();listening=true;say("listen","Stop comparison");say("estimate","Play a dialogue scene at normal speed…")
 };
+$("autoLevels").onchange=()=>{
+ if($("autoLevels").checked&&linked&&raw&&!listening)$("listen").click();
+ else if(!$("autoLevels").checked&&listening)resetAudio()
+};
 $("pickLocal").onclick=()=>$("file").click();
 $("popCaptions").onclick=()=>$("float").click();
 $("align").onclick=()=>{
@@ -214,6 +218,43 @@ function clearTrack(){
 }
 // Only a user action starts the optional Windows helper. No page access or audio.
 let remote=null;
+const rememberClock="nosp.followWindows";
+function clockPermission(){
+ const rights={permissions:["nativeMessaging"]};
+ if(chrome.runtime.getManifest().permissions.includes("nativeMessaging"))return Promise.resolve(true);
+ return chrome.permissions.request(rights)
+}
+function rememberFollow(enabled){
+ $("autoClock").checked=enabled;
+ try{
+  if(enabled)localStorage.setItem(rememberClock,"yes");
+  else localStorage.removeItem(rememberClock)
+ }catch{/* Session only if storage is unavailable. */}
+}
+function autoFollow(){
+ if(raw&&serviceLabel&&!remote&&!linked&&$("autoClock").checked)startClock(true)
+}
+$("autoClock").onchange=async()=>{
+ if(!$("autoClock").checked){
+  rememberFollow(false);
+  if(remote?.automatic)dropClock("Automatic sync off.");
+  return
+ }
+ // Ask once from the user's gesture. Later activations never prompt.
+ try{
+  const granted=await clockPermission();
+  if(!$("autoClock").checked)return;
+  if(!granted)throw Error();
+  rememberFollow(true);
+  if(!remote)say("clockStatus","Ready. Load subtitles to follow the current movie.");
+  autoFollow()
+ }catch{rememberFollow(false);say("clockStatus","Native messaging permission is needed for automatic sync.")}
+};
+addEventListener("storage",e=>{
+ if(e.key!==rememberClock)return;
+ $("autoClock").checked=e.newValue==="yes";
+ if(!e.newValue&&remote?.automatic)dropClock("Automatic sync off.")
+});
 function clockMode(active){
  for(const id of ["play","start","manualRate","connect"])$(id).disabled=active;
  say("systemClock",active?"Disconnect clock":"Follow playback");
@@ -254,6 +295,8 @@ function clockSample(r,msg){
   dropClock(error[msg?.state]||"Invalid media clock.");return
  }
  if(msg.state==="waiting"){
+  clearTimeout(r.watchdog);
+  r.watchdog=setTimeout(()=>{if(remote===r)dropClock("Playback clock lost.")},2200);
   r.sample=null;say("state","Waiting for playback");paint();return
  }
  const {at,duration:total,rate}=msg;
@@ -275,19 +318,24 @@ function clockSample(r,msg){
  }
  paint()
 }
-$("systemClock").onclick=async()=>{
+$("systemClock").onclick=()=>startClock(false);
+async function startClock(automatic){
+ if(automatic&&remote)return;
  if(remote){dropClock("Clock disconnected. Start manually or reconnect.");return}
  if(linked||!serviceLabel)return;
- const r=remote={};base=null;clockMode(true);paint();
+ const r=remote={automatic};base=null;clockMode(true);paint();
  say("state","Connecting…");say("clockStatus","Matching this tab with Windows playback…");
  const problem="Windows clock unavailable. Check helper setup and native messaging access.";
  try{
-  const allowed=await chrome.permissions.request({permissions:["nativeMessaging"]});
+  const permission={permissions:["nativeMessaging"]};
+  const allowed=await (automatic?chrome.permissions.contains(permission):clockPermission());
   if(remote!==r)return;
-  if(!allowed){dropClock(problem);return}
+  if(!allowed){rememberFollow(false);dropClock(problem);return}
   const tab=await chrome.tabs.get(tabId);
   if(remote!==r)return;
   const route=platforms.route(new URL(tab.url));
+  // Keep full YouTube titles with separators for Windows matching. Search
+  // can use a shorter name. Do not send URLs or identifiers to the host.
   const title=movieTitle(platforms.label(tab));
   if(!route.independent||route.name!==serviceLabel||title.length<2||
      tabSelection&&(tabSelection.url!==tab.url||tabSelection.title!==tab.title)){
@@ -301,7 +349,10 @@ $("systemClock").onclick=async()=>{
    void chrome.runtime.lastError;
    if(remote===r)dropClock(problem)
   });
-  port.postMessage({service:serviceLabel,title,tab:tab.title})
+  const label=serviceLabel==="YouTube"?tab.title.replace(/^\(\d+\)\s*/u,"").replace(/\s*-\s*YouTube$/i,"").trim():tab.title;
+  const request={service:serviceLabel,title,tab:label};
+  if(chrome.runtime.getManifest().permissions.includes("nativeMessaging"))request.browser=/Edg\//.test(navigator.userAgent)?"edge":"chrome";
+  port.postMessage(request)
  }catch{if(remote===r)dropClock(problem)}
 };
 addEventListener("pagehide",()=>dropClock());
@@ -323,7 +374,7 @@ function release(){
 }
 addEventListener("pagehide",release);
 function detach(reason){
- dropClock();
+ dropClock();$("autoLevels").checked=false;
  floatEpoch++;
  $("quick").disabled=false;
  tabSelection=null;qualifiedTitle="";$("inlineBar").checked=false;
@@ -336,8 +387,9 @@ function detach(reason){
  $("auto").checked=false;$("authorized").checked=false;$("offset").value=0;$("start").value=0;resetResults()
 }
 $("revoke").onclick=async()=>{
- detach("Cleared.");
- const rights=[...Object.values(fileGrants).flat().map(origin=>({origins:[origin]})),{permissions:["nativeMessaging"]}];
+ rememberFollow(false);detach("Cleared.");
+ const rights=Object.values(fileGrants).flat().map(origin=>({origins:[origin]}));
+ if(!chrome.runtime.getManifest().permissions.includes("nativeMessaging"))rights.push({permissions:["nativeMessaging"]});
  try{
   for(const permission of rights)if(await chrome.permissions.contains(permission))await chrome.permissions.remove(permission);
   const remains=await Promise.all(rights.map(x=>chrome.permissions.contains(x)));
@@ -868,7 +920,8 @@ function apply(r){
   if(r.audio.error){
    resetAudio();say("estimate","Player audio unavailable. Use a local WAV or run at normal speed.")
   }else if(r.audio.levels){
-   resetAudio();suggest(r.audio.levels,r.audio.first)
+   resetAudio();suggest(r.audio.levels,r.audio.first);
+   if($("autoLevels").checked&&proposed!==null)$("acceptDelay").click()
   }else say("estimate","Comparing audio · "+r.audio.seconds+" / 40 s. Keep playing at normal speed.")
  }
  if(r.command==="close")$("inlineBar").checked=false;
@@ -1028,7 +1081,9 @@ async function loadText(promise,guard=null,onlineMatch=false,encoding=""){
   $("saveCopy").hidden=!adjusted;
   const method=(converted?" Converted to UTF-8.":"")+(gaps?" Incomplete translation. Empty slots skipped in display copy · "+gaps+".":retry?" Standardized SRT separators for display.":"");
   say("info",cues.length+" cues · ends at "+(end/1e6).toFixed(1)+" s."+method+" Confirm edition before showing.")
-  syncPanel();checkDialogue(retry||text)
+  syncPanel();checkDialogue(retry||text);
+  autoFollow();
+  if(linked&&$("autoLevels").checked&&!listening)$("listen").click()
  }catch(e){
   if(!stale()){
    clearTrack();
@@ -1453,8 +1508,8 @@ async function useTabLabel(expectedTab=null){
   tabSelection={title:tab.title,url:tab.url};
   useDetectedTitle(label);
   $("source").value="free";$("rights").checked=false;
-  clearTrack();base=null;clock=0;$("start").value="0";say("play","Start manual clock");
-  if(!remote){say("state","Manual clock");say("notice","Start the independent clock with playback. Check the detected title first.")}
+  clearTrack();base=null;if(!remote)clock=0;$("start").value="0";say("play","Start manual clock");
+  if(!remote){say("state","Manual clock");say("notice",$("autoClock").checked?"Waiting for subtitles to start sync.":"Start the independent clock with playback. Check the detected title first.")}
   say("log","Detected “"+query+"”. Check the edition before showing captions.");
   if($("auto").checked)await lookup(null,"free",true);
  }catch{
@@ -1476,6 +1531,8 @@ async function prepareQuick(){
  $("boxTools").hidden=$("ccTip").hidden=!onlyTitle;
  $("clockTools").hidden=!onlyTitle||!name;
  if(onlyTitle&&name){
+  try{$("autoClock").checked=localStorage.getItem(rememberClock)==="yes"}catch{}
+  autoFollow();
   const browser=/Edg\//.test(navigator.userAgent)?"edge":"chrome";
   say("clockInstall","NoSpoilClock.exe install "+browser+" "+chrome.runtime.id)
  }
