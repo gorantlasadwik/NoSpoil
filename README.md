@@ -2,20 +2,26 @@
 
 **Read the line when it’s spoken.** NoSpoil helps subtitle editors find answers that appear on screen too early, split the cue at the spoken word and export a separate track. Viewers start with the original captions and can return to them with **Alt+O**.
 
-[![Download 0.8.3](https://img.shields.io/badge/download-0.8.3-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.3)
+[![Download 0.8.4](https://img.shields.io/badge/download-0.8.4-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.4)
 [![MIT license](https://img.shields.io/badge/license-MIT-42546e)](LICENSE)
 [![Sponsor @gorantlasadwik](https://img.shields.io/badge/Sponsor-%40gorantlasadwik-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/gorantlasadwik)
 [![Engine checks](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml/badge.svg)](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml)
 
-**[Download Companion for Chrome or Edge](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-companion-0.8.3.zip)** · **[Download Windows desktop](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-desktop-0.8.3.zip)** · [All v0.8.3 downloads](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.3)
+**[Install Windows Sync 0.8.4](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.4/NoSpoilSetup-0.8.4.exe)** · [Standalone Companion 0.8.4](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.4/NoSpoil-companion-0.8.4.zip) · [Offline editor and earlier downloads](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.3)
 
 [Install](#install) · [Walkthrough](#walkthrough) · [Automatic lookup](#automatic-lookup) · [Detection results](#detection-results) · [Test evidence](#test-evidence) · [Build](#build) · [All releases](#all-releases)
 
-## YouTube in the local build
+## Regular YouTube in 0.8.4
 
-[Connect an authorized watch page or Short](docs/youtube-session.md) to follow playback directly and review available captions. The optional NS button sits beside Settings when the player exposes that control. Shorts can show NS beside More actions. Windows Sync includes local Whisper Tiny speech review with separate audio permission. The watch-page transcript fallback requires a readable transcript. [Live adapter results](docs/proofs/youtube-adapter.txt) distinguish YouTube captions, speech estimates and controlled test cues.
+On Windows x64, choose **Install**, copy the extension path, then use **Load unpacked** once from the Chrome or Edge extensions page with Developer mode enabled. This installer is unsigned. If upgrading a previous local helper, remove it with the matching older installer first. The separate Companion ZIP omits the Windows helper and speech models.
 
-## Windows Sync in the local build
+Open NoSpoil on a watch page. Choose **Telugu** for Telugu-led dialogue, including mixed English phrases. Enable audio review separately if authorized. Short identity exchanges can now trigger review when automatic captions omit the question mark. The local Telugu model still makes transcription errors. [Release notes](docs/release-084.md) and [test evidence](docs/proofs/watch-084.txt) cover the actual results.
+
+### Player controls
+
+[Connect an authorized watch page or Short](docs/youtube-session.md) to follow playback directly and review available captions. The optional NS button sits beside Settings when the player exposes that control. Shorts can show NS beside More actions. Windows Sync includes local IndicConformer and Whisper Tiny speech review with separate audio permission. The watch-page transcript fallback requires a readable transcript. [Live adapter results](docs/proofs/youtube-adapter.txt) distinguish YouTube captions, speech estimates and controlled test cues.
+
+## Windows Sync
 
 The [Windows installer](docs/clock.md) connects the helper to Chrome and Edge without terminal commands. Load the extension folder once. When subtitles load, Companion follows the matching Windows playback clock. Without a media session, it checks the matching browser window for visible playback controls through Windows accessibility. A usable timeline supports seeks. When only Play and Pause are available, the clock counts from connection at 1×. Use **Match position** after joining mid-video or seeking. No audio file is required. See the [public playback checks](docs/proofs/control-public.txt) and [controlled service tests](docs/proofs/control-routes.txt). This installer is separate from the 0.8.3 downloads.
 

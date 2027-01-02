@@ -1,0 +1,74 @@
+NoSpoil v0.8.4 • Regular YouTube • 2 January 2027
+These checks cover the unsigned Windows setup. The separate Companion archive
+passed source, manifest and ZIP integrity checks. Shorts excluded.
+
+Public watch checks • python tools/youtube_public_test.py --regular [--edge]
+NASA media credit. Browser toolbar activation on real signed-out YouTube pages.
+Temporary local helper registration was removed after each test. No caption text,
+audio, account identifiers or player traffic was retained. Real ad delivery was
+not observed. The synthetic ad test below is separate from the network tests.
+
+Tests checked a single NS button by Settings, a trusted click, fullscreen DOM
+containment, imported visible transcript rows, nonempty speech segments and
+removal. The test throttled only the disposable tab and sought beyond buffered
+video. Held means no active timing sample or companion caption during the stall.
+Difference is the absolute clock error in seconds after resuming. Chromium
+required a return to the beginning when YouTube stayed in seeking state.
+Edge recovered directly. A prior offline trial also left YouTube seeking.
+Fullscreen button containment does not guarantee OS floating caption visibility.
+
+chrome chromium 156.0.8078.4
+{"kind": "watch", "url": "https://www.youtube.com/watch?v=qwL3u2PcwuA", "buttons": 1, "gear": true, "rect": [38, 38], "anchor": null, "cc": "Subtitles/closed captions unavailable", "rendered": [["ytp-caption-window-container", 0]], "ccAfter": [["Subtitles/closed captions unavailable", "true", null]], "toggle": true, "fullscreen": true, "beforeSeekCues": 21, "buffered": true, "held": true, "directResume": false, "playerWaiting": true, "difference": 0.02, "recovered": true, "clock": true, "imported": 21, "transcriptRows": 21, "audio": "NS button connected · Local Whisper", "removed": true, "signals": {"samples": 138, "audible": 132, "speech": 2, "lines": 0, "tracks": 1, "flags": 0, "waits": {"Seeking": 212, "Buffering": 1}}, "state": "Manual clock", "alert": ""}
+
+edge edge 159.0.4402.78
+{"kind": "watch", "url": "https://www.youtube.com/watch?v=qwL3u2PcwuA", "buttons": 1, "gear": true, "rect": [38, 38], "anchor": null, "cc": "Subtitles/closed captions unavailable", "rendered": [["ytp-caption-window-container", 0]], "ccAfter": [["Subtitles/closed captions unavailable", "true", null]], "toggle": true, "fullscreen": true, "beforeSeekCues": 21, "buffered": true, "held": true, "directResume": true, "difference": 0.08, "recovered": true, "clock": true, "imported": 21, "transcriptRows": 21, "audio": "NS button connected · Local Whisper", "removed": true, "signals": {"samples": 136, "audible": 133, "speech": 3, "lines": 0, "tracks": 1, "flags": 0, "waits": {"Seeking": 25, "Buffering": 2}}, "state": "Manual clock", "alert": ""}
+
+drain chromium 156.0.8078.4
+{"kind": "watch", "url": "https://www.youtube.com/watch?v=rM0njdphTL8", "buttons": 1, "gear": true, "rect": [38, 38], "anchor": null, "cc": "Subtitles/closed captions unavailable", "rendered": [["ytp-caption-window-container", 0]], "ccAfter": [["Subtitles/closed captions unavailable", "true", null]], "toggle": true, "fullscreen": true, "beforeSeekCues": 16, "buffered": true, "held": true, "directResume": false, "playerWaiting": true, "failure": "TimeoutError", "line": 179, "signals": {"samples": 353, "audible": 351, "speech": 9, "lines": 0, "tracks": 1, "flags": 0, "waits": {"Buffering": 410}}, "state": "Buffering", "alert": "Captions held · Buffering"}
+
+The extra --drain --second attempt throttled normal playback without seeking.
+On the second NASA video, Chromium held captions during sustained throttling, but YouTube remained stalled and the recovery check timed out.
+
+Telugu / English dialogue rules • node tools/te_watch_test.cjs
+Initial three missed punctuation-free question/answer cases are included in
+the regression set. Controlled examples do not measure real dialogue accuracy.
+PASS 3 mixed transliteration cases
+PASS 10 positive, 10 negative, 2 single-window, 2 stale-context Telugu / mixed-language cases
+
+Recorded Telugu • python tools/te_watch_audio.py
+OpenSLR 66, Google 2018–2019, CC BY-SA 4.0, https://www.openslr.org/66/
+First three locally available utterances per speaker group at most 3.84 s,
+averaged to 16 kHz and padded with silence. Whisper Tiny with Telugu selected
+returned no Telugu words in any of these six windows. IndicConformer produced
+Telugu on all six but no exact transcript. Common words counts distinct token
+intersections. This is not a WER evaluation or a mixed speech benchmark.
+Installer d8f86e7d77416fcfb5d32426500816dd05c34e4dfba1639446e9913276178106
+tef_01033_00972430976 Telugu script True exact False common words 4
+tef_01033_00699334659 Telugu script True exact False common words 5
+tef_05994_00172335420 Telugu script True exact False common words 1
+tem_04272_01078995996 Telugu script True exact False common words 2
+tem_00113_01804514359 Telugu script True exact False common words 2
+tem_04272_01081976218 Telugu script True exact False common words 3
+
+Controlled HTML fixture • python tools/youtube_session_test.py --regular --voice
+Original synthesized English reveal. The player simulates ad-showing and
+waiting. These runs cannot confirm handling of YouTube's live ad formats.
+Setup d8f86e7d77416fcfb5d32426500816dd05c34e4dfba1639446e9913276178106
+chromium 156.0.8078.4
+"fixture"
+PASS track import, local reveal flag and quiet audio onset
+PASS controlled ad break removes button
+PASS synthetic speech recognized and flagged as spoken reveal through video, local helper and companion
+"PASS watch: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+"skipped"
+edge 159.0.4402.78
+"fixture"
+PASS track import, local reveal flag and quiet audio onset
+PASS controlled ad break removes button
+PASS synthetic speech recognized and flagged as spoken reveal through video, local helper and companion
+"PASS watch: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+"skipped"
+
+NoSpoilSetup-0.8.4.exe d8f86e7d77416fcfb5d32426500816dd05c34e4dfba1639446e9913276178106
+NoSpoil-companion-0.8.4.zip dcb1c10f09cffe0f806fef7a5506a0bd69e5fc229cd916143b65deb89816b563
+PASS archives, manifest versions and permissions, source parity, model and host

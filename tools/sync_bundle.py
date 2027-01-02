@@ -11,6 +11,7 @@ for folder in ("companion","clock"):
             assert Path(n).name==n and ":" not in n
             files[folder+"/"+n]=source.read(n)
 files["clock/clock.md"]=files["SETUP.md"]
+files["youtube-session.md"]=Path("docs/youtube-session.md").read_bytes()
 from sync_speech import payload
 for asset,content in payload(build):
     files["clock/"+asset]=content

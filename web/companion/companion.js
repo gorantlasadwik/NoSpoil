@@ -622,22 +622,27 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
     endAudio();release();video=v;last=-1;track=null;count=0;
     for(const name of events)video.addEventListener(name,pulse)
    }
-   if(root.matches(".ad-showing,.ad-interrupting")||root.querySelector(".ytp-ad-player-overlay,.ytp-ad-text")?.getClientRects().length){
+   if(root.matches(".ad-showing,.ad-interrupting")||[...root.querySelectorAll(".ytp-ad-player-overlay,.ytp-ad-text,.ytp-ad-skip-button-container")].some(n=>n.clientWidth&&n.clientHeight)){
     button?.remove();wait("Ad break");return
    }
    if(event?.type==="encrypted"||v.mediaKeys){canAudio=false;endAudio();send({kind:"noAudio"})}
    mount(root,reel);
    const at=v.currentTime,duration=v.duration,rate=v.playbackRate;
-   if(event?.type==="waiting"||v.readyState<3||v.seeking||v.ended||!Number.isFinite(duration)||duration<=0||duration>864000||
+   if(event?.type==="waiting"||v.readyState<3||event?.type==="seeking"||v.seeking||v.ended||!Number.isFinite(duration)||duration<=0||duration>864000||
     !Number.isFinite(at)||at<0||at>duration||rate<.1||rate>16){
     wait(v.seeking?"Seeking":v.ended?"Ended":"Buffering");return
    }
    if(knownDuration&&Math.abs(duration-knownDuration)>1){wait("Checking video duration");return}
    if(!v.paused&&last===at){
     if(!still)still=performance.now();
-    if(performance.now()-still>400){endAudio();send({kind:"wait",reason:"Buffering"});return}
+    if(performance.now()-still>400){wait("Buffering");return}
    }else still=0;
-   if(blocked){blocked=false;history=0}
+   if(blocked){
+    // Hold until the content clock advances again, even if readyState
+    // has recovered ahead of the first frame.
+    if(!v.paused&&(last<0||last===at)){last=at;send({kind:"wait",reason:"Buffering"});return}
+    blocked=false;history=0
+   }
    if(++history<3)return;
    last=at;knownDuration=duration;
    const level=v.paused?null:measure();
@@ -679,10 +684,14 @@ function ytClear(){
  say("ytStatus","");say("ytFinding","");say("ytTrack","")
 }
 function ytReview(r,line,source){
- if(!line||line===r.lastLine)return;
- r.lastLine=line;
- const row={id:++r.num,start:Math.round(clock*1e6),end:Math.round(clock*1e6)+100000,text:line};
+ if(!line)return;
  const rows=source==="speech"?r.speech:r.lines;
+ if(rows.at(-1)?.text===line&&clock-rows.at(-1).start/1e6<5)return;
+ const row={id:++r.num,start:Math.round(clock*1e6),end:Math.round(clock*1e6)+100000,text:line};
+ // Adjacent fragments from one speech window can arrive together.
+ const prev=rows.at(-1);
+ if(prev&&prev.end>row.start)prev.end=Math.max(prev.start+1,row.start);
+ if(prev&&prev.end>row.start){row.start=prev.end;row.end=row.start+100000}
  rows.push(row);if(rows.length>6)rows.shift();
  const flagged=dialogueReview.detect(rows,"",$("language").value).some(f=>f.cue===row.id);
  if(flagged){
@@ -709,7 +718,7 @@ function ytLocalSpeech(r,value){
     if(r.local!==port||remote!==r||msg.ready)return;
     clearTimeout(r.speechTimer);
     r.port.postMessage({kind:"next"});
-    if(!msg.text)r.audio="Whisper · listening";
+    if(!msg.text)r.audio="Local speech · listening";
     if(typeof msg.text==="string"&&msg.text&&r.sample)ytUpdate(r,{kind:"speech",line:msg.text})
    });
    port.postMessage({service:"YouTube",browser:/Edg\//.test(navigator.userAgent)?"edge":"chrome",speech:$("language").value})
@@ -743,7 +752,7 @@ function ytUpdate(r,m){
   ytReview(r,m.line,"caption");return
  }
  if(m.kind==="speech"&&r.sample&&typeof m.line==="string"){
-  r.audio=r.local?"Local Whisper":"On-device speech";
+  r.audio=r.local?($("language").value==="te"?"Local Telugu speech":"Local Whisper"):"On-device speech";
   if(!raw&&!r.hasCC){
    r.liveLine=m.line;r.speechUntil=clock+4;
    say("ytTrack","Local speech estimate · check the words against the audio")

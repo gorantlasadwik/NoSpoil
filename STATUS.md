@@ -1,3 +1,16 @@
+## Resume here · Regular YouTube v0.8.4
+
+[GitHub release](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.4) · [Evidence](docs/proofs/watch-084.txt) · [Guide](docs/youtube-session.md). The 0.8.4 Windows installer and Companion ZIP are in build/release-084 under the Git checkout. This is a regular watch-page release. Shorts were excluded from the verification scope. Older build labels below are historical.
+
+**Playback** — A real signed-out NASA watch page passed NS placement, click, fullscreen button containment, 21-row transcript import, speech processing and caption hold on Chromium and Edge. The throttled seek recovered directly on Edge. Chromium needed a seek back to the start before NoSpoil could resync. On the second NASA video, Chromium held captions during sustained throttling, but YouTube remained stalled and the recovery check timed out. No live ad appeared. Controlled ad detection and removal passed in both browsers.
+
+**Language** — All 27 controlled Telugu and mixed-language text cases passed. Telugu mode now uses pinned IndicConformer in Windows Sync. On six short OpenSLR 66 recordings Whisper Tiny produced no Telugu script. IndicConformer produced Telugu in every case, but none was exact. Controlled English spoken reveal checks passed. User review remains necessary. The browser-only ZIP omits native speech models. No general accuracy or 95% claim.
+
+**Next** — Verify naturally delivered ad transitions, exact fullscreen caption visibility across OS configurations and multilingual dialogue with real speech labels. Improve stalled-seek guidance without changing YouTube playback. See tools/te_watch_test.cjs, tools/te_watch_audio.py, tools/youtube_session_test.py --regular --voice and tools/youtube_public_test.py --regular. Run registration tests separately on a clean Windows test account. The v0.8.3 desktop editor is unchanged.
+
+NoSpoilSetup-0.8.4.exe d8f86e7d77416fcfb5d32426500816dd05c34e4dfba1639446e9913276178106
+NoSpoil-companion-0.8.4.zip dcb1c10f09cffe0f806fef7a5506a0bd69e5fc229cd916143b65deb89816b563
+
 ## Resume here · Live YouTube adapter and offline speech
 
 [Setup](docs/youtube-session.md) · [Click, transcript and speech evidence](docs/proofs/youtube-adapter.txt). Source and proofs for main, no new release tag. GitHub v0.8.3 is an older package. Current unsigned Windows build under the Git checkout is build/NoSpoilSetup.exe. When upgrading, use the matching older installer to remove the prior helper first. The previous setup is retained locally as build/NoSpoilSetup-fe6ec00.exe.

@@ -31,7 +31,8 @@ static partial class NoSpoilClock {
         lang=lang.Split('-')[0];
         Send(output,new {ready=true});
         while(true){
-            int n=input.ReadInt32();
+            int n;
+            try{n=input.ReadInt32();}catch(EndOfStreamException){return 0;}
             if(n!=163842)return 2;
             var data=input.ReadBytes(n);
             if(data.Length!=n||data[0]!=34||data[n-1]!=34)return 2;
@@ -39,7 +40,7 @@ static partial class NoSpoilClock {
             if(pcm.Length!=122880)return 2;
             int peaks=0;
             for(int i=0;i<pcm.Length;i+=2)if(Math.Abs((int)BitConverter.ToInt16(pcm,i))>200)peaks++;
-            string result=peaks<320?"":Transcribe(pcm,lang);
+            string result=peaks<320?"":lang=="te"?TeluguSpeech.Read(pcm):Transcribe(pcm,lang);
             Array.Clear(pcm,0,pcm.Length);
             Send(output,new {text=result});
         }

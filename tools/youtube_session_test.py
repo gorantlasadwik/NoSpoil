@@ -47,6 +47,7 @@ document.querySelector("button").onclick=()=>v.play()
 </script>"""
 def case(ctx,cdp,name,unused):
     short="zoo" in name
+    if short and "--regular" in sys.argv:return "skipped"
     if "demo" in name:return "fixture"
     page=ctx.new_page()
     page.set_default_timeout(5500)
@@ -83,6 +84,8 @@ def case(ctx,cdp,name,unused):
             btn.click()
             expect(panel.locator("#caption")).to_have_text("Original live text")
         page.evaluate("root.classList.add('ad-showing')")
+        expect(btn).to_have_count(0)
+        print("PASS controlled ad break removes button")
         expect(panel.locator("#state")).to_have_text("Ad break")
         expect(panel.locator("#caption")).to_have_text("")
         page.evaluate("root.classList.remove('ad-showing');v.pause();v.currentTime=9")
