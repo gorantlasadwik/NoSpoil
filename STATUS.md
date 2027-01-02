@@ -2,7 +2,7 @@
 
 [GitHub release](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.3) · [Release notes](docs/release-083.md) · [Checksums](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/SHA256SUMS.txt) · [Caption tests](docs/proofs/caption-box.txt)
 
-The user requested publication of the latest build and a pause. Work from main in the Git checkout at build/github. Release files are in build/release-083. This release includes the compact box, authorized audio comparison, subtitle restoration and all player and multilingual changes through ca4af87. Jobs remains 0.8.2 and the engine remains 0.8.0. The earlier unpublished workspace references below describe historical builds. Publication does not establish the 95% milestone.
+Published v0.8.3 from commit b5400ed and verified GitHub marked it latest. Downloaded all eight assets without sign-in and matched each byte for byte to the staged files. Work is paused by request. Work from main in the Git checkout at build/github. Release files are in build/release-083. This release includes the compact box, authorized audio comparison, subtitle restoration and all player and multilingual changes through ca4af87. Jobs remains 0.8.2 and the engine remains 0.8.0. The earlier unpublished workspace references below describe historical builds. Publication does not establish the 95% milestone.
 
 **Verification** — Both extension manifests use 0.8.3. The packaging script verifies workspace hashes and checks that executable payloads match. Platform and adapter checks passed along with 423 evidence records. No new subscription-site tests. The source ZIP is the tagged Git snapshot. The release checksum file covers that archive and the six packages below.
 
