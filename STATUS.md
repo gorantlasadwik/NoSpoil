@@ -1,3 +1,11 @@
+## Resume from main · Session paused by request
+
+The main branch includes the compact caption box, audio alignment and original subtitle recovery from commit `38a75e5`, plus the previous player and multilingual changes. This is a source checkpoint. No new tag or release. Earlier branch names and build results below are historical.
+
+**Resume here** — Work in the Git checkout at `build/github` under the workspace. Read the [caption box results](docs/proofs/caption-box.txt) and [service matrix](docs/streaming-services.md). The last Companion ZIP SHA-256 is `2ded90912348f25d8797db2072272b19c931f65f9682b515fca71d52806bc756`. The ZIP and unpacked build are local.
+
+**Next work** — Continue the independent caption workflow for the twelve services. Prioritize handling pauses, seeks and changing delays with authorized media. Keep testing local and focused after implementation. Do not restart subscription-site runs. Direct controls still need provider permission. Automatic spoiler retiming still needs independent validation. The 95% release gate remains open.
+
 ## 2 January 2027 · Compact captions and audio synchronization
 
 **Current local build** — Load the unpacked build/companion-local folder in the Git checkout or extract build/NoSpoil-companion-local.zip. The extension opens at 470 × 488. Use the subtitle file picker, floating controls or opt-in search. On the twelve listed services turn off CC manually and synchronize the independent clock. No subscriptions or additional real-service runs are needed for the offline tests. The 12 browser identities remain separate from direct Settings integration (0/12). No 95% or production claim. No new GitHub release.
