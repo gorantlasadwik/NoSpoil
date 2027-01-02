@@ -67,8 +67,9 @@ function videoId(input){
  }
  return /^[A-Za-z0-9_-]{11}$/.test(id||"")?id:""
 }
+const correction=attachAlignment(()=>cues,render);
 function render(){
- const now=at===null?null:Math.round((at-shift)*1e6);
+ const now=at===null?null:Math.round(correction.subtitle(at-shift)*1e6);
  const active=[];
  if(enabled&&now!==null&&!document.hidden&&performance.now()-received<700){
   let left=0,right=ends.length;
@@ -88,6 +89,7 @@ function setEnabled(state){
  render()
 }
 function resetTrack(){
+ correction.clear();
  epoch++;abortParse?.();abortParse=null;worker?.terminate();worker=null;clearTimeout(timeout);
  scan?.cancel();scan=null;flags=[];closeReview();$("analysis").textContent="";$("review").disabled=true;
  cues=[];ends=[];shift=0;$("offset").textContent="0.0 s";setEnabled(false);
@@ -158,7 +160,7 @@ addEventListener("message",event=>{
  if(msg.state==="error"){stop("Embed or playback clock unavailable. Use a permitted file or the manual companion.");return}
  received=performance.now();at=null;
  if(["playing","paused"].includes(msg.state)&&Number.isFinite(msg.at)&&Number.isFinite(msg.duration)&&
-    msg.at>=0&&msg.duration>0&&msg.duration<=864000&&msg.at<=msg.duration)at=msg.at;
+    (msg.rate??1)>0&&(msg.rate??1)<=16&&msg.at>=0&&msg.duration>0&&msg.duration<=864000&&msg.at<=msg.duration)at=msg.at;
  const label=at===null?(msg.state==="ended"?"Ended":"Waiting for playback"):msg.state==="playing"?"Following video":"Paused";
  if($("clock").textContent!==label)$("clock").textContent=label;
  render()

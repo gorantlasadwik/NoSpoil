@@ -113,6 +113,8 @@ def test(pw,url,channel,live):
         p.keyboard.press("Escape")
         assert "passport" not in p.text_content("body")
         assert p.evaluate("!enabled&&shift===0")
+        from clock_fixture import youtube
+        youtube(p,frame,channel)
         print("PASS",channel,"isolated automatic scan, English and Telugu, WASM context, confirmation, cancel, Escape",flush=True)
         p.set_input_files("#file",dict(name="owned.srt",mimeType="text/plain",buffer=sample))
         expect(p.locator("#toggle")).to_be_enabled()

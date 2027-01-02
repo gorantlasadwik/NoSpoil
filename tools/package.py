@@ -9,7 +9,7 @@ for kind in ('desktop','extension'):
     dst.mkdir(exist_ok=True,parents=True)
     assets=['index.html','style.css','languages.js','landscape.svg','app.js','local.js']
     docs=['LICENSE','README.md','docs/NOTICE.md','docs/sbom.json']
-    finder=['companion.html','companion.css','companion.js','platforms.js']
+    finder=['companion.html','companion.css','companion.js','platforms.js','align.js']
     contents=assets+finder+['worker-source.js']+[Path(doc).name for doc in docs]
     if kind=='extension':
         contents+=['engine.js','manifest.json','popup.html']
@@ -58,7 +58,7 @@ if sys.platform=='win32':
 # Separate opt-in extension. The zero-permission offline extension is unchanged.
 connected=root/'companion'
 connected.mkdir(exist_ok=True,parents=True)
-addon=['manifest.json','open.js','companion.html','companion.css','companion.js','platforms.js']
+addon=['manifest.json','open.js','companion.html','companion.css','companion.js','platforms.js','align.js']
 shared=['index.html','style.css','languages.js','landscape.svg','app.js','local.js','engine.js','worker-source.js','LICENSE','README.md','NOTICE.md','sbom.json']
 archive=root/'NoSpoil-companion-0.8.1.zip'
 with zipfile.ZipFile(archive,'w') as z:

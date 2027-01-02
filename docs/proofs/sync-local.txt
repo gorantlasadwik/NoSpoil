@@ -1,0 +1,79 @@
+PASS 12 services, 85 menu patterns, 23 regional stores and 39 title checks
+
+PASS simulated permission, generation, duplicate attach, discontinuity, double detach and ordering
+PASS owned stream horizon, margin, bounds, overlaps, suspension, stale epochs and seek
+
+Windows media session service available.
+
+PASS Windows native timeline playing and rate
+PASS Windows native timeline paused and rate
+
+Embed 67d332f02dbada33b29655dd2dc1a20614ca9600f8aaae198fc6f856eb409aa4
+PASS chrome YouTube controlled embed applies WAV delay and follows seek
+PASS chrome isolated automatic scan, English and Telugu, WASM context, confirmation, cancel, Escape
+axe chrome 320 {'checks': 36, 'violations': []}
+axe chrome 768 {'checks': 36, 'violations': []}
+axe chrome 1366 {'checks': 36, 'violations': []}
+PASS chrome keyboard disclosure, focus return and outer-document axe 320/768/1366
+PASS chrome 159.0.8154.113 controlled API, separation, playback, seek, pause, offset, hide, narrow viewport, stale clock, spoof refusal, identity loss, invalid file, stop
+PASS msedge YouTube controlled embed applies WAV delay and follows seek
+PASS msedge isolated automatic scan, English and Telugu, WASM context, confirmation, cancel, Escape
+axe msedge 320 {'checks': 36, 'violations': []}
+axe msedge 768 {'checks': 36, 'violations': []}
+axe msedge 1366 {'checks': 36, 'violations': []}
+PASS msedge keyboard disclosure, focus return and outer-document axe 320/768/1366
+PASS msedge 159.0.4402.78 controlled API, separation, playback, seek, pause, offset, hide, narrow viewport, stale clock, spoof refusal, identity loss, invalid file, stop
+
+chromium 156.0.8078.4 04d7d0f5f9ba7dde2162d3194752eea2925c41573410b9369011727b0ed21c3f
+PASS chromium six-minute drift [-0.05904761904761879, 349.9729523809524]
+PASS chromium YouTube www.youtube.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium JioHotstar www.hotstar.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium Netflix www.netflix.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium Prime Video www.primevideo.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium aha www.aha.video mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium ZEE5 www.zee5.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium JioCinema www.jiocinema.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium SonyLIV www.sonyliv.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium Airtel Xstream Play www.airtelxstream.in mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium hoichoi hoichoi.tv mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium Sun NXT www.sunnxt.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium MX Player www.mxplayer.in mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium YouTube m.youtube.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium YouTube youtu.be mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium JioHotstar www.jiohotstar.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium Airtel Xstream Play xstreamplay.in mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium Prime Video www.amazon.in mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS chromium Prime Video www.amazon.co.uk mock Windows clock + real local WAV, seek, rate, pause and loss
+edge 159.0.4402.78 04d7d0f5f9ba7dde2162d3194752eea2925c41573410b9369011727b0ed21c3f
+PASS edge six-minute drift [-0.05904761904761879, 349.9729523809524]
+PASS edge YouTube www.youtube.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge JioHotstar www.hotstar.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge Netflix www.netflix.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge Prime Video www.primevideo.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge aha www.aha.video mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge ZEE5 www.zee5.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge JioCinema www.jiocinema.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge SonyLIV www.sonyliv.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge Airtel Xstream Play www.airtelxstream.in mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge hoichoi hoichoi.tv mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge Sun NXT www.sunnxt.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge MX Player www.mxplayer.in mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge YouTube m.youtube.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge YouTube youtu.be mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge JioHotstar www.jiohotstar.com mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge Airtel Xstream Play xstreamplay.in mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge Prime Video www.amazon.in mock Windows clock + real local WAV, seek, rate, pause and loss
+PASS edge Prime Video www.amazon.co.uk mock Windows clock + real local WAV, seek, rate, pause and loss
+
+chromium 156.0.8078.4 04d7d0f5f9ba7dde2162d3194752eea2925c41573410b9369011727b0ed21c3f
+Window [470, 488]
+PASS compact popup, floating SRT, +1200 / -700 ms, silence, clear chromium
+PASS original restored on Alt+O and lost heartbeat chromium
+Audio Estimated offset +1200 ms. Check the same edition before applying.
+PASS live authorized audio against SRT chromium
+edge 159.0.4402.78 04d7d0f5f9ba7dde2162d3194752eea2925c41573410b9369011727b0ed21c3f
+Window [470, 488]
+PASS compact popup, floating SRT, +1200 / -700 ms, silence, clear edge
+PASS original restored on Alt+O and lost heartbeat edge
+Audio Estimated offset +1200 ms. Check the same edition before applying.
+PASS live authorized audio against SRT edge

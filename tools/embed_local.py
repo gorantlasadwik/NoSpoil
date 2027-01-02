@@ -31,7 +31,7 @@ def serve():
             server.host = "127.0.0.1:"+str(server.server_port)
             server.origin = "http://"+server.host
             server.data = {}
-        for name in ("index.html","viewer.js","languages.js","engine.js","style.css","player.html","clock.js"):
+        for name in ("index.html","viewer.js","align.js","languages.js","engine.js","style.css","player.html","clock.js"):
             child = name in ("player.html","clock.js")
             server = bridge if child else main
             content = package.read(name)
@@ -65,6 +65,7 @@ def build():
         def add(name,data):
             out.writestr(zipfile.ZipInfo(name),data,compress_type=zipfile.ZIP_DEFLATED)
         add("__main__.py",Path(__file__).read_bytes())
+        add("align.js",Path("web/companion/align.js").read_bytes())
         for name in ("index.html","viewer.js","style.css","player.html","clock.js"):
             add(name,(assets/name).read_bytes())
         for name in ("languages.js","engine.js","LICENSE","NOTICE.md"):

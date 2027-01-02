@@ -70,14 +70,15 @@ function useDetectedTitle(label){
  qualifiedTitle=title&&/[([](?:19|20)\d\d[)\]]/u.test(label)&&/\s(?:19|20)\d\d$/u.test(title)?title:"";
  $("query").value=title
 }
+const correction=attachAlignment(()=>cues,paint);
 function paint(){
- const t=Math.round(clock*1e6)-Math.max(-60000,Math.min(60000,Number($("offset").value)||0))*1000;
+ const t=Math.round(correction.subtitle(clock-Math.max(-60000,Math.min(60000,Number($("offset").value)||0))/1000)*1e6);
  say("time",clock.toFixed(3)+" s");
  let a=0,b=prefix.length;
  while(a<b){const k=(a+b)>>1;if(prefix[k]<=t)a=k+1;else b=k}
  const lines=[];
  intervalStart=0;intervalEnd=Infinity;
- if(visible&&!native)for(let i=a;i<cues.length&&cues[i].start<=t;i++)if(cues[i].end>t){
+ if(visible&&!native&&(!remote||remote.sample))for(let i=a;i<cues.length&&cues[i].start<=t;i++)if(cues[i].end>t){
   lines.push(cues[i].text);
   intervalStart=Math.max(intervalStart,cues[i].start);intervalEnd=Math.min(intervalEnd,cues[i].end)
  }
@@ -129,41 +130,6 @@ $("inspectTrack").onclick=()=>{
 };
 // Correlate log energy with occupied cue intervals on a 100 ms grid.
 // A weak, repeated or inconsistent peak must never change the viewer's clock.
-function estimateDelay(levels,first,track){
- const n=levels.length;
- if(n<200||n>1200||!Number.isInteger(first)||!track.length)return null;
- const range=60,mask=new Int16Array(n+2*range+1);
- for(const cue of track){
-  const a=Math.max(0,Math.round(cue.start/100000)-first+range);
-  const b=Math.min(mask.length-1,Math.round(cue.end/100000)-first+range);
-  if(a<b){mask[a]++;mask[b]--}
- }
- let total=0;
- for(let i=0;i<mask.length;i++){total+=mask[i];mask[i]=Number(total>0)}
- const sorted=levels.filter(Number.isFinite).sort((a,b)=>a-b);
- if(sorted.length<n*.86)return null;
- const low=sorted[Math.floor(sorted.length*.15)],high=sorted[Math.floor(sorted.length*.85)];
- if(high-low<8||high< -65)return null;
- const energy=levels.map(v=>Number.isFinite(v)?Math.max(0,Math.min(1,(v-low)/(high-low))):NaN);
- function score(shift,from,to){
-  let x=0,y=0,xx=0,xy=0,k=0,edges=0;
-  for(let i=from;i<to;i++){
-   const at=i+range-shift,b=mask[at],a=energy[i];
-   if(!Number.isFinite(a))continue;
-   if(i>from&&b!==mask[at-1])edges++;
-   x+=a;y+=b;xx+=a*a;xy+=a*b;k++
-  }
-  if(y<.12*k||y>.88*k||edges<3)return -1;
-  return (k*xy-x*y)/Math.sqrt(Math.max(1,(k*xx-x*x)*(k*y-y*y)))
- }
- const peaks=[];
- for(let s=-range;s<=range;s++)peaks.push({s,r:score(s,0,n)});
- peaks.sort((a,b)=>b.r-a.r);
- const {s,r}=peaks[0],mid=Math.floor(n/2);
- if(Math.abs(s)===range||r<.55||peaks.some(p=>Math.abs(p.s-s)>5&&p.r>r-.12)||
-    score(s,0,mid)<.38||score(s,mid,n)<.38)return null;
- return s*100
-}
 function waveLevels(buffer){
  const d=new DataView(buffer),tag=i=>String.fromCharCode(...new Uint8Array(buffer,i,4));
  if(tag(0)!=="RIFF"||tag(8)!=="WAVE"||d.getUint32(4,true)+8!==d.byteLength)throw Error();
@@ -203,7 +169,7 @@ function suggest(levels,first){
 }
 $("acceptDelay").onclick=()=>{
  if(proposed===null||!raw)return;
- $("offset").value=proposed;paint();resetAudio();say("estimate","Offset applied. The subtitle file is unchanged.")
+ correction.clear();$("offset").value=proposed;paint();resetAudio();say("estimate","Offset applied. The subtitle file is unchanged.")
 };
 $("waveStart").oninput=$("wave").onchange=()=>{
  audioJob++;proposed=null;$("acceptDelay").hidden=true;say("estimate","")
@@ -230,7 +196,7 @@ $("listen").onclick=()=>{
 $("pickLocal").onclick=()=>$("file").click();
 $("popCaptions").onclick=()=>$("float").click();
 $("align").onclick=()=>{
- $("alignment").open=true;$("alignment").scrollIntoView({block:"start"});$("wave").focus({preventScroll:true})
+ $("alignment").open=true;$("autoAlignment").open=true;$("autoAlignment").scrollIntoView({block:"start"});$("reference").focus({preventScroll:true})
 };
 
 $("swap").onchange=()=>{
@@ -239,18 +205,114 @@ $("swap").onchange=()=>{
  }else{$("swap").checked=false;hide()}
 };
 function clearTrack(){
+ correction.clear();
  resetAudio();$("swap").checked=false;$("swapOption").hidden=true;$("liveTools").hidden=!linked;
  if(floating&&!floating.closed)floating.document.getElementById("backTime")?.click();
  cancelReview();
  loadId++;raw="";hide();adjusted="";$("saveCopy").hidden=true;cues=[];prefix=[];$("show").disabled=$("sendTrack").disabled=$("save").disabled=true;
  say("info","No track loaded.");$("file").value=""
 }
+// Only a user action starts the optional Windows helper. No page access or audio.
+let remote=null;
+function clockMode(active){
+ for(const id of ["play","start","manualRate","connect"])$(id).disabled=active;
+ say("systemClock",active?"Disconnect clock":"Follow playback");
+ $("systemClock").setAttribute("aria-pressed",String(active));
+ if(active&&floating&&!floating.closed)floating.document.getElementById("backTime")?.click()
+}
+function dropClock(message){
+ if(!remote)return;
+ const old=remote;remote=null;
+ clearTimeout(old.watchdog);
+ old.port?.disconnect();
+ base=null;clockMode(false);$("start").value=clock.toFixed(3);
+ say("state","Manual clock");say("play","Start manual clock");
+ if(message){hide();say("notice",message);say("clockStatus",message)}
+ else say("clockStatus","");
+ paint()
+}
+function tickClock(){
+ const r=remote;
+ if(!r?.sample)return;
+ const elapsed=performance.now()-r.received;
+ if(elapsed>=1250){
+  dropClock("Playback clock lost. Activate NoSpoil on the video tab again.");return
+ }
+ if(r.sample.state==="playing"){
+  clock=Math.min(r.sample.duration,r.sample.at+elapsed*r.sample.rate/1000);
+  paint()
+ }
+}
+function clockSample(r,msg){
+ if(remote!==r)return;
+ const error={
+  ambiguous:"Several matching sessions. Close duplicate players and reconnect.",
+  unmatched:"No matching browser session. Play the title and reconnect, or use the manual clock.",
+  unavailable:"No reliable Windows timeline. Use the manual clock."
+ };
+ if(!msg||!["playing","paused","waiting"].includes(msg.state)){
+  dropClock(error[msg?.state]||"Invalid media clock.");return
+ }
+ if(msg.state==="waiting"){
+  r.sample=null;say("state","Waiting for playback");paint();return
+ }
+ const {at,duration:total,rate}=msg;
+ if(![at,total,rate].every(Number.isFinite)||at<0||total<=0||total>864000||at>total||
+    rate<.1||rate>16||r.duration&&Math.abs(total-r.duration)>1||
+    prefix.length&&prefix.at(-1)/1e6>total+30){
+  dropClock("Timeline or edition mismatch. Check the selected movie and subtitles.");return
+ }
+ clearTimeout(r.watchdog);
+ r.watchdog=setTimeout(()=>{if(remote===r)dropClock("Clock interrupted. Reconnect when the video resumes.")},1250);
+ r.received=performance.now();r.sample=msg;r.duration=total;
+ clock=at;
+ const state=msg.state==="paused"?"Paused":"Following · "+rate+"×";
+ if($("state").textContent!==state)say("state",state);
+ if(!r.started){
+  r.started=true;
+  say("clockStatus","Following "+serviceLabel+" through Windows. Check the edition and turn off player CC.");
+  say("notice","Clock connected. Check sync again after ads.")
+ }
+ paint()
+}
+$("systemClock").onclick=async()=>{
+ if(remote){dropClock("Clock disconnected. Start manually or reconnect.");return}
+ if(linked||!serviceLabel)return;
+ const r=remote={};base=null;clockMode(true);paint();
+ say("state","Connecting…");say("clockStatus","Matching this tab with Windows playback…");
+ const problem="Windows clock unavailable. Check helper setup and native messaging access.";
+ try{
+  const allowed=await chrome.permissions.request({permissions:["nativeMessaging"]});
+  if(remote!==r)return;
+  if(!allowed){dropClock(problem);return}
+  const tab=await chrome.tabs.get(tabId);
+  if(remote!==r)return;
+  const route=platforms.route(new URL(tab.url));
+  const title=movieTitle(platforms.label(tab));
+  if(!route.independent||route.name!==serviceLabel||title.length<2||
+     tabSelection&&(tabSelection.url!==tab.url||tabSelection.title!==tab.title)){
+   dropClock("Open a named video, then reconnect from that tab.");return
+  }
+  r.url=tab.url;r.title=tab.title;
+  r.watchdog=setTimeout(()=>{if(remote===r)dropClock(problem)},6000);
+  const port=r.port=chrome.runtime.connectNative("org.nospoil.clock");
+  port.onMessage.addListener(msg=>clockSample(r,msg));
+  port.onDisconnect.addListener(()=>{
+   void chrome.runtime.lastError;
+   if(remote===r)dropClock(problem)
+  });
+  port.postMessage({service:serviceLabel,title,tab:tab.title})
+ }catch{if(remote===r)dropClock(problem)}
+};
+addEventListener("pagehide",()=>dropClock());
+
 function manualNow(){return base.at+(performance.now()-base.since)*base.rate/1000}
 function manualRate(){return Number($("manualRate").value)||1}
 $("manualRate").onchange=()=>{
  if(base!=null)base={at:manualNow(),since:performance.now(),rate:manualRate()}
 };
 function setClock(){
+ if(remote&&(!document.hidden||!floating||floating.closed))tickClock();
  if(base!=null&&(!document.hidden||!floating||floating.closed)){clock=manualNow();paint()}
  requestAnimationFrame(setClock)
 }
@@ -261,6 +323,7 @@ function release(){
 }
 addEventListener("pagehide",release);
 function detach(reason){
+ dropClock();
  floatEpoch++;
  $("quick").disabled=false;
  tabSelection=null;qualifiedTitle="";$("inlineBar").checked=false;
@@ -786,7 +849,7 @@ async function probe(op){
  const delay=(Number($("offset").value)||0)/1000;
  const display=op==="clock"&&$("inlineBar").checked?{
   ready:!!raw,swap:$("swap").checked,visible,text:$("caption").textContent.slice(0,3000),at:clock,
-  from:intervalStart/1e6+delay,until:Number.isFinite(intervalEnd)?intervalEnd/1e6+delay:0
+  from:correction.movie(intervalStart/1e6)+delay,until:Number.isFinite(intervalEnd)?correction.movie(intervalEnd/1e6)+delay:0
  }:null;
  const target=documentId?{tabId,documentIds:[documentId]}:{tabId};
  const [record]=await chrome.scripting.executeScript({target,func:sample,args:[op,connection,$("language").value,originAtAttach,display,listening?audioJob:0]});
@@ -958,6 +1021,7 @@ async function loadText(promise,guard=null,onlineMatch=false,encoding=""){
   if(!result?.track?.cues?.length)throw Error(result?.error||"invalid");
   cues=result.track.cues;let end=0;
   prefix=cues.map(c=>end=Math.max(c.end,end));
+  if(remote?.duration&&end>remote.duration*1e6+30000000)throw Error();
   if(duration&&(end>duration*1e6+2000000||onlineMatch&&end<duration*700000))throw Error();
   raw=data;vtt=result.track.vtt;$("sendTrack").disabled=$("save").disabled=false;$("show").disabled=native;
   adjusted=retry||(converted?text:"");
@@ -1249,7 +1313,7 @@ function syncManual(value){
  const parts=value.trim().split(":");
  if(!parts.length||parts.length>3||!parts.every((n,i)=>/^\d{1,6}$/.test(n)&&(i===0||Number(n)<60)))return false;
  const t=parts.reduce((acc,n)=>acc*60+Number(n),0);
- if(linked||t>864000)return false;
+ if(linked||remote||t>864000)return false;
  if(base!=null)base={...base,at:t,since:performance.now()};
  clock=t;$("start").value=String(t);paint();return true
 }
@@ -1282,9 +1346,9 @@ function syncPanel(){
   if(el.textContent!==label)el.textContent=label
  }
  doc.getElementById("show").setAttribute("aria-pressed",String(visible));
- doc.getElementById("sync").hidden=linked||!doc.getElementById("fragment").hidden;
+ doc.getElementById("sync").hidden=linked||!!remote||!doc.getElementById("fragment").hidden;
  doc.getElementById("byLine").disabled=!raw;
- if(linked&&!doc.getElementById("fragment").hidden)doc.getElementById("backTime").click();
+ if((linked||remote)&&!doc.getElementById("fragment").hidden)doc.getElementById("backTime").click();
  doc.getElementById("speed").value=$("manualRate").value;
  for(const id of ["play","show"])doc.getElementById(id).disabled=$(id).disabled;
  doc.getElementById("shift").textContent=(Number($("offset").value)/1000).toFixed(1)+" s"
@@ -1338,17 +1402,17 @@ $("float").onclick=async()=>{
   const match=command("matchLine","Set by line");match.type="submit";
   const note=doc.createElement("div");note.setAttribute("role","status");note.id="syncNote";
   function changeMode(byWords){
-   heard.value="";note.textContent="";fragment.hidden=!byWords;sync.hidden=linked||byWords;
+   heard.value="";note.textContent="";fragment.hidden=!byWords;sync.hidden=linked||!!remote||byWords;
    if(byWords)heard.focus()
   }
-  byLine.onclick=()=>{if(!linked&&raw)changeMode(true)};
+  byLine.onclick=()=>{if(!linked&&!remote&&raw)changeMode(true)};
   back.onclick=()=>{const focus=!fragment.hidden&&!linked;changeMode(false);if(focus)byLine.focus()};
   fragment.onsubmit=e=>{
    e.preventDefault();
-   const cue=!linked&&raw&&rememberedLine(heard.value,cues);
+   const cue=!linked&&!remote&&raw&&rememberedLine(heard.value,cues);
    heard.value="";
    if(!cue){note.textContent="No unique match. Try three or more words.";heard.focus();return}
-   base=null;clock=cue.start/1e6;$("start").value=String(clock);$("offset").value=0;
+   base=null;clock=correction.movie(cue.start/1e6);$("start").value=String(clock);$("offset").value=0;
    say("play","Start manual clock");say("state","Manual · paused");
    hide();changeMode(false);doc.getElementById("play").focus();
    note.textContent="At line start. Press Start and Show CC."
@@ -1364,6 +1428,7 @@ $("float").onclick=async()=>{
   // A minimized controller can lose animation frames while its floating view stays visible.
   const tick=()=>{
    if(floating!==child||child.closed)return;
+   if(document.hidden&&remote)tickClock();
    if(document.hidden&&base!=null){clock=manualNow();paint()}
    child.requestAnimationFrame(tick)
   };
@@ -1389,7 +1454,7 @@ async function useTabLabel(expectedTab=null){
   useDetectedTitle(label);
   $("source").value="free";$("rights").checked=false;
   clearTrack();base=null;clock=0;$("start").value="0";say("play","Start manual clock");
-  say("state","Manual clock");say("notice","Start the independent clock with playback. Check the detected title first.");
+  if(!remote){say("state","Manual clock");say("notice","Start the independent clock with playback. Check the detected title first.")}
   say("log","Detected “"+query+"”. Check the edition before showing captions.");
   if($("auto").checked)await lookup(null,"free",true);
  }catch{
@@ -1409,6 +1474,11 @@ async function prepareQuick(){
  serviceLabel=name;
  document.body.classList.toggle("box",onlyTitle);
  $("boxTools").hidden=$("ccTip").hidden=!onlyTitle;
+ $("clockTools").hidden=!onlyTitle||!name;
+ if(onlyTitle&&name){
+  const browser=/Edg\//.test(navigator.userAgent)?"edge":"chrome";
+  say("clockInstall","NoSpoilClock.exe install "+browser+" "+chrome.runtime.id)
+ }
  $("quickRow").prepend($("language").closest("label"));
  $("quickPanel").hidden=false;
  say("quick",onlyTitle?"Search by tab title":"Follow & find");
@@ -1430,7 +1500,7 @@ async function prepareQuick(){
  for(const id of ["log","info","notice"])watch.observe($(id),{childList:true});
  update();
  $("quick").onclick=async()=>{
-  if(linked||$("connect").disabled)return;
+  if(linked||$("connect").disabled&&!remote)return;
   const start=generation;
   $("quick").disabled=true;
   try{
@@ -1457,7 +1527,8 @@ if(!finder&&globalThis.chrome?.tabs){
  });
  prepareQuick();
  chrome.tabs.onUpdated.addListener((id,change,tab)=>{
+  if(id===tabId&&remote?.url&&(change.status==="loading"||tab.url!==remote.url||tab.title!==remote.title)){detach("Tab changed. Reconnect on the new title.");return}
   if(id===tabId&&tabSelection&&(change.status==="loading"||tab.title!==tabSelection.title||tab.url!==tabSelection.url))detach("Tab changed. Select the new title before searching.")
  });
- chrome.tabs.onRemoved.addListener(id=>{if(id===tabId&&(linked||tabSelection))detach("Tab closed.")})
+ chrome.tabs.onRemoved.addListener(id=>{if(id===tabId&&(linked||tabSelection||remote))detach("Tab closed.")})
 }

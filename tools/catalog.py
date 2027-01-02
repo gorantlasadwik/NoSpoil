@@ -18,7 +18,7 @@ import subtitle_sources as sources
 ASSETS = {name: mime for mime, names in [
     ('text/html', ['index.html', 'companion.html']),
     ('text/css', ['style.css', 'companion.css']),
-    ('text/javascript', ['app.js', 'languages.js', 'local.js', 'companion.js', 'platforms.js', 'worker-source.js']),
+    ('text/javascript', ['app.js', 'languages.js', 'local.js', 'companion.js', 'platforms.js','align.js', 'worker-source.js']),
     ('image/svg+xml', ['landscape.svg'])
 ] for name in names}
 BLENDER = {

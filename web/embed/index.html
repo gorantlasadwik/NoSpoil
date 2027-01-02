@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NoSpoil · YouTube companion</title>
-<link rel="stylesheet" href="style.css"><script src="languages.js" defer></script><script src="viewer.js" defer></script>
+<link rel="stylesheet" href="style.css"><script src="languages.js" defer></script><script src="align.js" defer></script><script src="viewer.js" defer></script>
 </head><body data-player="ORIGIN_PLACEHOLDER">
 <main>
 <header><h1>NoSpoil</h1><span>YouTube companion</span></header>
@@ -24,6 +24,14 @@
 <button id="earlier" disabled aria-label="Show captions half a second earlier">−0.5 s</button>
 <output id="offset">0.0 s</output>
 <button id="later" disabled aria-label="Show captions half a second later">+0.5 s</button></div>
+<details id="autoAlignment">
+<summary>Auto-sync with local audio</summary>
+<label for="reference">Choose the matching WAV from the start of the movie</label>
+<input id="reference" type="file" accept=".wav,audio/wav">
+<small>Use an authorized 16-bit PCM file. No audio leaves this device. A clear match adjusts display timing automatically. The SRT stays unchanged.</small>
+<p id="alignmentNote" role="status"></p>
+<button type="button" hidden id="resetSync">Clear audio correction</button>
+</details>
 <section aria-label="Dialogue check">
 <p id="analysis" role="status"></p>
 <button id="review" disabled>Review suggestions</button>

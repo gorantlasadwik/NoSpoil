@@ -1,0 +1,150 @@
+// Read-only Windows media-session clock. No audio, playback commands, server or disk log.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Web.Script.Serialization;
+using Microsoft.Win32;
+using Windows.Media.Control;
+using Session = Windows.Media.Control.GlobalSystemMediaTransportControlsSession;
+using Manager = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager;
+
+static class NoSpoilClock {
+    const string Host = "org.nospoil.clock";
+    static readonly JavaScriptSerializer Json = new JavaScriptSerializer {MaxJsonLength=4096};
+    static readonly string Folder = AppDomain.CurrentDomain.BaseDirectory;
+    static readonly string Exe = System.Reflection.Assembly.GetExecutingAssembly().Location;
+    static readonly string[] Providers = {"YouTube","JioHotstar","Netflix","Prime Video","ZEE5","JioCinema",
+        "SonyLIV","Airtel Xstream Play","aha","hoichoi","Sun NXT","MX Player"};
+    static string Manifest(string browser) {return Path.Combine(Folder, Host+"-"+browser+".json");}
+    static string RegistryPath(string browser) {
+        if(browser!="chrome"&&browser!="edge") throw new ArgumentException();
+        return @"Software\"+(browser=="edge"?@"Microsoft\Edge":@"Google\Chrome")+@"\NativeMessagingHosts\"+Host;
+    }
+    static string Config(string id) {
+        if(!Regex.IsMatch(id,@"\A[a-p]{32}\z")) throw new ArgumentException();
+        return Json.Serialize(new {name=Host,description="NoSpoil read-only media clock",path=Exe,
+            type="stdio",allowed_origins=new[]{"chrome-extension://"+id+"/"}});
+    }
+    static bool Registered(string browser,string id) {
+        string file=Manifest(browser);
+        using(var reg=Registry.CurrentUser.OpenSubKey(RegistryPath(browser)))
+            return reg!=null && (string)reg.GetValue("")==file && File.Exists(file) && File.ReadAllText(file)==Config(id);
+    }
+    static int Setup(string action,string browser,string id) {
+        string file=Manifest(browser),config=Config(id),key=RegistryPath(browser);
+        if(action=="install"){
+            using(var reg=Registry.CurrentUser.CreateSubKey(key)){
+                if(reg.GetValue("")!=null && (string)reg.GetValue("")!=file)throw new IOException();
+                if(File.Exists(file)){
+                    if(File.ReadAllText(file)!=config)throw new IOException();
+                } else using(var stream=new FileStream(file,FileMode.CreateNew,FileAccess.Write))
+                    using(var writer=new StreamWriter(stream,new UTF8Encoding(false)))writer.Write(config);
+                reg.SetValue("",file);
+            }
+        }else if(action=="remove" && Registered(browser,id)){
+            using(var reg=Registry.CurrentUser.OpenSubKey(key,true))reg.DeleteValue("");
+            File.Delete(file);
+        }else return 2;
+        Console.WriteLine(action+" complete for "+browser);
+        return 0;
+    }
+    static string Key(string label) {
+        if(String.IsNullOrWhiteSpace(label)||label.Length>300)return "";
+        return Regex.Replace(label.Normalize().ToLowerInvariant(),@"[^\p{L}\p{M}\p{Nd}]","");
+    }
+    static bool Browser(string app,string browser) {
+        string s=(app??"").ToLowerInvariant();
+        return browser=="edge" ? s=="msedge"||s.StartsWith("msedge.")||s.StartsWith("microsoft.microsoftedge_") :
+            s=="chrome"||s.StartsWith("chrome.")||s=="chromium"||s.StartsWith("chromium.");
+    }
+    static bool Matches(Session s,string browser,string title,string tab){
+        if(!Browser(s.SourceAppUserModelId,browser))return false;
+        var metadata=s.TryGetMediaPropertiesAsync().AsTask();
+        if(!metadata.Wait(800))return false;
+        string candidate=Key(metadata.Result.Title);
+        return candidate.Length>=2 && (candidate==title || candidate==tab ||
+            (candidate+"youtube"==tab && tab.EndsWith("youtube")));
+    }
+    static object Snapshot(Session s) {
+        var playback=s.GetPlaybackInfo();
+        var time=s.GetTimelineProperties();
+        bool playing=playback.PlaybackStatus==GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+        if(!playing && playback.PlaybackStatus!=GlobalSystemMediaTransportControlsSessionPlaybackStatus.Paused)
+            return new {state="waiting"};
+        double position=time.Position.TotalSeconds, duration=time.EndTime.TotalSeconds;
+        double age=(DateTimeOffset.UtcNow-time.LastUpdatedTime).TotalSeconds;
+        double rate=playback.PlaybackRate??1.0;
+        if(!playing && rate==0)rate=1;
+        if(time.StartTime!=TimeSpan.Zero || duration<=0 || duration>864000 || position<0 ||
+           position>duration || age< -1 || age>864000 || !(rate>=.1 && rate<=16))
+            return new {state="unavailable"};
+        if(playing)position+=Math.Max(0,age)*rate;
+        if(position>duration)return new {state="waiting"};
+        return new {state=playing?"playing":"paused",at=position,duration=duration,rate=rate};
+    }
+    static void Send(BinaryWriter output,object message){
+        byte[] bytes=Encoding.UTF8.GetBytes(Json.Serialize(message));
+        output.Write(bytes.Length);output.Write(bytes);output.Flush();
+    }
+    static int Run(string browser) {
+        var input=new BinaryReader(Console.OpenStandardInput());
+        var output=new BinaryWriter(Console.OpenStandardOutput());
+        int n=input.ReadInt32();
+        if(n<2||n>4096)return 2;
+        byte[] data=input.ReadBytes(n);
+        if(data.Length!=n)return 2;
+        var request=Json.Deserialize<Dictionary<string,string>>(new UTF8Encoding(false,true).GetString(data));
+        if(request.Count!=3||!Providers.Contains(request["service"]))return 2;
+        string title=Key(request["title"]),tab=Key(request["tab"]);
+        if(title.Length<2||tab.Length<2)return 2;
+        // A closed native messaging port must stop the clock even during an OS call.
+        var quit=new Thread(()=>{try{input.ReadByte();}catch{}Environment.Exit(0);});
+        quit.IsBackground=true;quit.Start();
+        var task=Manager.RequestAsync().AsTask();
+        if(!task.Wait(3000))return 3;
+        var manager=task.Result;
+        Session selected=null;
+        for(;;){
+            var sessions=manager.GetSessions();
+            if(sessions.Count>16){Send(output,new {state="ambiguous"});return 0;}
+            Session match=null;
+            foreach(var s in sessions){
+                if(!Matches(s,browser,title,tab))continue;
+                if(match!=null){Send(output,new {state="ambiguous"});return 0;}
+                match=s;
+            }
+            if(match==null || (selected!=null&&!Object.ReferenceEquals(selected,match))){
+                Send(output,new {state="unmatched"});return 0;
+            }
+            selected=match;
+            Send(output,Snapshot(match));
+            Thread.Sleep(180);
+        }
+    }
+    [MTAThread]
+    public static int Main(string[] args) {
+        try{
+            if(args.Length==3 && (args[0]=="install"||args[0]=="remove"))return Setup(args[0],args[1],args[2]);
+            if(args.Length==1 && args[0]=="diagnose"){
+                var task=Manager.RequestAsync().AsTask();
+                if(!task.Wait(3000))return 3;
+                var sessions=task.Result.GetSessions();
+                Console.WriteLine("Windows media session service available.");
+                return 0;
+            }
+            if(args.Length<1)return 2;
+            var origin=Regex.Match(args[0],@"\Achrome-extension://([a-p]{32})/\z");
+            if(!origin.Success)return 2;
+            string id=origin.Groups[1].Value;
+            foreach(var browser in new[]{"edge","chrome"})if(Registered(browser,id))return Run(browser);
+            return 2;
+        }catch(Exception){
+            Console.Error.WriteLine("NoSpoil clock unavailable. Check the browser, extension ID and Windows media session.");
+            return 1;
+        }
+    }
+}

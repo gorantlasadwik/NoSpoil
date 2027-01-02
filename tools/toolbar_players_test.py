@@ -792,6 +792,10 @@ def test(pw,exe,kind):
             assert ext['id']==loaded['id']
             removal(page,ctx,cdp,ext,kind)
             return
+        if '--clocks' in sys.argv:
+            from clock_fixture import services
+            services(page,ctx,cdp,ext,kind,activate)
+            return
         if '--box' in sys.argv:
             caption_box(page,ctx,cdp,ext,kind)
             return

@@ -11,7 +11,14 @@
 <div class="row" id="quickRow"><button id="quick" aria-describedby="quickPolicy">Find subtitles</button></div>
 <button hidden id="mini" aria-describedby="quickPolicy">Open mini player &amp; find</button>
 <div class="row" id="boxTools" hidden><button id="pickLocal">Open SRT / VTT</button><button id="popCaptions">Float captions</button><button id="align">Sync audio</button></div>
-<small id="ccTip" hidden>Turn off CC in the player, then start the floating clock with playback. Drag the window below the video.</small>
+<div id="clockTools" hidden>
+<div class="row"><button type="button" id="systemClock" aria-pressed="false">Follow playback</button>
+<details><summary>Windows setup</summary>
+<small>Extract the clock helper. In Command Prompt inside its folder, run once</small>
+<code id="clockInstall"></code>
+<small>Allow native messaging when prompted. The helper compares this tab’s title with Windows media sessions locally. It reads timing only and never changes playback.</small></details></div>
+<small id="clockStatus" role="status"></small></div>
+<small id="ccTip" hidden>Turn off player CC. Follow playback with the optional Windows helper or set the floating clock manually.</small>
 <small id="quickPolicy"></small>
 <p id="quickStatus" role="status"></p>
 </section>
@@ -21,6 +28,14 @@
 <div class="row"><button id="show" disabled>Show captions</button><label>Offset (ms) <input id="offset" type="number" value="0" min="-60000" max="60000" step="100"></label></div>
 <small id="notice" role="status">Original track unchanged. Alt+O hides the companion.</small>
 </section>
+<details id="autoAlignment">
+<summary>Auto-sync with local audio</summary>
+<label for="reference">Choose the matching WAV from the start of the movie</label>
+<input id="reference" type="file" accept=".wav,audio/wav">
+<small>Use an authorized 16-bit PCM file. No audio leaves this device. A clear match adjusts display timing automatically. The SRT stays unchanged.</small>
+<p id="alignmentNote" role="status"></p>
+<button type="button" hidden id="resetSync">Clear audio correction</button>
+</details>
 <details id="alignment">
 <summary>Match captions to audio</summary>
 <p>Load a matching SRT or VTT first. Compare speech and silence with the cue times. This estimates a single delay. Music, dubbing and different cuts can give a poor match.</p>
@@ -69,4 +84,4 @@
 <p id="log" role="status">Automatic mode checks readable captions first. OpenSubtitles and SubSource use the optional local helper.</p>
 <div id="results"></div><small id="lookupHelp" hidden></small><small>Public catalogs include <a href="https://thesubtitledb.org/" target="_blank" rel="noreferrer">The Subtitle DB</a>, Wikimedia Commons, Internet Archive, Blender Open Movies and NASA Video Library. Try a title, IMDb ID or title followed by S01E02 for The Subtitle DB.</small>
 <small>Check the edition, language and rights before loading. External tracks can reveal answers early. Review timing in the editor and load the approved export here.</small>
-</main><script src="worker-source.js"></script><script src="languages.js"></script><script src="platforms.js"></script><script src="companion.js"></script></html>
+</main><script src="worker-source.js"></script><script src="languages.js"></script><script src="platforms.js"></script><script src="align.js"></script><script src="companion.js"></script></html>

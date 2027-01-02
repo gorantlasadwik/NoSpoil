@@ -1,3 +1,19 @@
+## Local sync checkpoint after v0.8.3 · 2 January 2027
+
+[Setup](docs/clock.md) · [Focused checks](docs/proofs/sync-local.txt). Use build/NoSpoil-sync-local.zip in the Git checkout. The release is unchanged. The optional Windows helper is packaged but not registered. The YouTube embed and Companion share a local WAV worker for delay and drift. On Windows, Follow playback is opt-in and needs a unique matching browser session with usable timing. It does not capture audio from the twelve sites. Use a matching local WAV for automatic audio correction.
+
+**Results** — Controlled YouTube playback passed in Chrome and Edge. 36 intercepted routes in Chromium and Edge used simulated native messages with real WAV and subtitle files. The Windows fixture separately verified native playing, speed and paused positions. The existing caption and recovery tests passed after fixing disclosure visibility and a test predicate. No real service playback, installed-host round trip or production qualification claimed. Next verify the full browser-to-helper path with owned local media and check different title formats. Do not restart paid-service testing. Use tools/clock_build.py, tools/companion_local.py, tools/embed_local.py and tools/sync_bundle.py for local builds. Rebuild v0.8.3 only from its tag.
+
+| Local package | SHA-256 |
+| --- | --- |
+| NoSpoil-sync-local.zip | `9ab043f524d469fc6197eb83c59671700778d1335f55065db4bfc1c29ea5f47e` |
+| NoSpoil-companion-local.zip | `04d7d0f5f9ba7dde2162d3194752eea2925c41573410b9369011727b0ed21c3f` |
+| NoSpoil-clock-local.zip | `e54d35411fb15a2ec841a6dc8ebb9b9b7df74eb87f84f1d097ce35ad0d8955dd` |
+| NoSpoil-embed-local.pyz | `67d332f02dbada33b29655dd2dc1a20614ca9600f8aaae198fc6f856eb409aa4` |
+| NoSpoil-desktop-local.zip | `cf98fa00f491395ee68ddd76c9e167da6cd95f3f2c3a17b6e04bbb13c4d08d95` |
+| NoSpoil-extension-local.zip | `b9a2e22c41e165a6cf7150e5a683b79a2cd5fc5e30a374fb10a96901dd37548e` |
+| NoSpoil-player-local.zip | `172dceb90b354ba75524cae205e64fbc7b7d9773b3be04cec24300ae1bfc1241` |
+
 ## Resume from v0.8.3 · 2 January 2027
 
 [GitHub release](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.3) · [Release notes](docs/release-083.md) · [Checksums](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/SHA256SUMS.txt) · [Caption tests](docs/proofs/caption-box.txt)

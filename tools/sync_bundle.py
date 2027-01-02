@@ -1,0 +1,27 @@
+"""Package local sync builds without changing the published release or a browser profile."""
+from pathlib import Path
+import hashlib,zipfile
+build=Path("build")
+bundle=build/"NoSpoil-sync-local.zip"
+files={"SETUP.md":Path("docs/clock.md").read_bytes(),
+       "NoSpoil-embed-local.pyz":(build/"NoSpoil-embed-local.pyz").read_bytes()}
+for folder in ("companion","clock"):
+    with zipfile.ZipFile(build/f"NoSpoil-{folder}-local.zip") as source:
+        for n in source.namelist():
+            assert Path(n).name==n and ":" not in n
+            files[folder+"/"+n]=source.read(n)
+files["clock/clock.md"]=files["SETUP.md"]
+for n in ("companion.js","companion.html","companion.css","align.js","open.js","platforms.js"):
+    assert files["companion/"+n]==Path("web/companion",n).read_bytes()
+assert files["clock/NoSpoilClock.exe"]==(build/"NoSpoilClock.exe").read_bytes()
+assert files["clock/NoSpoilClock.cs"]==Path("tools/NoSpoilClock.cs").read_bytes()
+with zipfile.ZipFile(build/"NoSpoil-embed-local.pyz") as embed:
+    assert embed.read("align.js")==files["companion/align.js"]
+    for n in ("index.html","clock.js","viewer.js"):
+        assert embed.read(n)==Path("web/embed",n).read_bytes()
+with zipfile.ZipFile(bundle,"w") as out:
+    for name,data in sorted(files.items()):
+        out.writestr(zipfile.ZipInfo(name),data,compress_type=zipfile.ZIP_DEFLATED)
+with zipfile.ZipFile(bundle) as out:
+    assert out.testzip() is None and all(out.read(n)==b for n,b in files.items())
+print(bundle.name,hashlib.sha256(bundle.read_bytes()).hexdigest())

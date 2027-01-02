@@ -42,6 +42,7 @@ def verify():
                 source = (Path("web/companion") if n.startswith("companion") else Path("web"))/n
                 require(z.read(n) == source.read_bytes(), source)
             require(z.read("platforms.js")==Path("web/companion/platforms.js").read_bytes(),"service routes")
+            require(z.read("align.js")==Path("web/companion/align.js").read_bytes(),"audio sync")
             if kind == "desktop":
                 require(z.read("catalog.py")==Path("tools/catalog.py").read_bytes(),"desktop catalog")
             if kind == "companion":
