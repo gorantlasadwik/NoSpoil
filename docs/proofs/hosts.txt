@@ -1,4 +1,4 @@
-chromium 156.0.8078.4 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+chromium 156.0.8078.4 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934
 readout ['2 cues · ends at 119.0 s. Confirm edition before showing.', 'Paused', '13.000 s', 'Player stays in control. Alt+O hides captions.', True, False] [13, 120.48, 'disabled']
 PASS vidstack one adjacent button, accessible name, toggle twice, Escape
 fullscreen ['{"x":1,"y":-134.4375,"width":1278,"height":718.875,"top":-134.4375,"right":1279,"bottom":584.4375,"left":1}', '{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":0,"y":0,"width":0,"height":0,"top":0,"right":0,"bottom":0,"left":0}']
@@ -9,6 +9,7 @@ fullscreen ['{"x":0,"y":0,"width":800,"height":450,"top":0,"right":800,"bottom":
 PASS mediachrome native-first, no network duplicate action, seek and detach
 readout ['1 cues · ends at 15.0 s. Confirm edition before showing.', 'Paused', '13.000 s', 'Player stays in control. Alt+O hides captions.', True, False] [13, 120.48, 'hidden']
 PASS plyr one adjacent button, accessible name, toggle twice, Escape
+PASS native settings menu chromium plyr
 fullscreen ['{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":1203.5,"y":678,"width":32,"height":32,"top":678,"right":1235.5,"bottom":710,"left":1203.5}']
 PASS plyr native-first, no network duplicate action, seek and detach
 readout ['1 cues · ends at 15.0 s. Confirm edition before showing.', 'Paused', '13.000 s', 'Player stays in control. Alt+O hides captions.', True, False] [13, 120.48, 'hidden']
@@ -38,7 +39,7 @@ PASS intercepted xstreamplay.in activeTab title, zero script calls, automatic te
 PASS intercepted www.amazon.in activeTab title, zero script calls, automatic test SRT, reset
 PASS intercepted www.amazon.co.uk activeTab title, zero script calls, automatic test SRT, reset
 PASS live public catalog 32 cues · ends at 629.8 s. Confirm edition before showing. 2275 bytes fc23c5baef0bb082ce10b353abc8087a0ba34a9f8dfd8f68aca473fd01585c33
-edge 159.0.4402.78 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+edge 159.0.4402.78 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934
 readout ['2 cues · ends at 119.0 s. Confirm edition before showing.', 'Paused', '13.000 s', 'Player stays in control. Alt+O hides captions.', True, False] [13, 120.48, 'disabled']
 PASS vidstack one adjacent button, accessible name, toggle twice, Escape
 fullscreen ['{"x":1,"y":-134.4375,"width":1278,"height":718.875,"top":-134.4375,"right":1279,"bottom":584.4375,"left":1}', '{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":0,"y":0,"width":0,"height":0,"top":0,"right":0,"bottom":0,"left":0}']
@@ -49,6 +50,7 @@ fullscreen ['{"x":0,"y":0,"width":800,"height":450,"top":0,"right":800,"bottom":
 PASS mediachrome native-first, no network duplicate action, seek and detach
 readout ['1 cues · ends at 15.0 s. Confirm edition before showing.', 'Paused', '13.000 s', 'Player stays in control. Alt+O hides captions.', True, False] [13, 120.48, 'hidden']
 PASS plyr one adjacent button, accessible name, toggle twice, Escape
+PASS native settings menu edge plyr
 fullscreen ['{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":1203.5,"y":678,"width":32,"height":32,"top":678,"right":1235.5,"bottom":710,"left":1203.5}']
 PASS plyr native-first, no network duplicate action, seek and detach
 readout ['1 cues · ends at 15.0 s. Confirm edition before showing.', 'Paused', '13.000 s', 'Player stays in control. Alt+O hides captions.', True, False] [13, 120.48, 'hidden']

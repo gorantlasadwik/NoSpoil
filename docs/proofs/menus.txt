@@ -1,4 +1,4 @@
-chromium 156.0.8078.4 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+chromium 156.0.8078.4 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934
 native item chromium YouTube
 PASS chromium www.youtube.com YouTube native context menu opened title-only controller, no automatic sharing
 native item chromium JioHotstar
@@ -35,12 +35,12 @@ native item chromium Prime Video
 PASS chromium www.amazon.in Prime Video native context menu opened title-only controller, no automatic sharing
 native item chromium Prime Video
 PASS chromium www.amazon.co.uk Prime Video native context menu opened title-only controller, no automatic sharing
-edge 159.0.4402.78 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+edge 159.0.4402.78 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934
 native item edge YouTube
 PASS edge www.youtube.com YouTube native context menu opened title-only controller, no automatic sharing
+Menu not visible on attempt 1 www.hotstar.com
 native item edge JioHotstar
 PASS edge www.hotstar.com JioHotstar native context menu opened title-only controller, no automatic sharing
-Menu not visible on attempt 1 www.netflix.com
 native item edge Netflix
 PASS edge www.netflix.com Netflix native context menu opened title-only controller, no automatic sharing
 native item edge Prime Video

@@ -1,0 +1,44 @@
+chromium 156.0.8078.4 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934
+readout ['1 cues · ends at 15.0 s. Confirm edition before showing.', 'Paused', '13.000 s', 'Player stays in control. Alt+O hides captions.', True, False] [13, 120.48, 'hidden']
+Native pixel gaps chromium artplayer [0, 0]
+PASS artplayer one adjacent button, accessible name, toggle twice, Escape
+PASS native settings menu chromium artplayer
+fullscreen ['{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":1150,"y":660,"width":60,"height":60,"top":660,"right":1210,"bottom":720,"left":1150}']
+Fullscreen pixel gaps chromium artplayer [0, 0]
+PASS artplayer native-first, no network duplicate action, seek and detach
+readout ['1 cues · ends at 15.0 s. Confirm edition before showing.', 'Paused', '13.000 s', 'Player stays in control. Alt+O hides captions.', True, False] [13, 120.48, 'hidden']
+Native pixel gaps chromium dplayer [0, 0]
+PASS dplayer one adjacent button, accessible name, toggle twice, Escape
+PASS native settings menu chromium dplayer
+fullscreen ['{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":1176,"y":682,"width":40,"height":38,"top":682,"right":1216,"bottom":720,"left":1176}']
+Fullscreen pixel gaps chromium dplayer [0, 0]
+PASS dplayer native-first, no network duplicate action, seek and detach
+readout ['1 cues · ends at 15.0 s. Confirm edition before showing.', 'Paused', '13.000 s', 'Player stays in control. Alt+O hides captions.', True, False] [13, 120.48, 'hidden']
+Native pixel gaps chromium xgplayer [16, 0]
+PASS xgplayer one adjacent button, accessible name, toggle twice, Escape
+PASS native fullscreen control chromium xgplayer
+fullscreen ['{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":1186,"y":680,"width":28,"height":40,"top":680,"right":1214,"bottom":720,"left":1186}']
+Fullscreen pixel gaps chromium xgplayer [16, 0]
+PASS xgplayer native-first, no network duplicate action, seek and detach
+edge 159.0.4402.78 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934
+readout ['1 cues · ends at 15.0 s. Confirm edition before showing.', 'Paused', '13.000 s', 'Player stays in control. Alt+O hides captions.', True, False] [13, 120.48, 'hidden']
+Native pixel gaps edge artplayer [0, 0]
+PASS artplayer one adjacent button, accessible name, toggle twice, Escape
+PASS native settings menu edge artplayer
+fullscreen ['{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":1150,"y":660,"width":60,"height":60,"top":660,"right":1210,"bottom":720,"left":1150}']
+Fullscreen pixel gaps edge artplayer [0, 0]
+PASS artplayer native-first, no network duplicate action, seek and detach
+readout ['1 cues · ends at 15.0 s. Confirm edition before showing.', 'Paused', '13.000 s', 'Player stays in control. Alt+O hides captions.', True, False] [13, 120.48, 'hidden']
+Native pixel gaps edge dplayer [0, 0]
+PASS dplayer one adjacent button, accessible name, toggle twice, Escape
+PASS native settings menu edge dplayer
+fullscreen ['{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":1176,"y":682,"width":40,"height":38,"top":682,"right":1216,"bottom":720,"left":1176}']
+Fullscreen pixel gaps edge dplayer [0, 0]
+PASS dplayer native-first, no network duplicate action, seek and detach
+readout ['1 cues · ends at 15.0 s. Confirm edition before showing.', 'Paused', '13.000 s', 'Player stays in control. Alt+O hides captions.', True, False] [13, 120.48, 'hidden']
+Native pixel gaps edge xgplayer [16, 0]
+PASS xgplayer one adjacent button, accessible name, toggle twice, Escape
+PASS native fullscreen control edge xgplayer
+fullscreen ['{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":1186,"y":680,"width":28,"height":40,"top":680,"right":1214,"bottom":720,"left":1186}']
+Fullscreen pixel gaps edge xgplayer [16, 0]
+PASS xgplayer native-first, no network duplicate action, seek and detach

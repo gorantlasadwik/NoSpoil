@@ -15,6 +15,13 @@ pins={
  'video.js-8.24.2':('Ya8gFnxWxr/m8YYdOOjOqsAVLtbZ4/RI6Vpqn4KoAFdKBjl8vy5KXF/n7Z4GqPtArBG05/Z71WX6/gZS3HWLbg==','video-js.min.css video.min.js'),
  'shaka-player-5.4.0':('Tgf52Nh+ui9rdRC47Noqeb/ii2bUYQl3WoqgqvJgpEnBkaUftScqAY37JYOGu8uXdGXGqaamCnpE9/opR+jdnA==','controls.css shaka-player.ui.js')
 }
+extras={
+ 'artplayer-5.4.0':('2B+plbx8N2yNsjK4nJU3+EOG8TULm1LRZk/QPkWRAMEX2Ee/MSnZG/WJYz8kcoZxZuLKcQ3uXifqLuPxZOH29A==','artplayer.js'),
+ 'dplayer-1.27.1':('2laBMXs5V1B9zPwJ7eAIw/OBo+Xjvy03i4GHTk3Cg+IWbrq8rKMFO0fFr6ClAYotYOCcFGOvaJDkOZcgKllsCA==','DPlayer.min.js'),
+ 'xgplayer-3.0.28':('CNTTCKgo/XLU/PTKxotJcOQWU82Plcky7JMocFhnjl4ZvQuKsk82LcU/BmIhVFoU4zQKxdKFgqZPe/u9Yx2vNg==','index.min.css index.min.js')
+}
+if '--extra' in sys.argv or '--only' in sys.argv or '--libraries' in sys.argv:
+    pins.update(extras)
 assets={'none.css':b''}
 for pkg,(digest,files) in pins.items():
     source=lab/'players-local'/(pkg+'.tgz')
@@ -54,6 +61,12 @@ players={
  'shaka':('controls.css','shaka-player.ui.js',"""shaka.polyfill.installAll();const p=new shaka.Player();await p.attach(v);
  window.ui=new shaka.ui.Overlay(p,document.querySelector('section'),v); await p.load('/demo.mp4')""")
 }
+if '--extra' in sys.argv or '--only' in sys.argv or '--libraries' in sys.argv:
+    players.update({
+ 'artplayer':('none.css','artplayer.js',"""v.remove();const box=document.createElement('div');box.style.cssText='width:100%;height:100%';document.querySelector('section').append(box);window.p=new Artplayer({container:box,url:'/demo.mp4',setting:true,playbackRate:true,fullscreen:true,muted:true,lang:'en'});window.v=p.video"""),
+ 'dplayer':('none.css','DPlayer.min.js',"""v.remove();window.p=new DPlayer({container:document.querySelector('section'),video:{url:'/demo.mp4'},lang:'en',preload:'auto'});window.v=p.video;v.muted=true"""),
+ 'xgplayer':('index.min.css','index.min.js',"""v.remove();window.p=new Player({el:document.querySelector('section'),url:'/demo.mp4',width:800,height:450,muted:true,lang:'en',playbackRate:[0.5,1,2]});window.v=p.video;v.muted=true;v.src='/demo.mp4';v.load()"""),
+    })
 def serve(route):
     url=urlsplit(route.request.url)
     if url.hostname!='owned.example.invalid':
@@ -420,6 +433,107 @@ def review_test(page,ctx,cdp,ext,kind):
     client.close()
     print('PASS failed detector preserves original, clears state, zero network',flush=True)
 
+def layouts(page,ctx,cdp,ext,kind):
+    """Real extension, custom authorized player. Do not use provider origins."""
+    url="https://owned.example.invalid/layouts"
+    page.route(url,lambda r:r.fulfill(content_type="text/html",body="""<!doctype html>
+      <meta charset=utf-8><title>Layout test</title><style>
+      body{margin:0;background:#13212a}section{position:relative;width:800px;height:450px}
+      video{width:100%;height:100%}
+      nav{display:flex;position:absolute;align-items:center;gap:3px;right:10px;background:#080f1d}
+      button{display:block;width:44px;height:44px;border:0;background:transparent;font:22px system-ui;color:white}
+      </style><section><video id=clip muted playsinline src="/demo.mp4"></video><nav></nav></section>"""))
+    page.goto(url)
+    page.wait_for_function('document.querySelector("video").readyState>0')
+    page.evaluate("""async()=>{
+       window.v=document.querySelector("video");
+       await v.play();v.pause();v.currentTime=13;await new Promise(r=>v.onseeked=r);
+       const track=v.addTextTrack("subtitles","Fixture","en");
+       track.addCue(new VTTCue(12,15,"Original cue"));track.mode="hidden";
+       window.clicks=0;
+       window.reset=([pos,wrap,lang])=>{
+         const bar=document.createElement("nav");
+         bar.setAttribute("role","toolbar");bar.setAttribute("aria-controls","clip");
+         bar.setAttribute("aria-orientation",pos==="side"?"vertical":"horizontal");
+         const top=pos==="top"||pos==="side";
+         bar.style[top?"top":"bottom"]="8px";
+         if(pos==="side")bar.style.flexDirection="column";
+         if(pos==="rtl")bar.dir="rtl";
+         const settings='<button id="gear" aria-label="'+lang+'">⚙</button>';
+         const controls=wrap==='bare'?settings:'<div id="wrap">'+settings+'<div hidden role="'+wrap+'"></div></div>';
+         bar.innerHTML='<button aria-label="Volume">♫</button>'+controls+'<button aria-label="Fullscreen">⛶</button>';
+         bar.querySelector('#gear').onclick=()=>clicks++;
+         document.querySelector('nav').replaceWith(bar)
+       };
+       reset(["top","menu","Settings"])
+    }""")
+    def pixels():
+        return page.screenshot(clip=dict(x=260,y=308,width=280,height=64))
+    original=pixels()
+    with ctx.expect_page(timeout=6500) as opened:activate(ctx,cdp,ext,page)
+    panel=opened.value
+    attempts=[]
+    panel.route("https://**/*",lambda r:(attempts.append(1),r.abort()))
+    panel.click("#quick")
+    expect(panel.locator("#log")).to_contain_text('No catalog query')
+    page.bring_to_front()
+    dock=page.locator("nav > span")
+    gear=page.locator("#gear")
+    assert pixels()==original, "empty subtitle painted over video"
+    step=0
+    for layout in ["top","side","bottom","rtl"]:
+        for wrap,lang in [("bare","Settings"),("menu","సెట్టింగ్స్"),("tooltip","الإعدادات")]:
+            page.evaluate("args=>reset(args)",[layout,wrap,lang])
+            expect(dock).to_have_count(1,timeout=2500)
+            assert dock.evaluate("e=>['gear','wrap'].includes(e.nextElementSibling.id)")
+            a,b=dock.bounding_box(),gear.bounding_box()
+            if layout=="side":
+                gap=b["y"]-a["y"]-a["height"]
+                align=abs(b["x"]-a["x"])
+            else:
+                gap=(a["x"]-b["x"]-b["width"] if layout=="rtl" else b["x"]-a["x"]-a["width"])
+                align=abs(b["y"]-a["y"])
+            assert 0<=gap<=4 and align<1,(layout,wrap,a,b)
+            gear.click()
+            step+=1
+            assert page.evaluate("clicks")==step
+            dock.click()
+            page.keyboard.press("Enter")
+            expect(panel.locator("#caption")).to_have_text("Original cue")
+            if wrap=="menu":
+                for _ in range(10):
+                    if pixels()!=original:break
+                    page.wait_for_timeout(70)
+                else:raise AssertionError("cue never painted")
+            page.keyboard.press("Enter")
+            expect(panel.locator("#caption")).to_have_text("")
+            page.keyboard.press("Escape")
+            assert page.evaluate("document.activeElement===document.querySelector('nav > span') && v.currentTime===13 && v.paused")
+            if wrap=="menu":
+                for _ in range(10):
+                    if pixels()==original:break
+                    page.wait_for_timeout(70)
+                else:raise AssertionError("residual caption background")
+                print("PASS pixel restoration",layout,flush=True)
+                page.screenshot(path=work/(kind+"-rail-"+layout+".png"),clip=dict(x=0,y=0,width=800,height=450))
+            print("PASS geometry",layout,wrap,"gap",gap,"px, original gear, CC and focus",flush=True)
+    page.evaluate("document.querySelector('nav').setAttribute('aria-controls','other')")
+    expect(dock).to_have_count(0)
+    page.evaluate("reset(['side','menu','Settings']);document.querySelector('nav').removeAttribute('aria-controls')")
+    page.wait_for_timeout(1050)
+    expect(dock).to_have_count(0)
+    page.evaluate("reset(['bottom','menu','Settings']);document.querySelector('#wrap').setAttribute('role','menu')")
+    page.wait_for_timeout(1050)
+    expect(dock).to_have_count(0)
+    expect(page.locator("#wrap span")).to_have_count(0)
+    page.evaluate("reset(['top','tooltip','Settings'])")
+    expect(dock).to_have_count(1)
+    panel.click("#stop")
+    expect(dock).to_have_count(0)
+    assert not attempts and page.evaluate("clicks===12 && v.paused && v.currentTime===13 && v.textTracks[0].mode==='hidden'")
+    print("PASS wrong toolbar, unrelated header, nested menu, restoration and no requests",flush=True)
+    panel.close()
+
 def menus(page,ctx,cdp,ext,kind):
     import comtypes.client, win32gui, win32process
     comtypes.client.GetModule('UIAutomationCore.dll')
@@ -506,6 +620,9 @@ def test(pw,exe,kind):
             assert ext['id']==loaded['id']
             removal(page,ctx,cdp,ext,kind)
             return
+        if '--layouts' in sys.argv:
+            layouts(page,ctx,cdp,ext,kind)
+            return
         if '--menus' in sys.argv:
             menus(page,ctx,cdp,ext,kind)
             return
@@ -518,7 +635,7 @@ def test(pw,exe,kind):
         if '--pipeline' in sys.argv:
             pipeline(page,ctx,cdp,ext,kind)
             return
-        for name in ([] if '--mini' in sys.argv else sys.argv[2:] if "--only" in sys.argv else players):
+        for name in ([] if '--mini' in sys.argv else ['artplayer','dplayer','xgplayer'] if '--libraries' in sys.argv else sys.argv[2:] if "--only" in sys.argv else players):
             page.goto('https://owned.example.invalid/'+name)
             page.wait_for_function('window.failed||window.done&&v.readyState>=1')
             assert not page.evaluate('window.failed'),page.evaluate('window.failed')
@@ -569,9 +686,19 @@ def test(pw,exe,kind):
             page.bring_to_front()
             page.mouse.move(410,430)
             page.wait_for_timeout(450)
-            anchors={'vidstack':'media-menu','mediachrome':'media-settings-menu-button','plyr':'[data-plyr=settings]','videojs':'.vjs-picture-in-picture-control','shaka':'.shaka-overflow-menu-button'}
+            anchors={'vidstack':'media-menu','mediachrome':'media-settings-menu-button','plyr':'[data-plyr=settings]','videojs':'.vjs-picture-in-picture-control','shaka':'.shaka-overflow-menu-button','artplayer':'.art-control-setting','dplayer':'.dplayer-setting','xgplayer':'xg-icon.xgplayer-fullscreen'}
             dock=page.locator('span:has(+ '+anchors[name]+')').filter(visible=True)
             expect(dock).to_have_count(1)
+            if name in ('artplayer','dplayer','xgplayer'):
+                def adjacent():
+                    measured=dock.evaluate("""el=>{
+                      const a=el.getBoundingClientRect(),b=el.nextElementSibling.getBoundingClientRect();
+                      return [Math.min(Math.abs(a.right-b.left),Math.abs(b.right-a.left)),
+                              Math.abs((a.top+a.bottom-b.top-b.bottom)/2)]
+                    }""")
+                    assert measured[0]<=22 and measured[1]<=5,measured
+                    return measured
+                print("Native pixel gaps",kind,name,adjacent(),flush=True)
             if name=='vidstack':
                 gear=page.locator('media-menu-button[aria-label="Settings"]').filter(visible=True)
                 assert dock.evaluate("d=>!!d.nextElementSibling.querySelector('media-menu-button[aria-label=Settings]')")
@@ -597,12 +724,37 @@ def test(pw,exe,kind):
             assert not named('Hide NoSpoil captions')
             print('PASS',name,'one adjacent button, accessible name, toggle twice, Escape',flush=True)
             page.screenshot(path=work/(kind+'-'+name+'.png'),clip=dict(x=0,y=0,width=800,height=450))
-            page.evaluate("document.querySelector('section').requestFullscreen()")
+            if name=='plyr':
+                gear=page.locator('.plyr__menu > button[data-plyr=settings]')
+                gear.click()
+                expect(gear).to_have_attribute('aria-expanded','true')
+                expect(dock).to_have_count(1)
+                gear.click()
+                expect(gear).to_have_attribute('aria-expanded','false')
+                print('PASS native settings menu',kind,name,flush=True)
+            if name in ('artplayer','dplayer'):
+                gear=page.locator('.art-control-setting' if name=='artplayer' else '.dplayer-setting-icon')
+                active=page.locator('.art-setting-show' if name=='artplayer' else '.dplayer-setting-box-open')
+                expect(active).to_have_count(0)
+                gear.click()
+                expect(active).to_have_count(1)
+                page.mouse.click(350,390)
+                expect(active).to_have_count(0)
+                if page.evaluate('!v.paused'):page.evaluate('v.pause()')
+                print('PASS native settings menu',kind,name,flush=True)
+            if name=='xgplayer':
+                page.locator('.xgplayer-fullscreen').click()
+                page.wait_for_function("!!document.fullscreenElement")
+                print('PASS native fullscreen control',kind,name,flush=True)
+            else:
+                page.evaluate("document.querySelector('section').requestFullscreen()")
             page.mouse.move(700,690)
             page.wait_for_timeout(450)
             print("fullscreen",page.evaluate("sel=>[v,document.fullscreenElement,document.querySelector(sel)].map(b=>JSON.stringify(b?.getBoundingClientRect()))",anchors[name]),flush=True)
             expect(dock).to_have_count(1)
             assert page.evaluate("!!document.fullscreenElement")
+            if name in ('artplayer','dplayer','xgplayer'):
+                print("Fullscreen pixel gaps",kind,name,adjacent(),flush=True)
             page.evaluate("document.exitFullscreen()")
             page.evaluate("v.currentTime=16")
             expect(panel.locator('#caption')).to_have_text('')
@@ -613,7 +765,7 @@ def test(pw,exe,kind):
             panel.close()
             print('PASS',name,'fixture SRT after disabled track' if calls else 'native-first, no network','duplicate action, seek and detach',flush=True)
 
-        if '--only' in sys.argv:return
+        if '--only' in sys.argv or '--libraries' in sys.argv:return
         # Browser-supplied title only. Intercept the fictional sites before any network.
         page.unroute('**/*',serve)
         hosts=[case[0] for case in CASES]

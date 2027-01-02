@@ -336,8 +336,40 @@ function sample(op,id,language,origin,display){
    });
    const watch={childList:true,subtree:true,attributes:true,attributeFilter:[
     "aria-label","aria-labelledby","aria-hidden","aria-disabled","title","disabled",
-    "hidden","inert","data-nosp-settings","data-nosp-slot-for","data-plyr"
+    "hidden","inert","aria-controls","role","aria-orientation","data-nosp-settings","data-nosp-slot-for","data-plyr"
    ]};
+   function linkedToolbar(node){
+    const tools=node.closest('[role="toolbar"][aria-controls]');
+    return !!v.id&&tools&&tools.getAttribute("aria-controls")===v.id&&
+     v.getRootNode().getElementById(v.id)===v&&tools.getRootNode()===v.getRootNode()
+   }
+   function inBand(node,b,area){
+    if(b.top<area.top-2||b.bottom>area.bottom+6||b.left<area.left-2||b.right>area.right+3)return false;
+    // Upper or vertical toolbars require an unambiguous link to this video.
+    return b.top>=area.top+area.height*.5||linkedToolbar(node)||reserved(node)
+   }
+   function siblingFor(node){
+    // Plyr already reserves a row in its controls item. Its popup is a
+    // separate child in that row, so leave the button beside the trigger.
+    if(node.matches('.plyr__menu > button[data-plyr="settings"]'))return node;
+    const menu=node.closest("media-menu, .dplayer-setting")||node.closest("media-tooltip");
+    if(menu)return menu;
+    // A trigger can own a popup, tooltip or focus boundary. Insert beside
+    // its single-control wrapper, never in the trigger or the popup itself.
+    let item=node;
+    for(let depth=0;depth<3;depth++){
+     const box=item.parentElement;
+     if(!box||box.matches('[role="toolbar"],[role="group"],media-control-bar')||
+        box.querySelector('video')||box.contains(v))break;
+     const others=Array.from(box.children).filter(n=>n!==item&&n!==dock&&
+      !n.matches('[role="menu"],[role="tooltip"],[role="listbox"],[hidden],script,style'));
+     if(others.length)break;
+     if(!box.parentElement?.matches('[role="toolbar"],[role="group"]')&&
+        !box.querySelector('[role="menu"],[role="tooltip"],[role="listbox"]'))break;
+     item=box
+    }
+    return item
+   }
    function settings(area){
     changes.disconnect();
     const parent=node=>node.parentElement||node.getRootNode()?.host;
@@ -357,11 +389,11 @@ function sample(op,id,language,origin,display){
       while((node=walker.nextNode())&&--budget>0){
        if(node.shadowRoot&&roots.length<24)roots.push(node.shadowRoot);
        const holder=reserved(node);
-       if(!holder&&!node.matches('button,[role="button"],media-menu-button,media-settings-menu-button,media-fullscreen-button'))continue;
-       if(node.disabled||node.closest('[inert],[aria-hidden=true],[aria-disabled=true],[hidden]'))continue;
+       if(!holder&&!node.matches('button,[role="button"],media-menu-button,media-settings-menu-button,media-fullscreen-button,.art-control-setting,xg-icon.xgplayer-fullscreen'))continue;
+       if(node.disabled||node.closest('[inert],[aria-hidden=true],[aria-disabled=true],[hidden],[role="menu"],[role="listbox"],[role="dialog"],[contenteditable=true]'))continue;
+       if(node.closest('[role="toolbar"][aria-controls]')&&!linkedToolbar(node))continue;
        const b=node.getBoundingClientRect();
-       if(b.width<20||b.height<20||b.top<area.top+area.height*.5||b.bottom>area.bottom+6||
-          b.left<area.left-2||b.right>area.right+3||win.getComputedStyle(node).visibility!=="visible")continue;
+       if(b.width<20||b.height<20||!inBand(node,b,area)||win.getComputedStyle(node).visibility!=="visible")continue;
        if(holder){
         if(b.width>=32&&b.height>=32&&b.width<=72&&b.height<=72)slots.push(node)
        }else buttons.push(node)
@@ -378,12 +410,12 @@ function sample(op,id,language,origin,display){
        .replace(/\s*(?:\([a-z]\)|\[[a-z]\])$/iu,"")
        .replace(/(?:\s*[,·:–-]\s*|\s+)(?:HD|SD|UHD|4K|8K|(?:360|480|720|1080|1440|2160)p(?:60)?)(?:\s+HD)?$/iu,"").trim();
       return /^(?:more |player |video |playback )?(?:settings|options|सेटिंग्स|సెట్టింగులు|సెట్టింగ్స్|సెట్టింగ్లు|அமைப்புகள்|ಸೆಟ್ಟಿಂಗ್ಗಳು|ക്രമീകരണങ്ങൾ|সেটিংস|configuración|paramètres|einstellungen|設定|设置|설정|impostazioni|configurações|instellingen|ayarlar|الإعدادات|настройки|การตั้งค่า|ustawienia|pengaturan|cài đặt|सेटिंग|सेटिङहरू|تنظیمات|הגדרות|налаштування|ρυθμίσεις|inställningar|indstillinger|innstillinger|asetukset|nastavení|beállítások|tetapan|設置|ajustes)$/iu.test(gear)||
-       b.matches('media-settings-menu-button,[data-plyr="settings"],.vjs-settings-button,.shaka-settings-menu-button,.shaka-overflow-menu-button,[data-nosp-settings]')
+       b.matches('.art-control-setting,.dplayer-setting > .dplayer-setting-icon,media-settings-menu-button,[data-plyr="settings"],.vjs-settings-button,.shaka-settings-menu-button,.shaka-overflow-menu-button,[data-nosp-settings]')
      });
      if(candidates.length===1)return candidates[0];
      if(candidates.length>1)return null;
      const fallback=buttons.find(b=>b.matches('.vjs-control-bar > .vjs-picture-in-picture-control'))||
-       buttons.find(b=>b.matches('media-control-bar > media-fullscreen-button,.vjs-control-bar > .vjs-fullscreen-control,.plyr__controls > [data-plyr="fullscreen"],.shaka-controls-button-panel > .shaka-fullscreen-button'));
+       buttons.find(b=>b.matches('xg-right-grid > xg-icon.xgplayer-fullscreen,media-control-bar > media-fullscreen-button,.vjs-control-bar > .vjs-fullscreen-control,.plyr__controls > [data-plyr="fullscreen"],.shaka-controls-button-panel > .shaka-fullscreen-button'));
      if(fallback)alternative=fallback
     }
     return alternative
@@ -398,7 +430,7 @@ function sample(op,id,language,origin,display){
     let owner=anchor;
     while(full&&owner&&!full.contains(owner))owner=owner.getRootNode()?.host;
     const use=area.width>=265&&area.height>=145&&box&&box.width>=20&&box.height>=20&&box.left>=area.left-2&&box.right<=area.right+3&&
-     box.top>=area.top+area.height*.5&&box.bottom<=area.bottom+6&&(!full||owner)&&
+     inBand(anchor,box,area)&&(!full||owner)&&
      (!holder||box.width>=32&&box.height>=32&&box.width<=72&&box.height<=72);
     const side=use?Math.min(52,holder?box.width:52,Math.max(32,box.height)):40;
     Object.assign(dock.style,{width:side+"px",height:side+"px",position:use?"relative":"absolute",right:use?"auto":"14px",bottom:use?"auto":"56px",alignSelf:"center"});
@@ -408,13 +440,17 @@ function sample(op,id,language,origin,display){
     }else if(use){
      // Never put the extension inside a menu trigger. Vidstack binds its
      // tooltip and keyboard interactions to the first child of that wrapper.
-     const sibling=anchor.closest("media-menu")||anchor.closest("media-tooltip")||anchor;
+     const sibling=siblingFor(anchor);
+     const order=win.getComputedStyle(sibling).order;
+     if(dock.style.order!==order)dock.style.order=order;
      if(dock.nextSibling!==sibling)sibling.before(dock)
     }else if(dock.parentNode!==shadow)shadow.append(dock);
     if(focused&&slot.activeElement!==opener&&dock.isConnected)opener.focus({preventScroll:true});
     const edge=dock.getBoundingClientRect();
     bar.style.right=Math.max(6,Math.min(area.width-255,area.right-edge.right))+"px";
-    bar.style.top="auto";bar.style.bottom=Math.max(54,area.bottom-edge.top+7)+"px";
+    const above=edge.top-area.top>=65;
+    bar.style.top=above?"auto":Math.max(6,edge.bottom-area.top+7)+"px";
+    bar.style.bottom=above?Math.max(54,area.bottom-edge.top+7)+"px":"auto";
    }
    let action="";
    const button=(label,name,command)=>{
@@ -430,7 +466,13 @@ function sample(op,id,language,origin,display){
    const minus=button("−0.5","Show captions half a second earlier","earlier");
    const plus=button("+0.5","Show captions half a second later","later");
    button("×","Close NoSpoil controls","close");
-   const clear=()=>{text.textContent=""};
+   // Empty inline spans still paint their padded background over the video.
+   function renderCue(value){
+    if(text.textContent!==value)text.textContent=value;
+    const hidden=!value;
+    if(text.hidden!==hidden)text.hidden=hidden
+   }
+   const clear=()=>renderCue("");
    const cancel=e=>{if(e.isTrusted&&e.key==="Escape"&&open){e.stopPropagation();expand(false)}
     if(e.isTrusted&&e.altKey&&e.key.toLowerCase()==="o"){clear();action="hide"}};
    const stale=()=>{
@@ -469,7 +511,7 @@ function sample(op,id,language,origin,display){
     toggle.style.background=info.visible&&ready?"#91edcb":"transparent";
     toggle.style.color=info.visible&&ready?"#101920":"white";
     const command=action;action="";
-    text.textContent=ready&&info.visible&&!command&&Math.abs(info.at-v.currentTime)<.45&&v.currentTime>=info.from&&v.currentTime<info.until?info.text:"";
+    renderCue(ready&&info.visible&&!command&&Math.abs(info.at-v.currentTime)<.45&&v.currentTime>=info.from&&v.currentTime<info.until?info.text:"");
     return command
    }
   }

@@ -1,0 +1,36 @@
+chromium 156.0.8078.4 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934
+PASS geometry top bare gap 3 px, original gear, CC and focus
+PASS pixel restoration top
+PASS geometry top menu gap 3 px, original gear, CC and focus
+PASS geometry top tooltip gap 3 px, original gear, CC and focus
+PASS geometry side bare gap 3 px, original gear, CC and focus
+PASS pixel restoration side
+PASS geometry side menu gap 3 px, original gear, CC and focus
+PASS geometry side tooltip gap 3 px, original gear, CC and focus
+PASS geometry bottom bare gap 3 px, original gear, CC and focus
+PASS pixel restoration bottom
+PASS geometry bottom menu gap 3 px, original gear, CC and focus
+PASS geometry bottom tooltip gap 3 px, original gear, CC and focus
+PASS geometry rtl bare gap 3 px, original gear, CC and focus
+PASS pixel restoration rtl
+PASS geometry rtl menu gap 3 px, original gear, CC and focus
+PASS geometry rtl tooltip gap 3 px, original gear, CC and focus
+PASS wrong toolbar, unrelated header, nested menu, restoration and no requests
+edge 159.0.4402.78 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934
+PASS geometry top bare gap 3 px, original gear, CC and focus
+PASS pixel restoration top
+PASS geometry top menu gap 3 px, original gear, CC and focus
+PASS geometry top tooltip gap 3 px, original gear, CC and focus
+PASS geometry side bare gap 3 px, original gear, CC and focus
+PASS pixel restoration side
+PASS geometry side menu gap 3 px, original gear, CC and focus
+PASS geometry side tooltip gap 3 px, original gear, CC and focus
+PASS geometry bottom bare gap 3 px, original gear, CC and focus
+PASS pixel restoration bottom
+PASS geometry bottom menu gap 3 px, original gear, CC and focus
+PASS geometry bottom tooltip gap 3 px, original gear, CC and focus
+PASS geometry rtl bare gap 3 px, original gear, CC and focus
+PASS pixel restoration rtl
+PASS geometry rtl menu gap 3 px, original gear, CC and focus
+PASS geometry rtl tooltip gap 3 px, original gear, CC and focus
+PASS wrong toolbar, unrelated header, nested menu, restoration and no requests

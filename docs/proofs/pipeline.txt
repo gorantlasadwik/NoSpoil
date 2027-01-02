@@ -1,14 +1,14 @@
-chromium 156.0.8078.4 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+chromium 156.0.8078.4 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934
 PASS cross-script season references, episode-only transition during transfer, delayed SRT ignored
 Headless minimize left controller visible. Simulating hidden controller and stopped parent animation frames.
-controller and floating visibility, seconds ['visible', 'visible', 0.37] ['visible', 'visible', 1.57]
+controller and floating visibility, seconds ['visible', 'visible', 0.379] ['visible', 'visible', 1.601]
 PASS floating view clock advanced independently
 live lookup 26 cues · ends at 659.8 s. Confirm edition before showing.
 PASS real public SRT on synthetic video, show, seek, playback, pause, rewind, popup close
-edge 159.0.4402.78 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+edge 159.0.4402.78 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934
 PASS cross-script season references, episode-only transition during transfer, delayed SRT ignored
 Headless minimize left controller visible. Simulating hidden controller and stopped parent animation frames.
-controller and floating visibility, seconds ['visible', 'visible', 0.37] ['visible', 'visible', 1.582]
+controller and floating visibility, seconds ['visible', 'visible', 0.392] ['visible', 'visible', 1.582]
 PASS floating view clock advanced independently
 live lookup 26 cues · ends at 659.8 s. Confirm edition before showing.
 PASS real public SRT on synthetic video, show, seek, playback, pause, rewind, popup close

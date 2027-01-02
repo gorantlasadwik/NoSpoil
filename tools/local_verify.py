@@ -55,8 +55,31 @@ def verify():
             require(log("local", job).count(digest) == 2, job)
         print(kind, digest)
 
-    for job in ("hosts", "menus", "mini", "review", "pipeline", "headed", "access", "removal"):
+    for job in ("libraries", "layouts", "hosts", "mini", "review", "pipeline", "headed", "access", "removal"):
         require(log("action", job).count(facts["companion"]) == 2, job)
+    libraries=log("action","libraries")
+    layouts=log("action","layouts")
+    for browser in ("chromium","edge"):
+        for name in ("artplayer","dplayer","plyr"):
+            require(f"PASS native settings menu {browser} {name}" in
+                    (log("action","hosts") if name=="plyr" else libraries), name+" menu")
+        require(f"PASS native fullscreen control {browser} xgplayer" in libraries,"xgplayer")
+        for name in ("artplayer","dplayer"):
+            for mode in ("Native","Fullscreen"):
+                require(f"{mode} pixel gaps {browser} {name} [0, 0]" in libraries, name+" bounds")
+    for direction in ("top","side","bottom","rtl"):
+        require(layouts.count(f"PASS pixel restoration {direction}")==2,direction+" clean frame")
+        for wrap in ("bare","menu","tooltip"):
+            require(layouts.count(f"PASS geometry {direction} {wrap} gap 3 px")==2,direction+" "+wrap)
+    require(layouts.count("PASS wrong toolbar")==2,"unrelated controls")
+    for suffix in ("","-confirm"):
+        hostlog=log("action","hosts"+suffix)
+        layoutlog=log("action","layouts"+suffix)
+        require(hostlog.count(facts["companion"])==layoutlog.count(facts["companion"])==2,"repeat package")
+        require(layoutlog.count("PASS geometry")==24 and layoutlog.count("PASS pixel restoration")==8,"repeat layouts")
+        for name in ("mediachrome","vidstack","plyr","shaka","videojs"):
+            require(hostlog.count("PASS "+name+" one adjacent button")==2,"repeat "+name)
+        require(hostlog.count("PASS live public catalog")==2,"repeat catalog")
     menus = log("action", "menus")
     mini = log("action", "mini")
     require(len({brand for _,_,brand,_ in CASES})==12 and len(CASES)==18,"service fixtures")

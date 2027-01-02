@@ -1,0 +1,43 @@
+Toolbar trials on 2 January 2027. Selected failing assertions, paths and stack frames omitted.
+Successful reruns are separate files. See research/toolbar-local.md.
+
+artplayer
+chromium 156.0.8078.4 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+AssertionError: Locator expected to have count '1'
+Actual value: 0
+- Expect "to_have_count" locator("span:has(+ .art-control-setting)").visible with timeout 5000ms
+
+dplayer
+chromium 156.0.8078.4 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+AssertionError: Locator expected to have count '1'
+Actual value: 0
+- Expect "to_have_count" locator("span:has(+ .dplayer-setting)").visible with timeout 5000ms
+
+xgplayer
+chromium 156.0.8078.4 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+AssertionError: Locator expected to have count '1'
+Actual value: 0
+- Expect "to_have_count" locator("span:has(+ xg-icon.xgplayer-fullscreen)").visible with timeout 5000ms
+
+Plyr
+chromium 156.0.8078.4 351cf500aacf9841887d07b16cbaef8d1f3d048ec17a89c9be2f12cefc3c76e9
+AssertionError: Locator expected to have count '1'
+Actual value: 0
+- Expect "to_have_count" locator("span:has(+ [data-plyr=settings])") with timeout 5000ms
+
+Media Chrome
+edge 159.0.4402.78 44d085aa426f64215b9ee0832ab2a89f66e2b3a70601d643d1d48b6ad83beb16
+AssertionError: Locator expected to have count '1'
+Actual value: 0
+- Expect "to_have_count" locator("span:has(+ media-settings-menu-button)").visible with timeout 5000ms
+
+Shadow toolbar
+AssertionError: Locator expected to have count '1'
+Actual value: 0
+- Expect "to_have_count" locator("player-controls span:has(+ #gear)") with timeout 5000ms
+
+Caption toggle
+edge 159.0.4402.78 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934
+AssertionError: Locator expected to have text ''
+Actual value: Original cue
+- Expect "to_have_text" locator("#caption") with timeout 5000ms

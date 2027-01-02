@@ -1,6 +1,23 @@
 # NoSpoil Companion • local player and subtitle trials • 1 January 2027
 
-**Local test package** `build/NoSpoil-companion-local.zip` • SHA-256 `86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe`. The folder `build/companion-local` has the same bytes. Main stayed at 7b2d16e. No publication or release qualification. Use a separate test profile. [Quick start](../docs/companion-local.md) • [Provider decisions](companion-platforms-local.md) • [Gate ledger](../CHECKLIST.md).
+**Local test package** `build/NoSpoil-companion-local.zip` • SHA-256 `3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934`. The folder `build/companion-local` has the same bytes. Main stayed at 7b2d16e. No publication or release qualification. Use a separate test profile. [Quick start](../docs/companion-local.md) • [Provider decisions](companion-platforms-local.md) • [Gate ledger](../CHECKLIST.md).
+
+## Additional in-player tests · 2 January 2027
+
+Read the [placement matrix and screenshots](../docs/streaming-services.md#actual-button-placement-on-authorized-players). Three new test-only packages were fetched from npm, checked against their published SHA-512 integrity values and served locally. Restore them in research/lab/players-local with the pinned command below. All three package manifests identify the MIT license. No upstream code or video is included in the extension.
+
+    npm pack --ignore-scripts artplayer@5.4.0 dplayer@1.27.1 xgplayer@3.0.28
+
+From the Git root run the following against a single unchanged build.
+
+    python tools/toolbar_players_test.py --layouts
+    python tools/toolbar_players_test.py --libraries
+    python tools/toolbar_players_test.py --live
+    python tools/companion_dock_test.py --live
+
+The [recorded failures](../docs/proofs/toolbar-incidents.txt) include the original 7dcc89f build missing all three added anchors. A general wrapper change broke the immediate Plyr trigger assertion in fullscreen and removal tests. Plyr now uses the trigger inside its existing control row, and the test opens and closes the actual Settings menu. ArtPlayer has a custom control. DPlayer needs the insertion outside its popup wrapper. The tested xgplayer layout has fullscreen only. A visual check also found padding behind empty captions. The new pixel test uses the same paused frame before display, while captions are visible and after hiding.
+
+A concurrent package rebuild invalidated a digest check and an incomplete staging copy omitted research/challenge.py. Repeat only on the unchanged package from the full checkout. One earlier Edge run missed Media Chrome during fullscreen, and heavily concurrent trials also missed a shadow toolbar and a keyboard toggle. Retain those failures separately from the passing reruns. The evidence is local, version-specific and does not certify any subscription player.
 
 ## Twelve-service update · 2 January 2027
 
@@ -198,9 +215,9 @@ The local builder also creates `build/NoSpoil-desktop-local.zip` and `build/NoSp
 | File | SHA-256 |
 | --- | --- |
 | NoSpoil-player-local.zip | `3ec92a2c583913d62082cccbe40024a936d0f8d30ac8cda1b8cfee6e0cba2afa` |
-| NoSpoil-companion-local.zip | `86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe` |
-| NoSpoil-desktop-local.zip | `c504e6dd79bb27350093a45ba040d1117cc991c574588a7af7e83db9325eb0e1` |
-| NoSpoil-extension-local.zip | `001278f82067b45be469edb513dfd8cd0e35d5f6e87b4bfc2eff4b178580697b` |
+| NoSpoil-companion-local.zip | `3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934` |
+| NoSpoil-desktop-local.zip | `3b3a125a11f7417641e0b9aed16efa37c9ab9184ea9f62157111c82ef7dee1f5` |
+| NoSpoil-extension-local.zip | `6b67b2ef1e43ed8a6a212c60b854d59d1bae9415ad57db92b92ceb2122c4b38c` |
 | NoSpoil-embed-local.pyz | `04f991e0bcbeee193011f391c83a7ac20073b11f1e8787e41d5851ea1d05261d` |
 
 Use the environment below first. Windows GUI checks additionally use comtypes and pywin32 on a desktop session. The menu and minimized-window checks target only browser processes launched by this harness. Run those tests sequentially.

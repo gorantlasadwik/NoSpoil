@@ -1,8 +1,8 @@
-chromium 156.0.8078.4 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+chromium 156.0.8078.4 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934
 chromium 535 {'version': '4.10.3', 'checks': 40, 'manual': [], 'violations': [], 'width': 535}
 chromium 320 {'version': '4.10.3', 'checks': 40, 'manual': [], 'violations': [], 'width': 320}
 PASS toolbar panel and active narrow display
-edge 159.0.4402.78 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+edge 159.0.4402.78 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934
 edge 535 {'version': '4.10.3', 'checks': 40, 'manual': [], 'violations': [], 'width': 535}
 edge 320 {'version': '4.10.3', 'checks': 40, 'manual': [], 'violations': [], 'width': 320}
 PASS toolbar panel and active narrow display

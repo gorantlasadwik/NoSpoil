@@ -31,10 +31,35 @@ The [routing table](../web/companion/platforms.js) includes Amazon paths beginni
 
 ## What was tested
 
-* [Browser context menus](proofs/menus.txt) and [mini windows](proofs/mini.txt) each passed 36 checks across 18 intercepted routes in two browsers. Each menu was invoked through Windows UI Automation. The Edge Netflix menu needed one retry. The [fixtures](../tools/platform_cases.py) supply fictional tabs and catalog responses, with no service accounts or streams.
+* [Browser context menus](proofs/menus.txt) and [mini windows](proofs/mini.txt) each passed 36 checks across 18 intercepted routes in two browsers. Each menu was invoked through Windows UI Automation. The latest Edge run needed one retry on the JioHotstar browser menu. The [fixtures](../tools/platform_cases.py) supply fictional tabs and catalog responses, with no service accounts or streams.
 * [Independent title lookup](proofs/hosts.txt) and [attachment refusals](proofs/rights.txt) cover every route. The extension opens without sharing a title. Search sends a cleaned title and language to subtitle catalogs after activation and consent. A strict JioHotstar movie path can supply the name alone. The extension omits the address, movie ID and tracking parameters. A change of tab title or URL clears the selection.
 * [Player replacement tests](proofs/dock-live.txt) cover 22 Settings labels, in-place gear changes, ambiguous buttons, toolbar redraws, owner slots and removal on authorized players. No provider-owned toolbar placement has been certified.
 * The [YouTube open film test](proofs/open-film.txt) uses an actual public watch-page title and real catalogs. No movie name was typed. After fetching the track, the extension scanned it locally and left display off. It did not check timing against the video. The [official embedded player](youtube-local.md) provides a separate clock outside the service watch page.
+
+## Actual button placement on authorized players
+
+The green subtitle icon in the two images below is the NoSpoil control inserted by Companion. The original Settings buttons remain clickable. These are locally served player distributions playing an owned test video. Neither image represents an approved provider integration.
+
+![NoSpoil directly before the ArtPlayer Settings button in Chromium](proofs/chromium-artplayer.png)
+![NoSpoil directly before the DPlayer Settings button in Edge](proofs/edge-dplayer.png)
+
+| Surface | Observed position and behavior |
+| --- | --- |
+| ArtPlayer 5.4.0 and DPlayer 1.27.1 | The NoSpoil and Settings button boxes touched with aligned centers in normal and fullscreen playback. Both original Settings menus opened and closed in Chromium and Edge. [Geometry and menu checks](proofs/libraries.txt) |
+| Plyr 3.8.5, Vidstack 1.15.7 and Media Chrome 4.19.5 | Beside Settings or its trigger wrapper. Tests exercised the original Plyr and Vidstack menus. [Player results](proofs/hosts.txt) |
+| Shaka Player 5.4.0, Video.js 8.24.2 and xgplayer 3.0.28 | The test configurations expose an overflow, picture-in-picture or fullscreen button. These placements count separately from Settings. |
+| Custom owner toolbars | A three-pixel gap across top, bottom, side and right-to-left rows in two browsers. Each row was rebuilt with a bare trigger, menu wrapper and tooltip wrapper. [Geometry, keyboard and caption restoration](proofs/layouts.txt) |
+
+![Vertical toolbar on an authorized test player in Edge](proofs/edge-rail-side.png)
+
+An owner can link an upper or side toolbar to its video with a unique video ID and an exact matching aria-controls value. The toolbar must be inside the same player and accessible document or open component. The example below identifies the controls for a video. It does not grant permission or change the service rules.
+
+<pre>&lt;video id="feature" src="film.mp4"&gt;&lt;/video&gt;
+&lt;nav role="toolbar" aria-controls="feature" aria-orientation="vertical"&gt;
+  &lt;button type="button" aria-label="Settings"&gt;⚙&lt;/button&gt;
+&lt;/nav&gt;</pre>
+
+[Repeated layout checks](proofs/layouts-confirm.txt) and [repeated library and catalog checks](proofs/hosts-confirm.txt) passed with the same package digest. See the [earlier failed assertions](proofs/toolbar-incidents.txt) for what was retried.
 
 ## Repeat the checks
 
@@ -44,6 +69,8 @@ Use the [local build instructions](../STATUS.md). Run these from the repository 
 node tests/platforms.mjs
 python tools/toolbar_players_test.py --menus
 python tools/toolbar_players_test.py --mini
+python tools/toolbar_players_test.py --layouts
+python tools/toolbar_players_test.py --libraries
 python tools/rights_test.py --local
 python tools/public_routes.py --extended
 python tools/public_routes.py --titles

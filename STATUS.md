@@ -1,4 +1,14 @@
-## Resume here · 2 January 2027 · Twelve streaming services
+## 2 January 2027 · Player integration checkpoint
+
+**Extension** — The new [placement tests](docs/streaming-services.md#actual-button-placement-on-authorized-players) cover three additional real player libraries. ArtPlayer 5.4.0 and DPlayer 1.27.1 passed beside Settings with zero gap in normal and fullscreen layouts. The xgplayer 3.0.28 test uses fullscreen. The prior five players retain their separate positions. Upper and vertical toolbars can link themselves to their video. All 24 geometry cases and eight pixel restoration checks passed on this package. The empty caption background is now hidden.
+
+**Regressions** — Plyr needs placement inside its controls row, directly before the original trigger. Opening and closing that menu is now covered. An earlier Edge Media Chrome fullscreen failure and a shadow toolbar miss under concurrent tests are recorded in [the test notes](research/toolbar-local.md). The latest browser menu test retried Edge on JioHotstar. Do not rebuild a package under test. Use tools/local_verify.py and compare the five current hashes below.
+
+**Verification** — The 54-check owner and toolbar run passed with the final Companion digest. Both layout runs, both full original library runs and both public movie lookups passed. The 16 Node files and 423 archived evidence records passed. Latest automated evidence is in docs/proofs in the Git checkout. Run python tools/local_verify.py after saving matching logs. The previous release and baseline records below are historical.
+
+**Blocked** — [GitHub examples](research/extension-audit.md) illustrate multiple control rows and overlays. No new provider permissions were found. The 12 browser actions do not establish 12 direct player integrations. Player button qualification remains 0/12 under PRD T10. The next service-specific step is a documented permitted interface and authorized test player. No release or 95% claim.
+
+## Earlier checkpoint · 2 January 2027 · Twelve streaming services
 
 **Saved work** — Development branch work/player-multilingual after 0.8.2. Work in build/github from the parent workspace. No release or new tag. The release threshold is still open. [Streaming matrix](docs/streaming-services.md) · [GitHub review](research/extension-audit.md) · [Proofs](docs/proofs/).
 
@@ -72,9 +82,9 @@
 | Local package in build | SHA-256 |
 | --- | --- |
 | NoSpoil-player-local.zip | `3ec92a2c583913d62082cccbe40024a936d0f8d30ac8cda1b8cfee6e0cba2afa` |
-| NoSpoil-companion-local.zip | `86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe` |
-| NoSpoil-desktop-local.zip | `c504e6dd79bb27350093a45ba040d1117cc991c574588a7af7e83db9325eb0e1` |
-| NoSpoil-extension-local.zip | `001278f82067b45be469edb513dfd8cd0e35d5f6e87b4bfc2eff4b178580697b` |
+| NoSpoil-companion-local.zip | `3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934` |
+| NoSpoil-desktop-local.zip | `3b3a125a11f7417641e0b9aed16efa37c9ab9184ea9f62157111c82ef7dee1f5` |
+| NoSpoil-extension-local.zip | `6b67b2ef1e43ed8a6a212c60b854d59d1bae9415ad57db92b92ceb2122c4b38c` |
 | NoSpoil-embed-local.pyz | `04f991e0bcbeee193011f391c83a7ac20073b11f1e8787e41d5851ea1d05261d` |
 
 ### Next work in order

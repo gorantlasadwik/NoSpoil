@@ -25,7 +25,7 @@ PASS intercepted title only www.amazon.in no typing or player attachment, clear 
 PASS intercepted title only www.amazon.co.uk no typing or player attachment, clear on tab change
 Floating controls True Tab changed. Select the new title before searching.
 PASS real catalog, no typing, Wasm parse Automatically loaded · tsdb · Sintel · 2010 · tt1727587 ·  32 cues · ends at 629.8 s. Confirm edition before showing.
-PASS local candidate 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+PASS local candidate 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934
 PASS edge 159.0.4402.78 45 service labels, 10 localized episode cases, generic labels and URL/email refusals
 PASS replacement Settings buttons in 22 localized and decorated labels
 PASS live gear reassignment, ambiguity refusal and full toolbar replacement
@@ -53,4 +53,4 @@ PASS intercepted title only www.amazon.in no typing or player attachment, clear 
 PASS intercepted title only www.amazon.co.uk no typing or player attachment, clear on tab change
 Floating controls True Tab changed. Select the new title before searching.
 PASS real catalog, no typing, Wasm parse Automatically loaded · tsdb · Sintel · 2010 · tt1727587 ·  32 cues · ends at 629.8 s. Confirm edition before showing.
-PASS local candidate 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+PASS local candidate 3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934

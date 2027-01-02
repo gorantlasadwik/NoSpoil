@@ -1,5 +1,11 @@
 # Public acceptance ledger
 
+## Development branch · 2 January 2027
+
+* T06 and T07 have [Settings placement and control checks](docs/streaming-services.md#actual-button-placement-on-authorized-players) in eight open-source player configurations. Five have an actual Settings trigger. The remaining three use other controls. These local tests include [fullscreen](docs/proofs/libraries.txt), [keyboard use and caption cleanup](docs/proofs/layouts.txt) and [removal while captions are visible](docs/proofs/removal.txt).
+* T10 keeps all twelve commercial players independent. [Temporary tab activation](docs/proofs/extended.txt) passed on twelve public pages in Chromium and Edge. [The YouTube title workflow](docs/proofs/open-film.txt) fetched an open film's public SRT and scanned 81 cues per browser. No authenticated player control has been verified. See the [GitHub audit](research/extension-audit.md).
+* G5 and G6 remain open for approved provider playback and distribution review. The human evidence needed for automatic timing has not changed. These test totals do not supply an overall release percentage.
+
 ## 0.8.2 · 1 January 2027
 
 T08 and PF04 improved on logical CPU 19. Three paced dense phrase runs returned the 256 scripted words each time. The earlier mode still failed with decoder_overrun. [Per-word measurement](evidence/release-082.json) · [Acoustic cases](evidence/phrase-adverse-082.json) · [Steps](docs/testing.md#reproduce-082).

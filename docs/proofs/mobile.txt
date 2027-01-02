@@ -1,8 +1,8 @@
-chrome c504e6dd79bb27350093a45ba040d1117cc991c574588a7af7e83db9325eb0e1
+chrome 3b3a125a11f7417641e0b9aed16efa37c9ab9184ea9f62157111c82ef7dee1f5
 PASS chrome frozen page, critical browser memory-pressure notification, resume and bidirectional seek
 PASS 159.0.8154.113 touch emulation, 390 portrait, 844 landscape, fullscreen, directional and touch seek, play, 64px and Original
 PASS cold page reload clears session and defaults to Original. Desktop browser only. No physical device or actual RAM exhaustion.
-msedge c504e6dd79bb27350093a45ba040d1117cc991c574588a7af7e83db9325eb0e1
+msedge 3b3a125a11f7417641e0b9aed16efa37c9ab9184ea9f62157111c82ef7dee1f5
 PASS msedge frozen page, critical browser memory-pressure notification, resume and bidirectional seek
 PASS 159.0.4402.78 touch emulation, 390 portrait, 844 landscape, fullscreen, directional and touch seek, play, 64px and Original
 PASS cold page reload clears session and defaults to Original. Desktop browser only. No physical device or actual RAM exhaustion.
