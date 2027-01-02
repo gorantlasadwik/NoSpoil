@@ -1,5 +1,11 @@
 # Changes
 
+## 0.8.3 · 2 January 2027
+
+* Added a compact Companion window, independent floating subtitles and opt-in title search across twelve service families.
+* Added WAV and authorized player audio offset estimates, owner-controlled subtitle restoration and toolbar placement improvements.
+* Improved multilingual reveal review and duplicate suppression. Automatic retiming remains off. [Downloads, scope and evidence](docs/release-083.md).
+
 ## 0.8.2 · 1 January 2027
 
 * Added an opt-in one-thread phrase decoder to Windows Jobs. Report first and last word delay, buffered audio and forced cuts. Desktop, Local, Companion and the CLI are unchanged.

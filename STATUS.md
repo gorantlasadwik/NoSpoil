@@ -1,8 +1,19 @@
-## Resume from main · Session paused by request
+## Resume from v0.8.3 · 2 January 2027
 
-The main branch includes the compact caption box, audio alignment and original subtitle recovery from commit `38a75e5`, plus the previous player and multilingual changes. This is a source checkpoint. No new tag or release. Earlier branch names and build results below are historical.
+[GitHub release](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.3) · [Release notes](docs/release-083.md) · [Checksums](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/SHA256SUMS.txt) · [Caption tests](docs/proofs/caption-box.txt)
 
-**Resume here** — Work in the Git checkout at `build/github` under the workspace. Read the [caption box results](docs/proofs/caption-box.txt) and [service matrix](docs/streaming-services.md). The last Companion ZIP SHA-256 is `2ded90912348f25d8797db2072272b19c931f65f9682b515fca71d52806bc756`. The ZIP and unpacked build are local.
+The user requested publication of the latest build and a pause. Work from main in the Git checkout at build/github. Release files are in build/release-083. This release includes the compact box, authorized audio comparison, subtitle restoration and all player and multilingual changes through ca4af87. Jobs remains 0.8.2 and the engine remains 0.8.0. The earlier unpublished workspace references below describe historical builds. Publication does not establish the 95% milestone.
+
+**Verification** — Both extension manifests use 0.8.3. The packaging script verifies workspace hashes and checks that executable payloads match. Platform and adapter checks passed along with 423 evidence records. No new subscription-site tests. The source ZIP is the tagged Git snapshot. The release checksum file covers that archive and the six packages below.
+
+| Package | SHA-256 |
+| --- | --- |
+| NoSpoil-companion-0.8.3.zip | `2c21b7832ca9ba6b39ad0ffe42a00683a6f0b062fcc254653b2b284143526230` |
+| NoSpoil-desktop-0.8.3.zip | `354ebe4bb9015098ead640725be85277c732f31c26ce8a7fb18861cae31b5d91` |
+| NoSpoil-embed-0.8.3.pyz | `04f991e0bcbeee193011f391c83a7ac20073b11f1e8787e41d5851ea1d05261d` |
+| NoSpoil-extension-0.8.3.zip | `3c11eecd3cfd73bef5d26d8680252e080bc58cc9bde61a10a3d4fb155038cc39` |
+| NoSpoil-jobs-0.8.2.zip | `9345b779ed85a7619f44894160b8bc44158ce5c567b3583b0fceb6a2d782cc1a` |
+| NoSpoil-player-0.8.3.zip | `ab97f0f2b2dfae611da78a65f29b359c2587e8c1f08ab826f49affbab0a2baaa` |
 
 **Next work** — Continue the independent caption workflow for the twelve services. Prioritize handling pauses, seeks and changing delays with authorized media. Keep testing local and focused after implementation. Do not restart subscription-site runs. Direct controls still need provider permission. Automatic spoiler retiming still needs independent validation. The 95% release gate remains open.
 

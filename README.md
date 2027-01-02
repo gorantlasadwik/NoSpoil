@@ -1,6 +1,6 @@
 # NoSpoil
 
-**Development snapshot after 0.8.2** · [Resume here](STATUS.md) · [Extension audit](research/extension-audit.md) · [Player SDK](docs/player-owner.md) · [Test records](docs/proofs/)
+[**NoSpoil 0.8.3**](docs/release-083.md) · [Resume here](STATUS.md) · [Extension audit](research/extension-audit.md) · [Player SDK](docs/player-owner.md) · [Test records](docs/proofs/)
 
 The [compact caption box](docs/streaming-services.md#compact-caption-box) supports local audio alignment and a floating SRT display. The owned HTML player has a native button beside Settings. [See the extension in real player toolbars](docs/streaming-services.md#actual-button-placement-on-authorized-players) with screenshots and measurements. [Twelve streaming services](docs/streaming-services.md) have browser menu entries, automatic subtitle lookup after opt-in and an independent caption window. These include YouTube Shorts, both Xstream domains and regional Prime Video links. No direct player integration is verified on these services. Multilingual detection generates review suggestions. Automatic edits remain off.
 
@@ -8,14 +8,14 @@ The [compact caption box](docs/streaming-services.md#compact-caption-box) suppor
 
 **Read the line when it’s spoken.** NoSpoil helps subtitle editors find answers that appear on screen too early, split the cue at the spoken word and export a separate track. Viewers start with the original captions and can return to them with **Alt+O**.
 
-[![Download 0.8.2](https://img.shields.io/badge/download-0.8.2-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.2)
+[![Download 0.8.3](https://img.shields.io/badge/download-0.8.3-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.3)
 [![MIT license](https://img.shields.io/badge/license-MIT-42546e)](LICENSE)
 [![Sponsor @gorantlasadwik](https://img.shields.io/badge/Sponsor-%40gorantlasadwik-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/gorantlasadwik)
 [![Engine checks](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml/badge.svg)](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml)
 
 [Install](#install) · [Walkthrough](#walkthrough) · [Automatic lookup](#automatic-lookup) · [Detection results](#detection-results) · [Test evidence](#test-evidence) · [Build](#build) · [All releases](#all-releases)
 
-**0.8.2 adds a slower-CPU option to Windows Jobs.** Edit English subtitles and export a separate track. The editor can flag possible identity answers in 105 languages and highlight phrases you choose in other scripts. Original stays selected until you switch. Speech drafts and flags require review. Automatic timing remains unqualified.
+**0.8.3 adds a compact subtitle window and audio alignment.** Edit English subtitles and export a separate track. The editor can flag possible identity answers in 105 languages and highlight phrases you choose in other scripts. Original stays selected until you switch. Speech drafts and flags require review. Automatic timing remains unqualified.
 
 **What changed** · [Slower processors](#slower-processors) · [Editor search and support](#what-changed-in-081) · [Telugu speech results](#telugu-and-mixed-speech) · [Subtitle file compatibility](#automatic-lookup) · [Two two-hour runs](evidence/endurance-07.json) · [Real player and library tests](docs/compatibility.md) · [Earlier releases](#all-releases)
 
@@ -96,20 +96,22 @@ Download one package for the job you need. Windows archives are portable and uns
 
 | Download | Best for | Start here |
 | --- | --- | --- |
-| [Windows x64 desktop](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/NoSpoil-desktop-0.8.1.zip) | Editing local files, playback and CLI export | Extract the folder. Open `index.html` in Chrome or Edge, or run `NoSpoil.cmd`. |
-| [Local extension](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/NoSpoil-extension-0.8.1.zip) | Keeping the editor in Chrome or Edge | Load the extracted folder unpacked. The extension requests no site access. |
-| [Companion](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/NoSpoil-companion-0.8.1.zip) | Permitted video clocks and opt-in subtitle search | Load unpacked, open the toolbar action and follow the [permission guide](docs/companion.md). |
-| [Windows Jobs](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/NoSpoil-jobs-0.8.2.zip) | Batch work and optional local speech drafts | Install Python 3.13 and follow the [Jobs instructions](docs/offline/jobs-082.md). Weights are separate. |
+| [Windows x64 desktop](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-desktop-0.8.3.zip) | Editing local files, playback and CLI export | Extract the folder. Open `index.html` in Chrome or Edge, or run `NoSpoil.cmd`. |
+| [Local extension](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-extension-0.8.3.zip) | Keeping the editor in Chrome or Edge | Load the extracted folder unpacked. The extension requests no site access. |
+| [Companion](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-companion-0.8.3.zip) | Permitted video clocks and opt-in subtitle search | Load unpacked, open the toolbar action and follow the [permission guide](docs/streaming-services.md). |
+| [Windows Jobs](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-jobs-0.8.2.zip) | Batch work and optional local speech drafts | Install Python 3.13 and follow the [Jobs instructions](docs/offline/jobs-082.md). Weights are separate. |
 | [Debian 13 amd64 CLI](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/nospoil-cli_0.8.0_amd64.deb) | Inspecting and exporting on Linux | Verify first, then run `sudo apt install ./nospoil-cli_0.8.0_amd64.deb`. |
-| [Source and test evidence](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/NoSpoil-source-and-evidence.zip) | Reviewing or rebuilding this version | Extract the archive and follow [Build](#build). |
+| [Player SDK](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-player-0.8.3.zip) | Owned HTML players | Extract and open player.html. See [integration instructions](docs/player-owner.md). |
+| [Embed viewer](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-embed-0.8.3.pyz) | Permitted YouTube embeds | Run `python NoSpoil-embed-0.8.3.pyz` and open the printed address. |
+| [Source and test evidence](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-source-and-evidence.zip) | Reviewing or rebuilding this version | Extract the archive and follow [Build](#build). |
 
-[All 62 files in ten releases](docs/DOWNLOADS.md) were downloaded without sign-in and matched their staged copies byte for byte. [Release CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53150350396) passed on all three hosts. See the [local package record](evidence/packages-082.txt).
+[The 62 files through 0.8.2](docs/DOWNLOADS.md) were downloaded without sign-in and matched their staged copies byte for byte. [Historical release CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53150350396) passed on all three hosts. See the [local package record](evidence/packages-082.txt).
 
-**Verify downloads.** Get [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/SHA256SUMS.txt) from the same release. Compare the full hash before you open the file. A matching checksum checks integrity. The archives have no publisher signature.
+**Verify downloads.** Get [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/SHA256SUMS.txt) from the same release. Compare the full hash before you open the file. A matching checksum checks integrity. The archives have no publisher signature.
 
 ```powershell
-Get-FileHash .\NoSpoil-desktop-0.8.1.zip -Algorithm SHA256
-Select-String -Path .\SHA256SUMS.txt -Pattern 'NoSpoil-desktop-0.8.1.zip'
+Get-FileHash .\NoSpoil-desktop-0.8.3.zip -Algorithm SHA256
+Select-String -Path .\SHA256SUMS.txt -Pattern 'NoSpoil-desktop-0.8.3.zip'
 ```
 
 For a browser extension, visit `chrome://extensions` or `edge://extensions`, enable Developer mode, choose **Load unpacked** and select the directory containing `manifest.json`. The two extensions are separate. Install only the one you need.
@@ -149,7 +151,7 @@ When the track is missing, the extension ranks matches using available title, id
 
 [Publisher file test](evidence/caption-matrix-081.json) · Of 31 distinct Blender subtitle URLs, 28 parsed without an encoding choice and two more with a manually selected legacy encoding. The Persian track contained empty blocks starting at cue 49. The 30 files contained 1,855 parsed cues and generated no identity flags. There are no independent reveal labels for those files. Check spelling and edition yourself before using any converted copy. **Save original file** retains the original bytes for byte-based inputs. A compatible UTF-8 copy is a separate download.
 
-[Live search and download log](evidence/companion-live-081.txt) · [Source evaluation](research/subtitle-sources.md) · [Companion manual](docs/companion.md)
+[Live search and download log](evidence/companion-live-081.txt) · [Source evaluation](research/subtitle-sources.md) · [Companion manual](docs/streaming-services.md)
 
 Coverage depends on the title, release, language, catalog permissions and availability. For restricted streaming hosts, use the independent manual clock. It needs realignment after seeks and ad breaks. NoSpoil cannot access protected tracks or prevent another player’s earlier captions. When no track is available, Jobs can draft one from an authorized local recording. [A sparse 91-minute trial](evidence/film-06.txt) produced 12 cues across 65 regions. The 61 silent or missed regions make manual checking essential.
 
@@ -244,9 +246,11 @@ The following scenario and performance tables include earlier releases. See the 
 * The desktop and Local extension work offline. Projects, timing copies and exported reports can reveal viewing history. Use a private directory. Session recovery is opt-in. Delete saved copies separately.
 * Companion catalog search discloses the title, language and ordinary network metadata to external services. Optional model installation contacts the model host. Use only files and recordings you have permission to process.
 * If captions disappear, press **Alt+O**, switch back to the host’s native subtitles and seek to the start of the cue. Preserve the originals before upgrading. To remove a portable edition, close it and remove its folder. Remove unpacked extensions through the browser’s extensions page.
-* [Security reporting](SECURITY.md) · [Recovery and rollback](docs/testing.md) · [File and permission guide](docs/companion.md)
+* [Security reporting](SECURITY.md) · [Recovery and rollback](docs/testing.md) · [File and permission guide](docs/streaming-services.md)
 
 ## Build
+
+For **0.8.3** put the three verified 0.8.1 Desktop, Local extension and Companion ZIPs and the unchanged Jobs 0.8.2 ZIP in `build/` under their original filenames. Get them from [0.8.2](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.2). Run `python tools/release083.py` with Python 3.13. It rebuilds the workspace bundles and checks their pinned hashes before writing the six packages to `build/release-083/`. The instructions below describe the underlying engine build.
 
 The Windows build used Rust 1.101.0 with the GNU toolchain, Python 3.13 and Node 22. Run from the source root with the Windows GNU linker available. The first fetch and target install need a connection. Set the same path mapping for the public build to avoid putting a local Cargo directory into binaries.
 
@@ -291,6 +295,7 @@ Each tag contains the corresponding source snapshot, public evidence and install
 
 | Release | What changed | Checksums |
 | --- | --- | --- |
+| [0.8.3](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.3) | Compact captions, audio alignment, owner controls and multilingual review | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/SHA256SUMS.txt) |
 | [0.8.2](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.2) | Single-pass speech drafts in Jobs. Editor and extensions stay at 0.8.1. | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.2/SHA256SUMS.txt) |
 | [0.8.1](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.1) | Editor lookup, expanded player layouts and mixed numeric speech | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.1/SHA256SUMS.txt) |
 | [0.8.0](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.0) | Stale frame recovery, mixed speech margins, delayed PCM preview and context checks | [SHA-256](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.0/SHA256SUMS.txt) |
