@@ -1,11 +1,5 @@
 # NoSpoil
 
-[**NoSpoil 0.8.3**](docs/release-083.md) · [Resume here](STATUS.md) · [Extension audit](research/extension-audit.md) · [Player SDK](docs/player-owner.md) · [Test records](docs/proofs/)
-
-The [compact caption box](docs/streaming-services.md#compact-caption-box) supports local audio alignment and a floating SRT display. The owned HTML player has a native button beside Settings. [See the extension in real player toolbars](docs/streaming-services.md#actual-button-placement-on-authorized-players) with screenshots and measurements. [Twelve streaming services](docs/streaming-services.md) have browser menu entries, automatic subtitle lookup after opt-in and an independent caption window. These include YouTube Shorts, both Xstream domains and regional Prime Video links. No direct player integration is verified on these services. Multilingual detection generates review suggestions. Automatic edits remain off.
-
-[![Owner player in Chromium](docs/proofs/chromium-native-player.png)](docs/player-owner.md)
-
 **Read the line when it’s spoken.** NoSpoil helps subtitle editors find answers that appear on screen too early, split the cue at the spoken word and export a separate track. Viewers start with the original captions and can return to them with **Alt+O**.
 
 [![Download 0.8.3](https://img.shields.io/badge/download-0.8.3-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.3)
@@ -13,11 +7,29 @@ The [compact caption box](docs/streaming-services.md#compact-caption-box) suppor
 [![Sponsor @gorantlasadwik](https://img.shields.io/badge/Sponsor-%40gorantlasadwik-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/gorantlasadwik)
 [![Engine checks](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml/badge.svg)](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml)
 
+**[Download Companion for Chrome or Edge](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-companion-0.8.3.zip)** · **[Download Windows desktop](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-desktop-0.8.3.zip)** · [All v0.8.3 downloads](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.3)
+
 [Install](#install) · [Walkthrough](#walkthrough) · [Automatic lookup](#automatic-lookup) · [Detection results](#detection-results) · [Test evidence](#test-evidence) · [Build](#build) · [All releases](#all-releases)
 
-**0.8.3 adds a compact subtitle window and audio alignment.** Edit English subtitles and export a separate track. The editor can flag possible identity answers in 105 languages and highlight phrases you choose in other scripts. Original stays selected until you switch. Speech drafts and flags require review. Automatic timing remains unqualified.
+## What changed in 0.8.3
 
-**What changed** · [Slower processors](#slower-processors) · [Editor search and support](#what-changed-in-081) · [Telugu speech results](#telugu-and-mixed-speech) · [Subtitle file compatibility](#automatic-lookup) · [Two two-hour runs](evidence/endurance-07.json) · [Real player and library tests](docs/compatibility.md) · [Earlier releases](#all-releases)
+**Floating captions.** Extract Companion, open the Chrome or Edge extensions page, enable Developer mode and choose **Load unpacked**. Select the folder containing `manifest.json`. Open NoSpoil on the video tab, choose **Open SRT / VTT** or opt in to **Search by tab title**, then select **Float captions**.
+
+| Companion in Chromium | Companion in Edge |
+| --- | --- |
+| ![Compact subtitle controls in Chromium](docs/proofs/chromium-caption-box.png) | ![Compact subtitle controls in Edge](docs/proofs/edge-caption-box.png) |
+
+**Streaming services.** The [12-service guide](docs/streaming-services.md) covers YouTube and Shorts, JioHotstar, Netflix, Prime Video, ZEE5, JioCinema, SonyLIV, Airtel Xstream Play, aha, hoichoi, Sun NXT and MX Player. These services use an independent caption window. Turn off the service’s CC manually, match the clock and resync after pauses, ads or seeks. Direct placement beside Settings remains unverified on these services.
+
+**Audio sync.** Compare a permitted WAV excerpt with the subtitles or use 40 seconds of audio from an authorized same-origin player. Review the proposed offset before applying it. The [Chromium and Edge checks](docs/proofs/caption-box.txt) recovered delays of +1,200 ms and −700 ms on local fixtures and rejected silence. A fixed offset cannot correct changing drift.
+
+**Player integration.** The [owner SDK](docs/player-owner.md) places a button next to Settings on an owned HTML player. Owners can enable a temporary subtitle switch that restores the original track on Alt+O or a lost connection. See [toolbar screenshots and measurements](docs/streaming-services.md#actual-button-placement-on-authorized-players).
+
+[![NoSpoil beside Settings on the owned HTML player](docs/proofs/chromium-native-player.png)](docs/player-owner.md)
+
+**Multilingual review.** The editor flags possible identity answers in 105 languages and now suppresses repeated alerts. Review suggestions before exporting. Automatic spoiler retiming stays off.
+
+[Release notes](docs/release-083.md) · [Download verification](docs/DOWNLOADS.md) · [Test records](docs/proofs/) · [Extension audit](research/extension-audit.md) · [Project status](STATUS.md)
 
 ## A three-second spoiler
 
@@ -105,7 +117,7 @@ Download one package for the job you need. Windows archives are portable and uns
 | [Embed viewer](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-embed-0.8.3.pyz) | Permitted YouTube embeds | Run `python NoSpoil-embed-0.8.3.pyz` and open the printed address. |
 | [Source and test evidence](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-source-and-evidence.zip) | Reviewing or rebuilding this version | Extract the archive and follow [Build](#build). |
 
-[The 62 files through 0.8.2](docs/DOWNLOADS.md) were downloaded without sign-in and matched their staged copies byte for byte. [Historical release CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53150350396) passed on all three hosts. See the [local package record](evidence/packages-082.txt).
+All [eight v0.8.3 downloads](docs/DOWNLOADS.md) matched their staged copies byte for byte without sign-in. [Historical release CI](https://github.com/gorantlasadwik/NoSpoil/actions/runs/53150350396) passed on all three hosts. See the [local package record](evidence/packages-082.txt).
 
 **Verify downloads.** Get [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/SHA256SUMS.txt) from the same release. Compare the full hash before you open the file. A matching checksum checks integrity. The archives have no publisher signature.
 

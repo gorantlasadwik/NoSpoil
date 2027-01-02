@@ -1,8 +1,25 @@
 # Published download verification
 
+The [v0.8.3 release](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.3) adds eight verified files, bringing the total to 70 files across 11 releases.
+
 On 1 January 2027, all 62 manually uploaded assets across ten releases were downloaded again without a GitHub sign-in. Each file matched the staged release byte for byte. The total was 44,974,990 bytes. GitHub’s generated source tarballs and ZIPs are separate. The [public download log](download-check.txt) records the byte counts.
 
 To check a download, compare the entire SHA-256 value with the output of `Get-FileHash -Algorithm SHA256 -LiteralPath ./filename.zip` in PowerShell, `sha256sum filename.zip` on Linux or `shasum -a 256 filename.zip` on macOS. A checksum is an integrity check. The archives are unsigned.
+
+## [v0.8.3](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.3)
+
+All eight public downloads matched the staged files byte for byte without authentication. Jobs remains at 0.8.2. [Tagged source](https://github.com/gorantlasadwik/NoSpoil/tree/v0.8.3) · [Release notes](release-083.md) · [Caption checks](proofs/caption-box.txt)
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [NoSpoil-companion-0.8.3.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-companion-0.8.3.zip) | 290,479 | `2c21b7832ca9ba6b39ad0ffe42a00683a6f0b062fcc254653b2b284143526230` |
+| [NoSpoil-desktop-0.8.3.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-desktop-0.8.3.zip) | 714,626 | `354ebe4bb9015098ead640725be85277c732f31c26ce8a7fb18861cae31b5d91` |
+| [NoSpoil-embed-0.8.3.pyz](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-embed-0.8.3.pyz) | 218,685 | `04f991e0bcbeee193011f391c83a7ac20073b11f1e8787e41d5851ea1d05261d` |
+| [NoSpoil-extension-0.8.3.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-extension-0.8.3.zip) | 282,833 | `3c11eecd3cfd73bef5d26d8680252e080bc58cc9bde61a10a3d4fb155038cc39` |
+| [NoSpoil-jobs-0.8.2.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-jobs-0.8.2.zip) | 467,369 | `9345b779ed85a7619f44894160b8bc44158ce5c567b3583b0fceb6a2d782cc1a` |
+| [NoSpoil-player-0.8.3.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-player-0.8.3.zip) | 258,258 | `ab97f0f2b2dfae611da78a65f29b359c2587e8c1f08ab826f49affbab0a2baaa` |
+| [NoSpoil-source-and-evidence.zip](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/NoSpoil-source-and-evidence.zip) | 6,534,006 | `093e39472b5a59e4d6c05efc282e596a02606c7236c0b6e1d1f0890553d4c413` |
+| [SHA256SUMS.txt](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.3/SHA256SUMS.txt) | 648 | `6d8ebf90c7cd29c49bf04c1b99a213d4173dcc45137b2b586906064765891889` |
 
 ## [v0.8.2](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.2)
 
