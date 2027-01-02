@@ -13,7 +13,7 @@
 
 ## YouTube in the local build
 
-[Connect an authorized watch page or Short](docs/youtube-session.md) to follow playback directly and review available captions. The optional NS button sits beside Settings when the player exposes that control. Audio analysis requires separate permission. See the [watch and Shorts results](docs/proofs/youtube-session.txt) for what was tested on real videos and what used controlled players.
+[Connect an authorized watch page or Short](docs/youtube-session.md) to follow playback directly and review available captions. The optional NS button sits beside Settings when the player exposes that control. Shorts can show NS beside More actions. Windows Sync includes local Whisper Tiny speech review with separate audio permission. The watch-page transcript fallback requires a readable transcript. [Live adapter results](docs/proofs/youtube-adapter.txt) distinguish YouTube captions, speech estimates and controlled test cues.
 
 ## Windows Sync in the local build
 

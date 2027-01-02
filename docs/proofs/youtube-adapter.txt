@@ -1,0 +1,59 @@
+YouTube direct adapter · 2 January 2027
+Real signed-out NASA playback with temporary installations and new browser profiles.
+NASA's Mission Control of the Future https://www.youtube.com/watch?v=qwL3u2PcwuA
+What is a "Short Stack" Rocket? https://www.youtube.com/shorts/dQ9NDe3BaEk
+Video and audio credit NASA. No endorsement implied.
+
+The watch player showed NS directly before its visible Settings button. The
+Short exposed a hidden gear and a visible More actions menu. The native Shorts
+view placed NS before More actions. Real clicks changed the pressed state and
+Stop removed the button. All caption rows below came from the visible transcript
+panel. End times are estimates. The signed-out CC overlay exposed no lines here.
+With explicit consent, the new Short fallback opened the same video ID in the
+same tab in standard watch view. That view had a gear and transcript.
+
+Speech counts are nonempty Whisper results on real audio. Audio samples are
+100 ms analyzer readings. No dialogue, audio or caption contents were retained
+in this proof. A marker means a synthetic two-cue test subtitle was supplied
+after the native CC check. Flags count frames showing a warning, not unique
+spoilers. They cannot establish that a NASA clip contained a reveal. The
+separate synthetic voice check sends a known question and answer through the
+video-to-Whisper path, then asserts that the speech detector raised a warning.
+
+Initial failures: Shorts had no active attribute on the playing renderer and
+hid the normal settings control. The watch transcript used a new element name.
+Windows dictation returned no usable results. The first Whisper CLI call
+suppressed stdout with piped input. Controlled audio isolated that failure.
+The final voice test waits for the companion to reload after navigation.
+
+Chromium direct controls before adding the optional Shorts switch
+Bundle 25510ad68c94dcdeeb5571f0c9fe54d07e2b6885c23e738900995120966cb12a
+chromium 156.0.8078.4
+{"kind": "watch", "url": "https://www.youtube.com/watch?v=qwL3u2PcwuA", "buttons": 1, "rect": [38, 38], "gear": true, "anchor": null, "toggle": true, "clock": true, "removed": true, "transcriptRows": 21, "imported": 21, "signals": {"samples": 116, "audible": 114, "speech": 3, "lines": 0, "tracks": 1, "flags": 0}}
+{"kind": "short", "url": "https://www.youtube.com/shorts/dQ9NDe3BaEk", "buttons": 1, "rect": [46, 46], "gear": false, "anchor": "More actions", "toggle": true, "clock": true, "removed": true, "transcriptRows": 0, "imported": 0, "marker": true, "signals": {"samples": 179, "audible": 177, "speech": 4, "lines": 0, "tracks": 0, "flags": 55}}
+
+Chromium final --only-short --switch
+Bundle 7de9e306f972c9d78685e7cbb6193d2cf067561075f10d1e34b0834b7b2f725a
+chromium 156.0.8078.4
+{"kind": "short", "url": "https://www.youtube.com/shorts/dQ9NDe3BaEk", "switched": true, "buttons": 1, "rect": [38, 38], "gear": true, "anchor": null, "toggle": true, "clock": true, "removed": true, "transcriptRows": 13, "imported": 13, "signals": {"samples": 112, "audible": 110, "speech": 3, "lines": 0, "tracks": 1, "flags": 0}}
+
+Edge final --edge
+Bundle 7de9e306f972c9d78685e7cbb6193d2cf067561075f10d1e34b0834b7b2f725a
+edge 159.0.4402.78
+{"kind": "watch", "url": "https://www.youtube.com/watch?v=qwL3u2PcwuA", "buttons": 1, "rect": [38, 38], "gear": true, "anchor": null, "toggle": true, "clock": true, "removed": true, "transcriptRows": 21, "imported": 21, "signals": {"samples": 130, "audible": 128, "speech": 3, "lines": 0, "tracks": 1, "flags": 0}}
+{"kind": "short", "url": "https://www.youtube.com/shorts/dQ9NDe3BaEk", "buttons": 1, "rect": [46, 46], "gear": false, "anchor": "More actions", "toggle": true, "clock": true, "removed": true, "transcriptRows": 0, "imported": 0, "marker": true, "signals": {"samples": 181, "audible": 179, "speech": 4, "lines": 0, "tracks": 0, "flags": 57}}
+
+Controlled regression · python tools/youtube_session_test.py --voice
+Setup 09264f219e30fedfc35b8db156e86138b278c3a70df2bdc852423ab5e9b6d2da
+chromium 156.0.8078.4
+"fixture"
+PASS track import, local reveal flag and quiet audio onset
+PASS synthetic speech recognized and flagged as spoken reveal through video, local helper and companion
+"PASS watch: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+"PASS Short and live CC: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+edge 159.0.4402.78
+"fixture"
+PASS track import, local reveal flag and quiet audio onset
+PASS synthetic speech recognized and flagged as spoken reveal through video, local helper and companion
+"PASS watch: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+"PASS Short and live CC: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"

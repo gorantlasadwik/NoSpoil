@@ -11,6 +11,9 @@ for folder in ("companion","clock"):
             assert Path(n).name==n and ":" not in n
             files[folder+"/"+n]=source.read(n)
 files["clock/clock.md"]=files["SETUP.md"]
+from sync_speech import payload
+for asset,content in payload(build):
+    files["clock/"+asset]=content
 # Dedicated native edition. The ordinary Companion keeps this permission optional.
 manifest=json.loads(files["companion/manifest.json"])
 manifest["optional_permissions"].remove("nativeMessaging")

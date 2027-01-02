@@ -1,4 +1,4 @@
-// Read-only Windows media-session clock. No audio, playback commands, server or disk log.
+// Read-only Windows media clock and opt-in local speech review. No playback commands or logs.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -121,6 +121,9 @@ static partial class NoSpoilClock {
         if(data.Length!=n)return 2;
         var request=Json.Deserialize<Dictionary<string,string>>(new UTF8Encoding(false,true).GetString(data));
         if(!Providers.Contains(request["service"]))return 2;
+        if(request.Count==3&&request["service"]=="YouTube"&&request.ContainsKey("speech")&&
+           id=="llbdogkbjcpimbcifdcbbbfdcfhgmcdl"&&Registered(request["browser"],id))
+            return Speech(input,output,request["speech"]);
         string caption;
         ControlReader reader=null;
         if(request.TryGetValue("controls",out caption)){

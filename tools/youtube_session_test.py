@@ -1,7 +1,24 @@
 """Intercepted, owned watch and Shorts players. No requests leave the fixture."""
 from clock_public import activate,setup,root,run,clean,sync_playwright
 import clock_public as public
-import hashlib,subprocess,sys
+import hashlib,subprocess,sys,base64,io,wave
+def voice():
+    script="""Add-Type -AssemblyName System.Speech
+$s=New-Object System.Speech.Synthesis.SpeechSynthesizer
+$f=New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000,[System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen,[System.Speech.AudioFormat.AudioChannel]::Mono)
+$m=New-Object System.IO.MemoryStream
+$s.SetOutputToAudioStream($m,$f)
+$s.Speak('Who is the killer? It was my father.')
+$s.Dispose()
+[Convert]::ToBase64String($m.ToArray())"""
+    data=base64.b64decode(subprocess.check_output(['powershell.exe','-NoProfile','-Command',script]))
+    speech=data
+    result=io.BytesIO()
+    with wave.open(result,"wb") as dst:
+        dst.setparams((1,2,16000,0,"NONE",""))
+        dst.writeframes((bytes(16000)+speech+bytes(18000)+speech).ljust(640000,b'\0'))
+    return base64.b64encode(result.getvalue()).decode()
+
 from playwright.sync_api import expect
 
 html="""<!doctype html><title>Original test film - YouTube</title>
@@ -76,10 +93,25 @@ def case(ctx,cdp,name,unused):
         page.evaluate('v.playbackRate=1.5;v.play()')
         panel.wait_for_function("()=>clock>9.3&&remote.sample.rate===1.5")
         if not short:expect(panel.locator("#caption")).to_have_text("After seek")
+        if not short and "--voice" in sys.argv:
+            speech=voice()
+            panel.evaluate("""()=>{const review=ytReview;window.voiceFlag=false;
+              ytReview=(r,line,source)=>{
+               review(r,line,source);
+               if(source==='speech'&&$('ytFinding').textContent.includes('spoken reveal'))window.voiceFlag=true
+              }
+            }""")
+            page.evaluate("""async s=>{v.pause();v.playbackRate=1;
+              const bytes=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+              v.src=URL.createObjectURL(new Blob([bytes],{type:"audio/wav"}));await v.play()}""",speech)
+            panel.wait_for_function("()=>remote?.speech?.length>0",timeout=17000)
+            panel.wait_for_function("()=>remote?.speech?.some(row=>/killer|father/i.test(row.text))",timeout=12000)
+            panel.wait_for_function("()=>window.voiceFlag",timeout=11000)
+            print("PASS synthetic speech recognized and flagged as spoken reveal through video, local helper and companion")
         if short:page.evaluate('history.pushState({},"","/shorts/lmnopqrstuv")')
         else:panel.click("#stop")
         expect(btn).to_have_count(0)
-        panel.wait_for_function("()=>!remote&&!raw")
+        panel.wait_for_function("()=>typeof remote!=='undefined'&&typeof raw!=='undefined'&&!remote&&!raw")
         return "PASS "+("Short and live CC" if short else "watch")+": opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
     except Exception:
         print(panel.evaluate("[$('notice').textContent,$('ytStatus').textContent,$('ytTrack').textContent,$('ytFinding').textContent,$('state').textContent,reviewFlags]"))

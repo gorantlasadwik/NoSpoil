@@ -1,3 +1,20 @@
+## Resume here · Live YouTube adapter and offline speech
+
+[Setup](docs/youtube-session.md) · [Click, transcript and speech evidence](docs/proofs/youtube-adapter.txt). Source and proofs for main, no new release tag. GitHub v0.8.3 is an older package. Current unsigned Windows build under the Git checkout is build/NoSpoilSetup.exe. When upgrading, use the matching older installer to remove the prior helper first. The previous setup is retained locally as build/NoSpoilSetup-fe6ec00.exe.
+
+**Actual playback** — The signed-out NASA watch page showed one working NS button beside Settings and imported all 21 visible transcript rows. The Shorts player hid Settings, so NS appeared beside More actions. Playable audio produced local Whisper results in both. No native CC lines were exposed. Enabling the transcript option opened the same Short in standard watch view and imported all 13 rows with estimated end times. The watch and native Shorts controls and offline speech passed in both Chromium and Edge. The optional same-tab switch was tested in Chromium.
+
+**Voice** — The Windows Sync installer includes pinned whisper.cpp and the multilingual Tiny model. Audio is opt-in for each video and processed locally in short memory buffers. Both Chromium and Edge recognized a known synthesized question and answer and raised a spoken reveal warning. The signed-out Short also exercised a synthetic caption marker over real playback. This is functional evidence, not accuracy validation on movie dialogue. No test dialogue was saved from YouTube.
+
+**Remaining** — The adapter depends on visible player controls, transcript availability, locale and authorization. A watch-view switch can restart playback. The model can miss or invent text, especially on music, overlapping or mixed-language speech. Real ad transitions remain unverified. Do not claim 100% reliability, production accuracy or unconditional capture. The previous eleven services are unchanged. See the setup guide for pinned build dependencies. Older local-only notes below are historical.
+
+| Local file | SHA-256 |
+| --- | --- |
+| NoSpoilSetup.exe | `09264f219e30fedfc35b8db156e86138b278c3a70df2bdc852423ab5e9b6d2da` |
+| NoSpoil-companion-local.zip | `b69daf54923d272975a925722562f795aacbae626acc4fcf5fed4624ee44ab6a` |
+| NoSpoil-sync-local.zip | `7de9e306f972c9d78685e7cbb6193d2cf067561075f10d1e34b0834b7b2f725a` |
+| NoSpoil-clock-local.zip | `1a39b3486da83918c01bdcb970373f550f9b4b9c2bb70b290d9246e52c694e80` |
+
 ## Resume here · YouTube watch and Shorts after v0.8.3
 
 [Usage](docs/youtube-session.md) · [Evidence](docs/proofs/youtube-session.txt). Local only. No publication or production claim. Use the unsigned build/NoSpoilSetup.exe under the Git checkout, or the standalone Companion ZIP. Keep the old build/NoSpoilSetup-f05eac1.exe for uninstalling the previous setup.

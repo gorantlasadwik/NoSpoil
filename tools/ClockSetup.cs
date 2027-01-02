@@ -115,7 +115,7 @@ static class SetupApp {
                     var green=Color.FromArgb(146,239,205);
                     var title=new Label{Text="NoSpoil",Left=24,Top=18,Width=510,Height=48,Font=new Font("Segoe UI",20,FontStyle.Bold),ForeColor=green};
                     var text=new Label{Left=26,Top=76,Width=509,Height=127,
-                        Text="Install the extension files and connect the local playback helper to Chrome and Edge for this Windows account.\n\nIf Windows has no media clock, NoSpoil checks the matching window’s visible playback controls via accessibility. No audio is recorded. Load the extension once in your browser."};
+                        Text="Install the extension files and connect the local playback helper to Chrome and Edge for this Windows account.\n\nIf Windows has no media clock, NoSpoil checks the matching window’s visible playback controls via accessibility. Optional YouTube audio review uses memory only. Load the extension once."};
                     var path=new TextBox{Left=26,Top=214,Width=506,ReadOnly=true,Text=Companion};
                     var install=new Button{Text="Install",Left=26,Top=254,Width=178,Height=43,FlatStyle=FlatStyle.Flat,ForeColor=form.BackColor,BackColor=green};
                     var copy=new Button{Text="Copy folder path",Left=218,Top=254,Width=164,Height=43,FlatStyle=FlatStyle.Flat,Enabled=false};
