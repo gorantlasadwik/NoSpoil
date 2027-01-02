@@ -25,6 +25,7 @@ for n in ("companion.js","companion.html","companion.css","align.js","open.js","
     assert files["companion/"+n]==Path("web/companion",n).read_bytes()
 assert files["clock/NoSpoilClock.exe"]==(build/"NoSpoilClock.exe").read_bytes()
 assert files["clock/NoSpoilClock.cs"]==Path("tools/NoSpoilClock.cs").read_bytes()
+assert files["clock/ControlClock.cs"]==Path("tools/ControlClock.cs").read_bytes()
 with zipfile.ZipFile(build/"NoSpoil-embed-local.pyz") as embed:
     assert embed.read("align.js")==files["companion/align.js"]
     for n in ("index.html","clock.js","viewer.js"):

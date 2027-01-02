@@ -12,7 +12,7 @@ using Windows.Media.Control;
 using Session = Windows.Media.Control.GlobalSystemMediaTransportControlsSession;
 using Manager = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager;
 
-static class NoSpoilClock {
+static partial class NoSpoilClock {
     const string Host = "org.nospoil.clock";
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer {MaxJsonLength=4096};
     static readonly string Folder = AppDomain.CurrentDomain.BaseDirectory;
@@ -121,6 +121,14 @@ static class NoSpoilClock {
         if(data.Length!=n)return 2;
         var request=Json.Deserialize<Dictionary<string,string>>(new UTF8Encoding(false,true).GetString(data));
         if(!Providers.Contains(request["service"]))return 2;
+        string caption;
+        ControlReader reader=null;
+        if(request.TryGetValue("controls",out caption)){
+            if(request.Count!=5||String.IsNullOrWhiteSpace(caption)||caption.Length>300)return 2;
+            request.Remove("controls");
+            if(caption!=request["tab"]&&(request["service"]!="YouTube"||
+               Regex.Replace(caption,@"^\(\d+\)\s*|\s*-\s*YouTube$","",RegexOptions.IgnoreCase).Trim()!=request["tab"]))return 2;
+        }
         string browser;
         if(request.Count==4 && request.TryGetValue("browser",out browser)){
             if((browser!="edge"&&browser!="chrome")||!Registered(browser,id))return 2;
@@ -134,22 +142,39 @@ static class NoSpoilClock {
         string title=Key(request["title"]),tab=Key(request["tab"]);
         string service=request["service"];
         if(title.Length<2||tab.Length<2)return 2;
+        if(caption!=null)reader=new ControlReader(browser,caption);
         // A closed native messaging port must stop the clock even during an OS call.
         var quit=new Thread(()=>{try{input.ReadByte();}catch{}Environment.Exit(0);});
         quit.IsBackground=true;quit.Start();
-        var task=Manager.RequestAsync().AsTask();
-        if(!task.Wait(3000))return 3;
-        var manager=task.Result;
+        Manager manager=null;
+        try{
+            var task=Manager.RequestAsync().AsTask();
+            if(task.Wait(1800))manager=task.Result;
+        }catch(Exception){}
+        if(manager==null&&reader==null)return 3;
         Session selected=null;
         var grace=System.Diagnostics.Stopwatch.StartNew();
+        bool usingControls=false;
         for(;;){
-            var sessions=manager.GetSessions();
+            IReadOnlyList<Session> sessions=manager==null?new Session[0]:manager.GetSessions();
             if(sessions.Count>16){Send(output,new {state="ambiguous"});return 0;}
             Session match=null;
             foreach(var s in sessions){
                 if(!Matches(s,browser,title,tab,service))continue;
                 if(match!=null){Send(output,new {state="ambiguous"});return 0;}
                 match=s;
+            }
+            if(reader!=null&&selected==null&&(match==null||Snapshot(match).state=="unavailable")&&
+               (usingControls||grace.ElapsedMilliseconds>=1100)){
+                var state=reader.Read();
+                if(state!=null){
+                    usingControls=true;
+                    grace.Restart();
+                    Send(output,state);Thread.Sleep(250);continue;
+                }
+                if(usingControls&&grace.ElapsedMilliseconds>3500){
+                    Send(output,new {state="unmatched"});return 0;
+                }
             }
             // Media metadata can arrive after the tab title or disappear briefly
             // during buffering. Never advance subtitles from the previous sample.
@@ -160,9 +185,9 @@ static class NoSpoilClock {
                 Send(output,new {state="waiting"});
                 Thread.Sleep(350);continue;
             }
-            selected=match;
             var sample=Snapshot(match);
-            if(sample.state=="unavailable"&&grace.ElapsedMilliseconds<5000)
+            if(sample.state=="playing"||sample.state=="paused")selected=match;
+            if(sample.state=="unavailable"&&grace.ElapsedMilliseconds<(reader==null?5000:20000))
                 sample.state="waiting";
             else if(sample.state=="playing"||sample.state=="paused")grace.Restart();
             Send(output,sample);

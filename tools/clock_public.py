@@ -72,10 +72,22 @@ def inspect(ctx,cdp,name,url):
                 if not playing() and isyt:
                     nodes=ax.send("Accessibility.getFullAXTree")["nodes"]
                     result["unavailableUI"]=any(re.search(r"video unavailable|sign in to confirm|isn.t available|playback error|this video is private",str(n.get("name",{}).get("value","")),re.I) for n in nodes if not n.get("ignored"))
+            if isyt:
+                for _ in range(12):
+                    if playing():break
+                    page.wait_for_timeout(500)
+                page.wait_for_timeout(800)
             result["playingUI"]=playing()
             ax.detach()
         panel=activate(ctx,cdp,page)
         result["activated"]=True
+        if isyt:
+            panel.evaluate("""async()=>{window.diff=[];const initial=await chrome.tabs.get(tabId);
+              chrome.tabs.onUpdated.addListener((id,c,t)=>{if(id===tabId&&
+                (c.status==='loading'||initial.url!==t.url||initial.title!==t.title)){
+                const equalTitle=initial.title.replace(/^[^a-z0-9]+/i,'')===t.title?.replace(/^[^a-z0-9]+/i,'');
+                window.diff.push({load:c.status==='loading',url:initial.url!==t.url,title:initial.title!==t.title,equalTitle})
+              }})}""")
         if not isyt and "play" not in controls:
             result["status"]="no exposed player"
             return result
@@ -84,6 +96,7 @@ def inspect(ctx,cdp,name,url):
         text="\n\n".join(f"{i+1}\n{stamp(2*i)} --> {stamp(2*i+2)}\nMarker {i}" for i in range(9))
         panel.set_input_files("#file",dict(name="timing.srt",mimeType="text/plain",buffer=text.encode()))
         panel.wait_for_function("()=>remote?.sample?.state==='playing'",timeout=11000 if isyt or name=="Netflix" else 3600)
+        result["source"]=panel.evaluate("remote.estimated?'estimate':remote.measured?'timeline':'session'")
         panel.click("#show")
         a=panel.evaluate("clock")
         panel.wait_for_function("t=>clock>t+.6",arg=a)
@@ -105,7 +118,26 @@ def inspect(ctx,cdp,name,url):
             page.keyboard.press("k")
             panel.wait_for_function("()=>remote?.sample?.state==='playing'")
             result["resumed"]=True
-        result["status"]="PASS"
+        if name=="Netflix" and result["source"]=="estimate":
+            panel.fill("#anchorTime","7")
+            panel.click("#anchorClock")
+            panel.wait_for_function("()=>clock>=7&&clock<9")
+            page.bring_to_front()
+            page.mouse.move(410,320)
+            ax=ctx.new_cdp_session(page)
+            assert playback_button(ax,page,"Pause")
+            panel.wait_for_function("()=>remote?.sample?.state==='paused'")
+            paused=panel.evaluate("clock")
+            page.wait_for_timeout(550)
+            assert abs(panel.evaluate("clock")-paused)<.15
+            result["held"]=round(paused,2)
+            expect(panel.locator("#caption")).to_have_text("Marker "+str(int(paused//2)))
+            assert playback_button(ax,page)
+            panel.wait_for_function("a=>remote?.sample?.state==='playing'&&clock>a+.3",arg=paused)
+            ax.detach()
+            result["resumed"]=True
+            result["status"]="PASS relative clock only"
+        else:result["status"]="PASS"
     except (Error,AssertionError,StopIteration) as err:
         result["status"]=type(err).__name__
         network=re.search(r"net::ERR_[A-Z_]+",str(err))
@@ -113,6 +145,8 @@ def inspect(ctx,cdp,name,url):
         if panel and not panel.is_closed():
             result["note"]=panel.locator("#clockStatus").text_content()[:100]
             result["state"]=panel.locator("#state").text_content()[:40]
+            if isyt:result["changes"]=panel.evaluate("window.diff?.slice(-3)")
+            result["changedTab"]=panel.locator("#notice").text_content().startswith("Tab changed")
     finally:
         if panel and not panel.is_closed():panel.close()
         if not page.is_closed():page.close()
@@ -137,6 +171,10 @@ def run(pw,engine):
             if "--preview" in sys.argv:targets["Netflix"]=pages["Netflix"]
             if "--retry" in sys.argv:
                 targets={"YouTube API demo":targets["YouTube API demo"],"Netflix":pages["Netflix"],"MX Player":"https://www.mxplayer.in/"}
+            if "--settled" in sys.argv:targets={n:u for n,u in targets.items() if "demo" not in n}
+            if "--tears" in sys.argv:targets={"YouTube Tears of Steel":pages["YouTube"]}
+            if "--control-check" in sys.argv:targets={"Netflix":pages["Netflix"],"YouTube Tears of Steel":pages["YouTube"]}
+            if "--netflix" in sys.argv:targets={"Netflix":pages["Netflix"]}
             for name,url in targets.items():
                 print(json.dumps(inspect(ctx,cdp,name,url)),flush=True)
         finally:ctx.close()

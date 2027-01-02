@@ -1,3 +1,24 @@
+## Resume here · Windows playback fallback after v0.8.3
+
+[Install](docs/clock.md) · [Public proof](docs/proofs/control-public.txt) · [Controlled checks](docs/proofs/control-routes.txt) · [GitHub comparison and limitations](research/toolbar-local.md). All changes remain local. Earlier checkpoints below describe older builds.
+
+**Use** — Open the unsigned build/NoSpoilSetup.exe in the Git checkout. Click Install, then Copy folder path and use Load unpacked once in Chrome or Edge developer mode. If upgrading the immediately preceding setup, close NoSpoil and use build/NoSpoilSetup-78a773f.exe to remove that installation first. Open NoSpoil on the selected video tab and load an SRT or VTT or an authorized search result. Switch off Auto-sync to opt out. No commands or audio files.
+
+**Behavior** — All 12 service families try Windows media timing first. Without a usable session, the helper can follow a visible, uniquely matched browser window via Windows accessibility. An accessible timeline supplies position and seeks. With only Play and Pause, Estimated mode counts from connection at 1×. Enter the current seconds and choose Match position to correct it, including after seeks. Keep the player controls visible. No additional extension permissions or site injection.
+
+**Verified** — Signed-out Netflix preview in Chromium and Edge advanced, held the expected test caption on pause and resumed in Estimated mode. The Netflix test pinned a synthetic reference at seven seconds. It did not establish absolute alignment. Real YouTube playback passed with a Windows session in Chromium and on two Edge videos after allowing the page to settle. Edge playback was intermittent. The first run advanced then timed out. An isolated retry detected a tab change and another lost the clock. All 36 no-session checks and all 36 media-session checks passed on 18 controlled URL variants across 12 service families, with temporary registrations removed. The other ten have no new production playback evidence.
+
+**Remaining** — No access to the true time or speed on button-only players. Missing or localized controls, background tabs, duplicate controls, a stale slider and title changes can prevent following. The original input range published a stale accessibility value on seek. A changing ARIA seconds slider passed and a frozen playing slider now disconnects. Seek accuracy with stale paused controls remains unconfirmed. Next work is supporting more explicit localized timing formats and testing permitted providers with a real visible seek bar. Avoid inferring time from a percentage. Keep publication on hold. No production or 95% claim.
+
+| Local file | SHA-256 |
+| --- | --- |
+| NoSpoilSetup.exe | `8344dafb5313907f973824986b93aa47ced7d96e74c6ef03ddd2a9393b7942f0` |
+| NoSpoil-sync-local.zip | `20ffdbfe9aaa6cb2725c9a6d51661c6965e62aad8feb0582c3675f06447cb9ac` |
+| NoSpoil-clock-local.zip | `5fadb4c9c0639c1583a456991afc3da6effb37f15c4cf07117e118e1c0de7101` |
+| NoSpoil-companion-local.zip | `a8496b3b37fbc790660592cb92b63a12b91b1dfdeec3262979f47c2920e57e5f` |
+| NoSpoil-desktop-local.zip | `4664578148a7600423cabbdd1c3680b16dfbecffec552895dfec52f1830dd55b` |
+| NoSpoil-extension-local.zip | `1a44f6fea83460b0489a724c5c5c4fa84dc3873726b9229756dbd9af08fa1b42` |
+
 ## Resume here · Windows setup and live playback after v0.8.3
 
 [Setup](docs/clock.md) · [Live results](docs/proofs/setup-public.txt) · [Controlled checks](docs/proofs/setup-routes.txt). This work is local. GitHub v0.8.3 remains unchanged.

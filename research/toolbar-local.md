@@ -1,3 +1,13 @@
+## Windows playback fallback after v0.8.3
+
+[Current setup](../docs/clock.md) · [Test coverage](../STATUS.md). Older instructions below apply to earlier local builds.
+
+The [subtitle-sync-for-netflix source](https://raw.githubusercontent.com/parryd/subtitle-sync-for-netflix/main/content.js) reads the video element when playback updates and applies the user's offset. [VideoSync](https://raw.githubusercontent.com/rileylitchfield/VideoSync/main/content.js) tracks current position and pause state separately. Their dependence on direct video access means neither implementation meets NoSpoil's independent companion requirement for these services. No third-party source was incorporated.
+
+The extension sends the tab caption only to its registered local helper. The helper first matches Windows media sessions. If no usable session has been selected, it can match the exact document title inside a visible Chrome or Edge window from the requested browser. Windows UI Automation supplies visible button labels and slider values. The helper does not activate controls. It accepts one unambiguous English play/pause action, and uses a slider only with an elapsed/total time pair or a named seconds scale. It refuses to interpret a percentage as seconds. Only timing and state travel back. No extra manifest permissions, site scripts, audio recording, images or page-text logs.
+
+A slider can be rounded, hidden or stale. An early native HTML range fixture stayed at 3.9 seconds through a seek to 9. Its programmatic value and Windows accessibility value diverged. A changing ARIA slider exposed the new position. The companion now drops a playing timeline if it remains unchanged for over 1.7 seconds. A stale value during pause may still need manual correction. A single button cannot tell us the absolute time, speed, buffering or ad position. Estimated mode is labeled explicitly. After missing controls the companion stops or waits for a measured clock. A title match cannot distinguish two different videos with identical metadata in the same tab.
+
 ## Resume here · Windows auto-sync after v0.8.3
 
 [Setup](../docs/clock.md) · [Browser to native host proof](../docs/proofs/clock-roundtrip.txt). The local package is build/NoSpoil-sync-local.zip under the Git checkout. GitHub v0.8.3 is unchanged. The older checkpoints below describe earlier builds.

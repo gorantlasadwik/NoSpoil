@@ -17,8 +17,12 @@
 <small id="clockInstall">Run NoSpoilSetup.exe once and choose Install. Load the installed Windows Sync extension in Chrome or Edge.</small>
 <small>The helper matches this title to Windows playback locally. No audio upload or administrator access is needed.</small></details></div>
 <label class="clockChoice"><input type="checkbox" id="autoClock"> Auto-sync when subtitles load on these 12 services</label>
-<small id="clockStatus" role="status"></small></div>
-<small id="ccTip" hidden>Turn off player CC. The Windows helper follows playback without recording audio. No WAV needed.</small>
+<small id="clockStatus" role="status"></small>
+<div id="estimateTools" hidden>
+<label>Current player position (seconds) <input type="number" min="0" max="864000" step="0.1" value="0" id="anchorTime"></label>
+<button type="button" id="anchorClock">Match position</button>
+</div></div>
+<small id="ccTip" hidden>Turn off player CC. If the Windows clock is missing, the helper checks visible playback controls through Windows accessibility. No recording.</small>
 <small id="quickPolicy"></small>
 <p id="quickStatus" role="status"></p>
 </section>

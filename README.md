@@ -13,7 +13,7 @@
 
 ## Windows Sync in the local build
 
-The [Windows installer](docs/clock.md) connects the helper to Chrome and Edge without terminal commands. Load the extension folder once. When subtitles load, Companion follows the matching Windows playback clock, including pauses and seeks. No audio file is required. See the [public playback checks](docs/proofs/setup-public.txt) and [controlled service tests](docs/proofs/setup-routes.txt). This installer is separate from the 0.8.3 downloads.
+The [Windows installer](docs/clock.md) connects the helper to Chrome and Edge without terminal commands. Load the extension folder once. When subtitles load, Companion follows the matching Windows playback clock. Without a media session, it checks the matching browser window for visible playback controls through Windows accessibility. A usable timeline supports seeks. When only Play and Pause are available, the clock counts from connection at 1×. Use **Match position** after joining mid-video or seeking. No audio file is required. See the [public playback checks](docs/proofs/control-public.txt) and [controlled service tests](docs/proofs/control-routes.txt). This installer is separate from the 0.8.3 downloads.
 
 ## What changed in 0.8.3
 

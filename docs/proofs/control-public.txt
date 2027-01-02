@@ -1,0 +1,49 @@
+Windows Sync fallback checks • 2 January 2027
+python tools/clock_public.py --control-check [--edge]
+Public Netflix title 81476453 and YouTube watch OHOpb2fS-cM.
+Fresh signed-out profiles. Toolbar extension activated after playback. Generated
+numbered two-second SRT markers. No site audio, native subtitles or accounts used.
+Windows Sync installed twice and removed with both registrations checked.
+Netflix preview had no matching session or readable timestamp. Estimated mode
+advanced on its own. The test entered a 7 s marker, clicked the visible Pause
+control, checked that the caption matched and stayed still, then resumed via Play.
+This tests response to playback controls. It cannot verify the actual movie time.
+YouTube used the media session. Pause, caption, five-second seek and resume checked.
+Edge retries include a tab change and a lost clock. Final --settled run allowed extra time
+for the Play button to change to Pause before activation. See individual results below.
+
+Setup 8344dafb5313907f973824986b93aa47ced7d96e74c6ef03ddd2a9393b7942f0
+PASS install, repeat install, two registrations and fixed ID
+edge 159.0.4402.78
+{"service": "Netflix", "http": 200, "controls": ["access", "captions", "play"], "clicked": true, "playingUI": true, "activated": true, "source": "estimate", "advanced": true, "held": 7.51, "resumed": true, "status": "PASS relative clock only"}
+{"service": "YouTube Tears of Steel", "http": 200, "controls": ["captions", "fullscreen", "play", "settings"], "clicked": true, "unavailableUI": false, "playingUI": false, "activated": true, "source": "session", "advanced": true, "status": "TimeoutError", "note": "", "state": "Manual clock"}
+PASS uninstall and cleanup
+
+Setup 8344dafb5313907f973824986b93aa47ced7d96e74c6ef03ddd2a9393b7942f0
+PASS install, repeat install, two registrations and fixed ID
+chromium 156.0.8078.4
+{"service": "Netflix", "http": 200, "controls": ["access", "captions", "play"], "clicked": true, "playingUI": true, "activated": true, "source": "estimate", "advanced": true, "held": 7.22, "resumed": true, "status": "PASS relative clock only"}
+{"service": "YouTube Tears of Steel", "http": 200, "controls": ["captions", "fullscreen", "play", "settings"], "clicked": true, "unavailableUI": false, "playingUI": false, "activated": true, "source": "session", "advanced": true, "paused": 4.0, "caption": true, "seek": 9.0, "resumed": true, "status": "PASS"}
+PASS uninstall and cleanup
+
+Additional Edge check fallback-edge-retry
+Setup 8344dafb5313907f973824986b93aa47ced7d96e74c6ef03ddd2a9393b7942f0
+PASS install, repeat install, two registrations and fixed ID
+edge 159.0.4402.78
+{"service": "YouTube Tears of Steel", "http": 200, "controls": ["captions", "fullscreen", "play", "settings"], "clicked": true, "unavailableUI": false, "playingUI": false, "activated": true, "source": "session", "advanced": true, "status": "AssertionError", "note": "", "state": "Manual clock", "changedTab": true}
+PASS uninstall and cleanup
+
+Additional Edge check fallback-edge-check
+Setup 8344dafb5313907f973824986b93aa47ced7d96e74c6ef03ddd2a9393b7942f0
+PASS install, repeat install, two registrations and fixed ID
+edge 159.0.4402.78
+{"service": "YouTube Tears of Steel", "http": 200, "controls": ["captions", "fullscreen", "play", "settings"], "clicked": true, "unavailableUI": false, "playingUI": false, "activated": true, "status": "TimeoutError", "note": "Playback clock lost.", "state": "Manual clock", "changes": [], "changedTab": false}
+PASS uninstall and cleanup
+
+Additional Edge check fallback-settled
+Setup 8344dafb5313907f973824986b93aa47ced7d96e74c6ef03ddd2a9393b7942f0
+PASS install, repeat install, two registrations and fixed ID
+edge 159.0.4402.78
+{"service": "YouTube Tears of Steel", "http": 200, "controls": ["captions", "fullscreen", "play", "settings"], "clicked": true, "unavailableUI": false, "playingUI": false, "activated": true, "source": "session", "advanced": true, "paused": 13.75, "caption": true, "seek": 18.75, "resumed": true, "status": "PASS"}
+{"service": "YouTube Me at the zoo", "http": 200, "controls": ["access", "captions", "fullscreen", "play", "settings"], "clicked": true, "unavailableUI": false, "playingUI": false, "activated": true, "source": "session", "advanced": true, "paused": 11.78, "caption": true, "seek": 16.78, "resumed": true, "status": "PASS"}
+PASS uninstall and cleanup

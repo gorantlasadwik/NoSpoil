@@ -1,0 +1,93 @@
+Local checks • 2 January 2027
+python tools/clock_roundtrip.py --dual --controls
+python tools/clock_roundtrip.py --dual
+18 routes × Chromium and Edge × two modes. Intercepted local pages only.
+First mode has no audio or media elements and uses Windows accessibility.
+The test verifies caption changes, pause, a 9 s seek and resumed playback.
+On Netflix duplicate buttons must hide captions. On ZEE5 a frozen playing
+timeline must disconnect. Labels are English. Slider exposes seconds via ARIA.
+Second mode uses a synthetic silent Windows media session with rate changes.
+
+Bundle 20ffdbfe9aaa6cb2725c9a6d51661c6965e62aad8feb0582c3675f06447cb9ac
+chrome 156.0.8078.4
+PASS chrome www.youtube.com YouTube no media session, accessible slider, pause, seek, resume
+PASS chrome www.hotstar.com JioHotstar no media session, accessible slider, pause, seek, resume
+PASS chrome www.netflix.com Netflix no media session, accessible slider, pause, seek, resume
+PASS chrome www.primevideo.com Prime Video no media session, accessible slider, pause, seek, resume
+PASS chrome www.aha.video aha no media session, accessible slider, pause, seek, resume
+PASS chrome www.zee5.com ZEE5 no media session, accessible slider, pause, seek, resume
+PASS chrome www.jiocinema.com JioCinema no media session, accessible slider, pause, seek, resume
+PASS chrome www.sonyliv.com SonyLIV no media session, accessible slider, pause, seek, resume
+PASS chrome www.airtelxstream.in Airtel Xstream Play no media session, accessible slider, pause, seek, resume
+PASS chrome hoichoi.tv hoichoi no media session, accessible slider, pause, seek, resume
+PASS chrome www.sunnxt.com Sun NXT no media session, accessible slider, pause, seek, resume
+PASS chrome www.mxplayer.in MX Player no media session, accessible slider, pause, seek, resume
+PASS chrome m.youtube.com YouTube no media session, accessible slider, pause, seek, resume
+PASS chrome youtu.be YouTube no media session, accessible slider, pause, seek, resume
+PASS chrome www.jiohotstar.com JioHotstar no media session, accessible slider, pause, seek, resume
+PASS chrome xstreamplay.in Airtel Xstream Play no media session, accessible slider, pause, seek, resume
+PASS chrome www.amazon.in Prime Video no media session, accessible slider, pause, seek, resume
+PASS chrome www.amazon.co.uk Prime Video no media session, accessible slider, pause, seek, resume
+PASS temporary registration removed chrome
+edge 159.0.4402.78
+PASS edge www.youtube.com YouTube no media session, accessible slider, pause, seek, resume
+PASS edge www.hotstar.com JioHotstar no media session, accessible slider, pause, seek, resume
+PASS edge www.netflix.com Netflix no media session, accessible slider, pause, seek, resume
+PASS edge www.primevideo.com Prime Video no media session, accessible slider, pause, seek, resume
+PASS edge www.aha.video aha no media session, accessible slider, pause, seek, resume
+PASS edge www.zee5.com ZEE5 no media session, accessible slider, pause, seek, resume
+PASS edge www.jiocinema.com JioCinema no media session, accessible slider, pause, seek, resume
+PASS edge www.sonyliv.com SonyLIV no media session, accessible slider, pause, seek, resume
+PASS edge www.airtelxstream.in Airtel Xstream Play no media session, accessible slider, pause, seek, resume
+PASS edge hoichoi.tv hoichoi no media session, accessible slider, pause, seek, resume
+PASS edge www.sunnxt.com Sun NXT no media session, accessible slider, pause, seek, resume
+PASS edge www.mxplayer.in MX Player no media session, accessible slider, pause, seek, resume
+PASS edge m.youtube.com YouTube no media session, accessible slider, pause, seek, resume
+PASS edge youtu.be YouTube no media session, accessible slider, pause, seek, resume
+PASS edge www.jiohotstar.com JioHotstar no media session, accessible slider, pause, seek, resume
+PASS edge xstreamplay.in Airtel Xstream Play no media session, accessible slider, pause, seek, resume
+PASS edge www.amazon.in Prime Video no media session, accessible slider, pause, seek, resume
+PASS edge www.amazon.co.uk Prime Video no media session, accessible slider, pause, seek, resume
+PASS temporary registration removed edge
+
+Bundle 20ffdbfe9aaa6cb2725c9a6d51661c6965e62aad8feb0582c3675f06447cb9ac
+chrome 156.0.8078.4
+PASS chrome www.youtube.com YouTube automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome www.hotstar.com JioHotstar automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome www.netflix.com Netflix automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome www.primevideo.com Prime Video automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome www.aha.video aha automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome www.zee5.com ZEE5 automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome www.jiocinema.com JioCinema automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome www.sonyliv.com SonyLIV automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome www.airtelxstream.in Airtel Xstream Play automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome hoichoi.tv hoichoi automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome www.sunnxt.com Sun NXT automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome www.mxplayer.in MX Player automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome m.youtube.com YouTube automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome youtu.be YouTube automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome www.jiohotstar.com JioHotstar automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome xstreamplay.in Airtel Xstream Play automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome www.amazon.in Prime Video automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS chrome www.amazon.co.uk Prime Video automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS temporary registration removed chrome
+edge 159.0.4402.78
+PASS edge www.youtube.com YouTube automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge www.hotstar.com JioHotstar automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge www.netflix.com Netflix automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge www.primevideo.com Prime Video automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge www.aha.video aha automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge www.zee5.com ZEE5 automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge www.jiocinema.com JioCinema automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge www.sonyliv.com SonyLIV automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge www.airtelxstream.in Airtel Xstream Play automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge hoichoi.tv hoichoi automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge www.sunnxt.com Sun NXT automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge www.mxplayer.in MX Player automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge m.youtube.com YouTube automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge youtu.be YouTube automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge www.jiohotstar.com JioHotstar automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge xstreamplay.in Airtel Xstream Play automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge www.amazon.in Prime Video automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS edge www.amazon.co.uk Prime Video automatic native playback, pause, seek, resume 1.5x, SRT only
+PASS temporary registration removed edge

@@ -263,6 +263,7 @@ function clockMode(active){
 function dropClock(message){
  if(!remote)return;
  const old=remote;remote=null;
+ $("estimateTools").hidden=true;$("anchorTime").value="0";
  clearTimeout(old.watchdog);
  old.port?.disconnect();
  base=null;clockMode(false);$("start").value=clock.toFixed(3);
@@ -275,7 +276,7 @@ function tickClock(){
  const r=remote;
  if(!r?.sample)return;
  const elapsed=performance.now()-r.received;
- if(elapsed>=1250){
+ if(elapsed>=(r.controls?2100:1250)){
   dropClock("Playback clock lost. Activate NoSpoil on the video tab again.");return
  }
  if(r.sample.state==="playing"){
@@ -283,8 +284,56 @@ function tickClock(){
   paint()
  }
 }
+// Accessible timeline values can be rounded to whole seconds. Between
+// readings interpolate locally, but never invent a seek or an absolute start.
+function controlSample(r,msg){
+ const {playing,at,duration}=msg;
+ if(typeof playing!=="boolean"||![at,duration].every(Number.isFinite)||duration<0||at<0||
+    at>duration||duration>864000||r.measured&&!duration){
+  dropClock("Player timeline changed. Reconnect when the controls are visible.");return
+ }
+ const now=performance.now();
+ if(r.sample?.state==="playing")clock=Math.min(r.sample.duration,r.sample.at+(now-r.received)*r.sample.rate/1000);
+ const estimated=!duration;
+ if(estimated&&!r.controls&&!playing){
+  clearTimeout(r.watchdog);
+  r.waitingSince??=now;
+  if(now-r.waitingSince>20000){dropClock("Play the video and reconnect.");return}
+  r.watchdog=setTimeout(()=>{if(remote===r)dropClock("Playback controls lost.")},2200);
+  say("state","Waiting for playback");return
+ }
+ if(!estimated){
+  if(r.duration&&Math.abs(duration-r.duration)>1||prefix.length&&prefix.at(-1)/1e6>duration+30){
+   dropClock("Timeline or edition mismatch. Check the selected movie and subtitles.");return
+  }
+  if(!playing||!r.sample||r.sample.state!=="playing"||at!==r.lastAt){
+   r.moved=now;clock=at
+  }else if(now-r.moved>1700){
+   dropClock("Player position stopped updating. Show the timeline and reconnect.");return
+  }
+  r.lastAt=at;r.measured=true;r.duration=duration
+ }
+ if(!r.controls||!r.sample||r.estimated!==estimated){
+  say("clockStatus",estimated?"Estimated from connection. Only Play and Pause are visible. Match the position now and after seeks, buffering or speed changes.":"Following the accessible player timeline. Keep the controls visible.");
+  say("notice",estimated?"Estimated time at 1×. Check the starting position.":"Following visible playback controls.");
+  $("estimateTools").hidden=!estimated
+ }
+ r.controls=true;r.estimated=estimated;
+ r.received=now;r.sample={state:playing?"playing":"paused",at:clock,duration:duration||864000,rate:1};
+ const state=(estimated?"Estimated · ":"Controls · ")+(playing?"Playing":"Paused");
+ if($("state").textContent!==state)say("state",state);
+ clearTimeout(r.watchdog);
+ r.watchdog=setTimeout(()=>{if(remote===r)dropClock("Player controls lost. Reconnect to follow playback.")},2100);
+ paint()
+}
+$("anchorClock").onclick=()=>{
+ const t=$("anchorTime").valueAsNumber,r=remote;
+ if(!r?.estimated||!r.sample||!Number.isFinite(t)||t<0||t>864000)return;
+ clock=t;r.sample.at=t;r.received=performance.now();paint()
+};
 function clockSample(r,msg){
  if(remote!==r)return;
+ if(msg?.state==="controls"){controlSample(r,msg);return}
  const error={
   ambiguous:"Several matching sessions. Close duplicate players and reconnect.",
   unmatched:"No matching browser session. Play the title and reconnect, or use the manual clock.",
@@ -294,9 +343,13 @@ function clockSample(r,msg){
   dropClock(error[msg?.state]||"Invalid media clock.");return
  }
  if(msg.state==="waiting"){
+  if(r.estimated){
+   dropClock("Playback buttons lost. Reconnect and match the position.");return
+  }
   clearTimeout(r.watchdog);
   r.watchdog=setTimeout(()=>{if(remote===r)dropClock("Playback clock lost.")},2200);
-  r.sample=null;say("state","Waiting for playback");paint();return
+  r.sample=null;$("estimateTools").hidden=true;
+  say("state","Waiting for playback");paint();return
  }
  const {at,duration:total,rate}=msg;
  if(![at,total,rate].every(Number.isFinite)||at<0||total<=0||total>864000||at>total||
@@ -306,6 +359,7 @@ function clockSample(r,msg){
  }
  clearTimeout(r.watchdog);
  r.watchdog=setTimeout(()=>{if(remote===r)dropClock("Clock interrupted. Reconnect when the video resumes.")},1250);
+ r.controls=r.estimated=false;$("estimateTools").hidden=true;
  r.received=performance.now();r.sample=msg;r.duration=total;
  clock=at;
  const state=msg.state==="paused"?"Paused":"Following · "+rate+"×";
@@ -351,6 +405,7 @@ async function startClock(automatic){
   const label=serviceLabel==="YouTube"?tab.title.replace(/^\(\d+\)\s*/u,"").replace(/\s*-\s*YouTube$/i,"").trim():tab.title;
   const request={service:serviceLabel,title,tab:label};
   if(chrome.runtime.getManifest().permissions.includes("nativeMessaging"))request.browser=/Edg\//.test(navigator.userAgent)?"edge":"chrome";
+  if(request.browser&&chrome.runtime.id==="llbdogkbjcpimbcifdcbbbfdcfhgmcdl")request.controls=tab.title;
   port.postMessage(request)
  }catch{if(remote===r)dropClock(problem)}
 };

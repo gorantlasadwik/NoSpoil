@@ -4,7 +4,7 @@
 
 Activate the extension on a movie tab. Choose the subtitle language, then **Open mini player & find** or **Search by tab title**. If the service replaces the browser’s right-click menu, use the toolbar icon or an assigned keyboard shortcut. Reopen the action on the destination tab after a redirect or loss of temporary access.
 
-These twelve services use independent controls. NoSpoil does not read their playback clock, change their controls or replace their captions. Verify the edition, then set the independent time or match a unique line locally. Recheck after seeking or ads. A matching subtitle may be unavailable. The [owner player](player-owner.md) has a separate native button alongside Settings.
+These twelve services use independent controls. [Windows Sync](clock.md) can follow a matching Windows media session. If none is usable it looks for visible playback controls in the matching browser window through Windows accessibility. A displayed **Estimated** clock follows Play and Pause at 1×. It starts counting when connected and cannot detect a seek. Choose **Match position** to correct it. Keep the video tab selected. The helper never changes player controls or captions. Verify the edition, then set the independent time or match a unique line locally. Recheck after seeking or ads. A matching subtitle may be unavailable. The [owner player](player-owner.md) has a separate native button alongside Settings.
 
 ![Independent caption window in Edge with a synthetic SonyLIV tab and test subtitle](proofs/edge-mini-www.sonyliv.com.png)
 

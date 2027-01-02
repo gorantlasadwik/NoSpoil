@@ -11,11 +11,12 @@ compiler=[str(fx/"csc.exe"),"/nologo","/optimize+","/platform:x64","/target:exe"
     *["/reference:"+str(fx/(name+".dll")) for name in ("System.Runtime","System.Runtime.WindowsRuntime",
         "System.Runtime.InteropServices.WindowsRuntime","System.Web.Extensions","System.Collections","System.Threading.Tasks")],
     ]
+compiler.extend("/reference:"+str(fx/"WPF"/(lib+".dll")) for lib in ("UIAutomationClient","UIAutomationTypes","WindowsBase"))
 def compile_host(source,exe):
-    subprocess.run(compiler+["/out:"+str(exe),str(Path(source).resolve())],check=True)
+    subprocess.run(compiler+["/out:"+str(exe),str(Path(source).resolve())]+([str(Path("tools/ControlClock.cs").resolve())] if source=="tools/NoSpoilClock.cs" else []),check=True)
 compile_host("tools/NoSpoilClock.cs",out)
 if "--fixture" in sys.argv:
     compile_host("tools/clock_fixture.cs",Path("build/ClockFixture.exe"))
 with zipfile.ZipFile("build/NoSpoil-clock-local.zip","w",zipfile.ZIP_DEFLATED) as archive:
-    for source in (out,Path("docs/clock.md"),Path("LICENSE"),Path("tools/NoSpoilClock.cs")):
+    for source in (out,Path("docs/clock.md"),Path("LICENSE"),Path("tools/NoSpoilClock.cs"),Path("tools/ControlClock.cs")):
         archive.write(source,source.name)

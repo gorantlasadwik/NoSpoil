@@ -7,6 +7,7 @@ from html import escape
 from playwright.sync_api import sync_playwright,expect
 from platform_cases import CASES
 
+controls="--controls" in sys.argv
 bundle=Path("build/NoSpoil-sync-local.zip")
 buffer=io.BytesIO()
 with wave.open(buffer,"wb") as w:
@@ -54,9 +55,22 @@ def control(pw,browser,exe):
                 register("install",target)
                 installed.append(target)
             for i,(host,path,brand,label) in enumerate(CASES):
+                if "--netflix" in sys.argv and brand!="Netflix":continue
                 url="https://"+host+path
                 def fixture(route):
                     if route.request.url!=url:return route.abort()
+                    if controls:
+                        route.fulfill(content_type="text/html",body=f"""<!doctype html><meta charset="utf-8">
+                        <title>{escape(label)}</title>
+                        <button onclick="this.textContent='Pause'">Play</button>
+                        <div role="slider" aria-valuemin="0" aria-valuemax="60" aria-valuenow="1" aria-label="Video position in seconds" tabindex="0">Seek</div>
+                        <script>
+                        const btn=document.querySelector("button"), slider=document.querySelector("[role=slider]");
+                        const media={{pause(){{btn.textContent="Play"}},play(){{btn.textContent="Pause"}},
+                          set currentTime(t){{slider.setAttribute("aria-valuenow",t.toFixed(1))}},get currentTime(){{return Number(slider.getAttribute("aria-valuenow"))}},playbackRate:1}};
+                        const update=setInterval(()=>{{if(btn.textContent==="Pause")media.currentTime+=.1}},100)
+                        </script>""")
+                        return
                     route.fulfill(content_type="text/html",body=f"""<!doctype html><meta charset=utf-8>
                     <title>{escape(label)}</title><button>Start local fixture</button>
                     <audio src="data:audio/wav;base64,{silence}"></audio>
@@ -79,6 +93,8 @@ def control(pw,browser,exe):
                 panel.set_default_timeout(6000)
                 expect(panel.locator("#autoClock")).to_be_visible()
                 expect(panel.locator("#autoClock")).to_be_checked()
+                if "--trace-clock" in sys.argv:
+                    panel.evaluate("""()=>{window.historyTest=[];const old=clockSample; clockSample=(r,m)=>{old(r,m);historyTest.push([m,clock])}}""")
                 panel.set_input_files("#file",dict(name="test.srt",mimeType="text/plain",buffer=srt))
                 try:
                     panel.wait_for_function("()=>remote?.sample?.state==='playing'",timeout=9500)
@@ -87,19 +103,34 @@ def control(pw,browser,exe):
                     page.evaluate("media.pause(); media.currentTime=9")
                     panel.wait_for_function("()=>remote?.sample?.state==='paused'&&Math.abs(clock-9)<.5")
                     expect(panel.locator("#caption")).to_have_text("After seek")
-                    page.evaluate("media.playbackRate=1.5;media.play()")
-                    panel.wait_for_function("()=>remote?.sample?.state==='playing'&&remote.sample.rate===1.5&&clock>9.1")
+                    if controls:
+                        assert panel.evaluate("remote.measured&&!remote.estimated")
+                        page.evaluate("media.play()")
+                        panel.wait_for_function("()=>remote?.sample?.state==='playing'&&clock>9.3")
+                        if brand=="ZEE5":
+                            page.evaluate("clearInterval(update)")
+                            panel.wait_for_function("()=>!remote")
+                            expect(panel.locator("#clockStatus")).to_contain_text("stopped updating")
+                        if brand=="Netflix":
+                            page.evaluate("document.body.append(btn.cloneNode(true))")
+                            panel.wait_for_function("()=>!remote?.sample")
+                            expect(panel.locator("#caption")).to_have_text("")
+                    else:
+                        page.evaluate("media.playbackRate=1.5;media.play()")
+                        panel.wait_for_function("()=>remote?.sample?.state==='playing'&&remote.sample.rate===1.5&&clock>9.1")
                     assert panel.evaluate("!$('reference').files.length&&!$('wave').files.length&&!linked")
                     panel.click("#stop")
                     assert panel.evaluate("!remote&&!raw")
                 except Exception:
                     print("Clock status",panel.locator("#clockStatus").text_content(),panel.locator("#state").text_content(),panel.locator("#time").text_content(),flush=True)
+                    if "--trace-clock" in sys.argv:
+                        print(page.evaluate("media.currentTime"),panel.evaluate("historyTest.slice(-4)"),flush=True)
                     subprocess.run(["build/ClockFixture.exe","diagnose"])
                     raise
                 panel.close()
                 page.evaluate("media.pause()")
                 page.unroute("**/*",fixture)
-                print("PASS",browser,host,brand,"automatic native playback, pause, seek, resume 1.5x, SRT only",flush=True)
+                print("PASS",browser,host,brand,"no media session, accessible slider, pause, seek, resume" if controls else "automatic native playback, pause, seek, resume 1.5x, SRT only",flush=True)
                 if "--one" in sys.argv:break
         finally:
             try:ctx.close()
