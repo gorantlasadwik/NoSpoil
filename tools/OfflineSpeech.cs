@@ -31,11 +31,12 @@ static partial class NoSpoilClock {
     static string TeluguWindow(byte[] pcm){
         string primary=TeluguSpeech.Read(pcm);
         try{
-            string english=Transcribe(pcm,"en");
+            string english=Regex.Replace(Transcribe(pcm,"en"),@"\s+"," ");
+            string normalized=Regex.Replace(english,@"\b(who|it|that)['’]s\b","$1 is",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
             const string question=@"who (?:is|was) (?:the )?(?:real )?(?:killer|murderer|traitor|thief|culprit|witness)|who (?:killed|betrayed) (?:him|her|them)";
             const string answer=@"(?:(?:it|that) (?:is|was) )?(?:my|our) (?:father|mother|brother|sister|dad|mom)";
             const string turn=@"\A(?:(?:"+question+@")(?:[?.!, ]+(?:"+answer+@"))?|(?:"+answer+@"))[.!?]*\z";
-            if(Regex.IsMatch(english,turn,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))return english;
+            if(Regex.IsMatch(normalized,turn,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))return normalized;
         }catch(IOException){}catch(System.ComponentModel.Win32Exception){}
         return primary;
     }

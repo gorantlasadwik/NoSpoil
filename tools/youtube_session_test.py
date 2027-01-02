@@ -20,7 +20,7 @@ def telugu_clip(english=None):
             if english:
                 with wave.open(io.BytesIO(base64.b64decode(english))) as track:
                     pcm=track.readframes(16000*7)
-                data=data.ljust(4*45056*3*2,b'\0')+b''.join(pcm[i:i+2]*3 for i in range(0,len(pcm),2))
+                data=data.ljust(9*48000*2,b'\0')+b''.join(pcm[i:i+2]*3 for i in range(0,len(pcm),2))
             dst.writeframes(data.ljust(1920000,b'\0'))
         return base64.b64encode(result.getvalue()).decode(),ref.split()
     raise RuntimeError("Missing OpenSLR 66 test audio")
@@ -186,7 +186,9 @@ def case(ctx,cdp,name,unused):
                   v.src=URL.createObjectURL(new Blob([data],{type:"audio/wav"}));await v.play()}""",audio)
                 panel.wait_for_function("""words=>remote?.speech?.some(row=>
                     words.filter(w=>row.text.includes(w)).length>=2)""",arg=reference,timeout=18000)
-                print("PASS OpenSLR 66 audio through browser capture and Telugu helper, at least two reference words")
+                hits=panel.evaluate(r"""words=>Math.max(...remote.speech.map(row=>
+                    words.filter(w=>row.text.split(/\s+/).includes(w)).length))""",reference)
+                print("PASS browser captured Telugu, best exact word overlap",hits,"of",len(reference))
                 if "--voice" in sys.argv:
                     panel.evaluate("window.voiceFlag=false")
                     panel.wait_for_function("()=>remote?.speech?.some(row=>/killer|father/i.test(row.text))",timeout=16000)

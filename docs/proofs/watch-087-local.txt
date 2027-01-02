@@ -1,0 +1,45 @@
+Regular YouTube 0.8.7 local · 2 January 2027
+Windows Sync ZIP SHA256 41cc358d81155ca5d5f361f9d5a025a6415744e73f55e3eb8b1888ff2a9ada12
+
+python tools/youtube_public_test.py --regular --extended --startup [--edge]
+Signed-out public NASA watch page. The harness limits prefill to 32,000 bytes/s, throttles to 1,024 bytes/s and seeks beyond buffered content. It waits for over eight seconds of hold plus another 1.3 seconds before restoring bandwidth. The extension never requests a seek or ad skip. Recovery requires both player and companion clocks moving without another seek. Neither run covered a real ad or demonstrated uninterrupted playback beyond one minute.
+Chromium 156.0.8078.4
+{"url": "https://www.youtube.com/watch?v=qwL3u2PcwuA", "gear": true, "fullscreen": true, "toggle": true, "duration": 162.74, "bufferEnd": 24.26, "longHold": true, "buffered": true, "held": true, "resumeAt": 32.55, "directResume": true, "difference": 0.06, "recovered": true, "clock": true, "imported": 21, "removed": true, "adBreaks": 0, "failure": null, "speech": 3}
+Edge 159.0.4402.78
+{"url": "https://www.youtube.com/watch?v=qwL3u2PcwuA", "gear": true, "fullscreen": true, "toggle": true, "duration": 162.74, "bufferEnd": 24.26, "longHold": true, "buffered": true, "held": true, "resumeAt": 32.55, "directResume": true, "difference": 0.17, "recovered": true, "clock": true, "imported": 21, "removed": true, "adBreaks": 0, "failure": null, "speech": 3}
+
+Earlier Chromium attempt with a 30% seek recovered initially but the final clock check failed on a subsequent stall. The current startup test selects the first 10% increment outside the buffer. This isolates a recoverable stall from the separate player reset seen in watch-086-local.txt.
+{"url": "https://www.youtube.com/watch?v=qwL3u2PcwuA", "gear": true, "fullscreen": true, "toggle": true, "duration": 162.74, "bufferEnd": 24.26, "longHold": true, "buffered": true, "held": true, "resumeAt": 48.82, "directResume": true, "difference": 0.04, "recovered": true, "clock": false, "imported": 21, "removed": true, "adBreaks": 0, "failure": null, "speech": 2}
+
+python tools/youtube_session_test.py --regular --voice --telugu
+Controlled ad transitions and one generated stream with OpenSLR Telugu followed at 9 seconds by synthetic English. No natural conversation or real ad claim.
+Setup b0aac72b64c292449c8cc1aa162faff1187f2314f89cfec8d739835655028796
+chromium 156.0.8078.4
+"fixture"
+PASS track import, local reveal flag and quiet audio onset
+PASS controlled ad break removes button
+PASS player failure clears captions and speech, recovers on same page
+PASS extended buffering hold with no speech or caption leakage
+PASS synthetic speech recognized and flagged as spoken reveal through video, local helper and companion
+PASS changing speech language closes the old session
+PASS browser captured Telugu, best exact word overlap 5 of 6
+PASS English spoken reveal after Telugu audio without changing language
+"PASS watch: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+"skipped"
+edge 159.0.4402.78
+"fixture"
+PASS track import, local reveal flag and quiet audio onset
+PASS controlled ad break removes button
+PASS player failure clears captions and speech, recovers on same page
+PASS extended buffering hold with no speech or caption leakage
+PASS synthetic speech recognized and flagged as spoken reveal through video, local helper and companion
+PASS changing speech language closes the old session
+PASS browser captured Telugu, best exact word overlap 5 of 6
+PASS English spoken reveal after Telugu audio without changing language
+"PASS watch: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+"skipped"
+
+python tools/te_watch_audio.py
+Installed native helper, identical OpenSLR 66 development corpus to 0.8.6. No change in isolated word accuracy. Silence produced no output.
+Telugu 41 of 41 exact 16 word edits 49 of 170 character edits excluding spaces 42 of 1030
+node tools/te_watch_test.cjs passed 45 authored checks.

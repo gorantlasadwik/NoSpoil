@@ -1,4 +1,12 @@
-## Resume here · regular YouTube · 0.8.6 local only
+## Resume here · regular YouTube · 0.8.7 local only
+
+[Proof and commands](docs/proofs/watch-087-local.txt) · Unsigned installer in build/NoSpoilSetup.exe. Published version remains 0.8.4.
+
+Real YouTube extended startup stall passed on Chromium and Edge. Automatic recovery at 32.55 seconds was within 0.06 and 0.17 seconds respectively. Both imported 21 cues, captured speech and passed Settings, fullscreen and cleanup. NoSpoil now preserves hold time on a frozen clock and separates Telugu turns after quiet gaps. Both controlled browsers detected the English reveal after the Telugu recording. Ad pause and resume passed in controlled tests.
+
+Open before Netflix or publication: YouTube stalled again near one minute in the initial Chromium run. Verify sustained playback in an authorized session that plays beyond that point without the extension. No real ad appeared. Telugu accuracy remains 49/170 word edits and 16/41 exact on development audio. Independent conversational code-switching remains unverified. No Shorts.
+
+## Previous · regular YouTube · 0.8.6 local only
 
 [Proof and commands](docs/proofs/watch-086-local.txt) · Unsigned installer in build/NoSpoilSetup.exe. Latest published release remains 0.8.4.
 

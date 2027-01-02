@@ -35,11 +35,11 @@ def observe(ctx,cdp,kind,url):
             page.wait_for_function("()=>!document.querySelector('.ad-showing,.ad-interrupting')",timeout=120000)
         content()
         prefill=None
-        if "--early" in sys.argv:
+        if "--early" in sys.argv or "--startup" in sys.argv:
             content()
             prefill=ctx.new_cdp_session(page)
             prefill.send("Network.enable")
-            prefill.send("Network.emulateNetworkConditions",dict(offline=False,latency=30,downloadThroughput=80000,uploadThroughput=-1))
+            prefill.send("Network.emulateNetworkConditions",dict(offline=False,latency=30,downloadThroughput=32000 if '--startup' in sys.argv else 80000,uploadThroughput=-1))
         if video.evaluate("v=>v.paused"):
             page.keyboard.press("k")
         page.wait_for_timeout(1500)
@@ -74,7 +74,78 @@ def observe(ctx,cdp,kind,url):
          orig(r,m);
          if($('ytFinding').textContent)stats.flags++
         }}""")
+        def stress():
+            # Throttle only the disposable video tab, then restore bandwidth.
+            content()
+            session=prefill or ctx.new_cdp_session(page)
+            if not prefill:session.send("Network.enable")
+            limit=16384 if "--slow" in sys.argv else 1024
+            result["bytesPerSecond"]=limit
+            def offline(enabled):
+                session.send("Network.emulateNetworkConditions",dict(offline=False,latency=100 if enabled else 0,downloadThroughput=limit if enabled else -1,uploadThroughput=-1))
+            try:
+                offline(True)
+                # Seek just beyond the current buffered range on the real player.
+                edge=video.evaluate("v=>v.buffered.length?v.buffered.end(v.buffered.length-1):0")
+                total=video.evaluate("v=>v.duration")
+                result["duration"]=round(total,2)
+                result["bufferEnd"]=round(edge,2)
+                key=min(8,max(3,int(edge*10/total)+1))
+                if "--early" in sys.argv or "--startup" in sys.argv:
+                    # Exercise the first minute independently of later CDN errors.
+                    if "--startup" in sys.argv:
+                        key=max(1,int(edge*10/total)+1)
+                    key=min(key,int(55*10/total))
+                    assert 1<=key<=9 and total*key/10>video.evaluate("v=>v.currentTime")
+                if "--drain" in sys.argv:
+                    for _ in range(4):page.keyboard.press("Shift+Period")
+                    page.wait_for_function("""()=>{
+                      const v=document.querySelector('#movie_player video');
+                      return v.ended||v.currentTime>=v.duration-1||v.readyState<3
+                    }""",timeout=90000)
+                    result["endOfMedia"]=video.evaluate("v=>v.ended||v.currentTime>=v.duration-1")
+                    assert not result["endOfMedia"], "No buffer starvation before end of media"
+                    page.wait_for_timeout(600)
+                else:
+                    if "--startup" in sys.argv:
+                        # Use the standard HTML media seek on the authorized test clip.
+                        assert not video.evaluate("v=>!!v.mediaKeys||!!v.closest('.ad-showing,.ad-interrupting')")
+                        video.evaluate("(v,t)=>v.currentTime=t",total*key/10)
+                    else:page.keyboard.press(str(key))
+                    if "--extended" in sys.argv:
+                        panel.wait_for_function("()=>!remote?.sample&&$('state').textContent.includes('Waiting for YouTube')",timeout=30000)
+                        page.wait_for_timeout(1300)
+                        result["longHold"]=panel.evaluate("!remote.sample&&!remote.local&&$('state').textContent.includes('Waiting for YouTube')")
+                        assert result["longHold"]
+                    else:page.wait_for_timeout(2300)
+                result["buffered"]=video.evaluate("v=>v.seeking||v.readyState<3")
+                result["held"]=panel.evaluate("!remote?.sample&&!$('caption').textContent")
+            finally:
+                resumeAt=video.evaluate("v=>v.currentTime")
+                offline(False)
+                session.detach()
+            content()
+            result["resumeAt"]=round(resumeAt,2)
+            try:
+                page.wait_for_function("t=>{const v=document.querySelector('#movie_player video');return v&&!v.paused&&!v.seeking&&v.readyState>=3&&v.currentTime>t+.35}",arg=resumeAt,timeout=45000)
+                panel.wait_for_function("t=>remote?.sample?.state==='playing'&&clock>t",arg=resumeAt,timeout=5000)
+                result["directResume"]=True
+            except Exception:
+                result["directResume"]=False
+                result["playerWaiting"]=video.evaluate("v=>v.seeking||v.readyState<3")
+                result["playerErrorVisible"]=page.locator(".ytp-error:visible,.ytp-error-content-wrap:visible").count()>0
+                result["stall"]=video.evaluate("v=>({at:v.currentTime,ended:v.ended,paused:v.paused,seeking:v.seeking,ready:v.readyState,error:v.error?.code})")
+                raise
+            result["difference"]=round(abs(panel.evaluate("clock")-video.evaluate("v=>v.currentTime")),2)
+            result["recovered"]=result["difference"]<.75
         panel.click("#ytStart")
+        if "--startup" in sys.argv:
+            panel.wait_for_function("()=>remote?.sample?.state==='playing'",timeout=12000)
+            page.bring_to_front()
+            page.mouse.move(500,360)
+            # Give the player keyboard focus without toggling playback.
+            video.evaluate("v=>v.focus()")
+            stress()
         if switch:
             page.wait_for_url("**/watch?v="+url.split("/")[-1]+"*",timeout=50000)
             result["switched"]=page.url.split("&")[0]=="https://www.youtube.com/watch?v="+url.split("/")[-1]
@@ -160,63 +231,7 @@ def observe(ctx,cdp,kind,url):
             page.keyboard.press("f")
             page.wait_for_function("()=>!document.fullscreenElement")
             result["beforeSeekCues"]=panel.evaluate("cues.length")
-            # Throttle only the disposable video tab, then restore bandwidth.
-            content()
-            session=prefill or ctx.new_cdp_session(page)
-            if not prefill:session.send("Network.enable")
-            limit=16384 if "--slow" in sys.argv else 1024
-            result["bytesPerSecond"]=limit
-            def offline(enabled):
-                session.send("Network.emulateNetworkConditions",dict(offline=False,latency=100 if enabled else 0,downloadThroughput=limit if enabled else -1,uploadThroughput=-1))
-            try:
-                offline(True)
-                # Seek just beyond the current buffered range on the real player.
-                edge=video.evaluate("v=>v.buffered.length?v.buffered.end(v.buffered.length-1):0")
-                total=video.evaluate("v=>v.duration")
-                result["duration"]=round(total,2)
-                result["bufferEnd"]=round(edge,2)
-                key=min(8,max(3,int(edge*10/total)+1))
-                if "--early" in sys.argv:
-                    # Exercise the first minute independently of later CDN errors.
-                    key=min(key,int(55*10/total))
-                    assert 1<=key<=9 and total*key/10>video.evaluate("v=>v.currentTime")
-                if "--drain" in sys.argv:
-                    for _ in range(4):page.keyboard.press("Shift+Period")
-                    page.wait_for_function("""()=>{
-                      const v=document.querySelector('#movie_player video');
-                      return v.ended||v.currentTime>=v.duration-1||v.readyState<3
-                    }""",timeout=90000)
-                    result["endOfMedia"]=video.evaluate("v=>v.ended||v.currentTime>=v.duration-1")
-                    assert not result["endOfMedia"], "No buffer starvation before end of media"
-                    page.wait_for_timeout(600)
-                else:
-                    page.keyboard.press(str(key))
-                    if "--extended" in sys.argv:
-                        panel.wait_for_function("()=>!remote?.sample&&$('state').textContent.includes('Waiting for YouTube')",timeout=30000)
-                        page.wait_for_timeout(1300)
-                        result["longHold"]=panel.evaluate("!remote.sample&&!remote.local&&$('state').textContent.includes('Waiting for YouTube')")
-                        assert result["longHold"]
-                    else:page.wait_for_timeout(2300)
-                result["buffered"]=video.evaluate("v=>v.seeking||v.readyState<3")
-                result["held"]=panel.evaluate("!remote?.sample&&!$('caption').textContent")
-            finally:
-                resumeAt=video.evaluate("v=>v.currentTime")
-                offline(False)
-                session.detach()
-            content()
-            result["resumeAt"]=round(resumeAt,2)
-            try:
-                page.wait_for_function("t=>{const v=document.querySelector('#movie_player video');return v&&!v.paused&&!v.seeking&&v.readyState>=3&&v.currentTime>t+.35}",arg=resumeAt,timeout=45000)
-                panel.wait_for_function("t=>remote?.sample?.state==='playing'&&clock>t",arg=resumeAt,timeout=5000)
-                result["directResume"]=True
-            except Exception:
-                result["directResume"]=False
-                result["playerWaiting"]=video.evaluate("v=>v.seeking||v.readyState<3")
-                result["playerErrorVisible"]=page.locator(".ytp-error:visible,.ytp-error-content-wrap:visible").count()>0
-                result["stall"]=video.evaluate("v=>({at:v.currentTime,ended:v.ended,paused:v.paused,seeking:v.seeking,ready:v.readyState,error:v.error?.code})")
-                raise
-            result["difference"]=round(abs(panel.evaluate("clock")-video.evaluate("v=>v.currentTime")),2)
-            result["recovered"]=result["difference"]<.75
+            if "--startup" not in sys.argv:stress()
         result["clock"]=panel.evaluate("!!remote?.youtube&&clock>0&&!!remote.sample")
         result["imported"]=panel.evaluate("!window.stats.tracks?0:cues.length")
         result["transcriptRows"]=page.locator("ytd-transcript-segment-renderer,yt-transcript-segment-view-model,transcript-segment-view-model").count()

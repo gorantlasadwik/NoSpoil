@@ -489,22 +489,47 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
   function windowsSpeech(m){
    const processor=m.proc=m.ctx.createScriptProcessor(2048,1,1);
    const pcm=new Int16Array(61440);
-   let pos=0;
+   const telugu=language==="te";
+   let pos=0,quiet=0,spoken=0;
+   function reset(){
+    pos=quiet=spoken=0;m.pending=null
+   }
+   function submit(bytes){
+    let data="";
+    for(let i=0;i<bytes.length;i+=4096)data+=String.fromCharCode(...bytes.subarray(i,i+4096));
+    m.busy=true;send({kind:"pcm",value:btoa(data)})
+   }
+   m.next=()=>{
+    m.busy=false;
+    const next=m.pending;m.pending=null;
+    if(!next||closed||meter!==m||blocked||!same()||video.paused||video.seeking||
+       video.mediaKeys||video.readyState<3||adActive(observed))return;
+    if(performance.now()-next.at<2800)submit(next.bytes)
+   };
    processor.onaudioprocess=event=>{
-    if(meter!==m||closed||video.mediaKeys||video.paused||video.seeking||video.readyState<3||!same()||
-       adActive(observed)){pos=0;return}
+    if(meter!==m||closed||blocked||video.mediaKeys||video.paused||video.seeking||video.readyState<3||!same()||
+       adActive(observed)){reset();return}
     const input=event.inputBuffer.getChannelData(0);
-    for(const v of input)pcm[pos++]=Math.max(-32768,Math.min(32767,Math.round(v*32767)));
-    if(pos!==pcm.length)return;
-    if(!m.busy){
-     let bytes="";
-     const buffer=new Uint8Array(pcm.buffer);
-     for(let i=0;i<buffer.length;i+=4096)bytes+=String.fromCharCode(...buffer.subarray(i,i+4096));
-     m.busy=true;send({kind:"pcm",value:btoa(bytes)})
+    let power=0;
+    for(const v of input){
+     power+=v*v;
+     pcm[pos++]=Math.max(-32768,Math.min(32767,Math.round(v*32767)))
     }
-    // Keep extra context for Telugu words crossing a recognition boundary.
-    pos=language==="te"?16384:8192;
-    pcm.copyWithin(0,pcm.length-pos)
+    // Separate turns at 384 ms of quiet. Keep the native protocol fixed-size.
+    if(telugu){
+     if(power/input.length<0.000025)quiet+=input.length;
+     else{quiet=0;spoken+=input.length}
+     if(!spoken&&quiet>=6144){pos=2048;quiet=2048;pcm.fill(0,0,pos);return}
+    }
+    const boundary=telugu&&spoken>=8192&&quiet>=6144;
+    if(!boundary&&pos!==pcm.length)return;
+    pcm.fill(0,pos);
+    const bytes=new Uint8Array(pcm.buffer);
+    if(!m.busy)submit(bytes);
+    else if(telugu&&spoken)m.pending={bytes:bytes.slice(),at:performance.now()};
+    pos=boundary?0:telugu?16384:8192;
+    if(pos)pcm.copyWithin(0,pcm.length-pos);
+    quiet=spoken=0
    };
    m.source.connect(processor);processor.connect(m.ctx.destination)
   }
@@ -659,12 +684,12 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
    if(knownDuration&&Math.abs(duration-knownDuration)>1){wait("Checking video duration");return}
    if(!v.paused&&last===at){
     if(!still)still=performance.now();
-    if(performance.now()-still>400){wait("Buffering");return}
+    if(!blocked&&performance.now()-still>400){wait("Buffering");return}
    }else still=0;
    if(blocked){
     // Hold until the content clock advances again, even if readyState
     // has recovered ahead of the first frame.
-    if(!v.paused&&(last<0||last===at)){last=at;send({kind:"wait",reason:"Buffering"});return}
+    if(!v.paused&&(last<0||last===at)){wait("Buffering");last=at;return}
     blocked=false;history=0;holdSince=null
    }
    if(++history<3)return;
@@ -675,7 +700,7 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
   }
   port.onMessage.addListener(msg=>{
    if(msg.kind==="stop")stop();
-   if(msg.kind==="next"&&meter)meter.busy=false;
+   if(msg.kind==="next"&&meter)meter.next?.();
    if(msg.kind==="speechOff"){
     windows=false;
     if(meter?.proc){meter.proc.onaudioprocess=null;meter.proc.disconnect();speech(meter)}
