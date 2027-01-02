@@ -19,7 +19,7 @@ async function openCompanion(tab){
     catch{/* Window closed between lookup and focus. */}
    }
   }
-  await chrome.windows.create({type:"popup",width:535,height:810,url})
+  await chrome.windows.create({type:"popup",width:470,height:488,url})
  }finally{opening.delete(tab.id)}
 }
 chrome.action.onClicked.addListener(openCompanion);

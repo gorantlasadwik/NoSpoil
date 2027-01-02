@@ -10,6 +10,8 @@
 <section id="quickPanel" hidden>
 <div class="row" id="quickRow"><button id="quick" aria-describedby="quickPolicy">Find subtitles</button></div>
 <button hidden id="mini" aria-describedby="quickPolicy">Open mini player &amp; find</button>
+<div class="row" id="boxTools" hidden><button id="pickLocal">Open SRT / VTT</button><button id="popCaptions">Float captions</button><button id="align">Sync audio</button></div>
+<small id="ccTip" hidden>Turn off CC in the player, then start the floating clock with playback. Drag the window below the video.</small>
 <small id="quickPolicy"></small>
 <p id="quickStatus" role="status"></p>
 </section>
@@ -19,6 +21,19 @@
 <div class="row"><button id="show" disabled>Show captions</button><label>Offset (ms) <input id="offset" type="number" value="0" min="-60000" max="60000" step="100"></label></div>
 <small id="notice" role="status">Original track unchanged. Alt+O hides the companion.</small>
 </section>
+<details id="alignment">
+<summary>Match captions to audio</summary>
+<p>Load a matching SRT or VTT first. Compare speech and silence with the cue times. This estimates a single delay. Music, dubbing and different cuts can give a poor match.</p>
+<label>Authorized WAV excerpt <input id="wave" type="file" accept="audio/wav,.wav"></label>
+<label>Excerpt starts in the movie at (s) <input type="number" id="waveStart" value="0" min="0" max="864000" step=".1"></label>
+<small>Use 20–120 seconds of 16-bit PCM. The audio stays on this device.</small>
+<button id="matchWave">Estimate delay</button>
+<div id="liveTools" hidden><button id="listen">Compare player audio</button>
+<small>Only for an authorized, unprotected video you may process. Play about 40 seconds. Measures levels locally without saving a recording.</small></div>
+<p id="estimate" role="status"></p>
+<button hidden id="acceptDelay">Use this offset</button>
+</details>
+<label hidden id="swapOption"><input type="checkbox" id="swap"> Temporarily turn off original CC and show my checked track. Restore with Alt+O.</label>
 <section id="screening" hidden aria-label="Spoiler review">
 <div class="row"><strong>Dialogue check</strong><button id="inspectTrack">Review in editor ↗</button></div>
 <small id="scanState" role="status"></small>

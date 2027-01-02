@@ -4,7 +4,7 @@ import hashlib, zipfile, re, json
 root=Path("build")
 source=Path("adapters")
 def collect():
-    files={name:(source/name).read_bytes() for name in ("sdk.mjs","settings.css","player.css","player.html","player.js")}
+    files={name:(source/name).read_bytes() for name in ("sdk.mjs","handoff.mjs","settings.css","player.css","player.html","player.js")}
     script=re.sub(rb"(?m)^export ",b"",files["sdk.mjs"])
     files["owner.js"]=b'"use strict";\nconst NoSpoil=(()=>{\n'+script+b'\nreturn Object.freeze({mountSettings,capabilities});\n})();\n'
     with zipfile.ZipFile(root/"NoSpoil-desktop-local.zip") as z:

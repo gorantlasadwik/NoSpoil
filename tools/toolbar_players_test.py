@@ -433,6 +433,117 @@ def review_test(page,ctx,cdp,ext,kind):
     client.close()
     print('PASS failed detector preserves original, clears state, zero network',flush=True)
 
+def caption_box(page,ctx,cdp,ext,kind):
+    import io,wave,random,struct
+    # Non-musical noise bursts stand in for phrases. No accounts or service traffic.
+    spans=[(1,3),(4,5),(8,11),(13,14),(15,18),(20,21),(23,26),(29,31),(32,33),(36,38),(40,41)]
+    srt="\n\n".join(f"{i}\n00:00:{a:02},000 --> 00:00:{b:02},000\nLine {i}" for i,(a,b) in enumerate(spans,1))
+    def sound(offset):
+        buf=io.BytesIO()
+        rng=random.Random(4)
+        with wave.open(buf,"wb") as output:
+            output.setparams((1,2,16000,0,"NONE",""))
+            for t in range(450):
+                hot=offset is not None and any(a*10<=t-offset<b*10 for a,b in spans)
+                output.writeframesraw(struct.pack("<1600h",*(rng.randrange(-5000,5000) for _ in range(1600))) if hot else bytes(3200))
+        return buf.getvalue()
+    audio=sound(12)
+    def open_box():
+        with ctx.expect_page(timeout=5500) as window:activate(ctx,cdp,ext,page)
+        panel=window.value
+        panel.set_default_timeout(5000)
+        expect(panel.locator("#quick")).to_be_visible()
+        panel.route("https://**/*",lambda r:r.abort())
+        return panel
+    def load(panel):
+        panel.set_input_files("#file",dict(name="local.srt",mimeType="text/plain",buffer=srt.encode()))
+        expect(panel.locator("#info")).to_contain_text("11 cues")
+    url="https://www.youtube.com/watch?v=abcdefghijk"
+    page.route(url,lambda r:r.fulfill(content_type="text/html",body="<title>Fixture Film - YouTube</title>"))
+    page.goto(url)
+    box=open_box()
+    expect(box.locator("#pickLocal")).to_be_visible()
+    size=box.evaluate("async()=>{const {width,height}=await chrome.windows.getCurrent();return [width,height]}")
+    print("Window",size,flush=True)
+    assert size==[470,488]
+    box.set_viewport_size({"width":450,"height":435})
+    assert box.evaluate("document.documentElement.scrollWidth<=innerWidth && $('boxTools').getBoundingClientRect().bottom<innerHeight")
+    box.screenshot(path=work/(kind+"-caption-box.png"))
+    load(box)
+    box.click("#align")
+    for offset in (12,-7,None):
+        box.set_input_files("#wave",dict(name="levels.wav",mimeType="audio/wav",buffer=audio if offset==12 else sound(offset)))
+        box.click("#matchWave")
+        if offset is None:
+            expect(box.locator("#estimate")).to_contain_text("No clear match")
+            expect(box.locator("#acceptDelay")).to_be_hidden()
+        else:
+            expect(box.locator("#estimate")).to_contain_text(str(offset*100)+" ms")
+            box.click("#acceptDelay")
+            expect(box.locator("#offset")).to_have_value(str(offset*100))
+    box.click("#popCaptions")
+    box.wait_for_function("()=>floating&&!floating.closed&&floating.document.querySelector('#show')")
+    box.fill("#start","1.2")
+    box.click("#show")
+    assert box.evaluate("floating.document.querySelector('#caption').textContent==='Line 1'&&!linked")
+    box.click("#stop")
+    assert box.evaluate("!floating&&!raw&&!listening")
+    box.close()
+    print("PASS compact popup, floating SRT, +1200 / -700 ms, silence, clear",kind,flush=True)
+    base="https://owned.example.invalid/"
+    page.route(base+"audio.wav",lambda r:r.fulfill(content_type="audio/wav",body=audio))
+    page.route(base+"switch",lambda r:r.fulfill(content_type="text/html",body="""<!doctype html>
+      <title>Fixture Film</title><section style="position:relative;width:640px;height:360px">
+      <video width="640" height="360" src="/demo.mp4" preload="auto"></video>
+      <button style="position:absolute;bottom:0;right:0;width:50px;height:44px">Settings</button></section>"""))
+    page.goto(base+"switch")
+    page.wait_for_function('document.querySelector("video").readyState>0')
+    page.evaluate("()=>{"+Path("adapters/handoff.mjs").read_text("utf8").replace("export function","function")+"""
+      window.v=document.querySelector('video');
+      window.nt=v.addTextTrack("subtitles","English","en");
+      nt.addCue(new VTTCue(0,42,"Original"));nt.mode="showing";
+      window.disposeSwitch=allowCaptionHandoff(v,()=>true);
+      v.currentTime=2
+    }""")
+    page.wait_for_function("!v.seeking")
+    assert page.evaluate("v.currentTime===2")
+    panel=open_box()
+    panel.check("#authorized");panel.check("#inlineBar");panel.click("#connect")
+    expect(panel.locator("#state")).to_have_text("Paused")
+    panel.set_input_files("#file",dict(name="swap.srt",mimeType="text/plain",buffer=srt.split("\n\n")[0].encode()))
+    expect(panel.locator("#info")).to_contain_text("1 cues")
+    panel.check("#swap")
+    page.bring_to_front()
+    page.wait_for_function("nt.mode==='hidden'")
+    expect(panel.locator("#caption")).to_have_text("Line 1")
+    page.keyboard.press("Alt+o")
+    page.wait_for_function("nt.mode==='showing'")
+    expect(panel.locator("#swap")).not_to_be_checked()
+    panel.check("#swap")
+    page.bring_to_front()
+    page.wait_for_function("nt.mode==='hidden'")
+    # Simulate a crashed controller by cutting the heartbeat without cleanup.
+    panel.evaluate("generation++")
+    page.wait_for_function("nt.mode==='showing'",timeout=2200)
+    panel.close()
+    print("PASS original restored on Alt+O and lost heartbeat",kind,flush=True)
+    page.evaluate("()=>{disposeSwitch();nt.mode='disabled';v.src='/audio.wav'}")
+    page.wait_for_function("v.readyState>0 && v.duration===45")
+    panel=open_box()
+    panel.check("#authorized");panel.click("#connect")
+    expect(panel.locator("#state")).to_have_text("Paused")
+    load(panel)
+    panel.click("#alignment summary")
+    page.evaluate("()=>v.play()")
+    panel.click("#listen")
+    page.bring_to_front()
+    panel.wait_for_function("()=>!listening",timeout=51000)
+    print("Audio",panel.locator("#estimate").text_content(),flush=True)
+    expect(panel.locator("#acceptDelay")).to_be_visible()
+    assert abs(panel.evaluate("proposed")-1200)<=200
+    panel.click("#stop");page.evaluate("v.pause()");panel.close()
+    print("PASS live authorized audio against SRT",kind,flush=True)
+
 def layouts(page,ctx,cdp,ext,kind):
     """Real extension, custom authorized player. Do not use provider origins."""
     url="https://owned.example.invalid/layouts"
@@ -517,6 +628,67 @@ def layouts(page,ctx,cdp,ext,kind):
                 print("PASS pixel restoration",layout,flush=True)
                 page.screenshot(path=work/(kind+"-rail-"+layout+".png"),clip=dict(x=0,y=0,width=800,height=450))
             print("PASS geometry",layout,wrap,"gap",gap,"px, original gear, CC and focus",flush=True)
+    # Structural probes from public extension patterns, never provider pages.
+    # Use one session so a stale dock cannot pass after a player redraw.
+    page.evaluate("""()=>{
+      window.shape=(name)=>{
+       reset(["bottom","bare","unknown"]);
+       const bar=document.querySelector("nav"), gear=bar.querySelector("#gear");
+       bar.removeAttribute("aria-controls");gear.removeAttribute("aria-label");
+       const full=bar.lastElementChild;
+       switch(name){
+        case "nested":
+          bar.className="ytp-right-controls";bar.removeAttribute("role");
+          gear.className="ytp-settings-button";
+          const row=document.createElement("div");row.style.display="flex";
+          row.style.gap="3px";row.className="ytp-right-controls-left";
+          bar.insertBefore(row,full);row.append(gear);break;
+        case "upper":
+          bar.style.bottom="";bar.style.top="10px";bar.removeAttribute("role");
+          bar.className="atvwebplayersdk-controls-container";
+          gear.className="atvwebplayersdk-settings-button";
+          full.className="atvwebplayersdk-fullscreen-button";break;
+        case "picker":
+          gear.dataset.uia="control-audio-subtitle";break;
+        case "tooltip":
+          gear.dataset.tooltipText="Settings · 1080p HD";break;
+        case "duplicate":
+          gear.dataset.testid="settings-button";
+          const clone=gear.cloneNode(true);clone.id="mobile";
+          const holder=document.createElement("div");holder.style.opacity="0";
+          holder.append(clone);bar.append(holder);break;
+        case "svg":
+          gear.innerHTML='<svg width="20" height="20"><title>Settings</title><text>t</text></svg>';break;
+       }
+      }
+    }""")
+    for shape in ("nested","upper","picker","tooltip","svg","duplicate"):
+        page.evaluate("name=>shape(name)",shape)
+        adjacent=page.locator("nav span:has(+ #gear)")
+        expect(adjacent).to_have_count(1,timeout=3000)
+        expect(page.locator("nav span")).to_have_count(1)
+        a,b=adjacent.bounding_box(),gear.bounding_box()
+        gap=b["x"]-a["x"]-a["width"]
+        assert 0<=gap<=4 and abs(b["y"]-a["y"])<1,(shape,a,b)
+        gear.click()
+        step+=1
+        assert page.evaluate("clicks")==step
+        if shape=="upper":
+            page.evaluate("document.querySelector('nav').lastElementChild.className=''")
+            expect(adjacent).to_have_count(0,timeout=3000)
+        if shape=="picker":
+            page.evaluate("""()=>{const gear=document.createElement("button");
+              gear.id="preferred";gear.setAttribute("aria-label","Settings");
+              document.querySelector("nav").append(gear)}""")
+            expect(page.locator("nav span:has(+ #preferred)")).to_have_count(1)
+        if shape=="duplicate":
+            page.evaluate("document.querySelector('#mobile').parentElement.style.opacity='1'")
+            expect(page.locator("nav span")).to_have_count(0,timeout=3000)
+            page.evaluate("document.querySelector('#gear').style.opacity='0'")
+            expect(page.locator("nav span:has(+ div > #mobile)")).to_have_count(1,timeout=3000)
+        print("PASS control row",kind,shape,"gap",gap,"px",flush=True)
+    page.evaluate("reset(['top','menu','Settings'])")
+    expect(dock).to_have_count(1)
     page.evaluate("document.querySelector('nav').setAttribute('aria-controls','other')")
     expect(dock).to_have_count(0)
     page.evaluate("reset(['side','menu','Settings']);document.querySelector('nav').removeAttribute('aria-controls')")
@@ -530,7 +702,7 @@ def layouts(page,ctx,cdp,ext,kind):
     expect(dock).to_have_count(1)
     panel.click("#stop")
     expect(dock).to_have_count(0)
-    assert not attempts and page.evaluate("clicks===12 && v.paused && v.currentTime===13 && v.textTracks[0].mode==='hidden'")
+    assert not attempts and page.evaluate("clicks===18 && v.paused && v.currentTime===13 && v.textTracks[0].mode==='hidden'")
     print("PASS wrong toolbar, unrelated header, nested menu, restoration and no requests",flush=True)
     panel.close()
 
@@ -598,7 +770,7 @@ def test(pw,exe,kind):
         assert all((folder/f).read_bytes()==z.read(f) for f in z.namelist())
     config=json.loads((folder/'manifest.json').read_bytes())
     assert not config.get('content_scripts') and not config.get('host_permissions') and config['permissions']==['activeTab','scripting','contextMenus']
-    ctx=pw.chromium.launch_persistent_context(Path(d)/'profile',headless='--menus' not in sys.argv and '--headed' not in sys.argv,executable_path=exe,
+    ctx=pw.chromium.launch_persistent_context(Path(d)/'profile',headless='--menus' not in sys.argv and '--headed' not in sys.argv,executable_path=exe,no_viewport='--box' in sys.argv,
         ignore_default_args=['--disable-extensions'] if '--removal' in sys.argv else [],
         args=['--enable-unsafe-extension-debugging',*(['--force-renderer-accessibility'] if '--menus' in sys.argv else []),*([f'--disable-extensions-except={folder}',f'--load-extension={folder}'] if '--removal' not in sys.argv else []),'--disable-background-networking','--mute-audio'])
     try:
@@ -619,6 +791,9 @@ def test(pw,exe,kind):
         if '--removal' in sys.argv:
             assert ext['id']==loaded['id']
             removal(page,ctx,cdp,ext,kind)
+            return
+        if '--box' in sys.argv:
+            caption_box(page,ctx,cdp,ext,kind)
             return
         if '--layouts' in sys.argv:
             layouts(page,ctx,cdp,ext,kind)

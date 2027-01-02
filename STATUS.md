@@ -1,3 +1,13 @@
+## 2 January 2027 · Compact captions and audio synchronization
+
+**Current local build** — Load the unpacked build/companion-local folder in the Git checkout or extract build/NoSpoil-companion-local.zip. The extension opens at 470 × 488. Use the subtitle file picker, floating controls or opt-in search. On the twelve listed services turn off CC manually and synchronize the independent clock. No subscriptions or additional real-service runs are needed for the offline tests. The 12 browser identities remain separate from direct Settings integration (0/12). No 95% or production claim. No new GitHub release.
+
+**Audio** — Compare a permitted 20–120 second 16-bit WAV excerpt at its start time, or use 40 seconds of normal-speed playback on a permitted same-origin ordinary video. Speech/silence is approximated by energy. Only a high, distinct match across both halves produces a suggested constant offset inside ±6 s. The viewer confirms it. This cannot resolve edits, variable drift or individual word timing. No protected audio access. The existing spoiler analysis remains review-only pending independent evidence.
+
+**Switch** — An owner can install adapters/handoff.mjs on an authorized player. Enable inline controls, load the checked track and use the explicit switch. The owner keeps the original track loaded and restores it on interruption. Generic players keep their existing CC. The controller recognizes icon-only controls, nested rows, hidden duplicates and subtitle pickers. JioHotstar title cleanup covers the delayed Watch prefix.
+
+**Verification** — See docs/proofs/caption-box.txt in the Git checkout. Local Chromium and Edge exercised a floating SRT, offset estimation, silence, restoration on Alt+O and a lost heartbeat. A WAV fixture did not seek. The corrected restoration check uses the seekable demo video. The audio fixture uses generated noise separated by silence. The 24 geometry checks, eight pixel checks and twelve new control-row cases ran on 329d6459 before the popup sizing change. The final popup build uses 2ded9091. Use python tools/toolbar_players_test.py --box or --layouts with the local lab assets. Do not claim the full historical matrix for these binaries. A previous concurrent mini-window lookup timed out and site runs were canceled at user request. Keep commercial tests stopped. The older 16 Node results predate the box. Focused platform and adapter checks passed during this build.
+
 ## 2 January 2027 · Player integration checkpoint
 
 **Extension** — The new [placement tests](docs/streaming-services.md#actual-button-placement-on-authorized-players) cover three additional real player libraries. ArtPlayer 5.4.0 and DPlayer 1.27.1 passed beside Settings with zero gap in normal and fullscreen layouts. The xgplayer 3.0.28 test uses fullscreen. The prior five players retain their separate positions. Upper and vertical toolbars can link themselves to their video. All 24 geometry cases and eight pixel restoration checks passed on this package. The empty caption background is now hidden.
@@ -81,10 +91,10 @@
 
 | Local package in build | SHA-256 |
 | --- | --- |
-| NoSpoil-player-local.zip | `3ec92a2c583913d62082cccbe40024a936d0f8d30ac8cda1b8cfee6e0cba2afa` |
-| NoSpoil-companion-local.zip | `3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934` |
-| NoSpoil-desktop-local.zip | `3b3a125a11f7417641e0b9aed16efa37c9ab9184ea9f62157111c82ef7dee1f5` |
-| NoSpoil-extension-local.zip | `6b67b2ef1e43ed8a6a212c60b854d59d1bae9415ad57db92b92ceb2122c4b38c` |
+| NoSpoil-player-local.zip | `172dceb90b354ba75524cae205e64fbc7b7d9773b3be04cec24300ae1bfc1241` |
+| NoSpoil-companion-local.zip | `2ded90912348f25d8797db2072272b19c931f65f9682b515fca71d52806bc756` |
+| NoSpoil-desktop-local.zip | `eed10d76bfb4bfbb01c5196219faeba4d253e99716d4ba2de1b9838434f41ec3` |
+| NoSpoil-extension-local.zip | `608b15bdae729a48bf29e1b5085439de3009c758960c11f87e679bbceb039ab9` |
 | NoSpoil-embed-local.pyz | `04f991e0bcbeee193011f391c83a7ac20073b11f1e8787e41d5851ea1d05261d` |
 
 ### Next work in order

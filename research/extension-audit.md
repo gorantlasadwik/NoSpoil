@@ -1,6 +1,6 @@
 # Streaming player extension audit · 1 January 2027
 
-Review of public code and vendor materials. No third-party extension was installed, run on a subscriber page or copied into NoSpoil. Git hashes below pin the reviewed versions. Store listings and watch-party marketing are claims by the publishers. No claim here is evidence of approval for NoSpoil. NoSpoil currently has zero verified Settings placements on the six commercial players.
+Review of public code and vendor materials. No third-party extension was installed, run on a subscriber page or copied into NoSpoil. Git hashes below pin the reviewed versions. Store listings and watch-party marketing are claims by the publishers. No claim here is evidence of approval for NoSpoil. NoSpoil currently has zero verified Settings placements on the twelve requested services.
 
 ## What other extensions do
 
@@ -49,3 +49,13 @@ Reviewed the primary source at the commits below. Looked for the insertion point
 The additional service-name searches for Airtel Xstream, hoichoi, Sun NXT, JioCinema, MX Player and SonyLIV turned up broad host lists, overlay implementations and unrelated tools. The initial GitHub search quota was reached. The follow-up used a later search window and pinned public source. No verified button-placement contract was located for the twelve services. This is a limited search and cannot prove no such contract exists.
 
 **Result for NoSpoil** — The authorized extension can position its control outside a wrapped menu trigger and beside a video-linked toolbar button above or below the video midpoint. A vertical toolbar may place the two controls above and below one another. NoSpoil keeps the original gear and the menu under the host's ownership. The [browser records](../docs/proofs/libraries.txt) cover unmodified player distributions with owned media. They do not establish which player any subscription service uses.
+
+### Tracking controls after the player loads
+
+[YouTube Enhancer’s gear locator](https://github.com/YouTube-Enhancer/extension/blob/600f9c3d10c2c9073b374f549b948725482aea3c/scripts/demos/scenarios/playerQuality.ts#L54) and the [Prime Video Enhancer source](https://greasyfork.org/en/scripts/540762-prime-video-enhancer/code) show examples of classes and test IDs. [A Reddit report of transparent controls](https://www.reddit.com/r/youtube/comments/1xcw6ys/youtube_controls_become_transparent_only_when_im/) motivated the hidden duplicate case. A [Prime Video extension discussion](https://www.reddit.com/r/AmazonPrimeVideo/comments/1walbcs) describes adjusting subtitle placement. These user reports do not establish an integration contract.
+
+The extension checks labels, tooltip text, SVG titles and button attributes inside an authorized single-video player. An upper row without an explicit association needs a recognized playback control alongside the candidate. A unique subtitle picker ranks below Settings. If two visible gears compete, the extension leaves the row alone. Local HTML tests establish behavior for those specific layouts only.
+
+* [YouTube Enhancer’s container tracking](https://github.com/YouTube-Enhancer/extension/blob/600f9c3d10c2c9073b374f549b948725482aea3c/src/features/buttonController/containerTracking.ts#L60) waits for the controls and creates a group in the right-hand row. [Ordering](https://github.com/YouTube-Enhancer/extension/blob/600f9c3d10c2c9073b374f549b948725482aea3c/src/features/buttonController/buttonOrder.ts#L64) handles features arriving at different times. Being in the same row leaves the exact neighbor dependent on the current layout.
+* [Netflix Dual Subtitles](https://github.com/japgolly/netflix_dual_subtitles/blob/dc53973e70a31ad67b27866c223cdf87163603db/content.js#L111) checks several groups of controls for visibility when positioning an overlay. This does not show adjacent placement.
+* NoSpoil uses explicit associations and a single visible control on authorized players. Verification includes the original menu opening, keyboard access, geometry after a replacement and removal. On a public service, a visible Settings label establishes a test opportunity only. The extension requires provider permission before it may insert a control under sections 20–21 and T10 of this PRD. The [rendered browser observations](../docs/streaming-services.md#compact-caption-box) use a separate controller.

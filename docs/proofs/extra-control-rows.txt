@@ -1,0 +1,48 @@
+chromium 156.0.8078.4 329d64593dcf2a2a0e2e44aa131eb57cbfa33c805b34a1c443e2406d756142ac
+PASS geometry top bare gap 3 px, original gear, CC and focus
+PASS pixel restoration top
+PASS geometry top menu gap 3 px, original gear, CC and focus
+PASS geometry top tooltip gap 3 px, original gear, CC and focus
+PASS geometry side bare gap 3 px, original gear, CC and focus
+PASS pixel restoration side
+PASS geometry side menu gap 3 px, original gear, CC and focus
+PASS geometry side tooltip gap 3 px, original gear, CC and focus
+PASS geometry bottom bare gap 3 px, original gear, CC and focus
+PASS pixel restoration bottom
+PASS geometry bottom menu gap 3 px, original gear, CC and focus
+PASS geometry bottom tooltip gap 3 px, original gear, CC and focus
+PASS geometry rtl bare gap 3 px, original gear, CC and focus
+PASS pixel restoration rtl
+PASS geometry rtl menu gap 3 px, original gear, CC and focus
+PASS geometry rtl tooltip gap 3 px, original gear, CC and focus
+PASS control row chromium nested gap 3 px
+PASS control row chromium upper gap 3 px
+PASS control row chromium picker gap 3 px
+PASS control row chromium tooltip gap 3 px
+PASS control row chromium svg gap 3 px
+PASS control row chromium duplicate gap 3 px
+PASS wrong toolbar, unrelated header, nested menu, restoration and no requests
+edge 159.0.4402.78 329d64593dcf2a2a0e2e44aa131eb57cbfa33c805b34a1c443e2406d756142ac
+PASS geometry top bare gap 3 px, original gear, CC and focus
+PASS pixel restoration top
+PASS geometry top menu gap 3 px, original gear, CC and focus
+PASS geometry top tooltip gap 3 px, original gear, CC and focus
+PASS geometry side bare gap 3 px, original gear, CC and focus
+PASS pixel restoration side
+PASS geometry side menu gap 3 px, original gear, CC and focus
+PASS geometry side tooltip gap 3 px, original gear, CC and focus
+PASS geometry bottom bare gap 3 px, original gear, CC and focus
+PASS pixel restoration bottom
+PASS geometry bottom menu gap 3 px, original gear, CC and focus
+PASS geometry bottom tooltip gap 3 px, original gear, CC and focus
+PASS geometry rtl bare gap 3 px, original gear, CC and focus
+PASS pixel restoration rtl
+PASS geometry rtl menu gap 3 px, original gear, CC and focus
+PASS geometry rtl tooltip gap 3 px, original gear, CC and focus
+PASS control row edge nested gap 3 px
+PASS control row edge upper gap 3 px
+PASS control row edge picker gap 3 px
+PASS control row edge tooltip gap 3 px
+PASS control row edge svg gap 3 px
+PASS control row edge duplicate gap 3 px
+PASS wrong toolbar, unrelated header, nested menu, restoration and no requests

@@ -47,6 +47,20 @@ const platforms=(()=>{
    return match[1].replace(/-/g," ")
   }
   if(/(?:^|\s[|–—-]\s)(?:about us|help(?: center)?|privacy policy|terms of use|terms of service|sign up|my orders|watch (?:tv shows|sports|movies|web series),|watch (?:new |full )?(?:hindi |bengali )?movies online|all bengali movies|original web series)(?:\s|$)/i.test(t))return "";
+  // After hydration some movie pages replace the brand with a Watch
+  // invitation. Preserve a film that actually starts with the word Watch.
+  if(name==="JioHotstar"){
+   const movie=url.pathname.match(/^\/(?:in\/)?movies\/([a-z0-9-]+)\/\d{5,14}(?:\/watch)?\/?$/i);
+   const invite=t.match(/^Watch (.+?)\s+[|–—-]\s+(?:Jio ?Hotstar|Disney\+ Hotstar|Hotstar)$/i);
+   if(movie&&invite){
+    if(key(movie[1])===key("Watch "+invite[1]))return "Watch "+invite[1];
+    return invite[1].replace(/\s+Full Movie Online$/i,"")
+   }
+  }
+  if(name==="hoichoi"&&/^\/(?:en\/)?movies\//.test(url.pathname)){
+   const movie=t.match(/^(?:Watch (.+?) Full Bengali Movie on Hoichoi|(.+?) [–—-] Watch Bengali Movie Online \| hoichoi)$/i);
+   if(movie)return movie[1]||movie[2]
+  }
   return clean(name,t)
  }
  function clean(name,t){

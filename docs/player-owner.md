@@ -23,3 +23,9 @@ Each span has integer start and end times and plain text. The viewer opts in wit
 Use the size variables --nosp-control-size, --nosp-font-size and --nosp-bottom to match the player. This reference implementation requires one ordinary HTML video and a light DOM toolbar. The owner must handle exceptional layouts, native caption accessibility and language-specific reading validation. The module does not inject into other sites, infer permission or enable a streaming provider. All six service identifiers remain denied. The browser extension and this owner integration should be used separately.
 
 The local player is an unpublished test package. See LICENSE, NOTICE.md and sbom.json for the underlying NoSpoil build. The package adds first-party HTML, CSS, JavaScript and the owner SDK without adding dependencies.
+
+## Optional subtitle switch for Companion
+
+On your own authorized player, import `allowCaptionHandoff` from `./handoff.mjs` and call `const remove = allowCaptionHandoff(video, () => playerState.mayReplaceSubtitles)`. Only return true for the confirmed edition with explicit user permission. Call `remove()` before a source change, withdrawal or teardown. Use this with the extension's inline controls separately from mountSettings. A page event never grants the extension site access.
+
+The viewer must explicitly select a replacement track and request the switch. The owner keeps one original subtitle track loaded but hidden while the controller renews its request. Alt+O, withdrawal, seeking and a missed heartbeat restore the track. The timer is 850 ms while the page is running. A different native track selected by the viewer takes priority. Closed captions, multiple active tracks and protected media are excluded.

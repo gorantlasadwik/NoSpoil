@@ -28,6 +28,14 @@ for(const region of "com in co.uk de co.jp com.au ca fr it es com.br com.mx nl s
 const base="https://www.hotstar.com/in/movies/";
 const jio="JioHotstar - Watch TV Shows, Movies, Specials, Live Cricket & Football";
 const cases=[
+ [base+"baaghi-2/1000213089/watch","Watch Baaghi 2 - JioHotstar","Baaghi 2"],
+ [base+"watch-me/124893/watch","Watch Watch Me | Disney+ Hotstar","Watch Me"],
+ [base+"watch-me/124893/watch","Watch Me - JioHotstar","Watch Me"],
+ [base+"baaghi-2/1000213089/watch","Watch Baaghi 2 Full Movie Online - JioHotstar","Baaghi 2"],
+ ["https://www.hotstar.com/in/movies/demo/123456","Watch 你好 - JioHotstar","你好"],
+ ["https://www.hotstar.com/in/movies/demo/123456","Watch సినిమా - JioHotstar","సినిమా"],
+ ["https://hoichoi.tv/en/movies/watch-killbill-society-bengali-movie-on-hoichoi","Watch Killbill Society Full Bengali Movie on Hoichoi","Killbill Society"],
+ ["https://hoichoi.tv/movies/watch-tekka-bengali-movie-on-hoichoi","Tekka – Watch Bengali Movie Online | hoichoi","Tekka"],
  [base+"baaghi-2/1000213089/watch?secret=abc#fragment",jio,"baaghi 2"],
  [base+"baaghi-2/1000213089/watch?secret=abc","The Real Name | JioHotstar","The Real Name"],
  ["https://www.hotstar.com/",jio,""],

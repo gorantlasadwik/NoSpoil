@@ -1,0 +1,12 @@
+chromium 156.0.8078.4 2ded90912348f25d8797db2072272b19c931f65f9682b515fca71d52806bc756
+Window [470, 488]
+PASS compact popup, floating SRT, +1200 / -700 ms, silence, clear chromium
+PASS original restored on Alt+O and lost heartbeat chromium
+Audio Estimated offset +1200 ms. Check the same edition before applying.
+PASS live authorized audio against SRT chromium
+edge 159.0.4402.78 2ded90912348f25d8797db2072272b19c931f65f9682b515fca71d52806bc756
+Window [470, 488]
+PASS compact popup, floating SRT, +1200 / -700 ms, silence, clear edge
+PASS original restored on Alt+O and lost heartbeat edge
+Audio Estimated offset +1200 ms. Check the same edition before applying.
+PASS live authorized audio against SRT edge

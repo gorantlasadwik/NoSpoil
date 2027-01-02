@@ -83,7 +83,7 @@ function paint(){
  }
  say("caption",lines.join("\n"));syncPanel();
 }
-function hide(){visible=false;say("show","Show captions");paint()}
+function hide(){$("swap").checked=false;visible=false;say("show","Show captions");paint()}
 let dialogueJob=null,reviewChannel=null,reviewTimeout,reviewFlags=null;
 function cancelReview(){
  dialogueJob?.cancel();dialogueJob=null;
@@ -127,7 +127,119 @@ $("inspectTrack").onclick=()=>{
   finish()
  })
 };
+// Correlate log energy with occupied cue intervals on a 100 ms grid.
+// A weak, repeated or inconsistent peak must never change the viewer's clock.
+function estimateDelay(levels,first,track){
+ const n=levels.length;
+ if(n<200||n>1200||!Number.isInteger(first)||!track.length)return null;
+ const range=60,mask=new Int16Array(n+2*range+1);
+ for(const cue of track){
+  const a=Math.max(0,Math.round(cue.start/100000)-first+range);
+  const b=Math.min(mask.length-1,Math.round(cue.end/100000)-first+range);
+  if(a<b){mask[a]++;mask[b]--}
+ }
+ let total=0;
+ for(let i=0;i<mask.length;i++){total+=mask[i];mask[i]=Number(total>0)}
+ const sorted=levels.filter(Number.isFinite).sort((a,b)=>a-b);
+ if(sorted.length<n*.86)return null;
+ const low=sorted[Math.floor(sorted.length*.15)],high=sorted[Math.floor(sorted.length*.85)];
+ if(high-low<8||high< -65)return null;
+ const energy=levels.map(v=>Number.isFinite(v)?Math.max(0,Math.min(1,(v-low)/(high-low))):NaN);
+ function score(shift,from,to){
+  let x=0,y=0,xx=0,xy=0,k=0,edges=0;
+  for(let i=from;i<to;i++){
+   const at=i+range-shift,b=mask[at],a=energy[i];
+   if(!Number.isFinite(a))continue;
+   if(i>from&&b!==mask[at-1])edges++;
+   x+=a;y+=b;xx+=a*a;xy+=a*b;k++
+  }
+  if(y<.12*k||y>.88*k||edges<3)return -1;
+  return (k*xy-x*y)/Math.sqrt(Math.max(1,(k*xx-x*x)*(k*y-y*y)))
+ }
+ const peaks=[];
+ for(let s=-range;s<=range;s++)peaks.push({s,r:score(s,0,n)});
+ peaks.sort((a,b)=>b.r-a.r);
+ const {s,r}=peaks[0],mid=Math.floor(n/2);
+ if(Math.abs(s)===range||r<.55||peaks.some(p=>Math.abs(p.s-s)>5&&p.r>r-.12)||
+    score(s,0,mid)<.38||score(s,mid,n)<.38)return null;
+ return s*100
+}
+function waveLevels(buffer){
+ const d=new DataView(buffer),tag=i=>String.fromCharCode(...new Uint8Array(buffer,i,4));
+ if(tag(0)!=="RIFF"||tag(8)!=="WAVE"||d.getUint32(4,true)+8!==d.byteLength)throw Error();
+ let channels,rate;
+ for(let pos=12,count=0;pos+8<=d.byteLength&&count++<128;){
+  const name=tag(pos),len=d.getUint32(pos+4,true);pos+=8;
+  if(pos+len>d.byteLength)throw Error();
+  if(name==="fmt "){
+   if(len<16||d.getUint16(pos,true)!==1||d.getUint16(pos+14,true)!==16)throw Error();
+   channels=d.getUint16(pos+2,true);rate=d.getUint32(pos+4,true);
+   if(![1,2].includes(channels)||rate<8000||rate>48000||rate%10||d.getUint16(pos+12,true)!==2*channels)throw Error()
+  }
+  if(name==="data"){
+   const size=rate*channels/10,n=Math.floor(len/(2*size));
+   if(!size||n<200||len>2400*size||len%(2*channels))throw Error();
+   return Array.from({length:n},(_,i)=>{
+    let power=0;
+    for(let j=0;j<size;j++)power+=(d.getInt16(pos+2*(i*size+j),true)/32768)**2;
+    return 10*Math.log10(1e-10+power/size)
+   })
+  }
+  pos+=len+(len%2)
+ }
+ throw Error()
+}
+let audioJob=0,proposed=null,listening=false;
+function resetAudio(){
+ audioJob++;listening=false;proposed=null;
+ $("wave").value="";$("acceptDelay").hidden=true;
+ say("listen","Compare player audio");say("estimate","")
+}
+function suggest(levels,first){
+ proposed=estimateDelay(levels,first,cues);
+ $("acceptDelay").hidden=proposed===null;
+ say("estimate",proposed===null?"No clear match. Keep your offset or try a longer dialogue scene.":
+  "Estimated offset "+(proposed>0?"+":"")+proposed+" ms. Check the same edition before applying.")
+}
+$("acceptDelay").onclick=()=>{
+ if(proposed===null||!raw)return;
+ $("offset").value=proposed;paint();resetAudio();say("estimate","Offset applied. The subtitle file is unchanged.")
+};
+$("waveStart").oninput=$("wave").onchange=()=>{
+ audioJob++;proposed=null;$("acceptDelay").hidden=true;say("estimate","")
+};
+$("matchWave").onclick=async()=>{
+ const file=$("wave").files[0],start=$("waveStart").valueAsNumber;
+ if(!raw||!file||!Number.isFinite(start)||start<0||start>864000){
+  say("estimate","Load subtitles, choose a WAV excerpt and check the start time.");return
+ }
+ const id=++audioJob;
+ proposed=null;$("acceptDelay").hidden=true;listening=false;say("listen","Compare player audio");
+ try{
+  if(file.size>24000000)throw Error();
+  const levels=waveLevels(await file.arrayBuffer());
+  if(id===audioJob)suggest(levels,Math.round(start*10))
+ }catch{if(id===audioJob)say("estimate","Choose a 20–120 second mono or stereo 16-bit PCM WAV, 8–48 kHz.")}
+ finally{if(id===audioJob)$("wave").value=""}
+};
+$("listen").onclick=()=>{
+ if(listening){resetAudio();return}
+ if(!linked||!raw){say("estimate","Follow an authorized player and load a track first.");return}
+ resetAudio();listening=true;say("listen","Stop comparison");say("estimate","Play a dialogue scene at normal speed…")
+};
+$("pickLocal").onclick=()=>$("file").click();
+$("popCaptions").onclick=()=>$("float").click();
+$("align").onclick=()=>{
+ $("alignment").open=true;$("alignment").scrollIntoView({block:"start"});$("wave").focus({preventScroll:true})
+};
+
+$("swap").onchange=()=>{
+ if($("swap").checked&&linked&&raw&&$("inlineBar").checked){
+  visible=true;say("show","Hide captions");paint()
+ }else{$("swap").checked=false;hide()}
+};
 function clearTrack(){
+ resetAudio();$("swap").checked=false;$("swapOption").hidden=true;$("liveTools").hidden=!linked;
  if(floating&&!floating.closed)floating.document.getElementById("backTime")?.click();
  cancelReview();
  loadId++;raw="";hide();adjusted="";$("saveCopy").hidden=true;cues=[];prefix=[];$("show").disabled=$("sendTrack").disabled=$("save").disabled=true;
@@ -188,7 +300,54 @@ $("play").onclick=()=>{
 $("start").oninput=()=>{if(base==null&&!linked){clock=Math.max(0,Math.min(864000,Number($("start").value)||0));paint()}};
 // Executed in the isolated world on one explicitly authorized top frame.
 // No player state changes. The isolated state is dropped when the document changes.
-function sample(op,id,language,origin,display){
+function sample(op,id,language,origin,display,audioRequest){
+ // Only the selected, same-origin media element on an authorized page.
+ // The comparison returns level bins only. Never request a tab or microphone.
+ function meter(s,request){
+  if(s.meter&&s.meter.id!==request)s.meter.stop();
+  if(!request)return null;
+  const v=s.video,w=s.doc.defaultView;
+  if(v.mediaKeys||v.srcObject||!v.captureStream||!v.currentSrc.startsWith(s.doc.location.origin+"/"))return {error:true};
+  if(!s.meter){
+   const m={id:request,levels:[],first:null};
+   const stop=()=>{
+    w.clearInterval(m.tick);w.clearTimeout(m.limit);
+    for(const event of ["emptied","encrypted","seeking","ended","ratechange"])v.removeEventListener(event,stop);
+    w.removeEventListener("pagehide",stop);
+    m.stream?.getTracks().forEach(t=>t.stop());m.context?.close().catch(()=>{});
+    if(s.meter===m)s.meter=null
+   };
+   m.stop=stop;s.meter=m;
+   try{
+    m.stream=v.captureStream();
+    m.stream.getVideoTracks().forEach(t=>t.stop());
+    if(m.stream.getAudioTracks().length!==1)throw Error();
+    const ctx=m.context=new w.AudioContext();
+    const node=ctx.createAnalyser();node.fftSize=2048;
+    m.source=ctx.createMediaStreamSource(m.stream);m.source.connect(node);
+    const samples=new Float32Array(node.fftSize);
+    for(const event of ["emptied","encrypted","seeking","ended","ratechange"])v.addEventListener(event,stop);
+    w.addEventListener("pagehide",stop);
+    m.tick=w.setInterval(()=>{
+     if(v.paused||v.seeking||v.playbackRate!==1||v.mediaKeys||v.currentSrc!==s.src||!v.isConnected)return;
+     const frame=Math.floor(10*v.currentTime);
+     if(m.first===null)m.first=frame;
+     const i=frame-m.first;
+     if(i<0||i>=400){m.done=true;return}
+     node.getFloatTimeDomainData(samples);
+     let power=0;for(const a of samples)power+=a*a;
+     m.levels[i]=Math.max(m.levels[i]??-100,10*Math.log10(1e-10+power/samples.length))
+    },45)
+   }catch{stop();return {error:true}}
+  }
+  const m=s.meter;
+  w.clearTimeout(m.limit);m.limit=w.setTimeout(m.stop,1400);
+  if(m.context.state!=="running"||v.playbackRate!==1){m.stop();return {error:true}}
+  if(!m.done)return {seconds:Math.floor(m.levels.length/10)};
+  const result={first:m.first,levels:Array.from({length:400},(_,i)=>m.levels[i]??null)};
+  m.stop();return result
+ }
+
  // Only called inside an explicitly authorized ordinary player document.
  // No inline scripts are evaluated. Only a bounded list of public fields is inspected.
  function movieFields(doc,video){
@@ -336,17 +495,36 @@ function sample(op,id,language,origin,display){
    });
    const watch={childList:true,subtree:true,attributes:true,attributeFilter:[
     "aria-label","aria-labelledby","aria-hidden","aria-disabled","title","disabled",
-    "hidden","inert","aria-controls","role","aria-orientation","data-nosp-settings","data-nosp-slot-for","data-plyr"
+    "hidden","inert","aria-controls","role","aria-orientation","data-nosp-settings","data-nosp-slot-for","data-plyr",
+    "data-testid","data-uia","data-tooltip-target-id","data-tooltip-text","data-title"
    ]};
    function linkedToolbar(node){
     const tools=node.closest('[role="toolbar"][aria-controls]');
     return !!v.id&&tools&&tools.getAttribute("aria-controls")===v.id&&
      v.getRootNode().getElementById(v.id)===v&&tools.getRootNode()===v.getRootNode()
    }
+   // Layout hints are evaluated only inside the already authorized, single-video
+   // surface. They never select an origin, grant access or initiate injection.
+   const railSelector='.ytp-right-controls,.ytp-right-controls-left,.ytp-right-controls-right,.atvwebplayersdk-controls-container,[role="toolbar"],[data-testid="player-controls"],.vjs-control-bar,.shaka-controls-button-panel,.plyr__controls';
+   const gearHint='.ytp-settings-button,[data-tooltip-target-id="ytp-settings-button"],.atvwebplayersdk-settings-button,[data-testid="settings-button"],[data-testid="player-settings"],[data-uia="control-settings"]';
+   const captionHint='[data-uia="control-audio-subtitle"],[data-testid="audio-subtitles-button"],.ytp-subtitles-button';
+   function playerRail(node){
+    const rail=node.closest(railSelector);
+    if(!rail||rail.querySelector("video")||rail.hasAttribute("aria-controls")&&!linkedToolbar(node))return false;
+    // An unlinked upper row must contain a player-specific peer control.
+    const peer='[data-uia="control-play-pause"],[data-uia="control-fullscreen"],.ytp-fullscreen-button,.ytp-subtitles-button,.atvwebplayersdk-fullscreen-button,[data-testid="fullscreen-button"],[data-plyr="fullscreen"],.vjs-fullscreen-control,.shaka-fullscreen-button';
+    return Array.from(rail.querySelectorAll(peer)).some(other=>other!==node&&usable(other)&&
+     !other.closest('[hidden],[inert],[aria-hidden=true],[role="menu"],[role="dialog"]'))
+   }
+   function usable(node){
+    if(node.checkVisibility&&!node.checkVisibility({opacityProperty:true,visibilityProperty:true}))return false;
+    const style=win.getComputedStyle(node);
+    return style.visibility==="visible"&&style.pointerEvents!=="none"&&style.opacity!=="0"
+   }
    function inBand(node,b,area){
     if(b.top<area.top-2||b.bottom>area.bottom+6||b.left<area.left-2||b.right>area.right+3)return false;
     // Upper or vertical toolbars require an unambiguous link to this video.
-    return b.top>=area.top+area.height*.5||linkedToolbar(node)||reserved(node)
+    return b.top>=area.top+area.height*.5||linkedToolbar(node)||reserved(node)||playerRail(node)
    }
    function siblingFor(node){
     // Plyr already reserves a row in its controls item. Its popup is a
@@ -359,12 +537,12 @@ function sample(op,id,language,origin,display){
     let item=node;
     for(let depth=0;depth<3;depth++){
      const box=item.parentElement;
-     if(!box||box.matches('[role="toolbar"],[role="group"],media-control-bar')||
+     if(!box||box.matches(railSelector)||box.matches('[role="group"],media-control-bar')||
         box.querySelector('video')||box.contains(v))break;
      const others=Array.from(box.children).filter(n=>n!==item&&n!==dock&&
       !n.matches('[role="menu"],[role="tooltip"],[role="listbox"],[hidden],script,style'));
      if(others.length)break;
-     if(!box.parentElement?.matches('[role="toolbar"],[role="group"]')&&
+     if(!box.parentElement?.matches(railSelector+', [role="group"]')&&
         !box.querySelector('[role="menu"],[role="tooltip"],[role="listbox"]'))break;
      item=box
     }
@@ -393,7 +571,7 @@ function sample(op,id,language,origin,display){
        if(node.disabled||node.closest('[inert],[aria-hidden=true],[aria-disabled=true],[hidden],[role="menu"],[role="listbox"],[role="dialog"],[contenteditable=true]'))continue;
        if(node.closest('[role="toolbar"][aria-controls]')&&!linkedToolbar(node))continue;
        const b=node.getBoundingClientRect();
-       if(b.width<20||b.height<20||!inBand(node,b,area)||win.getComputedStyle(node).visibility!=="visible")continue;
+       if(b.width<20||b.height<20||!inBand(node,b,area)||!usable(node))continue;
        if(holder){
         if(b.width>=32&&b.height>=32&&b.width<=72&&b.height<=72)slots.push(node)
        }else buttons.push(node)
@@ -404,24 +582,31 @@ function sample(op,id,language,origin,display){
      const candidates=buttons.filter(b=>{
       const label=b.getAttribute("aria-label")||b.getAttribute("aria-labelledby")?.split(/\s+/).slice(0,4)
        .map(id=>b.getRootNode().getElementById(id)?.textContent).join(" ").trim()||b.title||
+       b.getAttribute("data-tooltip-text")||b.getAttribute("data-title")||
+       b.querySelector("svg title")?.textContent||
        (b.textContent.length<50?b.textContent:"");
       // Some players append current quality, shortcuts or both to the gear label.
       const gear=label.normalize("NFC").replace(/[\u200c\u200d\u200e\u200f]/gu,"").trim()
        .replace(/\s*(?:\([a-z]\)|\[[a-z]\])$/iu,"")
        .replace(/(?:\s*[,·:–-]\s*|\s+)(?:HD|SD|UHD|4K|8K|(?:360|480|720|1080|1440|2160)p(?:60)?)(?:\s+HD)?$/iu,"").trim();
       return /^(?:more |player |video |playback )?(?:settings|options|सेटिंग्स|సెట్టింగులు|సెట్టింగ్స్|సెట్టింగ్లు|அமைப்புகள்|ಸೆಟ್ಟಿಂಗ್ಗಳು|ക്രമീകരണങ്ങൾ|সেটিংস|configuración|paramètres|einstellungen|設定|设置|설정|impostazioni|configurações|instellingen|ayarlar|الإعدادات|настройки|การตั้งค่า|ustawienia|pengaturan|cài đặt|सेटिंग|सेटिङहरू|تنظیمات|הגדרות|налаштування|ρυθμίσεις|inställningar|indstillinger|innstillinger|asetukset|nastavení|beállítások|tetapan|設置|ajustes)$/iu.test(gear)||
+       (b.matches(gearHint)&&!!b.closest(railSelector))||
        b.matches('.art-control-setting,.dplayer-setting > .dplayer-setting-icon,media-settings-menu-button,[data-plyr="settings"],.vjs-settings-button,.shaka-settings-menu-button,.shaka-overflow-menu-button,[data-nosp-settings]')
      });
      if(candidates.length===1)return candidates[0];
      if(candidates.length>1)return null;
+     // Some players expose only an audio/subtitle picker. Keep it as a
+     // secondary anchor while checking ancestors for an actual Settings gear.
+     const captions=buttons.filter(b=>b.matches(captionHint)&&!!b.closest(railSelector));
+     if(captions.length===1){alternative=captions[0];continue}
      const fallback=buttons.find(b=>b.matches('.vjs-control-bar > .vjs-picture-in-picture-control'))||
        buttons.find(b=>b.matches('xg-right-grid > xg-icon.xgplayer-fullscreen,media-control-bar > media-fullscreen-button,.vjs-control-bar > .vjs-fullscreen-control,.plyr__controls > [data-plyr="fullscreen"],.shaka-controls-button-panel > .shaka-fullscreen-button'));
-     if(fallback)alternative=fallback
+     if(fallback&&!alternative)alternative=fallback
     }
     return alternative
    }
    function position(area,full){
-    if((anchor&&!anchor.isConnected)||win.performance.now()>=checkAt){
+    if((anchor&&(!anchor.isConnected||!usable(anchor)))||win.performance.now()>=checkAt){
      anchor=settings(area);ownerSlot=!!anchor&&reserved(anchor);checkAt=win.performance.now()+800
     }
     const holder=ownerSlot&&anchor&&reserved(anchor);
@@ -519,7 +704,13 @@ function sample(op,id,language,origin,display){
  }
 
  if(location.origin!==origin)return null;
- if(op==="stop"){if(globalThis.__nosp?.id===id){globalThis.__nosp.dispose?.();delete globalThis.__nosp}return null}
+ function releaseSession(s){
+  if(!s)return;
+  s.meter?.stop();
+  if(s.replacing)s.video.dispatchEvent(new Event("nosp:restore"));
+  s.dispose?.()
+ }
+ if(op==="stop"){if(globalThis.__nosp?.id===id){releaseSession(globalThis.__nosp);delete globalThis.__nosp}return null}
  // Search ordinary player surfaces once. Poll only the chosen element.
  // Browsers keep closed components and cross-origin documents inaccessible.
  if(op==="attach"){
@@ -547,7 +738,7 @@ function sample(op,id,language,origin,display){
   if(choices.length!==1)return null;
   const video=choices[0],doc=video.ownerDocument;
   if(video.mediaKeys||!Number.isFinite(video.duration)||video.duration<=0)return null;
-  globalThis.__nosp?.dispose?.();
+  releaseSession(globalThis.__nosp);
   const fields=movieFields(document,video);
   if(doc!==document){
    const nested=movieFields(doc,video),unchanged=fields.now;
@@ -572,19 +763,33 @@ function sample(op,id,language,origin,display){
   }
   return {entries}
  }
+ const handoff=v.getAttribute("data-nosp-handoff")==="1";
+ const audio=op==="clock"?meter(s,audioRequest):null;
+ let rejected=false;
+ if(op==="clock"){
+  const active=handoff&&display?.swap&&display.visible&&display.ready&&!v.seeking&&
+   !s.doc.hidden&&v.getBoundingClientRect().width>=265&&v.getBoundingClientRect().height>=145;
+  if(active){
+   const event=new Event(s.replacing?"nosp:renew":"nosp:replace",{cancelable:true});
+   s.replacing=!v.dispatchEvent(event);
+   rejected=!s.replacing
+  }else if(s.replacing){
+   s.replacing=false;v.dispatchEvent(new Event("nosp:restore"));rejected=true
+  }
+ }
  const command=op==="clock"?playerControls(s,display):null;
- return {command,metadata:op==="attach"?s.fields.titles:undefined,time:v.currentTime,duration:v.duration,paused:v.paused,seeking:v.seeking,showing:tracks.some(t=>t.mode==="showing"),title:op==="attach"?document.title.slice(0,301):undefined}
+ return {command,handoff,rejected,audio,audioRequest,metadata:op==="attach"?s.fields.titles:undefined,time:v.currentTime,duration:v.duration,paused:v.paused,seeking:v.seeking,showing:tracks.some(t=>t.mode==="showing"),title:op==="attach"?document.title.slice(0,301):undefined}
 }
 let documentId="",connection="",originAtAttach="";
 async function probe(op){
  const expected=connection;
  const delay=(Number($("offset").value)||0)/1000;
  const display=op==="clock"&&$("inlineBar").checked?{
-  ready:!!raw,visible,text:$("caption").textContent.slice(0,3000),at:clock,
+  ready:!!raw,swap:$("swap").checked,visible,text:$("caption").textContent.slice(0,3000),at:clock,
   from:intervalStart/1e6+delay,until:Number.isFinite(intervalEnd)?intervalEnd/1e6+delay:0
  }:null;
  const target=documentId?{tabId,documentIds:[documentId]}:{tabId};
- const [record]=await chrome.scripting.executeScript({target,func:sample,args:[op,connection,$("language").value,originAtAttach,display]});
+ const [record]=await chrome.scripting.executeScript({target,func:sample,args:[op,connection,$("language").value,originAtAttach,display,listening?audioJob:0]});
  if(op==="stop")return;
  if(expected!==connection||!record?.result||!record.documentId)throw Error("Clock unavailable or episode changed.");
  if(op==="attach")documentId=record.documentId;
@@ -593,6 +798,16 @@ async function probe(op){
 // Never paint a stale sample if polling is suspended or an old document replies late.
 function apply(r){
  probeTime=performance.now();
+ $("liveTools").hidden=!linked;
+ $("swapOption").hidden=!(r.handoff&&raw&&$("inlineBar").checked&&(r.showing||$("swap").checked));
+ if(r.rejected||!r.handoff||!$("inlineBar").checked)$("swap").checked=false;
+ if(listening&&r.audioRequest===audioJob&&r.audio){
+  if(r.audio.error){
+   resetAudio();say("estimate","Player audio unavailable. Use a local WAV or run at normal speed.")
+  }else if(r.audio.levels){
+   resetAudio();suggest(r.audio.levels,r.audio.first)
+  }else say("estimate","Comparing audio · "+r.audio.seconds+" / 40 s. Keep playing at normal speed.")
+ }
  if(r.command==="close")$("inlineBar").checked=false;
  if(r.command==="hide"){hide();$("offset").value=0}
  if(r.command==="toggle"&&!r.showing&&!r.seeking)$("show").click();
@@ -601,7 +816,7 @@ function apply(r){
  if(duration&&Math.abs(duration-r.duration)>1)throw Error("Edition changed.");
  duration=r.duration;clock=r.time;native=r.showing||r.seeking;$("show").disabled=!raw||native;
  say("state",r.seeking?"Seeking":r.paused?"Paused":"Following tab");
- say("notice",r.showing?"Player captions visible. Companion paused.":"Player stays in control. Alt+O hides captions.");
+ say("notice",r.showing?"Player captions visible. Companion paused. Switch off CC in the player to use this track.":"Player stays in control. Alt+O hides captions.");
  paint()
 }
 setInterval(()=>{
@@ -1192,6 +1407,8 @@ async function prepareQuick(){
  if($("notice").textContent===lostAccess)say("notice","Tab access restored. Choose a search action when ready.");
  const {name,independent:onlyTitle}=platforms.route(new URL(tab.url));
  serviceLabel=name;
+ document.body.classList.toggle("box",onlyTitle);
+ $("boxTools").hidden=$("ccTip").hidden=!onlyTitle;
  $("quickRow").prepend($("language").closest("label"));
  $("quickPanel").hidden=false;
  say("quick",onlyTitle?"Search by tab title":"Follow & find");
@@ -1202,7 +1419,7 @@ async function prepareQuick(){
   if(!(tabSelection&&raw))$("quick").click()
  };
  say("quickPolicy",onlyTitle?
-  "Search shares the title and language with five public subtitle catalogs. If JioHotstar shows only its brand, the public movie link can supply the name. No page access. The mini player uses an independent clock. Set its time after ads or seeking.":
+  "Search shares the title and language with five public subtitle catalogs. A public JioHotstar link may supply the title. No page access. Reset time after ads or seeking.":
   "On a trusted page, allow NoSpoil to read movie details, time and subtitles and show controls on the player. If needed, share the title and language with five public catalogs.");
  const update=()=>{
   const text=linked||tabSelection?[$("query").value,$("info").textContent!=="No track loaded."?$("info").textContent:$("log").textContent].filter(Boolean).join(" · "):

@@ -1,6 +1,8 @@
 # NoSpoil Companion • local player and subtitle trials • 1 January 2027
 
-**Local test package** `build/NoSpoil-companion-local.zip` • SHA-256 `3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934`. The folder `build/companion-local` has the same bytes. Main stayed at 7b2d16e. No publication or release qualification. Use a separate test profile. [Quick start](../docs/companion-local.md) • [Provider decisions](companion-platforms-local.md) • [Gate ledger](../CHECKLIST.md).
+**Local test package** `build/NoSpoil-companion-local.zip` • SHA-256 `2ded90912348f25d8797db2072272b19c931f65f9682b515fca71d52806bc756`. The folder `build/companion-local` has the same bytes. Main stayed at 7b2d16e. No publication or release qualification. Use a separate test profile. [Quick start](../docs/companion-local.md) • [Provider decisions](companion-platforms-local.md) • [Gate ledger](../CHECKLIST.md).
+
+The package digest above identifies the compact caption build. Its [focused tests](../docs/proofs/caption-box.txt) and [control cases before the popup size change](../docs/proofs/extra-control-rows.txt) are separate from the older matrix below. See STATUS.md for the verification scope.
 
 ## Additional in-player tests · 2 January 2027
 
@@ -214,10 +216,10 @@ The local builder also creates `build/NoSpoil-desktop-local.zip` and `build/NoSp
 
 | File | SHA-256 |
 | --- | --- |
-| NoSpoil-player-local.zip | `3ec92a2c583913d62082cccbe40024a936d0f8d30ac8cda1b8cfee6e0cba2afa` |
-| NoSpoil-companion-local.zip | `3ec09f95698ee1c1036f1d1944f85dc236f67372988134009a3fd796dca0c934` |
-| NoSpoil-desktop-local.zip | `3b3a125a11f7417641e0b9aed16efa37c9ab9184ea9f62157111c82ef7dee1f5` |
-| NoSpoil-extension-local.zip | `6b67b2ef1e43ed8a6a212c60b854d59d1bae9415ad57db92b92ceb2122c4b38c` |
+| NoSpoil-player-local.zip | `172dceb90b354ba75524cae205e64fbc7b7d9773b3be04cec24300ae1bfc1241` |
+| NoSpoil-companion-local.zip | `2ded90912348f25d8797db2072272b19c931f65f9682b515fca71d52806bc756` |
+| NoSpoil-desktop-local.zip | `eed10d76bfb4bfbb01c5196219faeba4d253e99716d4ba2de1b9838434f41ec3` |
+| NoSpoil-extension-local.zip | `608b15bdae729a48bf29e1b5085439de3009c758960c11f87e679bbceb039ab9` |
 | NoSpoil-embed-local.pyz | `04f991e0bcbeee193011f391c83a7ac20073b11f1e8787e41d5851ea1d05261d` |
 
 Use the environment below first. Windows GUI checks additionally use comtypes and pywin32 on a desktop session. The menu and minimized-window checks target only browser processes launched by this harness. Run those tests sequentially.

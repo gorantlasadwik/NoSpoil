@@ -8,7 +8,19 @@ These twelve services use independent controls. NoSpoil does not read their play
 
 ![Independent caption window in Edge with a synthetic SonyLIV tab and test subtitle](proofs/edge-mini-www.sonyliv.com.png)
 
-## Browser coverage
+## Compact caption box
+
+Click the extension icon to open a 470 × 488 window. On a recognized service use **Open SRT / VTT** for a local file or **Open mini player & find** for an opt-in search. Verify the edition, turn off the service’s CC and choose **Float captions**. Move the window into position. Set the current player time and start the independent clock with playback. Match a line again after ads, seeks or pauses. Some browsers limit floating windows in fullscreen.
+
+**Sync audio** compares a local 20–120 second 16-bit PCM WAV excerpt with the loaded cue intervals. Enter the excerpt’s start in movie seconds. On an authorized ordinary player, **Compare player audio** measures 40 seconds of audio levels from the same-origin video at normal speed. Audio stays in memory. NoSpoil does not capture a protected stream, microphone or tab. Only use audio you have permission to process.
+
+The estimate is a single offset in 100 ms steps inside ±6 seconds. A positive delay shows the track later. Quiet input, repeated rhythms, music or a different cut can make this unreliable. Check the match before applying. This changes the viewer offset only. It cannot identify words or fix drift. For supported owner pages see [the caption switch](player-owner.md#optional-subtitle-switch-for-companion).
+
+[Local audio and recovery results](proofs/caption-box.txt) · [Earlier button geometry run](proofs/extra-control-rows.txt)
+
+![Compact caption controls on an intercepted local test page in Chromium](proofs/chromium-caption-box.png)
+
+## Earlier browser coverage
 
 Chromium 156 and Edge 159 both passed [activation on public pages](proofs/extended.txt) for all twelve services. The test used temporary signed-out profiles and loaded only the main public document. The service did not receive extension scripts. A separate [title test](proofs/titles.txt) kept the detected text local. Rows below describe that second test. A help page or service label cannot verify playback.
 
