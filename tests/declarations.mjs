@@ -4,7 +4,7 @@ import fs from "node:fs";
 import vm from "node:vm";
 import {execFileSync} from "node:child_process";
 const baseline=process.argv.includes("--baseline");
-const code=baseline?execFileSync("git",["show","HEAD:web/languages.js"],{encoding:"utf8"}):fs.readFileSync("web/languages.js","utf8");
+const code=baseline?execFileSync("git",["show","7b2d16e:web/languages.js"],{encoding:"utf8"}):fs.readFileSync("web/languages.js","utf8");
 const api=vm.runInNewContext(code+"\ndialogueReview",{Intl});
 const risks=[
  ["en","The killer is Mira.","Mira."],

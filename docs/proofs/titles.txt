@@ -1,0 +1,48 @@
+156.0.8078.4 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+YouTube activation {'serviceLabel': 'YouTube', 'hasUrl': True}
+PASS public title YouTube query 'Tears of Steel'
+JioHotstar activation {'serviceLabel': 'JioHotstar', 'hasUrl': True}
+PASS public title JioHotstar query 'baaghi 2'
+Netflix activation {'serviceLabel': 'Netflix', 'hasUrl': True}
+PASS public title Netflix query 'RRR'
+Prime Video activation {'serviceLabel': 'Prime Video', 'hasUrl': True}
+PASS public title Prime Video query 'Kalki 2898 AD'
+aha activation {'serviceLabel': 'aha', 'hasUrl': True}
+PASS public title aha query 'Colour Photo 2020'
+UNAVAILABLE ZEE5 403
+SonyLIV activation {'serviceLabel': 'SonyLIV', 'hasUrl': True}
+PASS public title SonyLIV query 'Puzhu'
+Airtel Xstream Play activation {'serviceLabel': 'Airtel Xstream Play', 'hasUrl': True}
+PASS public title Airtel Xstream Play query 'Parivarik ManuRanjan 2026'
+Sun NXT activation {'serviceLabel': 'Sun NXT', 'hasUrl': True}
+PASS public title Sun NXT query 'Nilakanta'
+MX Player activation {'serviceLabel': 'MX Player', 'hasUrl': True}
+PASS public title MX Player query withheld
+UNAVAILABLE hoichoi 403
+JioCinema activation {'serviceLabel': 'JioCinema', 'hasUrl': True}
+PASS public title JioCinema query withheld
+Verified public pages 10 of 12
+159.0.4402.78 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+YouTube activation {'serviceLabel': 'YouTube', 'hasUrl': True}
+PASS public title YouTube query 'Tears of Steel'
+JioHotstar activation {'serviceLabel': 'JioHotstar', 'hasUrl': True}
+PASS public title JioHotstar query 'baaghi 2'
+Netflix activation {'serviceLabel': 'Netflix', 'hasUrl': True}
+PASS public title Netflix query 'RRR'
+Prime Video activation {'serviceLabel': 'Prime Video', 'hasUrl': True}
+PASS public title Prime Video query 'Kalki 2898 AD'
+aha activation {'serviceLabel': 'aha', 'hasUrl': True}
+PASS public title aha query 'Colour Photo 2020'
+UNAVAILABLE ZEE5 403
+SonyLIV activation {'serviceLabel': 'SonyLIV', 'hasUrl': True}
+PASS public title SonyLIV query 'Puzhu'
+Airtel Xstream Play activation {'serviceLabel': 'Airtel Xstream Play', 'hasUrl': True}
+PASS public title Airtel Xstream Play query 'Parivarik ManuRanjan 2026'
+Sun NXT activation {'serviceLabel': 'Sun NXT', 'hasUrl': True}
+PASS public title Sun NXT query 'Nilakanta'
+MX Player activation {'serviceLabel': 'MX Player', 'hasUrl': True}
+PASS public title MX Player query withheld
+UNAVAILABLE hoichoi 403
+JioCinema activation {'serviceLabel': 'JioCinema', 'hasUrl': True}
+PASS public title JioCinema query withheld
+Verified public pages 10 of 12

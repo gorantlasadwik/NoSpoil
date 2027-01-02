@@ -14,7 +14,7 @@ archive=Path("build/NoSpoil-companion-local.zip")
 if root.is_symlink() or archive.is_symlink():
     raise RuntimeError("Use a plain local build directory")
 with zipfile.ZipFile(base) as original, zipfile.ZipFile(archive,"w") as out:
-    for name in original.namelist():
+    for name in original.namelist()+["platforms.js"]:
         assert Path(name).name==name
         src=Path("web/companion")/name
         if name in ("languages.js","local.js"):
@@ -52,11 +52,16 @@ for kind in ("desktop","extension"):
         raise RuntimeError("Use local files")
     folder.mkdir(exist_ok=True)
     with zipfile.ZipFile(old) as before,zipfile.ZipFile(dest,"w") as after:
-        for name in before.namelist():
+        for name in before.namelist()+["platforms.js"]:
             assert Path(name).name==name and not (folder/name).is_symlink()
-            data=before.read(name)
-            if name in ("languages.js","local.js","companion.css","companion.html","companion.js"):
+            if name=="platforms.js":
                 data=(root/name).read_bytes()
+            elif name=="catalog.py":
+                data=Path("tools/catalog.py").read_bytes()
+            elif name in ("languages.js","local.js","companion.css","companion.html","companion.js"):
+                data=(root/name).read_bytes()
+            else:
+                data=before.read(name)
             if kind=="desktop" and name=="worker-source.js":
                 marker=b"const dialogueWorkerCode="
                 assert data.count(marker)==1

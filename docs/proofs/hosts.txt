@@ -1,4 +1,4 @@
-chromium 156.0.8078.4 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+chromium 156.0.8078.4 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
 readout ['2 cues · ends at 119.0 s. Confirm edition before showing.', 'Paused', '13.000 s', 'Player stays in control. Alt+O hides captions.', True, False] [13, 120.48, 'disabled']
 PASS vidstack one adjacent button, accessible name, toggle twice, Escape
 fullscreen ['{"x":1,"y":-134.4375,"width":1278,"height":718.875,"top":-134.4375,"right":1279,"bottom":584.4375,"left":1}', '{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":0,"y":0,"width":0,"height":0,"top":0,"right":0,"bottom":0,"left":0}']
@@ -25,8 +25,20 @@ PASS intercepted www.netflix.com activeTab title, zero script calls, automatic t
 PASS intercepted www.primevideo.com activeTab title, zero script calls, automatic test SRT, reset
 PASS intercepted www.aha.video activeTab title, zero script calls, automatic test SRT, reset
 PASS intercepted www.zee5.com activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.jiocinema.com activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.sonyliv.com activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.airtelxstream.in activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted hoichoi.tv activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.sunnxt.com activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.mxplayer.in activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted m.youtube.com activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted youtu.be activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.jiohotstar.com activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted xstreamplay.in activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.amazon.in activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.amazon.co.uk activeTab title, zero script calls, automatic test SRT, reset
 PASS live public catalog 32 cues · ends at 629.8 s. Confirm edition before showing. 2275 bytes fc23c5baef0bb082ce10b353abc8087a0ba34a9f8dfd8f68aca473fd01585c33
-edge 159.0.4402.78 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+edge 159.0.4402.78 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
 readout ['2 cues · ends at 119.0 s. Confirm edition before showing.', 'Paused', '13.000 s', 'Player stays in control. Alt+O hides captions.', True, False] [13, 120.48, 'disabled']
 PASS vidstack one adjacent button, accessible name, toggle twice, Escape
 fullscreen ['{"x":1,"y":-134.4375,"width":1278,"height":718.875,"top":-134.4375,"right":1279,"bottom":584.4375,"left":1}', '{"x":0,"y":0,"width":1280,"height":720,"top":0,"right":1280,"bottom":720,"left":0}', '{"x":0,"y":0,"width":0,"height":0,"top":0,"right":0,"bottom":0,"left":0}']
@@ -53,4 +65,16 @@ PASS intercepted www.netflix.com activeTab title, zero script calls, automatic t
 PASS intercepted www.primevideo.com activeTab title, zero script calls, automatic test SRT, reset
 PASS intercepted www.aha.video activeTab title, zero script calls, automatic test SRT, reset
 PASS intercepted www.zee5.com activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.jiocinema.com activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.sonyliv.com activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.airtelxstream.in activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted hoichoi.tv activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.sunnxt.com activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.mxplayer.in activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted m.youtube.com activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted youtu.be activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.jiohotstar.com activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted xstreamplay.in activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.amazon.in activeTab title, zero script calls, automatic test SRT, reset
+PASS intercepted www.amazon.co.uk activeTab title, zero script calls, automatic test SRT, reset
 PASS live public catalog 32 cues · ends at 629.8 s. Confirm edition before showing. 2275 bytes fc23c5baef0bb082ce10b353abc8087a0ba34a9f8dfd8f68aca473fd01585c33

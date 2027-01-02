@@ -3,7 +3,9 @@ import tempfile,zipfile,os,sys,json,hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 sites=['www.youtube.com','www.netflix.com','www.primevideo.com','www.hotstar.com','www.jiohotstar.com','www.amazon.in']
-if '--local' in sys.argv:sites.extend(['www.aha.video','www.zee5.com'])
+if '--local' in sys.argv:
+    from platform_cases import CASES
+    sites=[case[0] for case in CASES]
 with sync_playwright() as pw:
  for exe in [Path(os.environ['LOCALAPPDATA'])/'ms-playwright/chromium-1248/chrome-win64/chrome.exe',Path(r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')]:
     with tempfile.TemporaryDirectory() as td:

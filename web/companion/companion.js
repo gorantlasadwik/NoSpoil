@@ -4,7 +4,6 @@ const fileGrants={archive:['https://*.archive.org/*'],nasa:['https://images-asse
 const tabId=Number(new URLSearchParams(location.search).get("tab"));
 let network=new AbortController(),probeTime=0;
 let generation=0,selection=0,loadId=0,clock=0,base=null,linked=false,visible=false,native=false,raw="",adjusted="",vtt=false,cues=[],prefix=[],duration=0;
-const restricted=/(\.|^)(netflix\.com|hotstar\.com|jiohotstar\.com|primevideo\.com|amazon\.[a-z.]+|youtube\.com|youtube-nocookie\.com|youtu\.be|disneyplus\.com|jiocinema\.com|aha\.video|zee5\.com)$/i;
 const finder=new URLSearchParams(location.search).has("finder");
 const broker=finder&&location.hostname==="127.0.0.1"&&document.documentElement.dataset.catalog;
 const canGrant=Boolean(globalThis.chrome?.runtime?.getManifest?.().optional_host_permissions);
@@ -35,7 +34,7 @@ function movieTitle(value){
  if(/ - YouTube$/iu.test(value))value=value.replace(/^\(\d+\)\s*/u,"").replace(/ - YouTube$/iu,"").split(/\s+\|\s+/u)[0];
  if(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069@\\/<>{}=]|https?:|www\./iu.test(value))return "";
  let title=value.normalize("NFC").replace(/\s+/gu," ").trim();
- const service="(?:Amazon Prime Video|Amazon MX Player|The Roku Channel|Disney\\+ Hotstar|Lionsgate Play|Prime Video|ManoramaMAX|Crunchyroll|Dailymotion|Jio Hotstar|JioHotstar|discovery\\+|Paramount\\+|Apple TV\\+|MX Player|JioCinema|aha Video|Pluto TV|Apple TV|Sony LIV|YouTube|Hotstar|Netflix|SonyLIV|Sun NXT|hoichoi|ETV Win|HBO Max|Peacock|Disney\\+|Twitch|SunNXT|ETVWin|Vimeo|Zee 5|ZEE5|Hulu|Tubi|MUBI|Plex|aha|Max)";
+ const service="(?:Airtel Xstream Play|Airtel Xstream|Xstream Play|Amazon Prime Video|Amazon MX Player|The Roku Channel|Disney\\+ Hotstar|Lionsgate Play|Prime Video|ManoramaMAX|Crunchyroll|Dailymotion|Jio Hotstar|JioHotstar|discovery\\+|Paramount\\+|Apple TV\\+|MX Player|JioCinema|aha Video|Pluto TV|Apple TV|Sony LIV|YouTube|Hotstar|Netflix|SonyLIV|Sun NXT|hoichoi|ETV Win|HBO Max|Peacock|Disney\\+|Twitch|SunNXT|ETVWin|Vimeo|Zee 5|ZEE5|Hulu|Tubi|MUBI|Plex|aha|Max)";
  title=title.replace(new RegExp("^"+service+"\\s*[:|–—-]\\s*","i"),"")
             .replace(new RegExp("\\s*(?:[|–—]|\\s-)\\s*"+service+"(?: india)?$","i"),"")
             .replace(/^watch\s+(?=.+\s+(?:full movie|online|on demand)\b)/i,"")
@@ -57,7 +56,7 @@ function movieTitle(value){
   if(/\b(?:season|episode|ep\.?)\s*[:#-]?\s*\d+|\bS\d{1,3}\b/i.test(title))return "";
  }
  if(!title||title.length>140||!/[a-z\p{L}\p{N}]/iu.test(title)||
-    new RegExp("^(?:"+service+"(?: india)?|home|watch|watch now|browse|video(?: player)?|player|search|movies|login|sign in|profile|my account|untitled|loading[.…]*|my list|tv shows|live tv|library|settings|choose a profile)$","i").test(title)||
+    new RegExp("^(?:"+service+"(?: india)?|home|shorts|watch|watch now|browse|video(?: player)?|player|search|movies|login|sign in|profile|my account|untitled|loading[.…]*|my list|tv shows|live tv|library|settings|choose a profile)$","i").test(title)||
     /\b(?:sign in|log in|password|checkout|my profile|my account|forgot password)\b|[a-f0-9]{24,}/iu.test(title))return "";
  return title
 }
@@ -323,7 +322,24 @@ function sample(op,id,language,origin,display){
      node.ownerDocument===doc&&!node.closest('button,a,input,[role="button"],[contenteditable],[inert],[hidden],[aria-hidden=true],[aria-disabled=true]')&&
      node.childNodes.length<=1&&(!node.firstChild||node.firstChild===dock)
    }
+   // Invalidate cached geometry when the player reuses a control node.
+   // Mutation callbacks never touch playback or the DOM. Coalesce work
+   // into the next validated clock sample, and ignore our own dock moves.
+   const changes=new win.MutationObserver(records=>{
+    for(const r of records){
+     if(r.target===dock||r.target===host)continue;
+     if(r.type==="childList"&&[...r.addedNodes,...r.removedNodes].every(n=>n===dock||n===host))continue;
+     if(r.type==="childList"&&r.target.nodeType===1&&!r.target.closest('button,[role="button"]')&&
+        ![...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1))continue;
+     checkAt=0;break
+    }
+   });
+   const watch={childList:true,subtree:true,attributes:true,attributeFilter:[
+    "aria-label","aria-labelledby","aria-hidden","aria-disabled","title","disabled",
+    "hidden","inert","data-nosp-settings","data-nosp-slot-for","data-plyr"
+   ]};
    function settings(area){
+    changes.disconnect();
     const parent=node=>node.parentElement||node.getRootNode()?.host;
     let group=v.parentElement||v.getRootNode();
     let alternative=null;
@@ -334,6 +350,7 @@ function sample(op,id,language,origin,display){
      const roots=[group],buttons=[],slots=[];
      let budget=1600;
      for(const root of roots){
+      changes.observe(root,watch);
       if(Array.from(root.querySelectorAll("video")).some(item=>item!==v))return null;
       const walker=doc.createTreeWalker(root,NodeFilter.SHOW_ELEMENT);
       let node;
@@ -385,6 +402,7 @@ function sample(op,id,language,origin,display){
      (!holder||box.width>=32&&box.height>=32&&box.width<=72&&box.height<=72);
     const side=use?Math.min(52,holder?box.width:52,Math.max(32,box.height)):40;
     Object.assign(dock.style,{width:side+"px",height:side+"px",position:use?"relative":"absolute",right:use?"auto":"14px",bottom:use?"auto":"56px",alignSelf:"center"});
+    const focused=slot.activeElement===opener;
     if(use&&holder){
      if(dock.parentNode!==anchor)anchor.append(dock)
     }else if(use){
@@ -393,6 +411,7 @@ function sample(op,id,language,origin,display){
      const sibling=anchor.closest("media-menu")||anchor.closest("media-tooltip")||anchor;
      if(dock.nextSibling!==sibling)sibling.before(dock)
     }else if(dock.parentNode!==shadow)shadow.append(dock);
+    if(focused&&slot.activeElement!==opener&&dock.isConnected)opener.focus({preventScroll:true});
     const edge=dock.getBoundingClientRect();
     bar.style.right=Math.max(6,Math.min(area.width-255,area.right-edge.right))+"px";
     bar.style.top="auto";bar.style.bottom=Math.max(54,area.bottom-edge.top+7)+"px";
@@ -419,7 +438,7 @@ function sample(op,id,language,origin,display){
     return v.seeking||v.mediaKeys||v.ended||tracks.some(t=>["subtitles","captions"].includes(t.kind)&&t.mode==="showing")
    };
    const stop=()=>{
-    win.clearTimeout(s.timer);dock.remove();host.remove();clear();
+    changes.disconnect();win.clearTimeout(s.timer);dock.remove();host.remove();clear();
     win.removeEventListener("keydown",cancel,true);
     for(const event of ["seeking","emptied","ended","encrypted"])v.removeEventListener(event,clear);
     v.textTracks.removeEventListener("change",clear);
@@ -564,7 +583,7 @@ async function connectPlayer(expectedTab=null){
   const tab=await chrome.tabs.get(tabId);
   if(expectedTab&&(tab.url!==expectedTab.url||tab.title!==expectedTab.title))throw Error();
   const url=new URL(tab.url);
-  if(!["http:","https:"].includes(url.protocol)||restricted.test(url.hostname.replace(/\.$/,"")))throw Error();
+  if(!["http:","https:"].includes(url.protocol)||platforms.route(url).independent)throw Error();
   if(g!==generation)return;originAtAttach=url.origin;connection=crypto.randomUUID();documentId="";
   const r=await probe("attach");
   if(g!==generation)return;
@@ -969,17 +988,6 @@ async function lookup(id,source=$("source").value,auto=false){
 $("search").onclick=()=>lookup(null);
 
 let floating=null,tabSelection=null,serviceLabel="",floatEpoch=0;
-function serviceFor(host){
- const domain=host.toLowerCase().replace(/\.$/,"");
- for(const [brand,pattern] of [
-  ["YouTube",/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/],
-  ["JioHotstar",/(^|\.)(jiohotstar|hotstar|jiocinema)\.com$/],
-  ["Netflix",/(^|\.)netflix\.com$/],
-  ["Prime Video",/(^|\.)(primevideo\.com|amazon\.[a-z.]+)$/],
-  ["aha",/(^|\.)aha\.video$/],["ZEE5",/(^|\.)zee5\.com$/]
- ])if(pattern.test(domain))return brand;
- return ""
-}
 function syncManual(value){
  const parts=value.trim().split(":");
  if(!parts.length||parts.length>3||!parts.every((n,i)=>/^\d{1,6}$/.test(n)&&(i===0||Number(n)<60)))return false;
@@ -1117,13 +1125,14 @@ async function useTabLabel(expectedTab=null){
   if(id!==generation||token!==selection)return;
   if(expectedTab&&(tab.url!==expectedTab.url||tab.title!==expectedTab.title))throw Error();
   if(!/^https?:\/\//i.test(tab.url||""))throw Error();
-  const query=movieTitle(tab.title);
+  const label=platforms.label(tab);
+  const query=movieTitle(label);
   if(!query)throw Error();
   tabSelection={title:tab.title,url:tab.url};
-  useDetectedTitle(tab.title);
+  useDetectedTitle(label);
   $("source").value="free";$("rights").checked=false;
   clearTrack();base=null;clock=0;$("start").value="0";say("play","Start manual clock");
-  say("state","Manual clock");say("notice","Browser title only. Start the independent clock with playback.");
+  say("state","Manual clock");say("notice","Start the independent clock with playback. Check the detected title first.");
   say("log","Detected “"+query+"”. Check the edition before showing captions.");
   if($("auto").checked)await lookup(null,"free",true);
  }catch{
@@ -1139,8 +1148,8 @@ async function prepareQuick(){
  if(!$("quickPanel").hidden||linked||tabSelection)return;
  if(!/^https?:\/\//i.test(tab.url||"")){say("notice",lostAccess);return}
  if($("notice").textContent===lostAccess)say("notice","Tab access restored. Choose a search action when ready.");
- const onlyTitle=restricted.test(new URL(tab.url).hostname.replace(/\.$/,""));
- serviceLabel=serviceFor(new URL(tab.url).hostname);
+ const {name,independent:onlyTitle}=platforms.route(new URL(tab.url));
+ serviceLabel=name;
  $("quickRow").prepend($("language").closest("label"));
  $("quickPanel").hidden=false;
  say("quick",onlyTitle?"Search by tab title":"Follow & find");
@@ -1151,7 +1160,7 @@ async function prepareQuick(){
   if(!(tabSelection&&raw))$("quick").click()
  };
  say("quickPolicy",onlyTitle?
-  "Search shares the browser title and language with five public subtitle catalogs. No page access. The mini player uses an independent clock. Set its time after ads or seeking.":
+  "Search shares the title and language with five public subtitle catalogs. If JioHotstar shows only its brand, the public movie link can supply the name. No page access. The mini player uses an independent clock. Set its time after ads or seeking.":
   "On a trusted page, allow NoSpoil to read movie details, time and subtitles and show controls on the player. If needed, share the title and language with five public catalogs.");
  const update=()=>{
   const text=linked||tabSelection?[$("query").value,$("info").textContent!=="No track loaded."?$("info").textContent:$("log").textContent].filter(Boolean).join(" · "):
@@ -1168,7 +1177,7 @@ async function prepareQuick(){
   try{
    const current=await chrome.tabs.get(tabId);
    if(start!==generation)return;
-   if(!/^https?:\/\//i.test(current.url||"")||restricted.test(new URL(current.url).hostname.replace(/\.$/,""))!==onlyTitle){
+   if(!/^https?:\/\//i.test(current.url||"")||platforms.route(new URL(current.url)).independent!==onlyTitle||platforms.route(new URL(current.url)).name!==serviceLabel){
     detach("Tab changed. Open NoSpoil again to verify the title.");
     location.reload();return
    }

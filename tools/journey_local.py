@@ -50,6 +50,18 @@ def run(work):
     after = repo / 'build/NoSpoil-desktop-local.zip'
     old, current = hashes[before.name], digest(after)
     assert old == digest(before) and old != current
+    # A missing script must not pass as the older package layout.
+    damaged = work / "missing-platforms.zip"
+    with zipfile.ZipFile(after) as source, zipfile.ZipFile(damaged, "w") as out:
+        assert "platforms.js" in source.namelist()
+        for entry in source.namelist():
+            if entry != "platforms.js":
+                out.writestr(entry, source.read(entry))
+    refused = subprocess.run([shell, "-NoProfile", "-NonInteractive", "-File",
+        repo / "tools/install.ps1", "-Action", "install", "-Root", work / "bad",
+        "-Archive", damaged, "-ExpectedHash", digest(damaged)], capture_output=True)
+    assert refused.returncode != 0 and b"Missing platform routes" in refused.stderr
+    print("PASS desktop missing service table rejected", flush=True)
     for archive, key in [(before, old), (after, current)]:
         manage('install', '-Archive', archive, '-ExpectedHash', key)
         verify_install(root, archive, key)

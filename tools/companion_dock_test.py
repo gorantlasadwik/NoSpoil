@@ -3,8 +3,9 @@ from pathlib import Path
 import os, tempfile, zipfile, hashlib, json, sys
 from playwright.sync_api import sync_playwright, expect
 labels = ["YouTube","JioHotstar","Hotstar","Netflix","Prime Video","Amazon Prime Video","aha","ZEE5","SonyLIV","Amazon MX Player","Sun NXT","hoichoi","ManoramaMAX","ETV Win","Lionsgate Play","discovery+","Apple TV+","HBO Max","Hulu","Tubi","Peacock","Paramount+","Crunchyroll","MUBI","The Roku Channel","Pluto TV","Vimeo","Dailymotion","Twitch","Plex","Disney+","MX Player","Apple TV","JioCinema","Zee 5","Sony LIV","SunNXT","ETVWin","aha Video","Disney+ Hotstar","Jio Hotstar","Max"]
-domains = {"www.youtube.com":"YouTube","www.hotstar.com":"JioHotstar","www.netflix.com":"Netflix",
-           "www.primevideo.com":"Prime Video","www.aha.video":"aha","www.zee5.com":"ZEE5"}
+from platform_cases import CASES
+labels.extend(["Airtel Xstream Play","Airtel Xstream","Xstream Play"])
+domains = {host:brand for host,_,brand,_ in CASES}
 owned='owned.example.invalid'
 origin='https://'+owned
 lab=Path("build/local-checks")
@@ -128,6 +129,32 @@ button{font:600 16px system-ui;border:0;color:white;background:transparent;heigh
             expect(dock).to_have_count(1)
         print('PASS replacement Settings buttons in 22 localized and decorated labels',flush=True)
         video.keyboard.press('Escape')
+        # A virtual DOM can reuse the old node for a different command.
+        # Attribute and label changes must invalidate a cached anchor.
+        for label in ["Settings", "సెట్టింగ్స్","Configuración","Player Settings · HD"]:
+            video.evaluate("""label=>{
+              const old=document.getElementById("gear");
+              old.id="audio";old.setAttribute("aria-label","Audio");
+              const next=document.createElement("button");
+              next.id="gear";next.setAttribute("aria-label",label);next.textContent="⚙";
+              old.parentElement.append(next)
+            }""",label)
+            expect(video.locator('footer > span:has(+ #gear)')).to_have_count(1,timeout=520)
+            video.evaluate('document.getElementById("audio").remove()')
+            expect(dock).to_have_count(1)
+        video.evaluate("""()=>{
+          const gear=document.getElementById('gear');
+          const other=gear.cloneNode(true);other.id="other";gear.after(other)
+        }""")
+        expect(dock).to_have_count(0,timeout=520)
+        video.evaluate('document.getElementById("other").remove()')
+        expect(dock).to_have_count(1,timeout=520)
+        video.evaluate("""()=>{
+          const bar=document.querySelector("footer");
+          const newBar=bar.cloneNode(true);newBar.querySelector("span").remove();bar.replaceWith(newBar)
+        }""")
+        expect(video.locator('footer > span:has(+ #gear)')).to_have_count(1,timeout=520)
+        print('PASS live gear reassignment, ambiguity refusal and full toolbar replacement',flush=True)
         # An owner-reserved slot projected beside the real gear in a closed
         # component. Read geometry only via the fixture's public callbacks.
         video.evaluate("""()=>{
@@ -225,8 +252,8 @@ button{font:600 16px system-ui;border:0;color:white;background:transparent;heigh
         assert all('this+page' not in u for u in calls)
         client.click('#stop')
         print("PASS ambiguity abstention, quoted description, year in movie name retained, no description shared",flush=True)
-        for host,label in domains.items():
-            video.goto('https://'+host+'/watch')
+        for host,path,label,_ in CASES:
+            video.goto('https://'+host+path)
             video.evaluate('label=>document.title="Fixture Film (2020) | "+label',label)
             video.wait_for_timeout(200)
             calls.clear()

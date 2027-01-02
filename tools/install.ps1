@@ -34,7 +34,7 @@ if(Test-Path -LiteralPath $statePath){
  if($state.product -ne 'NoSpoil-1'){throw 'Unknown installation'}
  $versions=@($state.versions)
 }elseif(Test-Path -LiteralPath $launcher){throw 'Existing launcher is unmanaged'}
-$finder=@('Online lookup.cmd','catalog.py','subtitle_sources.py','speech-packs.json','companion.html','companion.js','companion.css')
+$finder=@('Online lookup.cmd','catalog.py','subtitle_sources.py','speech-packs.json','companion.html','companion.js','companion.css','platforms.js')
 $allowed=$finder+@('languages.js','app.js','index.html','landscape.svg','LICENSE','local.js','NoSpoil.cmd','nospoil.exe','NOTICE.md','README.md','sbom.json','style.css','worker-source.js')
 foreach($v in $versions){
  if($v.id -notmatch '^[a-f0-9]{64}$'){throw 'Invalid install state'}
@@ -62,7 +62,13 @@ if($Action -eq 'install'){
    if($allowed -notcontains $entry.FullName -or $names -contains $entry.FullName -or $entry.Length -gt 16777216){throw 'Invalid package entry'}
    $names+=$entry.FullName
   }
-  if($names.Count -ne $allowed.Count){
+  if($names.Count -eq $allowed.Count-1 -and $names -notcontains 'platforms.js'){
+   # Older full desktop packages predate the shared route table.
+   $reader=[IO.StreamReader]::new($zip.GetEntry('companion.html').Open())
+   try{
+    if($reader.ReadToEnd().Contains('platforms.js')){throw 'Missing platform routes'}
+   }finally{$reader.Dispose()}
+  }elseif($names.Count -ne $allowed.Count){
    foreach($item in $finder){if($names -contains $item){throw 'Incomplete lookup package'}}
    $expected=$allowed.Count-$finder.Count
    if($names -notcontains 'languages.js'){$expected--}

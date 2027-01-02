@@ -50,7 +50,7 @@ for name,digest in sums.items():
         else:
             assets={'languages.js','app.js','local.js','index.html','landscape.svg','style.css'}
             extras={'nospoil.exe','NoSpoil.cmd','Online lookup.cmd','catalog.py','subtitle_sources.py','speech-packs.json'} if 'desktop' in name else {'manifest.json','popup.html','engine.js'}
-            finder={'companion.html','companion.js','companion.css'}
+            finder={'companion.html','companion.js','companion.css','platforms.js'}
             for f in finder:assert z.read(f)==(Path('web/companion')/f).read_bytes()
             assert set(files)==assets|extras|finder|{'README.md','LICENSE','sbom.json','NOTICE.md','worker-source.js'}
             for file in assets:

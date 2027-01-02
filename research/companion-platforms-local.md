@@ -4,7 +4,7 @@ This is a work queue for desktop web browsers. Audience measures differ by count
 
 ## What the controls do
 
-The six services below now have browser-owned menu entries and floating controls. [Local menu evidence](toolbar-local.md) records the tests, limitations and new contextMenus permission. No player grants changed.
+All [twelve requested services](../docs/streaming-services.md) have browser-owned menu entries and floating controls. [Local menu evidence](toolbar-local.md) records the tests, limitations and new contextMenus permission. No player grants changed.
 
 * **Authorized player** uses activeTab and scripting permissions only after a user activates the extension and confirms access. The optional NoSpoil button goes before a single matching Settings button within the lower portion of the video. It falls back to a compact control on a trusted ordinary player when no suitable Settings control exists. Original player controls and track visibility remain unchanged. The displayed caption text is available to that page. Closed roots, cross-origin frames, inaccessible media and browser-owned full-screen surfaces can prevent placement.
 * **Browser title** uses [temporary activeTab access](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab) after a user action. No provider network call, player access or website modification is required. The title can be generic or wrong. A user opts into sharing the cleaned title and language with public subtitle catalogs. A change of title or tab invalidates the old selection. An external subtitle needs an edition and rights check.
@@ -28,14 +28,22 @@ Rechecked the linked platform documents on 1 January 2027. No documented partner
 | Prime Video / Amazon | [Terms](https://www.primevideo.com/help?nodeId=202095490&view-type=content-only) cover protected digital content and DRM. | No authorized caption or clock API established. The PRD keeps access off pending one. Independent route only. |
 | aha | [Terms](https://www.aha.video/tc.html) address modifying the platform. | Title route only. No approved native integration. |
 | ZEE5 | [Terms](https://www.zee5.com/termsofuse) restrict modification and capture. | Title route only. No approved native integration. |
+| JioCinema | [Public site](https://www.jiocinema.com/) | Separate label. Reject the generic sports and movies slogan. Follow the destination service after a redirect. |
+| SonyLIV | [Movie page](https://www.sonyliv.com/movies/puzhu-hindi-1000170985) | Remove the playback invitation and language tag. |
+| Airtel Xstream Play | [Movie page](https://www.airtelxstream.in/movies/parivarik-manuranjan/SONYLIV_VOD_MOVIE_1090553606) | Check repeated title agreement and retain an explicit release year. Both domains share a label. |
+| hoichoi | [About page](https://hoichoi.tv/about-us) | Independent controls. No live player or catalog verification. |
+| Sun NXT | [Movie page](https://www.sunnxt.com/telugu-movie-nilakanta-2026/detail/243545) | Handle the service's full movie and language suffixes. |
+| MX Player | [About page](https://www.mxplayer.in/about) | Recognize Amazon MX Player branding. Withhold the About label. |
+
+The additional six entries were reviewed on 2 January 2027. The links identify public test surfaces. No partner API or permission to alter these players has been established.
 
 The NoSpoil extension has no standing access to these sites. Intercepted-domain tests used fictional pages with temporary test grants. Real accounts, subscription playback and service player controls were not tested. A logo or visible button from a different extension does not establish an integration agreement.
 
 ## Broader catalog of browser labels
 
-The current parser has **42 label strings**, including aliases. The fixture suite checks removal of branding and refusal to search for a service name alone. This is not 42 unique providers or a claim of player support. The additional services are candidates for separate licensing and player checks. Keep to the independent browser title route when authorization is uncertain.
+The current parser has **45 label strings**, including aliases. The fixture suite checks removal of branding and refusal to search for a service name alone. Aliases share a service. These checks cover text parsing only. The additional services are candidates for separate licensing and player checks. Keep to the independent browser title route when authorization is uncertain.
 
-YouTube, JioHotstar, Hotstar, Netflix, Prime Video, Amazon Prime Video, aha, ZEE5, SonyLIV, Amazon MX Player, Sun NXT, hoichoi, ManoramaMAX, ETV Win, Lionsgate Play, discovery+, Apple TV+, HBO Max, Hulu, Tubi, Peacock, Paramount+, Crunchyroll, MUBI, The Roku Channel, Pluto TV, Vimeo, Dailymotion, Twitch, Plex, Disney+, MX Player, Apple TV, JioCinema, Zee 5, Sony LIV, SunNXT, ETVWin, aha Video, Disney+ Hotstar, Jio Hotstar, Max.
+YouTube, JioHotstar, Hotstar, Netflix, Prime Video, Amazon Prime Video, aha, ZEE5, SonyLIV, Amazon MX Player, Sun NXT, hoichoi, ManoramaMAX, ETV Win, Lionsgate Play, discovery+, Apple TV+, HBO Max, Hulu, Tubi, Peacock, Paramount+, Crunchyroll, MUBI, The Roku Channel, Pluto TV, Vimeo, Dailymotion, Twitch, Plex, Disney+, MX Player, Apple TV, JioCinema, Zee 5, Sony LIV, SunNXT, ETVWin, aha Video, Disney+ Hotstar, Jio Hotstar, Max, Airtel Xstream Play, Airtel Xstream, Xstream Play.
 
 ## Repeat locally
 

@@ -1,6 +1,10 @@
 # NoSpoil Companion • local player and subtitle trials • 1 January 2027
 
-**Local test package** `build/NoSpoil-companion-local.zip` • SHA-256 `cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca`. The folder `build/companion-local` has the same bytes. Main stayed at 7b2d16e. No publication or release qualification. Use a separate test profile. [Quick start](../docs/companion-local.md) • [Provider decisions](companion-platforms-local.md) • [Gate ledger](../CHECKLIST.md).
+**Local test package** `build/NoSpoil-companion-local.zip` • SHA-256 `86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe`. The folder `build/companion-local` has the same bytes. Main stayed at 7b2d16e. No publication or release qualification. Use a separate test profile. [Quick start](../docs/companion-local.md) • [Provider decisions](companion-platforms-local.md) • [Gate ledger](../CHECKLIST.md).
+
+## Twelve-service update · 2 January 2027
+
+The [latest service matrix](../docs/streaming-services.md) separates public activation from movie title checks, catalog retrieval, browser menus and owner player tests. The latest evidence covers 18 controlled routes per browser and an 81-cue open-film lookup. The current digest table below supersedes the historical trial counts. No service-owned Settings placement has been verified.
 
 ## Owner controls and first-person answers · 1 January 2027
 
@@ -193,11 +197,11 @@ The local builder also creates `build/NoSpoil-desktop-local.zip` and `build/NoSp
 
 | File | SHA-256 |
 | --- | --- |
-| NoSpoil-player-local.zip | `deb30aec4f23460d9fed1aba254e086bd66cc09e25905e7f347b9153922857c0` |
-| NoSpoil-companion-local.zip | `cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca` |
-| NoSpoil-desktop-local.zip | `32d6e397409a5c902851d2d559163cb4ed8e989c7d5b39a93b3def675c4b1fa4` |
-| NoSpoil-extension-local.zip | `707eb2a227b9cbf5799070179144214d0e5cfd73c7a63f11583929e32c08b242` |
-| NoSpoil-embed-local.pyz | `8101d56cafb5419afee7c21651fed63f2ca920c7290ec37188ba3170baf308d6` |
+| NoSpoil-player-local.zip | `3ec92a2c583913d62082cccbe40024a936d0f8d30ac8cda1b8cfee6e0cba2afa` |
+| NoSpoil-companion-local.zip | `86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe` |
+| NoSpoil-desktop-local.zip | `c504e6dd79bb27350093a45ba040d1117cc991c574588a7af7e83db9325eb0e1` |
+| NoSpoil-extension-local.zip | `001278f82067b45be469edb513dfd8cd0e35d5f6e87b4bfc2eff4b178580697b` |
+| NoSpoil-embed-local.pyz | `04f991e0bcbeee193011f391c83a7ac20073b11f1e8787e41d5851ea1d05261d` |
 
 Use the environment below first. Windows GUI checks additionally use comtypes and pywin32 on a desktop session. The menu and minimized-window checks target only browser processes launched by this harness. Run those tests sequentially.
 

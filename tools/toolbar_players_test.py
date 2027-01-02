@@ -1,5 +1,6 @@
 """Unmodified toolbar action against real, locally hosted player packages and owned video."""
 from pathlib import Path
+from platform_cases import CASES
 from playwright.sync_api import sync_playwright, expect
 from urllib.parse import urlsplit
 import base64, hashlib, json, tempfile, os, sys, tarfile, zipfile, time
@@ -399,6 +400,15 @@ def review_test(page,ctx,cdp,ext,kind):
     assert all(line not in client.locator('body').inner_text() for line in admissions)
     assert not net and not errors and client.evaluate('!visible')
     print('PASS multilingual admissions, 42-cue gap, source spans, no viewer leakage',flush=True)
+    continuity=['The killer was my brother.', *['Still waiting.']*51,
+                'మా అన్నయ్యే హంతకుడు.', 'Mi hermano es el asesino.', 'The murderer was Mira.',
+                *['The road was quiet.']*36,'El asesino fue Mira.','The murderer was Nora.']
+    load(continuity)
+    assert client.evaluate("reviewFlags.map(f=>f.cue)")==[1,55,93]
+    assert client.evaluate("reviewFlags.map(f=>dialogueReview.excerpt(cues[f.cue-1].text,f)[1])")==[
+        'my brother.', 'Mira.', 'Nora.']
+    assert not net and not errors and not client.evaluate('visible')
+    print('PASS full track multilingual continuity, new identity retained, no automatic display',flush=True)
     client.evaluate("""()=>{const W=window.Worker;window.Worker=function(url){
       if(String(url).endsWith('languages.js'))throw Error('unavailable');return new W(url)}}""")
     client.set_input_files('#file',dict(name='sample.srt',mimeType='text/plain',buffer=raw))
@@ -436,18 +446,22 @@ def menus(page,ctx,cdp,ext,kind):
             root=api.ElementFromHandle(h)
             item=root.FindFirst(ui.TreeScope_Descendants,cond)
             if item and item.CurrentProcessId==pid:return item
-    for host,brand in [('www.youtube.com','YouTube'),('www.hotstar.com','JioHotstar'),('www.netflix.com','Netflix'),
-                       ('www.primevideo.com','Prime Video'),('www.aha.video','aha'),('www.zee5.com','ZEE5')]:
-        page.goto('https://'+host+'/watch/controlled',wait_until='domcontentloaded')
+    for host,path,brand,_ in CASES:
+        page.goto('https://'+host+path,wait_until='load')
         page.bring_to_front()
-        page.wait_for_function('document.querySelector("video").readyState>0')
-        page.wait_for_timeout(380)
-        page.mouse.click(215,160,button='right')
+        page.wait_for_function('document.hasFocus() && document.querySelector("video").readyState>0',timeout=5000)
         label='Open NoSpoil for '+brand
-        for _ in range(12):
-            page.wait_for_timeout(180)
-            item=find(label)
+        for attempt in range(2):
+            page.bring_to_front()
+            page.wait_for_timeout(350)
+            page.mouse.click(215,160,button='right')
+            for _ in range(12):
+                page.wait_for_timeout(180)
+                item=find(label)
+                if item:break
             if item:break
+            page.keyboard.press('Escape')
+            print('Menu not visible on attempt',attempt+1,host,flush=True)
         if not item:
             page.keyboard.press('Escape')
             raise AssertionError('native menu missing '+brand)
@@ -460,7 +474,7 @@ def menus(page,ctx,cdp,ext,kind):
         expect(panel.locator('#quickStatus')).to_contain_text(brand)
         assert panel.evaluate("!linked&&!tabSelection&&!$('query').value") and page.locator('video').count()==1
         panel.close()
-        print('PASS',kind,brand,'native context menu opened title-only controller, no automatic sharing',flush=True)
+        print('PASS',kind,host,brand,'native context menu opened title-only controller, no automatic sharing',flush=True)
 
 def test(pw,exe,kind):
   with tempfile.TemporaryDirectory() as d:
@@ -602,9 +616,8 @@ def test(pw,exe,kind):
         if '--only' in sys.argv:return
         # Browser-supplied title only. Intercept the fictional sites before any network.
         page.unroute('**/*',serve)
-        hosts=['www.youtube.com','www.hotstar.com','www.netflix.com','www.primevideo.com','www.aha.video','www.zee5.com']
-        fixtures=['(12) Fixture Film (2020) | Trailer | @studio - YouTube','Fixture Film (2020) | JioHotstar',
-                  'Fixture Film (2020) - Netflix','Prime Video: Fixture Film (2020)','Fixture Film (2020) - aha','Fixture Film (2020) | ZEE5']
+        hosts=[case[0] for case in CASES]
+        fixtures=[case[3] for case in CASES]
         def fake_site(route):
             if route.request.resource_type=='document':
                 route.fulfill(content_type='text/html',body='<title>'+fixtures[hosts.index(urlsplit(route.request.url).hostname)]+'</title><video></video>')
@@ -634,8 +647,8 @@ def test(pw,exe,kind):
             assert not requests and len(ctx.pages)==2 and client.evaluate("!linked&&!tabSelection&&!$('query').value")
             client.close()
             print("PASS temporary grant loss and toolbar reactivation without lookup",flush=True)
-        for host in hosts:
-            page.goto('https://'+host+'/watch/private-canary')
+        for host,path,brand,_ in CASES:
+            page.goto('https://'+host+path+'#private-canary')
             with ctx.expect_page(timeout=6000) as opened:activate(ctx,cdp,ext,page)
             client=opened.value
             client.set_default_timeout(6000)
@@ -664,7 +677,7 @@ def test(pw,exe,kind):
             if mini:
                 expect(client.locator('#scanState')).to_contain_text('Local check complete')
                 assert client.evaluate("!!floating&&!floating.closed")
-                assert client.evaluate("floating.document.querySelector('strong').textContent")=='NoSpoil · '+['YouTube','JioHotstar','Netflix','Prime Video','aha','ZEE5'][hosts.index(host)]
+                assert client.evaluate("floating.document.querySelector('strong').textContent")=='NoSpoil · '+brand
                 assert client.evaluate("""()=>{
                  const f=id=>floating.document.getElementById(id);
                  const seek=t=>{f('position').value=t;f('sync').requestSubmit()};
@@ -679,7 +692,7 @@ def test(pw,exe,kind):
                 child.wait_for_timeout(160)
                 assert child.evaluate('document.body.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth')
                 expect(child.locator('#caption')).to_have_text('Test line.')
-                child.screenshot(path=work/(kind+'-mini-'+host.split('.')[1]+'.png'))
+                child.screenshot(path=work/(kind+'-mini-'+host+'.png'))
                 if host==hosts[0]:
                     child.screenshot(path=work/(kind+'-mini.png'))
                     child.locator('#play').click()

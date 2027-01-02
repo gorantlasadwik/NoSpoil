@@ -317,10 +317,10 @@ const dialogueReview=(()=>{
     if(!family.has(who))continue;
     // English without a verb can just be an address or a title.
     if(code==="te"&&/^[a-z ]+$/iu.test(value)&&!/^(?:maa|naa|mana|mee) /u.test(subject))continue;
-    return {code,who,raw:m[1]}
+    return {code,who,raw:m[1],plotRole:m[1]}
    }
    const who=kinship(code,subject);
-   if(who)return {code,who,raw:m[1]}
+   if(who)return {code,who,raw:m[1],plotRole:m[1]}
   }
   return null
  }
@@ -332,7 +332,7 @@ const dialogueReview=(()=>{
    const raw=value.slice(head.length),a=clean(raw);
    if(!a||statusWord.test(a)||ordinary.test(a)||uncertain.test(a)||teUncertain.test(a))return null;
    const noun=kinship(code,a);
-   if(noun)return {code,who:noun,raw};
+   if(noun)return {code,who:noun,raw,plotRole:head};
    const relationship=/^(my|our|your|his|her|the|నా|మా|మన|నీ|మీ|naa|maa|mana|mee) (.+)$/u.exec(a);
    let who=relationship?.[2]||a;
    if(relationship){
@@ -347,9 +347,30 @@ const dialogueReview=(()=>{
     return null
    }else if(!nameShape.test(raw)||/^\p{Lu}{2,}$/u.test(raw)||
      /^(?:a|an|the|he|she|it|they|you|we|this|that|here|there|back|alive|dead|gone|missing|free|innocent|guilty|caught|arrested|another|still|real|right|wrong|home|out|one|me|us|him|her|none|everyone|anyone|somebody|secret|unknown|mystery|unidentified|undercover|possibly|apparently|maybe|not|no|nadie|personne|niemand|nessuno|ninguém|un|une|el|la|le|der|die|ein|eine)(?: |$)/iu.test(a))return null;
-   return {code,who,raw}
+   return {code,who,raw,plotRole:head}
   }
   return finalRole(value)
+ }
+ // Match an already stated role and identity across translations. Use
+ // only the parsed role, never a keyword found elsewhere in the cue.
+ const roleGroups=[
+  "killer murderer హంతకుడు హంతకురాలు కిల్లర్ hanthakudu hantakudu कातिल हत्यारा கொலையாளி ಕೊಲೆಗಾರ കൊലയാളി খুনি হত্যাকারী asesino asesina assassino assassina tueur tueuse mörder mörderin убийца القاتل القاتلة 凶手 兇手 犯人 殺人犯 범인 살인자",
+  "traitor ద్రోహి गद्दार துரோகி ದ್ರೋಹಿ വഞ്ചകൻ traidor traidora traître verräter traditore предатель الخائن 叛徒 裏切り者 배신자",
+  "thief దొంగ donga चोर திருடன் ಕಳ್ಳ കള്ളൻ চোর вор اللص"
+ ].map(group=>new Set(clean(group).split(" ")));
+ function factKey(d,text){
+  if(!d.plotRole)return null;
+  const role=clean(d.plotRole).replace(/^(?:凶手|兇手)(?:就是|是)$/u,"凶手")
+   .replace(/^(叛徒|內鬼|内鬼)(?:就是|是)$/u,"$1")
+   .replace(/^(犯人|殺人犯|裏切り者)(?:は|です|だった|だ|でした)$/u,"$1")
+   .replace(/^(범인|살인자|배신자)(?:은|는|이야|입니다|이에요|이다)$/u,"$1");
+  const tokens=role.split(" ");
+  const group=roleGroups.findIndex(names=>tokens.some(t=>names.has(t)));
+  if(group<0)return null;
+  const relatives=family.get(d.who);
+  if(!relatives)return group+"|named|"+d.who;
+  const owner=clean(text).split(" ").find(t=>["her","his","your","మీ","నీ","mee"].includes(t));
+  return [group,owner||"speaker",relatives[0]].join("|")
  }
  // Restrict clues to an explicit plot question or a direct secret. Store a
  // boundary in the original string, never a normalized copy of the answer.
@@ -551,7 +572,7 @@ const dialogueReview=(()=>{
   const wanted=[...new Set(terms.slice(0,1600).split(/\r?\n/).map(clean).filter(x=>x.length>1||/\p{L}/u.test(x)))].slice(0,32);
   const found=[],history=[],seen=new Set();
   // Only the worker owns these normalized strings. Never include them in flags.
-  const spoken=new Set(),admitted=new Set();
+  const spoken=new Set(),admitted=new Set(),facts=new Set();
   const lang=language.toLowerCase().split("-")[0],selected=packs.find(p=>p.code===lang);
   const user=customRule(custom);
   const rules=[user,selected,...packs.filter(p=>p!==selected)].filter(Boolean);
@@ -598,6 +619,9 @@ const dialogueReview=(()=>{
    if(!within){
     const d=disclosure(text);
     if(d){
+     const fact=factKey(d,text);
+     if(fact&&facts.has(fact))continue;
+     if(fact)facts.add(fact);
      const end=d.who.split(" ").at(-1);
      const aliases=family.get(end)||d.who.split(" ");
      if(!repeated&&!earlier.some(h=>match(h,d.who)||aliases.some(t=>mentioned(h,t))))

@@ -1,0 +1,8 @@
+156.0.8078.4 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+YouTube activation {'serviceLabel': 'YouTube', 'hasUrl': True}
+PASS public YouTube movie, detected title, automatic public SRT and local scan 81 cues
+Verified public pages 1 of 1
+159.0.4402.78 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+YouTube activation {'serviceLabel': 'YouTube', 'hasUrl': True}
+PASS public YouTube movie, detected title, automatic public SRT and local scan 81 cues
+Verified public pages 1 of 1

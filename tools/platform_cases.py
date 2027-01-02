@@ -1,0 +1,21 @@
+"""Intercepted browser fixtures. These names are expected values, independent of production routes."""
+CASES = [
+    ("www.youtube.com", "/watch?v=abcdefghijk", "YouTube", "(12) Fixture Film (2020) | Trailer | @studio - YouTube"),
+    ("www.hotstar.com", "/in/movies/fixture-film/1000213089/watch", "JioHotstar", "Fixture Film (2020) | JioHotstar"),
+    ("www.netflix.com", "/watch/123456", "Netflix", "Watch Fixture Film (2020) (Hindi) | Netflix"),
+    ("www.primevideo.com", "/detail/ABC", "Prime Video", "Prime Video: Fixture Film (2020)"),
+    ("www.aha.video", "/movies/fixture-film", "aha", "Watch Fixture Film (2020) Movie IN Full HD Online or Download Now"),
+    ("www.zee5.com", "/movies/details/fixture-film/0-0-test", "ZEE5", "Watch Fixture Film (2020) Full Fixture-Film Movie Online on Zee5"),
+    ("www.jiocinema.com", "/movies/fixture-film/123456", "JioCinema", "Fixture Film (2020) | JioCinema"),
+    ("www.sonyliv.com", "/movies/fixture-film", "SonyLIV", "Fixture Film (2020) (Hindi) - Watch Full Movie Online in HD on Sony LIV"),
+    ("www.airtelxstream.in", "/movies/fixture-film/abc", "Airtel Xstream Play", "Fixture Film 2020 - Watch Fixture Film 2020 Full Movie Online in HD | Airtel Xstream Play"),
+    ("hoichoi.tv", "/en/movies/fixture-film", "hoichoi", "Fixture Film (2020) | hoichoi"),
+    ("www.sunnxt.com", "/fixture-film/detail/12345", "Sun NXT", "Watch Fixture Film (2020) (Telugu) Full Movie Online | Sun NXT OTT"),
+    ("www.mxplayer.in", "/movie/fixture-film", "MX Player", "Fixture Film (2020) - Amazon MX Player"),
+    ("m.youtube.com", "/shorts/abcdefghijk", "YouTube", "Fixture Film (2020) #Shorts - YouTube"),
+    ("youtu.be", "/abcdefghijk", "YouTube", "Fixture Film (2020) - YouTube"),
+    ("www.jiohotstar.com", "/movies/fixture-film/123456", "JioHotstar", "Fixture Film (2020) | Disney+ Hotstar"),
+    ("xstreamplay.in", "/movies/fixture-film", "Airtel Xstream Play", "Fixture Film (2020) | Xstream Play"),
+    ("www.amazon.in", "/gp/video/detail/ABC", "Prime Video", "Fixture Film (2020) | Prime Video"),
+    ("www.amazon.co.uk", "/gp/video/detail/ABC", "Prime Video", "Fixture Film (2020) | Amazon Prime Video"),
+]

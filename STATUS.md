@@ -1,6 +1,14 @@
-## Resume here · development branch after 0.8.2
+## Resume here · 2 January 2027 · Twelve streaming services
 
-**Current direction** — The user authorized a GitHub progress push to preserve work. Use branch `work/player-multilingual` based on 7b2d16e. The release hold below still applies to releases. No new tag or release. All five baseline packages passed verification. Read the [source audit](research/extension-audit.md) and [test records](docs/proofs/). Keep all downloaded reference source, media and private studies local. No commercial player has been certified. Next test toolbar changes during playback and new multilingual cases, then recheck the saved packages. Earlier no-push notes are historical.
+**Saved work** — Development branch work/player-multilingual after 0.8.2. Work in build/github from the parent workspace. No release or new tag. The release threshold is still open. [Streaming matrix](docs/streaming-services.md) · [GitHub review](research/extension-audit.md) · [Proofs](docs/proofs/).
+
+**Browser support** — All twelve requested services have separate menu identities and independent caption controls. Both Chromium 156 and Edge 159 passed activation on 12 public pages, including help pages. The 18 controlled URL variants in each browser cover Shorts, youtu.be, JioHotstar, JioCinema, both Xstream domains and regional Amazon video. 36/36 native browser menus, 36/36 floating windows and 36/36 blocked direct attachments passed. An initial Edge Prime Video menu miss led to waiting for focus and allowing one logged menu retry. The final Edge run retried Netflix once. These checks do not establish in-player buttons. **0/12 service-owned Settings placements verified.**
+
+**Movie title and subtitle search** — Eight live movie titles resolved in each browser. Two generic pages produced no query after correcting the JioCinema slogan error. ZEE5 movie and hoichoi About pages returned HTTP 403. Both help pages passed activation. Only the public JioHotstar movie-name field can substitute for an uninformative tab title. The [live public YouTube test](docs/proofs/open-film.txt) fetched and scanned 81 cues for Tears of Steel in each browser without typing a title or accessing the player. Never infer edition or synchronization from the name. The catalog path stays opt-in.
+
+**Player and reveal work** — The authorized toolbar now follows in-place Settings changes, ambiguous controls and DOM replacement. The new multilingual continuity regression caught 50 duplicate role/identity alerts on efc07bd. After the fix all 62 authored positives were retained and 0/50 repeats triggered. All 16 Node files passed. This does not measure independent accuracy. Automatic retiming remains off. The installer now accepts the shared service table, recognizes older bundles and refuses incomplete new ones. Both isolated upgrade, VLC, rollback and removal runs passed after the initial package failure.
+
+**Continue** — Run the commands in [the matrix](docs/streaming-services.md) and python tools/local_verify.py from the Git root. The five current hashes are in the table below. Keep main and releases unchanged until the target is supported by evidence. The outstanding work includes authorized provider interfaces, actual Settings placement and recovery tests on those players, independent human-labelled evaluation, real mixed-speech latency and G6 review. Do not extrapolate a completion percentage from fixture counts. All earlier six-service counts below describe prior runs.
 
 ### Latest checkpoint · 1 January 2027 · Owner player, admissions and grant recovery
 
@@ -63,11 +71,11 @@
 
 | Local package in build | SHA-256 |
 | --- | --- |
-| NoSpoil-player-local.zip | `deb30aec4f23460d9fed1aba254e086bd66cc09e25905e7f347b9153922857c0` |
-| NoSpoil-companion-local.zip | `cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca` |
-| NoSpoil-desktop-local.zip | `32d6e397409a5c902851d2d559163cb4ed8e989c7d5b39a93b3def675c4b1fa4` |
-| NoSpoil-extension-local.zip | `707eb2a227b9cbf5799070179144214d0e5cfd73c7a63f11583929e32c08b242` |
-| NoSpoil-embed-local.pyz | `8101d56cafb5419afee7c21651fed63f2ca920c7290ec37188ba3170baf308d6` |
+| NoSpoil-player-local.zip | `3ec92a2c583913d62082cccbe40024a936d0f8d30ac8cda1b8cfee6e0cba2afa` |
+| NoSpoil-companion-local.zip | `86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe` |
+| NoSpoil-desktop-local.zip | `c504e6dd79bb27350093a45ba040d1117cc991c574588a7af7e83db9325eb0e1` |
+| NoSpoil-extension-local.zip | `001278f82067b45be469edb513dfd8cd0e35d5f6e87b4bfc2eff4b178580697b` |
+| NoSpoil-embed-local.pyz | `04f991e0bcbeee193011f391c83a7ac20073b11f1e8787e41d5851ea1d05261d` |
 
 ### Next work in order
 

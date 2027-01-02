@@ -1,4 +1,4 @@
-chromium 156.0.8078.4 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+chromium 156.0.8078.4 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
 PASS temporary grant loss and toolbar reactivation without lookup
 PASS mini www.youtube.com label, timing, speed, offset, CC, scan
 PASS intercepted www.youtube.com activeTab title, zero script calls, automatic test SRT, reset
@@ -12,7 +12,31 @@ PASS mini www.aha.video label, timing, speed, offset, CC, scan
 PASS intercepted www.aha.video activeTab title, zero script calls, automatic test SRT, reset
 PASS mini www.zee5.com label, timing, speed, offset, CC, scan
 PASS intercepted www.zee5.com activeTab title, zero script calls, automatic test SRT, reset
-edge 159.0.4402.78 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+PASS mini www.jiocinema.com label, timing, speed, offset, CC, scan
+PASS intercepted www.jiocinema.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.sonyliv.com label, timing, speed, offset, CC, scan
+PASS intercepted www.sonyliv.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.airtelxstream.in label, timing, speed, offset, CC, scan
+PASS intercepted www.airtelxstream.in activeTab title, zero script calls, automatic test SRT, reset
+PASS mini hoichoi.tv label, timing, speed, offset, CC, scan
+PASS intercepted hoichoi.tv activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.sunnxt.com label, timing, speed, offset, CC, scan
+PASS intercepted www.sunnxt.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.mxplayer.in label, timing, speed, offset, CC, scan
+PASS intercepted www.mxplayer.in activeTab title, zero script calls, automatic test SRT, reset
+PASS mini m.youtube.com label, timing, speed, offset, CC, scan
+PASS intercepted m.youtube.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini youtu.be label, timing, speed, offset, CC, scan
+PASS intercepted youtu.be activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.jiohotstar.com label, timing, speed, offset, CC, scan
+PASS intercepted www.jiohotstar.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini xstreamplay.in label, timing, speed, offset, CC, scan
+PASS intercepted xstreamplay.in activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.amazon.in label, timing, speed, offset, CC, scan
+PASS intercepted www.amazon.in activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.amazon.co.uk label, timing, speed, offset, CC, scan
+PASS intercepted www.amazon.co.uk activeTab title, zero script calls, automatic test SRT, reset
+edge 159.0.4402.78 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
 PASS temporary grant loss and toolbar reactivation without lookup
 PASS mini www.youtube.com label, timing, speed, offset, CC, scan
 PASS intercepted www.youtube.com activeTab title, zero script calls, automatic test SRT, reset
@@ -26,3 +50,27 @@ PASS mini www.aha.video label, timing, speed, offset, CC, scan
 PASS intercepted www.aha.video activeTab title, zero script calls, automatic test SRT, reset
 PASS mini www.zee5.com label, timing, speed, offset, CC, scan
 PASS intercepted www.zee5.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.jiocinema.com label, timing, speed, offset, CC, scan
+PASS intercepted www.jiocinema.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.sonyliv.com label, timing, speed, offset, CC, scan
+PASS intercepted www.sonyliv.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.airtelxstream.in label, timing, speed, offset, CC, scan
+PASS intercepted www.airtelxstream.in activeTab title, zero script calls, automatic test SRT, reset
+PASS mini hoichoi.tv label, timing, speed, offset, CC, scan
+PASS intercepted hoichoi.tv activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.sunnxt.com label, timing, speed, offset, CC, scan
+PASS intercepted www.sunnxt.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.mxplayer.in label, timing, speed, offset, CC, scan
+PASS intercepted www.mxplayer.in activeTab title, zero script calls, automatic test SRT, reset
+PASS mini m.youtube.com label, timing, speed, offset, CC, scan
+PASS intercepted m.youtube.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini youtu.be label, timing, speed, offset, CC, scan
+PASS intercepted youtu.be activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.jiohotstar.com label, timing, speed, offset, CC, scan
+PASS intercepted www.jiohotstar.com activeTab title, zero script calls, automatic test SRT, reset
+PASS mini xstreamplay.in label, timing, speed, offset, CC, scan
+PASS intercepted xstreamplay.in activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.amazon.in label, timing, speed, offset, CC, scan
+PASS intercepted www.amazon.in activeTab title, zero script calls, automatic test SRT, reset
+PASS mini www.amazon.co.uk label, timing, speed, offset, CC, scan
+PASS intercepted www.amazon.co.uk activeTab title, zero script calls, automatic test SRT, reset

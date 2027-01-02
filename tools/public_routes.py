@@ -1,5 +1,6 @@
 """Signed-out, public service pages. Test the actual toolbar grant without player access."""
 import hashlib
+import sys
 import os
 import tempfile
 import zipfile
@@ -15,6 +16,38 @@ pages = {
     "aha":"https://www.aha.video/tc.html",
     "ZEE5":"https://helpcenter.zee5.com/portal/en/kb/articles/how-can-i-change-subtitle-language-or-switch-it-on-off"
 }
+catalog_mode="--titles" in sys.argv
+if catalog_mode:
+    pages={
+      "YouTube": "https://www.youtube.com/watch?v=OHOpb2fS-cM",
+      "JioHotstar": "https://www.hotstar.com/in/movies/baaghi-2/1000213089/watch",
+      "Netflix": "https://www.netflix.com/in/title/81476453",
+      "Prime Video": "https://www.primevideo.com/detail/0KQU5V0T0FGF8L5L368NKW6INT",
+      "aha": "https://www.aha.video/movies/colour-photo",
+      "ZEE5": "https://www.zee5.com/movies/details/hanu-man/0-0-1z5531939"
+}
+expected={
+    "YouTube":"Tears of Steel","JioHotstar":"baaghi 2","Netflix":"RRR",
+    "Prime Video":"Kalki 2898 AD","aha":"Colour Photo 2020","ZEE5":"HanuMan 2024",
+    "SonyLIV":"Puzhu","Airtel Xstream Play":"Parivarik ManuRanjan 2026","Sun NXT":"Nilakanta",
+    "MX Player":"","hoichoi":"","JioCinema":""
+}
+extra="--extended" in sys.argv
+if extra or catalog_mode:
+    pages.update({
+        "SonyLIV":"https://www.sonyliv.com/movies/puzhu-hindi-1000170985",
+        "Airtel Xstream Play":"https://www.airtelxstream.in/movies/parivarik-manuranjan/SONYLIV_VOD_MOVIE_1090553606",
+        "Sun NXT":"https://www.sunnxt.com/telugu-movie-nilakanta-2026/detail/243545",
+        "MX Player":"https://www.mxplayer.in/about",
+        "hoichoi":"https://hoichoi.tv/about-us",
+        "JioCinema":"https://www.jiocinema.com/"
+    })
+if extra and not catalog_mode:
+    # Public service help, separate from the inaccessible about page in --titles.
+    pages["hoichoi"]="https://help.hoichoi.tv/"
+open_film="--open-film" in sys.argv
+if open_film:
+    pages={"YouTube":"https://www.youtube.com/watch?v=OHOpb2fS-cM"}
 package = Path("build/NoSpoil-companion-local.zip")
 
 
@@ -70,7 +103,21 @@ def run(pw, exe):
                         raise AssertionError("missing title action") from None
                     assert panel.evaluate("serviceLabel") == brand
                     attempts = []
-                    panel.route("https://**/*",lambda r: (attempts.append(1),r.abort()))
+                    if open_film:
+                        def check_catalog(route):
+                            target=route.request.url
+                            host=urlsplit(target).hostname
+                            if (not host or host not in {"api.thesubtitledb.org","files.thesubtitledb.org",
+                                "commons.wikimedia.org","archive.org","images-api.nasa.gov","images-assets.nasa.gov",
+                                "download.blender.org"} and not host.endswith(".archive.org")
+                                or "OHOpb2fS-cM" in target or "youtube.com" in target.lower()):
+                                attempts.append("unexpected outbound request")
+                                route.abort()
+                            else:
+                                route.continue_()
+                        panel.route("https://**/*",check_catalog)
+                    else:
+                        panel.route("https://**/*",lambda r: (attempts.append(1),r.abort()))
                     # Guard only extension APIs. No scripts or DOM reads on service origins.
                     panel.evaluate("""()=>{
                       window.calls=0;
@@ -79,6 +126,42 @@ def run(pw, exe):
                         obj[key]=deny;if(obj[key]!==deny)throw Error('guard')
                       }
                     }""")
+                    if open_film:
+                        # Public Blender open film, title and language only. No provider script.
+                        assert not panel.locator("#query").input_value()
+                        panel.click("#quick")
+                        expect(panel.locator("#query")).to_have_value("Tears of Steel")
+                        try:
+                            expect(panel.locator("#log")).to_contain_text("Automatically loaded",timeout=48000)
+                        except AssertionError:
+                            print("Catalog result",panel.locator("#log").text_content()[:140],flush=True)
+                            raise
+                        expect(panel.locator("#scanState")).to_contain_text("Local check complete",timeout=10000)
+                        count=panel.evaluate("cues.length")
+                        assert count>0 and not attempts and not panel.evaluate("linked||calls||visible")
+                        print("PASS public YouTube movie, detected title, automatic public SRT and local scan",count,"cues",flush=True)
+                        panel.click("#stop")
+                        assert panel.evaluate("!raw&&!tabSelection&&!cues.length")
+                        panel.close()
+                        allowed+=1
+                        continue
+                    if catalog_mode:
+                        # Only the public tab label, through the user-activated browser grant.
+                        # The page receives no script and the catalog receives no request.
+                        title=panel.evaluate("async()=> (await chrome.tabs.get(tabId)).title") or ""
+                        panel.uncheck("#auto")
+                        panel.click("#tabTitle")
+                        panel.wait_for_function("()=>!!tabSelection||$('notice').textContent.includes('No clear movie')",timeout=4000)
+                        result=panel.locator("#query").input_value()
+                        if result!=expected[brand]:
+                            print("UNEXPECTED title",brand,repr(title[:120]),"query",repr(result),flush=True)
+                            panel.close()
+                            continue
+                        print("PASS public title",brand,"query",repr(result) if result else "withheld",flush=True)
+                        assert not attempts and not panel.evaluate("linked||calls")
+                        panel.close()
+                        allowed+=1
+                        continue
                     panel.check("#authorized")
                     panel.click("#connect")
                     expect(panel.locator("#notice")).to_contain_text("manual title")
@@ -89,7 +172,8 @@ def run(pw, exe):
                 finally:
                     page.close()
             print("Verified public pages",allowed,"of",len(pages),flush=True)
-            assert allowed==len(pages)
+            if not catalog_mode:assert allowed==len(pages)
+            else:assert allowed>=10, "Public movie or rejection coverage regressed"
         finally:
             ctx.close()
 

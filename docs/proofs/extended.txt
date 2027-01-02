@@ -1,0 +1,52 @@
+156.0.8078.4 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+YouTube activation {'serviceLabel': 'YouTube', 'hasUrl': True}
+PASS YouTube 200 public page, activeTab title route, no script or lookup on attach
+JioHotstar activation {'serviceLabel': 'JioHotstar', 'hasUrl': True}
+PASS JioHotstar 200 public page, activeTab title route, no script or lookup on attach
+Netflix activation {'serviceLabel': 'Netflix', 'hasUrl': True}
+PASS Netflix 200 public page, activeTab title route, no script or lookup on attach
+Prime Video activation {'serviceLabel': 'Prime Video', 'hasUrl': True}
+PASS Prime Video 200 public page, activeTab title route, no script or lookup on attach
+aha activation {'serviceLabel': 'aha', 'hasUrl': True}
+PASS aha 200 public page, activeTab title route, no script or lookup on attach
+ZEE5 activation {'serviceLabel': 'ZEE5', 'hasUrl': True}
+PASS ZEE5 200 public page, activeTab title route, no script or lookup on attach
+SonyLIV activation {'serviceLabel': 'SonyLIV', 'hasUrl': True}
+PASS SonyLIV 200 public page, activeTab title route, no script or lookup on attach
+Airtel Xstream Play activation {'serviceLabel': 'Airtel Xstream Play', 'hasUrl': True}
+PASS Airtel Xstream Play 200 public page, activeTab title route, no script or lookup on attach
+Sun NXT activation {'serviceLabel': 'Sun NXT', 'hasUrl': True}
+PASS Sun NXT 200 public page, activeTab title route, no script or lookup on attach
+MX Player activation {'serviceLabel': 'MX Player', 'hasUrl': True}
+PASS MX Player 200 public page, activeTab title route, no script or lookup on attach
+hoichoi activation {'serviceLabel': 'hoichoi', 'hasUrl': True}
+PASS hoichoi 200 public page, activeTab title route, no script or lookup on attach
+JioCinema activation {'serviceLabel': 'JioCinema', 'hasUrl': True}
+PASS JioCinema 200 public page, activeTab title route, no script or lookup on attach
+Verified public pages 12 of 12
+159.0.4402.78 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
+YouTube activation {'serviceLabel': 'YouTube', 'hasUrl': True}
+PASS YouTube 200 public page, activeTab title route, no script or lookup on attach
+JioHotstar activation {'serviceLabel': 'JioHotstar', 'hasUrl': True}
+PASS JioHotstar 200 public page, activeTab title route, no script or lookup on attach
+Netflix activation {'serviceLabel': 'Netflix', 'hasUrl': True}
+PASS Netflix 200 public page, activeTab title route, no script or lookup on attach
+Prime Video activation {'serviceLabel': 'Prime Video', 'hasUrl': True}
+PASS Prime Video 200 public page, activeTab title route, no script or lookup on attach
+aha activation {'serviceLabel': 'aha', 'hasUrl': True}
+PASS aha 200 public page, activeTab title route, no script or lookup on attach
+ZEE5 activation {'serviceLabel': 'ZEE5', 'hasUrl': True}
+PASS ZEE5 200 public page, activeTab title route, no script or lookup on attach
+SonyLIV activation {'serviceLabel': 'SonyLIV', 'hasUrl': True}
+PASS SonyLIV 200 public page, activeTab title route, no script or lookup on attach
+Airtel Xstream Play activation {'serviceLabel': 'Airtel Xstream Play', 'hasUrl': True}
+PASS Airtel Xstream Play 200 public page, activeTab title route, no script or lookup on attach
+Sun NXT activation {'serviceLabel': 'Sun NXT', 'hasUrl': True}
+PASS Sun NXT 200 public page, activeTab title route, no script or lookup on attach
+MX Player activation {'serviceLabel': 'MX Player', 'hasUrl': True}
+PASS MX Player 200 public page, activeTab title route, no script or lookup on attach
+hoichoi activation {'serviceLabel': 'hoichoi', 'hasUrl': True}
+PASS hoichoi 200 public page, activeTab title route, no script or lookup on attach
+JioCinema activation {'serviceLabel': 'JioCinema', 'hasUrl': True}
+PASS JioCinema 200 public page, activeTab title route, no script or lookup on attach
+Verified public pages 12 of 12

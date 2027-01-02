@@ -35,7 +35,7 @@ def run(pw,name,exe):
             button=page.get_by_role("button",name="NoSpoil subtitles")
             captions=L('.nosp-captions')
             expect(button).to_have_count(0)
-            assert page.evaluate("""()=>['netflix','jiohotstar','primevideo','aha','zee5','youtube'].every(host=>{
+            assert page.evaluate("""()=>['netflix','jiohotstar','primevideo','aha','zee5','youtube','jiocinema','sonyliv','airtelxstream','xstreamplay','hoichoi','sunnxt','mxplayer'].every(host=>{
                 try{NoSpoil.mountSettings({host})}catch(e){return e.message==='permission_denied'}
                 return false
             })""")

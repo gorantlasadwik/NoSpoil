@@ -27,7 +27,7 @@
 <h2>Find the movie</h2>
 <div class="row"><button id="tabTitle">Use browser title</button><button id="float">Float controls</button></div>
 <small>Use the selected tab’s label without reading the page. Start the clock manually. Enable automatic search below to fetch a match.</small>
-<label class="automatic"><input id="auto" type="checkbox"> Automatically find captions. I may share the title and language with five public catalogs and use the resulting subtitles. Browser title searches directly. Follow checks the player first.</label>
+<label class="automatic"><input id="auto" type="checkbox"> Automatically find captions. I may share the title and language with five public catalogs and use the resulting subtitles. Browser title searches directly and can use the movie name in a public JioHotstar link. Follow checks the player first.</label>
 <h2>Follow an authorized player</h2>
 <label><input id="authorized" type="checkbox"> I may use this page’s public movie metadata, video clock and available captions.</label>
 <label><input type="checkbox" id="inlineBar"> Show NoSpoil controls and visible caption text on this player. Use only on trusted pages.</label>
@@ -54,4 +54,4 @@
 <p id="log" role="status">Automatic mode checks readable captions first. OpenSubtitles and SubSource use the optional local helper.</p>
 <div id="results"></div><small id="lookupHelp" hidden></small><small>Public catalogs include <a href="https://thesubtitledb.org/" target="_blank" rel="noreferrer">The Subtitle DB</a>, Wikimedia Commons, Internet Archive, Blender Open Movies and NASA Video Library. Try a title, IMDb ID or title followed by S01E02 for The Subtitle DB.</small>
 <small>Check the edition, language and rights before loading. External tracks can reveal answers early. Review timing in the editor and load the approved export here.</small>
-</main><script src="worker-source.js"></script><script src="languages.js"></script><script src="companion.js"></script></html>
+</main><script src="worker-source.js"></script><script src="languages.js"></script><script src="platforms.js"></script><script src="companion.js"></script></html>

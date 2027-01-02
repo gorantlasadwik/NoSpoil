@@ -1,4 +1,4 @@
-Embed 8101d56cafb5419afee7c21651fed63f2ca920c7290ec37188ba3170baf308d6
+Embed 04f991e0bcbeee193011f391c83a7ac20073b11f1e8787e41d5851ea1d05261d
 PASS chrome isolated automatic scan, English and Telugu, WASM context, confirmation, cancel, Escape
 axe chrome 320 {'checks': 35, 'violations': []}
 axe chrome 768 {'checks': 35, 'violations': []}

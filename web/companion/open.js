@@ -1,3 +1,4 @@
+importScripts("platforms.js");
 // Reuse one controller per tab, even after the service worker restarts.
 const opening=new Set();
 async function openCompanion(tab){
@@ -23,20 +24,10 @@ async function openCompanion(tab){
 }
 chrome.action.onClicked.addListener(openCompanion);
 // Browser-owned context menu only. Never read the media URL or page contents.
-const services={
- "YouTube":["youtube.com","youtube-nocookie.com","youtu.be"],
- "JioHotstar":["jiohotstar.com","hotstar.com","jiocinema.com"],
- "Netflix":["netflix.com"],
- "Prime Video":["primevideo.com","amazon.com","amazon.in","amazon.co.uk","amazon.de","amazon.co.jp","amazon.com.au","amazon.ca","amazon.fr","amazon.it","amazon.es","amazon.com.br","amazon.com.mx"],
- "aha":["aha.video"],"ZEE5":["zee5.com"]
-};
-const menuIds=new Set(Object.keys(services).map(name=>"nosp:"+name));
+const menuIds=new Set(platforms.menus.map(([name])=>"nosp:"+name));
 chrome.runtime.onInstalled.addListener(()=>{
  chrome.contextMenus.removeAll(()=>{
-  for(const [name,hosts] of Object.entries(services)){
-   const patterns=hosts.flatMap(h=>h.startsWith("amazon.")?
-    ["/gp/video/*","/gp/product/video/*","/Prime-Video/*"].map(path=>"https://*."+h+path):
-    ["https://*."+h+"/*"]);
+  for(const [name,patterns] of platforms.menus){
    chrome.contextMenus.create({id:"nosp:"+name,title:"Open NoSpoil for "+name,
     contexts:["video","page","frame"],documentUrlPatterns:patterns})
   }

@@ -2,7 +2,7 @@
 
 **Development branch after 0.8.2** · [Resume here](STATUS.md) · [Extension audit](research/extension-audit.md) · [Player SDK](docs/player-owner.md) · [Test records](docs/proofs/)
 
-The owned HTML player has a native button beside Settings. YouTube, JioHotstar, Netflix, Prime Video, aha and ZEE5 use independent controls. No direct player integration is verified on these services. Multilingual detection generates review suggestions. Automatic edits remain off.
+The owned HTML player has a native button beside Settings. [Twelve streaming services](docs/streaming-services.md) have browser menu entries, automatic subtitle lookup after opt-in and an independent caption window. These include YouTube Shorts, both Xstream domains and regional Prime Video links. No direct player integration is verified on these services. Multilingual detection generates review suggestions. Automatic edits remain off.
 
 [![Owner player in Chromium](docs/proofs/chromium-native-player.png)](docs/player-owner.md)
 

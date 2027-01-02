@@ -1,26 +1,75 @@
-chromium 156.0.8078.4 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+chromium 156.0.8078.4 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
 native item chromium YouTube
-PASS chromium YouTube native context menu opened title-only controller, no automatic sharing
+PASS chromium www.youtube.com YouTube native context menu opened title-only controller, no automatic sharing
 native item chromium JioHotstar
-PASS chromium JioHotstar native context menu opened title-only controller, no automatic sharing
+PASS chromium www.hotstar.com JioHotstar native context menu opened title-only controller, no automatic sharing
 native item chromium Netflix
-PASS chromium Netflix native context menu opened title-only controller, no automatic sharing
+PASS chromium www.netflix.com Netflix native context menu opened title-only controller, no automatic sharing
 native item chromium Prime Video
-PASS chromium Prime Video native context menu opened title-only controller, no automatic sharing
+PASS chromium www.primevideo.com Prime Video native context menu opened title-only controller, no automatic sharing
 native item chromium aha
-PASS chromium aha native context menu opened title-only controller, no automatic sharing
+PASS chromium www.aha.video aha native context menu opened title-only controller, no automatic sharing
 native item chromium ZEE5
-PASS chromium ZEE5 native context menu opened title-only controller, no automatic sharing
-edge 159.0.4402.78 cac9be51f0d21f1f4e8e20566a6114b2937b7dfb04ad315ce7e63cf720974cca
+PASS chromium www.zee5.com ZEE5 native context menu opened title-only controller, no automatic sharing
+native item chromium JioCinema
+PASS chromium www.jiocinema.com JioCinema native context menu opened title-only controller, no automatic sharing
+native item chromium SonyLIV
+PASS chromium www.sonyliv.com SonyLIV native context menu opened title-only controller, no automatic sharing
+native item chromium Airtel Xstream Play
+PASS chromium www.airtelxstream.in Airtel Xstream Play native context menu opened title-only controller, no automatic sharing
+native item chromium hoichoi
+PASS chromium hoichoi.tv hoichoi native context menu opened title-only controller, no automatic sharing
+native item chromium Sun NXT
+PASS chromium www.sunnxt.com Sun NXT native context menu opened title-only controller, no automatic sharing
+native item chromium MX Player
+PASS chromium www.mxplayer.in MX Player native context menu opened title-only controller, no automatic sharing
+native item chromium YouTube
+PASS chromium m.youtube.com YouTube native context menu opened title-only controller, no automatic sharing
+native item chromium YouTube
+PASS chromium youtu.be YouTube native context menu opened title-only controller, no automatic sharing
+native item chromium JioHotstar
+PASS chromium www.jiohotstar.com JioHotstar native context menu opened title-only controller, no automatic sharing
+native item chromium Airtel Xstream Play
+PASS chromium xstreamplay.in Airtel Xstream Play native context menu opened title-only controller, no automatic sharing
+native item chromium Prime Video
+PASS chromium www.amazon.in Prime Video native context menu opened title-only controller, no automatic sharing
+native item chromium Prime Video
+PASS chromium www.amazon.co.uk Prime Video native context menu opened title-only controller, no automatic sharing
+edge 159.0.4402.78 86b810aa149b01f235b22db220a159fb5da64e2455e9cd7a52a9ba97ed11b9fe
 native item edge YouTube
-PASS edge YouTube native context menu opened title-only controller, no automatic sharing
+PASS edge www.youtube.com YouTube native context menu opened title-only controller, no automatic sharing
 native item edge JioHotstar
-PASS edge JioHotstar native context menu opened title-only controller, no automatic sharing
+PASS edge www.hotstar.com JioHotstar native context menu opened title-only controller, no automatic sharing
+Menu not visible on attempt 1 www.netflix.com
 native item edge Netflix
-PASS edge Netflix native context menu opened title-only controller, no automatic sharing
+PASS edge www.netflix.com Netflix native context menu opened title-only controller, no automatic sharing
 native item edge Prime Video
-PASS edge Prime Video native context menu opened title-only controller, no automatic sharing
+PASS edge www.primevideo.com Prime Video native context menu opened title-only controller, no automatic sharing
 native item edge aha
-PASS edge aha native context menu opened title-only controller, no automatic sharing
+PASS edge www.aha.video aha native context menu opened title-only controller, no automatic sharing
 native item edge ZEE5
-PASS edge ZEE5 native context menu opened title-only controller, no automatic sharing
+PASS edge www.zee5.com ZEE5 native context menu opened title-only controller, no automatic sharing
+native item edge JioCinema
+PASS edge www.jiocinema.com JioCinema native context menu opened title-only controller, no automatic sharing
+native item edge SonyLIV
+PASS edge www.sonyliv.com SonyLIV native context menu opened title-only controller, no automatic sharing
+native item edge Airtel Xstream Play
+PASS edge www.airtelxstream.in Airtel Xstream Play native context menu opened title-only controller, no automatic sharing
+native item edge hoichoi
+PASS edge hoichoi.tv hoichoi native context menu opened title-only controller, no automatic sharing
+native item edge Sun NXT
+PASS edge www.sunnxt.com Sun NXT native context menu opened title-only controller, no automatic sharing
+native item edge MX Player
+PASS edge www.mxplayer.in MX Player native context menu opened title-only controller, no automatic sharing
+native item edge YouTube
+PASS edge m.youtube.com YouTube native context menu opened title-only controller, no automatic sharing
+native item edge YouTube
+PASS edge youtu.be YouTube native context menu opened title-only controller, no automatic sharing
+native item edge JioHotstar
+PASS edge www.jiohotstar.com JioHotstar native context menu opened title-only controller, no automatic sharing
+native item edge Airtel Xstream Play
+PASS edge xstreamplay.in Airtel Xstream Play native context menu opened title-only controller, no automatic sharing
+native item edge Prime Video
+PASS edge www.amazon.in Prime Video native context menu opened title-only controller, no automatic sharing
+native item edge Prime Video
+PASS edge www.amazon.co.uk Prime Video native context menu opened title-only controller, no automatic sharing

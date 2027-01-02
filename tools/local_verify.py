@@ -7,6 +7,7 @@ import re
 import zipfile
 from pathlib import Path
 from owner_local import collect
+from platform_cases import CASES
 
 build = Path("build")
 
@@ -40,6 +41,9 @@ def verify():
             for n in ("languages.js", "local.js", "companion.js", "companion.css", "companion.html"):
                 source = (Path("web/companion") if n.startswith("companion") else Path("web"))/n
                 require(z.read(n) == source.read_bytes(), source)
+            require(z.read("platforms.js")==Path("web/companion/platforms.js").read_bytes(),"service routes")
+            if kind == "desktop":
+                require(z.read("catalog.py")==Path("tools/catalog.py").read_bytes(),"desktop catalog")
             if kind == "companion":
                 require(z.read("open.js") == Path("web/companion/open.js").read_bytes(), "open.js")
                 manifest = json.loads(z.read("manifest.json"))
@@ -53,17 +57,41 @@ def verify():
 
     for job in ("hosts", "menus", "mini", "review", "pipeline", "headed", "access", "removal"):
         require(log("action", job).count(facts["companion"]) == 2, job)
-    require(log("action", "menus").count("PASS") == 12, "menu tests")
-    require(log("action", "mini").count("PASS mini") == 12, "mini tests")
+    menus = log("action", "menus")
+    mini = log("action", "mini")
+    require(len({brand for _,_,brand,_ in CASES})==12 and len(CASES)==18,"service fixtures")
+    for host,_,brand,_ in CASES:
+        for engine in ("chromium","edge"):
+            require(menus.count(f"PASS {engine} {host} {brand} native context menu")==1,host)
+        require(mini.count("PASS mini "+host+" label")==2,host)
+        require(log("local","rights").count(host+" intercepted origin, blocked attach")==2,host)
+        require(log("local","dock-live").count("PASS intercepted title only "+host+" ")==2,host)
+    for job in ("extended","titles"):
+        observations=log("local",job)
+        require(observations.count(facts["companion"])==2 and "UNEXPECTED" not in observations,job)
+        require(observations.count("Verified public pages")==2,job)
+        for brand in {row[2] for row in CASES}:
+            prefix="PASS public title " if job=="titles" else "PASS "
+            require(observations.count(prefix+brand+" ")+observations.count("UNAVAILABLE "+brand+" ")==2,brand)
+    require(log("local","extended").count("Verified public pages 12 of 12")==2,"public activations")
+    titles=log("local","titles")
+    for brand in ("YouTube","JioHotstar","Netflix","Prime Video","aha","SonyLIV","Sun NXT","Airtel Xstream Play"):
+        require(titles.count("PASS public title "+brand+" query '")==2,brand+" public movie")
+    for brand in ("JioCinema","MX Player"):
+        require(titles.count("PASS public title "+brand+" query withheld")==2,brand+" generic")
+    film=log("local","open-film")
+    require(film.count(facts["companion"])==film.count("automatic public SRT and local scan")==2,"public film")
+    require("PASS 12 services, 85 menu patterns" in log("local","dialogue"),"route table")
     dock = log("local", "dock-live")
     require(dock.count(facts["companion"]) == dock.count("PASS owner slot") == 2, "owner slots")
-    require(log("local", "rights").count("blocked attach") == 16, "provider guards")
+    require(dock.count("PASS live gear reassignment")==2,"live placement")
+    require(log("action","review").count("PASS full track multilingual continuity")==2,"continuity")
     require(log("local", "offline-review").count("PASS seven native") == 2, "local review")
     journey = log("local", "journey")
     require(facts["desktop"] in journey and "match_paused=True" in journey and "match_resumed=True" in journey, "VLC")
     require(log("local", "stress").count(facts["desktop"]) == 2, "stress")
     lines = log("local", "dialogue").splitlines()
-    for name, sizes in [("confession", (50,283)), ("reverse", (24,147)), ("family", (64,212)), ("clues", (34,76)), ("declarations", (20,52))]:
+    for name, sizes in [("continuity", (62,50)), ("confession", (50,283)), ("reverse", (24,147)), ("family", (64,212)), ("clues", (34,76)), ("declarations", (20,52))]:
         row = json.loads(lines[lines.index(name+".mjs")+1])
         require((row["positive"], row["ordinary"]) == sizes and not row["missed"] and not row["falseAlerts"], name)
     require(log("action","review").count("PASS final role highlights")==2,"final roles")
@@ -138,6 +166,7 @@ def verify():
     require("later_matches=True" in journey and "delivered_frames=" in journey,"VLC frame checks")
     repeat=log("local","journey-confirm")
     for result in [journey,repeat]:
+        require("PASS desktop missing service table rejected" in result, "incomplete desktop")
         require(all(field in result for field in (facts["desktop"],"match_paused=True","match_resumed=True","later_matches=True","rollback and removal")), "repeated installation and playback")
         m=re.search(r"resume_position=(\d+) delivered_frames=(\d+) pixels=(\d+) later_position=(\d+)",result)
         require(m is not None and int(m[1])>12500 and int(m[2])>0 and int(m[3])>0 and int(m[4])>int(m[1]), "advancing resume")
