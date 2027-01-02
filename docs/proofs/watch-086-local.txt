@@ -1,0 +1,52 @@
+Regular YouTube · 0.8.6 local · 2 January 2027
+No publication. Windows setup SHA256 3ba4915ce317c1be56be696eea3b19aeb21acd26d4b51dd7efc952ef3da35af4
+Sync ZIP SHA256 a4663a876d91e71f2197aa86a5ae35d6e2f7381820f619846d96bdb5dac21502
+
+python tools/te_watch_audio.py
+OpenSLR 66. Available clips up to 3.84s, 38 female and 3 male. Telugu development data used to choose speed, not held out. Baseline 0.8.5 had 58/170 word edits and 13 exact. Current 28.8% word error rate. No silence transcription.
+Telugu 41 of 41 exact 16 word edits 49 of 170 character edits excluding spaces 42 of 1030
+
+node tools/te_watch_test.cjs
+45 authored checks passed, including 12 new mixed-script positive and six negative cases.
+
+python tools/dialogue_stress.py
+chrome 159.0.8154.113 b56d77bca18802c733c3e8da34c15acbb107d4acb582398415a7f906a5277568 detected of 12 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] false alerts of 36 []
+msedge 159.0.4402.78 b56d77bca18802c733c3e8da34c15acbb107d4acb582398415a7f906a5277568 detected of 12 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] false alerts of 36 []
+PASS exact five recovered spans against the original scripted boundaries
+PASS agreement, prefix invariance, no control flags and no network. Development only.
+
+python tools/youtube_public_test.py --regular --extended [--edge]
+Signed-out NASA page. 1 KiB/s test bandwidth. Both held captions and disconnected speech through the stall, then YouTube displayed a player error and reset to zero. Recovery failed. See watch-085-local.txt for the prior extension-free control. The class observer recorded no ad breaks. No live ad coverage claimed.
+chromium 156.0.8078.4 {"url": "https://www.youtube.com/watch?v=qwL3u2PcwuA", "gear": true, "toggle": true, "fullscreen": true, "beforeSeekCues": 21, "duration": 162.74, "longHold": true, "buffered": true, "held": true, "resumeAt": 65.09, "directResume": false, "playerErrorVisible": true, "stall": {"at": 0, "ended": false, "paused": true, "seeking": false, "ready": 0, "error": null}, "adBreaks": 0, "failure": "TimeoutError"}
+edge 159.0.4402.78 {"url": "https://www.youtube.com/watch?v=qwL3u2PcwuA", "gear": true, "toggle": true, "fullscreen": true, "beforeSeekCues": 21, "duration": 162.74, "bufferEnd": 55.99, "longHold": true, "buffered": true, "held": true, "resumeAt": 65.09, "directResume": false, "playerErrorVisible": true, "stall": {"at": 0, "ended": false, "paused": true, "seeking": false, "ready": 0, "error": null}, "adBreaks": 0, "failure": "TimeoutError"}
+
+Additional --early trial after switching the timer to wait for actual starvation
+chromium 156.0.8078.4 {"url": "https://www.youtube.com/watch?v=qwL3u2PcwuA", "gear": true, "toggle": true, "fullscreen": true, "beforeSeekCues": 21, "duration": 162.74, "bufferEnd": 46.98, "longHold": true, "buffered": true, "held": true, "resumeAt": 58.93, "directResume": false, "playerErrorVisible": true, "stall": {"at": 0, "ended": false, "paused": true, "seeking": false, "ready": 0, "error": null}, "adBreaks": 0, "failure": "TimeoutError"}
+
+Controlled playback · python tools/youtube_session_test.py --regular --voice --telugu
+A single generated test stream combines OpenSLR speech and a synthetic English turn. No claim of spontaneous code-switch accuracy. The extended fixture removes the source for more than eight seconds and restores it at the same time. Ad classes and a second video are simulated.
+Setup 3ba4915ce317c1be56be696eea3b19aeb21acd26d4b51dd7efc952ef3da35af4
+chromium 156.0.8078.4
+"fixture"
+PASS track import, local reveal flag and quiet audio onset
+PASS controlled ad break removes button
+PASS player failure clears captions and speech, recovers on same page
+PASS extended buffering hold with no speech or caption leakage
+PASS synthetic speech recognized and flagged as spoken reveal through video, local helper and companion
+PASS changing speech language closes the old session
+PASS OpenSLR 66 audio through browser capture and Telugu helper, at least two reference words
+PASS English spoken reveal after Telugu audio without changing language
+"PASS watch: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+"skipped"
+edge 159.0.4402.78
+"fixture"
+PASS track import, local reveal flag and quiet audio onset
+PASS controlled ad break removes button
+PASS player failure clears captions and speech, recovers on same page
+PASS extended buffering hold with no speech or caption leakage
+PASS synthetic speech recognized and flagged as spoken reveal through video, local helper and companion
+PASS changing speech language closes the old session
+PASS OpenSLR 66 audio through browser capture and Telugu helper, at least two reference words
+PASS English spoken reveal after Telugu audio without changing language
+"PASS watch: opt-in, gear adjacency, remount, toggle, ad, pause, seek, waiting, rate, cleanup"
+"skipped"

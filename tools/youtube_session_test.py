@@ -2,7 +2,7 @@
 from clock_public import activate,setup,root,run,clean,sync_playwright
 import clock_public as public
 import hashlib,subprocess,sys,base64,io,wave
-def telugu_clip():
+def telugu_clip(english=None):
     from pathlib import Path
     data=Path("../../research/lab/slr66")
     for line in (data/"female.tsv").read_text("utf8").splitlines():
@@ -16,7 +16,12 @@ def telugu_clip():
         result=io.BytesIO()
         with wave.open(result,"wb") as dst:
             dst.setparams((1,2,48000,0,"NONE",""))
-            dst.writeframes(bytes(96000)+speech+bytes(48000)+speech+bytes(576000))
+            data=bytes(96000)+speech+bytes(48000)+speech
+            if english:
+                with wave.open(io.BytesIO(base64.b64decode(english))) as track:
+                    pcm=track.readframes(16000*7)
+                data=data.ljust(4*45056*3*2,b'\0')+b''.join(pcm[i:i+2]*3 for i in range(0,len(pcm),2))
+            dst.writeframes(data.ljust(1920000,b'\0'))
         return base64.b64encode(result.getvalue()).decode(),ref.split()
     raise RuntimeError("Missing OpenSLR 66 test audio")
 
@@ -110,6 +115,8 @@ def case(ctx,cdp,name,unused):
         print("PASS controlled ad break removes button")
         expect(panel.locator("#state")).to_have_text("Ad break")
         expect(panel.locator("#caption")).to_have_text("")
+        panel.evaluate("""()=>ytUpdate(remote,{kind:'speech',line:'Who is the killer? It was my father.'})""")
+        assert panel.evaluate("!remote.speech.length&&!$('ytFinding').textContent")
         page.evaluate("root.classList.replace('ad-showing','ad-interrupting');document.getElementById('second-player').remove()")
         page.wait_for_timeout(500)
         expect(btn).to_have_count(0)
@@ -131,7 +138,19 @@ def case(ctx,cdp,name,unused):
             print("PASS player failure clears captions and speech, recovers on same page")
         page.evaluate('v.dispatchEvent(new Event("waiting"))')
         expect(panel.locator("#state")).to_have_text("Buffering")
-        expect(panel.locator("#caption")).to_have_text("")
+        if not short:
+            # Exercise the native media element across the isolated extension world.
+            page.evaluate("window.originalSrc=v.src;v.removeAttribute('src');v.load()")
+            expect(panel.locator("#state")).to_contain_text("Waiting for YouTube",timeout=12000)
+            assert panel.evaluate("!remote.sample&&!remote.local&&!$('caption').textContent")
+            page.evaluate("""async()=>{v.src=window.originalSrc;
+              await new Promise(resolve=>v.addEventListener('loadedmetadata',resolve,{once:true}));
+              v.currentTime=9}""")
+            panel.wait_for_function("()=>remote?.sample?.state==='paused'&&clock===9")
+            print("PASS extended buffering hold with no speech or caption leakage")
+            expect(panel.locator("#caption")).to_have_text("After seek")
+        else:
+            expect(panel.locator("#caption")).to_have_text("")
         page.evaluate('v.playbackRate=1.5;v.play()')
         panel.wait_for_function("()=>clock>9.3&&remote.sample.rate===1.5")
         if not short:expect(panel.locator("#caption")).to_have_text("After seek")
@@ -156,7 +175,7 @@ def case(ctx,cdp,name,unused):
             panel.wait_for_function("()=>!remote&&!$('ytGrant').checked&&!$('ytAudio').checked")
             print("PASS changing speech language closes the old session")
             if "--telugu" in sys.argv:
-                audio,reference=telugu_clip()
+                audio,reference=telugu_clip(speech if "--voice" in sys.argv else None)
                 expect(btn).to_have_count(0)
                 panel.check("#ytGrant")
                 panel.check("#ytAudio")
@@ -168,6 +187,11 @@ def case(ctx,cdp,name,unused):
                 panel.wait_for_function("""words=>remote?.speech?.some(row=>
                     words.filter(w=>row.text.includes(w)).length>=2)""",arg=reference,timeout=18000)
                 print("PASS OpenSLR 66 audio through browser capture and Telugu helper, at least two reference words")
+                if "--voice" in sys.argv:
+                    panel.evaluate("window.voiceFlag=false")
+                    panel.wait_for_function("()=>remote?.speech?.some(row=>/killer|father/i.test(row.text))",timeout=16000)
+                    panel.wait_for_function("()=>window.voiceFlag",timeout=10000)
+                    print("PASS English spoken reveal after Telugu audio without changing language")
             panel.click("#stop")
         expect(btn).to_have_count(0)
         panel.wait_for_function("()=>typeof remote!=='undefined'&&typeof raw!=='undefined'&&!remote&&!raw")

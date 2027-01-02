@@ -25,6 +25,8 @@ try:
  with subprocess.Popen([str(root/"clock/NoSpoilClock.exe"),"chrome-extension://"+eid+"/"],stdin=subprocess.PIPE,stdout=subprocess.PIPE) as proc:
   try:
    assert send(dict(service="YouTube",browser="chrome",speech="te"))["ready"]
+   assert send(base64.b64encode(bytes(122880)).decode())["text"]==""
+   print("PASS silence produced no speech")
    seen=total=edits=chars=char_edits=exact=references=0
    for sex in ['female','male']:
     count=0
@@ -53,7 +55,7 @@ try:
    print("Telugu",seen,"of",total,"exact",exact,"word edits",edits,"of",references,"character edits excluding spaces",char_edits,"of",chars)
    assert total>=6 and seen==total
    if total==41 and references==170:
-    assert edits<75 and char_edits<224 and exact>0
+    assert edits<58 and char_edits<45 and exact>13
   finally:proc.stdin.close()
 finally:
  subprocess.run([str(setup),"--remove"],check=True)

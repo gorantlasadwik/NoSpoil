@@ -571,14 +571,17 @@ const dialogueReview=(()=>{
  // ASR and automatic transcripts often drop the question mark between
  // a Telugu identity question and a short answer. Restrict inference to
  // explicit roles and complete family answers, never an arbitrary name.
- const tePrompt=/^(?:(?:అసలు|asalu|the|real) )?(?:కిల్లర్|కిల్లరు|కిలర్|హంతకుడు|దొంగ|నేరస్తుడు|కల్ప్రిట్|killer|hantakudu|donga|thief|culprit) (?:ఎవరు|ఎవడు|yevaru|evaru|evaroo|evadu)$/u;
+ const tePrompt=/^(?:(?:అసలు|asalu|the|real) )?(?:కిల్లర్|కిల్లరు|కిలర్|కిలరు|హంతకుడు|హంతకురాలు|దొంగ|నేరస్తుడు|కల్ప్రిట్|మర్డరర్|సాక్షి|killer|hantakudu|hanthakudu|donga|thief|culprit|murderer|witness) ?(?:ఎవరు|ఎవడు|ఎవరీ|yevaru|evaru|evaroo|evadu)$/u;
+ const enSpokenPrompt=/^who (?:is|was) (?:the )?(?:real )?(?:killer|murderer|traitor|thief|culprit|witness)$/u;
  const teReply=/^(?:(?:మా|నా|మై|naa|na|maa|ma|my) )?(?:నాన్నే?|అమ్మే?|అన్నయ్యే?|తమ్ముడే?|అక్కే?|చెల్లెలే?|తండ్రి|నాన్నగారే|ఫాదర్|బ్రదర్|సిస్టర్|మదర్|డాడ్|nanna|naanna|amma|annayya|tammudu|thammudu|akka|chelli|father|mother|brother|sister|dad|mom)$/u;
  function teSpokenPair(line,previous,lang){
   const tokens=line.split(" ");
   const context=lang==="te"||/[\u0c00-\u0c7f]|(?:^| )(?:evaru|yevaru|evadu|evaroo)(?: |$)/u.test(previous+" "+line);
   if(!context)return false;
-  if(tePrompt.test(previous)&&teReply.test(line))return true;
-  return [2,3].some(i=>tePrompt.test(tokens.slice(0,i).join(" "))&&teReply.test(tokens.slice(i).join(" ")))
+  const prompt=s=>tePrompt.test(s)||enSpokenPrompt.test(s);
+  const reply=s=>teReply.test(s.replace(/^(?:it (?:is|was)|అది|అతను|ఆమె) /u,""));
+  if(prompt(previous)&&reply(line))return true;
+  return [1,2,3,4,5].some(i=>prompt(tokens.slice(0,i).join(" "))&&reply(tokens.slice(i).join(" ")))
  }
  function detect(cues,terms="",language="",custom=null){
   const wanted=[...new Set(terms.slice(0,1600).split(/\r?\n/).map(clean).filter(x=>x.length>1||/\p{L}/u.test(x)))].slice(0,32);
@@ -607,7 +610,7 @@ const dialogueReview=(()=>{
    const within=parts.length===2;
    const a=within?clean(parts[1]):line;
    if(!a||uncertain.test(a)||teUncertain.test(a))continue;
-   if(!repeated&&!within&&!ask.test(text)&&teSpokenPair(line,
+   if(!repeated&&teSpokenPair(a,within?clean(parts[0]):
        permitted(prev)&&!prevUnsafe&&c.start-prev.end<=5000000?clean(prev.text):"",lang)){
     found.push({cue:c.id,reason:"identity_answer",question:"te",answer:"te",review_only:true});continue
    }

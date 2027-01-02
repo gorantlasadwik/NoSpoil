@@ -34,6 +34,12 @@ def observe(ctx,cdp,kind,url):
         def content():
             page.wait_for_function("()=>!document.querySelector('.ad-showing,.ad-interrupting')",timeout=120000)
         content()
+        prefill=None
+        if "--early" in sys.argv:
+            content()
+            prefill=ctx.new_cdp_session(page)
+            prefill.send("Network.enable")
+            prefill.send("Network.emulateNetworkConditions",dict(offline=False,latency=30,downloadThroughput=80000,uploadThroughput=-1))
         if video.evaluate("v=>v.paused"):
             page.keyboard.press("k")
         page.wait_for_timeout(1500)
@@ -156,8 +162,8 @@ def observe(ctx,cdp,kind,url):
             result["beforeSeekCues"]=panel.evaluate("cues.length")
             # Throttle only the disposable video tab, then restore bandwidth.
             content()
-            session=ctx.new_cdp_session(page)
-            session.send("Network.enable")
+            session=prefill or ctx.new_cdp_session(page)
+            if not prefill:session.send("Network.enable")
             limit=16384 if "--slow" in sys.argv else 1024
             result["bytesPerSecond"]=limit
             def offline(enabled):
@@ -168,7 +174,12 @@ def observe(ctx,cdp,kind,url):
                 edge=video.evaluate("v=>v.buffered.length?v.buffered.end(v.buffered.length-1):0")
                 total=video.evaluate("v=>v.duration")
                 result["duration"]=round(total,2)
+                result["bufferEnd"]=round(edge,2)
                 key=min(8,max(3,int(edge*10/total)+1))
+                if "--early" in sys.argv:
+                    # Exercise the first minute independently of later CDN errors.
+                    key=min(key,int(55*10/total))
+                    assert 1<=key<=9 and total*key/10>video.evaluate("v=>v.currentTime")
                 if "--drain" in sys.argv:
                     for _ in range(4):page.keyboard.press("Shift+Period")
                     page.wait_for_function("""()=>{
@@ -180,7 +191,12 @@ def observe(ctx,cdp,kind,url):
                     page.wait_for_timeout(600)
                 else:
                     page.keyboard.press(str(key))
-                    page.wait_for_timeout(2300)
+                    if "--extended" in sys.argv:
+                        panel.wait_for_function("()=>!remote?.sample&&$('state').textContent.includes('Waiting for YouTube')",timeout=30000)
+                        page.wait_for_timeout(1300)
+                        result["longHold"]=panel.evaluate("!remote.sample&&!remote.local&&$('state').textContent.includes('Waiting for YouTube')")
+                        assert result["longHold"]
+                    else:page.wait_for_timeout(2300)
                 result["buffered"]=video.evaluate("v=>v.seeking||v.readyState<3")
                 result["held"]=panel.evaluate("!remote?.sample&&!$('caption').textContent")
             finally:
@@ -252,6 +268,6 @@ if __name__=="__main__":
         and r['signals']['audible'] and r['signals']['speech'] and (not r.get("marker") or r["signals"]["flags"]) for r in results)
     for row in results:
         if "--regular" in sys.argv:assert row["fullscreen"] and row["directResume"] and row["recovered"] and (not row["buffered"] or row["held"])
-        if "--drain" in sys.argv:assert row["buffered"] and row["held"]
+        if "--drain" in sys.argv or "--extended" in sys.argv:assert row["buffered"] and row["held"]
         print(row["kind"],"transcript" if row["imported"] else "visible CC" if row["signals"]["lines"] else "No YouTube CC observed")
         if row["kind"]=="watch" or row.get("switched"):assert row["imported"]>0 or row["signals"]["lines"]>0

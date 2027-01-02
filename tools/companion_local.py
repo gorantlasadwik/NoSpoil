@@ -26,7 +26,7 @@ with zipfile.ZipFile(base) as original, zipfile.ZipFile(archive,"w") as out:
             assert manifest["permissions"]==previous["permissions"]+["contextMenus"]
             assert set(manifest["commands"])=={"_execute_action"}
             assert {**previous,"permissions":manifest["permissions"],"commands":manifest["commands"]}==manifest
-            manifest.update(version="0.8.5",version_name="0.8.5 local")
+            manifest.update(version="0.8.6",version_name="0.8.6 local")
             data=json.dumps(manifest,indent=2).encode()
         if name=="companion.md":
             data=Path('docs/companion-local.md').read_bytes()+b"\n"+original.read(name)

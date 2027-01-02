@@ -1,4 +1,12 @@
-## Resume here · regular YouTube · 0.8.5 local only
+## Resume here · regular YouTube · 0.8.6 local only
+
+[Proof and commands](docs/proofs/watch-086-local.txt) · Unsigned installer in build/NoSpoilSetup.exe. Latest published release remains 0.8.4.
+
+Telugu 49/170 word edits and 16/41 exact on development audio. The helper checks whole English identity turns in Telugu mode. Controlled Telugu followed by synthetic English, extended buffering, same-page recovery, ad suspension, caption restoration and cleanup passed in Chromium and Edge. 45 text checks passed. The desktop stress suite caught 12/12 reveals with 0/36 false alerts.
+
+Open before Netflix or publication: real signed-out YouTube displayed a playback error after extended starvation at 65.09 seconds on both browsers and 58.93 on Chromium with --early. Captions and speech stayed suspended. No real ad appeared. Next verify in an authorized session with uninterrupted playback beyond one minute. Do not count player reset as recovery. Test independent spontaneous Telugu and intra-sentence switching. No Shorts.
+
+## Previous · regular YouTube · 0.8.5 local only
 
 [Proof and commands](docs/proofs/watch-085-local.txt) · Unsigned installer in build/NoSpoilSetup.exe. Latest published release remains 0.8.4.
 

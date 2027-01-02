@@ -26,6 +26,19 @@ static partial class NoSpoilClock {
                 return text.Length<=480&&!Regex.IsMatch(text,@"^\s*[\[(].*[\])]\s*$")?text:"";
         }
     }
+    // IndicConformer emits Telugu script even for English speech. Accept a
+    // complete English identity turn only. Never splice words across models.
+    static string TeluguWindow(byte[] pcm){
+        string primary=TeluguSpeech.Read(pcm);
+        try{
+            string english=Transcribe(pcm,"en");
+            const string question=@"who (?:is|was) (?:the )?(?:real )?(?:killer|murderer|traitor|thief|culprit|witness)|who (?:killed|betrayed) (?:him|her|them)";
+            const string answer=@"(?:(?:it|that) (?:is|was) )?(?:my|our) (?:father|mother|brother|sister|dad|mom)";
+            const string turn=@"\A(?:(?:"+question+@")(?:[?.!, ]+(?:"+answer+@"))?|(?:"+answer+@"))[.!?]*\z";
+            if(Regex.IsMatch(english,turn,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))return english;
+        }catch(IOException){}catch(System.ComponentModel.Win32Exception){}
+        return primary;
+    }
     static int Speech(BinaryReader input,BinaryWriter output,string lang){
         if(!Regex.IsMatch(lang,@"\A[a-z]{2,3}(?:-[A-Za-z]{2,4})?\z"))return 2;
         lang=lang.Split('-')[0];
@@ -40,7 +53,7 @@ static partial class NoSpoilClock {
             if(pcm.Length!=122880)return 2;
             int peaks=0;
             for(int i=0;i<pcm.Length;i+=2)if(Math.Abs((int)BitConverter.ToInt16(pcm,i))>200)peaks++;
-            string result=peaks<320?"":lang=="te"?TeluguSpeech.Read(pcm):Transcribe(pcm,lang);
+            string result=peaks<320?"":lang=="te"?TeluguWindow(pcm):Transcribe(pcm,lang);
             Array.Clear(pcm,0,pcm.Length);
             Send(output,new {text=result});
         }

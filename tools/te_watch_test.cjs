@@ -16,3 +16,20 @@ for(const [i,answer] of ["మై బ్రదర్","నా ఫాదర్","m
 }
 console.log("PASS 3 mixed transliteration cases");
 console.log("PASS 10 positive, 10 negative, 2 single-window, 2 stale-context Telugu / mixed-language cases");
+const switched=[
+ ["Who is the killer","మా నాన్నే"],
+ ["Who was the real murderer?","ఆమె మా అక్క"],
+ ["సాక్షి ఎవరు","It was my sister."],
+ ["హంతకుడుఎవరు","my father"],
+ ["కిలరు ఎవరు","మై బ్రదర్"],
+ ["asalu hanthakudu evaru","naa nanna"]
+];
+for(const [q,a] of switched){
+ for(const rows of [[cue(1,q,0),cue(2,a,1600000)],[cue(1,q+" "+a,0)]]){
+  assert.equal(dialogueReview.detect(rows,"","te").length,1,q+" "+a)
+ }
+}
+for(const answer of ["మా నాన్న కాదు","It was not my father","my mother?","బహుశా మా అక్క","my sister told me","నా ఫాదర్ లేదా మా అమ్మ"]){
+ assert.equal(dialogueReview.detect([cue(1,"Who is the killer",0),cue(2,answer,1500000)],"","te").length,0,answer)
+}
+console.log("PASS 12 switched-language positives and 6 negatives");

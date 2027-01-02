@@ -4,9 +4,9 @@ Use the current local Companion extension or the [Windows installer](clock.md). 
 
 ## Local changes after 0.8.4
 
-The Windows helper slows its private copy of Telugu audio to three quarters of normal speed. The video and subtitle clock keep their original rate. Consecutive 3.84-second Telugu windows share 1.024 seconds of audio. Changing languages disconnects the previous session. Reconnect to activate the new recognizer.
+The local 0.8.6 Windows helper runs Telugu recognition on a copy slowed to 71% of normal speed. The video and subtitle clock keep their original rate. Consecutive 3.84-second Telugu windows share 1.024 seconds of audio. Telugu mode also checks the original audio with local Whisper for complete English identity questions or family replies. It selects a whole turn from one recognizer. It can still miss switches within a sentence, and the second pass can add latency. Changing languages disconnects the previous session. Reconnect to activate the new recognizer.
 
-During a long stall the companion shows **Waiting for YouTube playback to resume**. NoSpoil waits for playback without seeking, pressing play or skipping an ad. If YouTube reports a player error, retry playback in YouTube and reconnect after any page reload. A detected ad hides the button and clears the active speech session even if a second video element appears.
+During a long stall the companion shows **Waiting for YouTube playback to resume**. NoSpoil waits for playback without seeking, pressing play or skipping an ad. If YouTube reports a player error, retry playback in YouTube and reconnect after any page reload. NoSpoil observes the player’s ad state without following ad progress. Use YouTube’s Skip button when offered. A detected ad hides the button and clears the active speech session even if a second video element appears.
 
 ## Connect a video you are authorized to use
 

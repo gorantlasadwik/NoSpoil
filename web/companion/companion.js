@@ -434,6 +434,19 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
   let closed=false,video=null,button=null,timer,track=null,count=0,lastCC="",lastScan=-1,last=-1,still=0;
   let meter,pressed=false,canAudio=audio,history=0,knownDuration=0,blocked=false,transcriptAt=-2000;
   function send(msg){if(!closed)try{port.postMessage(msg)}catch{stop()}}
+  // Observe only the active player's ad state. Never read ad timing or controls.
+  let observed=null,observer=null;
+  function adActive(root){
+   return root?.matches(".ad-showing,.ad-interrupting")||
+    [...(root?.querySelectorAll(".ytp-ad-player-overlay,.ytp-ad-text,.ytp-ad-skip-button-container")||[])].some(n=>n.clientWidth&&n.clientHeight)
+  }
+  function observePlayer(root){
+   if(root===observed)return;
+   observer?.disconnect();observed=root;
+   if(!root)return;
+   observer=new MutationObserver(()=>{if(!closed&&adActive(root))pulse()});
+   observer.observe(root,{attributes:true,attributeFilter:["class"]})
+  }
   function endAudio(){
    const old=meter;meter=null;
    if(!old)return;
@@ -444,7 +457,7 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
   }
   function stop(){
    if(closed)return;
-   closed=true;clearInterval(timer);button?.remove();endAudio();release();
+   closed=true;observePlayer(null);clearInterval(timer);button?.remove();endAudio();release();
    removeEventListener("pagehide",stop);removeEventListener("yt-navigate-start",stop);
    try{port.disconnect()}catch{}
   }
@@ -463,7 +476,7 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
     stt.processLocally=true;stt.lang=code;stt.continuous=true;stt.interimResults=false;
     if(stt.processLocally!==true)throw Error();
     stt.onresult=e=>{
-     if(meter!==m||closed||!same()||video.mediaKeys||video.seeking||video.readyState<3||video.closest(".ad-showing,.ad-interrupting"))return;
+     if(meter!==m||closed||!same()||video.mediaKeys||video.seeking||video.readyState<3||adActive(observed))return;
      for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)
       send({kind:"speech",line:e.results[i][0].transcript.slice(0,480)})
     };
@@ -479,7 +492,7 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
    let pos=0;
    processor.onaudioprocess=event=>{
     if(meter!==m||closed||video.mediaKeys||video.paused||video.seeking||video.readyState<3||!same()||
-       video.closest(".ad-showing,.ad-interrupting")){pos=0;return}
+       adActive(observed)){pos=0;return}
     const input=event.inputBuffer.getChannelData(0);
     for(const v of input)pcm[pos++]=Math.max(-32768,Math.min(32767,Math.round(v*32767)));
     if(pos!==pcm.length)return;
@@ -621,8 +634,9 @@ function youtubeBridge(key,videoId,language,audio,windows,openTranscript){
    const reel=reels.length===1?reels[0]:null;
    if(short&&!reel){button?.remove();wait("Waiting for the active Short");return}
    const root=(reel||document).querySelector("#movie_player,.html5-video-player")||reel;
+   observePlayer(root);
    if(!root){button?.remove();wait("Player unavailable");return}
-   if(root.matches(".ad-showing,.ad-interrupting")||[...root.querySelectorAll(".ytp-ad-player-overlay,.ytp-ad-text,.ytp-ad-skip-button-container")].some(n=>n.clientWidth&&n.clientHeight)){
+   if(adActive(root)){
     button?.remove();wait("Ad break");return
    }
    if(!short&&[...root.querySelectorAll(".ytp-error,.ytp-error-content-wrap")].some(n=>n.clientWidth&&n.clientHeight)){
@@ -739,7 +753,7 @@ function ytLocalSpeech(r,value){
 }
 function ytUpdate(r,m){
  if(remote!==r)return;
- if(m.kind==="pcm"){ytLocalSpeech(r,m.value);return}
+ if(m.kind==="pcm"){if(r.sample&&!r.hold)ytLocalSpeech(r,m.value);else r.port.postMessage({kind:"next"});return}
  if(m.kind==="noAudio"){ytEndSpeech(r);r.audio="Audio unavailable";return}
  if(m.kind==="energyOnly"){r.audio="Audio levels only";return}
  if(m.kind==="toggle"){
@@ -761,7 +775,7 @@ function ytUpdate(r,m){
   say("ytTrack",m.line?"Reviewing visible CC locally · no full track":"No readable track. Turn on CC for live review or choose a file.");
   ytReview(r,m.line,"caption");return
  }
- if(m.kind==="speech"&&r.sample&&typeof m.line==="string"){
+ if(m.kind==="speech"&&r.sample&&!r.hold&&typeof m.line==="string"){
   r.audio=r.local?($("language").value==="te"?"Local Telugu speech":"Local Whisper"):"On-device speech";
   if(!raw&&!r.hasCC){
    r.liveLine=m.line;r.speechUntil=clock+4;
