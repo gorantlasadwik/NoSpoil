@@ -2,20 +2,20 @@
 
 **Read the line when it’s spoken.** NoSpoil helps subtitle editors find answers that appear on screen too early, split the cue at the spoken word and export a separate track. Viewers start with the original captions and can return to them with **Alt+O**.
 
-[![Download 0.8.4](https://img.shields.io/badge/download-0.8.4-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.4)
+[![Download 0.8.7](https://img.shields.io/badge/download-0.8.7-28715a)](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.7)
 [![MIT license](https://img.shields.io/badge/license-MIT-42546e)](LICENSE)
 [![Sponsor @gorantlasadwik](https://img.shields.io/badge/Sponsor-%40gorantlasadwik-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/gorantlasadwik)
 [![Engine checks](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml/badge.svg)](https://github.com/gorantlasadwik/NoSpoil/actions/workflows/check.yml)
 
-**[Install Windows Sync 0.8.4](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.4/NoSpoilSetup-0.8.4.exe)** · [Standalone Companion 0.8.4](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.4/NoSpoil-companion-0.8.4.zip) · [Offline editor and earlier downloads](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.3)
+**[Install Windows Sync 0.8.7](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.7/NoSpoilSetup-0.8.7.exe)** · [Standalone Companion 0.8.7](https://github.com/gorantlasadwik/NoSpoil/releases/download/v0.8.7/NoSpoil-companion-0.8.7.zip) · [Offline editor and earlier downloads](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.3)
 
 [Install](#install) · [Walkthrough](#walkthrough) · [Automatic lookup](#automatic-lookup) · [Detection results](#detection-results) · [Test evidence](#test-evidence) · [Build](#build) · [All releases](#all-releases)
 
-## Regular YouTube in 0.8.4
+## Regular YouTube in 0.8.7
 
 On Windows x64, choose **Install**, copy the extension path, then use **Load unpacked** once from the Chrome or Edge extensions page with Developer mode enabled. This installer is unsigned. If upgrading a previous local helper, remove it with the matching older installer first. The separate Companion ZIP omits the Windows helper and speech models.
 
-Open NoSpoil on a watch page. Choose **Telugu** for Telugu-led dialogue, including mixed English phrases. Enable audio review separately if authorized. Short identity exchanges can now trigger review when automatic captions omit the question mark. The local Telugu model still makes transcription errors. [Release notes](docs/release-084.md) and [test evidence](docs/proofs/watch-084.txt) cover the actual results.
+Open NoSpoil on a watch page. Choose **Telugu** for Telugu-led dialogue, including mixed English phrases. Enable audio review separately if authorized. Short identity exchanges can now trigger review when automatic captions omit the question mark. The local Telugu model still makes transcription errors. [Release notes](docs/release-087.md) and [test evidence](docs/proofs/watch-087-local.txt) cover the actual results.
 
 ### Player controls
 

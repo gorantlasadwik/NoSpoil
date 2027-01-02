@@ -1,10 +1,10 @@
-## Resume here · regular YouTube · 0.8.7 local only
+## Resume here · regular YouTube · 0.8.7
 
-[Proof and commands](docs/proofs/watch-087-local.txt) · Unsigned installer in build/NoSpoilSetup.exe. Published version remains 0.8.4.
+[Proof and commands](docs/proofs/watch-087-local.txt) · Unsigned installer in build/NoSpoilSetup.exe. [0.8.7 release](https://github.com/gorantlasadwik/NoSpoil/releases/tag/v0.8.7).
 
 Real YouTube extended startup stall passed on Chromium and Edge. Automatic recovery at 32.55 seconds was within 0.06 and 0.17 seconds respectively. Both imported 21 cues, captured speech and passed Settings, fullscreen and cleanup. NoSpoil now preserves hold time on a frozen clock and separates Telugu turns after quiet gaps. Both controlled browsers detected the English reveal after the Telugu recording. Ad pause and resume passed in controlled tests.
 
-Open before Netflix or publication: YouTube stalled again near one minute in the initial Chromium run. Verify sustained playback in an authorized session that plays beyond that point without the extension. No real ad appeared. Telugu accuracy remains 49/170 word edits and 16/41 exact on development audio. Independent conversational code-switching remains unverified. No Shorts.
+Open before Netflix — YouTube stalled again near one minute in the initial Chromium run. Verify sustained playback in an authorized session that plays beyond that point without the extension. No real ad appeared. Telugu accuracy remains 49/170 word edits and 16/41 exact on development audio. Independent conversational code-switching remains unverified. No Shorts.
 
 ## Previous · regular YouTube · 0.8.6 local only
 
@@ -12,7 +12,7 @@ Open before Netflix or publication: YouTube stalled again near one minute in the
 
 Telugu 49/170 word edits and 16/41 exact on development audio. The helper checks whole English identity turns in Telugu mode. Controlled Telugu followed by synthetic English, extended buffering, same-page recovery, ad suspension, caption restoration and cleanup passed in Chromium and Edge. 45 text checks passed. The desktop stress suite caught 12/12 reveals with 0/36 false alerts.
 
-Open before Netflix or publication: real signed-out YouTube displayed a playback error after extended starvation at 65.09 seconds on both browsers and 58.93 on Chromium with --early. Captions and speech stayed suspended. No real ad appeared. Next verify in an authorized session with uninterrupted playback beyond one minute. Do not count player reset as recovery. Test independent spontaneous Telugu and intra-sentence switching. No Shorts.
+Open before Netflix — real signed-out YouTube displayed a playback error after extended starvation at 65.09 seconds on both browsers and 58.93 on Chromium with --early. Captions and speech stayed suspended. No real ad appeared. Next verify in an authorized session with uninterrupted playback beyond one minute. Do not count player reset as recovery. Test independent spontaneous Telugu and intra-sentence switching. No Shorts.
 
 ## Previous · regular YouTube · 0.8.5 local only
 
